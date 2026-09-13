@@ -83,8 +83,64 @@ internal static class SecEdgarFilingDocumentPartition
         new(3, "0001404123", "ONEM.US", PerBatch, 10, Declaration, Authorised: false),
         new(4, "0001426332", "NGM.US", PerBatch, 15, Declaration, Authorised: false),
         new(5, "0001775625", "SDC.US", PerBatch, 20, Declaration, Authorised: false),
-        new(6, "0001784851", "SHPW.US", PerBatch, 25, Declaration, Authorised: false),
+        // Re-approved against the eleven dispatches actually recorded, and moved ahead of batches
+        // 2-5 deliberately: F6q measured the QUMU five and found no symbol-change evidence, so the
+        // remaining budget goes where the unexplained behaviour is. SHPW carries 15 of the 23
+        // breaches. ExpectedPriorConsumption records what an approval was given against, not a
+        // position in a queue, so re-approving it is the mechanism working rather than a bypass -
+        // and batches 2-5 still hold 5/10/15/20 and still refuse until each is re-approved in turn.
+        new(6, "0001784851", "SHPW.US", PerBatch, 11, Declaration, Authorised: false),
     ];
+
+    /// <summary>
+    /// Batches that re-request one document the pilot has already tried and not obtained.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>Held apart from <see cref="Batches"/> on purpose.</strong> Those six are the sealed
+    /// thirty cut into members, and their arithmetic - six times five is thirty, which is the
+    /// ceiling - is an invariant the tests enforce. A retry is not part of that cut. It re-requests
+    /// a document already counted there, so folding it in would make <see cref="Planned"/> read
+    /// thirty-one against a ceiling of thirty and quietly retire the check that catches a batch
+    /// that grew.
+    /// </para>
+    /// <para>
+    /// <strong>A retry still costs a unit.</strong> The authorisation counts dispatches, not
+    /// distinct documents, so a second attempt at one document is one more unit spent - which is
+    /// exactly why it is one target rather than the member's five. Attempts 1 and 2 spent five
+    /// each; this asks for one.
+    /// </para>
+    /// <para>
+    /// <strong>The target is named, not searched for.</strong> <see cref="TargetsFor"/> still reads
+    /// the sealed declaration and refuses anything it cannot find there, so naming a document here
+    /// selects one of the thirty; it cannot introduce a thirty-first. Adding an entry to this array
+    /// is a deliberate edit that a reviewer sees, which is the same standard the six are held to.
+    /// </para>
+    /// </remarks>
+    internal static readonly FilingDocumentBatchDefinition[] RetryBatches =
+    [
+        // QUMU's fifth document. Attempt 1 failed against the pre-F6i host; attempt 2 answered
+        // HTTP 503, which is the server declining to serve rather than the document being absent -
+        // a question only a third request can settle. Ten dispatches have been charged, so this
+        // is approved against ten and would make it eleven.
+        new(
+            7,
+            "0000892482",
+            "QUMU.US",
+            Count: 1,
+            ExpectedPriorConsumption: 10,
+            Declaration,
+            Authorised: false,
+            Target: "0000892482|0001493152-23-002992|form8-k.htm"),
+    ];
+
+    /// <summary>Every batch an operator can name: the sealed six, and the retries.</summary>
+    /// <remarks>
+    /// One lookup, so a batch number cannot mean two different things depending on who resolved it.
+    /// The indices are disjoint and <c>SecEdgarFilingDocumentPartitionTests</c> proves it.
+    /// </remarks>
+    internal static IReadOnlyList<FilingDocumentBatchDefinition> Definitions { get; } =
+        [.. Batches, .. RetryBatches];
 
     /// <summary>What the partition would dispatch if every batch in it were approved and ran.</summary>
     /// <remarks>
@@ -111,12 +167,12 @@ internal static class SecEdgarFilingDocumentPartition
     /// </remarks>
     public static IReadOnlyList<string> TargetsFor(int batchIndex)
     {
-        var batch = Batches.SingleOrDefault(b => b.Index == batchIndex)
+        var batch = Definitions.SingleOrDefault(b => b.Index == batchIndex)
             ?? throw new ArgumentOutOfRangeException(
                 nameof(batchIndex),
                 batchIndex,
-                "The partition has six one-member batches. There is no default batch: a run that " +
-                "does not say which batch it is must not pick one.");
+                "The partition has six one-member batches and its retries. There is no default " +
+                "batch: a run that does not say which batch it is must not pick one.");
 
         using var declaration = JsonDocument.Parse(
             File.ReadAllText(Universe.RepositoryPath(PilotDeclarationPath.Split('/'))));
@@ -133,6 +189,11 @@ internal static class SecEdgarFilingDocumentPartition
                 $"{PlannedRequests}. The partition is derived from the declaration, so a " +
                 "disagreement between them is the declaration having changed under a sealed " +
                 "authorisation, not a partition to be adjusted.");
+        }
+
+        if (batch.Target is not null)
+        {
+            return [Named(batch, targets)];
         }
 
         var slice = targets
@@ -159,6 +220,51 @@ internal static class SecEdgarFilingDocumentPartition
             .ToList();
     }
 
+    /// <summary>
+    /// The one declared target of a single-target batch, found in the sealed declaration.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The lookup is the binding. A retry names a subject identifier, and this refuses unless the
+    /// sealed file holds exactly one target with that identifier - so a retry can only ever be one
+    /// of the thirty the authorisation already covers. A typo, a document from another pilot, or a
+    /// target invented in this file throws here rather than reaching a request.
+    /// </para>
+    /// <para>
+    /// The member check is the same one the five-target path applies, for the same reason: a batch
+    /// declared for one CIK must not dispatch another member's document.
+    /// </para>
+    /// </remarks>
+    private static string Named(
+        FilingDocumentBatchDefinition batch,
+        IReadOnlyList<JsonElement> targets)
+    {
+        var matches = targets
+            .Where(t => string.Equals(
+                t.GetProperty("SubjectIdentifier").GetString(), batch.Target, StringComparison.Ordinal))
+            .ToList();
+
+        if (matches.Count != 1)
+        {
+            throw new InvalidOperationException(
+                $"Batch {batch.Index} names target `{batch.Target}` and the sealed declaration " +
+                $"holds {matches.Count} targets with that identifier. A retry re-requests one of " +
+                "the documents the authorisation already covers; it cannot introduce another.");
+        }
+
+        var cik = matches[0].GetProperty("Cik").GetString();
+
+        if (!string.Equals(cik, batch.Cik, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"Batch {batch.Index} is for CIK `{batch.Cik}` and the declaration files " +
+                $"`{batch.Target}` under `{cik}`. A batch does not dispatch another member's " +
+                "documents.");
+        }
+
+        return matches[0].GetProperty("SubjectIdentifier").GetString()!;
+    }
+
     /// <param name="Index">The batch number an operator would name.</param>
     /// <param name="Cik">
     /// The member this batch is for. Not a request parameter on its own: a filing-document request
@@ -178,6 +284,13 @@ internal static class SecEdgarFilingDocumentPartition
     /// authorisation by accident.
     /// </param>
     /// <param name="Authorised">Whether this batch has been approved to run. None has.</param>
+    /// <param name="Target">
+    /// For a single-target retry, the exact <c>{cik}|{accessionNumber}|{primaryDocument}</c> it
+    /// re-requests, which <see cref="TargetsFor"/> must find in the sealed declaration. Null for
+    /// the six member batches, which take their five targets from the declaration's ordering
+    /// instead. It is a declared identifier and never a pattern: there is no wildcard, no prefix
+    /// match and no discovery.
+    /// </param>
     internal sealed record FilingDocumentBatchDefinition(
         int Index,
         string Cik,
@@ -185,5 +298,6 @@ internal static class SecEdgarFilingDocumentPartition
         int Count,
         int ExpectedPriorConsumption,
         string Declaration,
-        bool Authorised);
+        bool Authorised,
+        string? Target = null);
 }

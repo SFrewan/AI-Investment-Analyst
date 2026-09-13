@@ -430,6 +430,62 @@ public sealed class SecFilingDocumentBatchRunnerTests
 
     // ---- helpers -------------------------------------------------------------------------------------
 
+    /// <summary>The retry batch dispatches its one document and charges exactly one unit.</summary>
+    /// <remarks>
+    /// The point of a single-target retry is arithmetic: the authorisation counts dispatches, so
+    /// re-requesting one document through a batch of five would spend five to learn one thing. This
+    /// is the fact that proves it spends one. Approved here against nothing spent, because the
+    /// harness loads a fresh authorisation; what the shipped batch is approved against - ten - is
+    /// asserted by <c>SecEdgarFilingDocumentRetryPartitionTests</c> against the attempt artefacts.
+    /// </remarks>
+    [Fact]
+    public async Task The_approved_retry_batch_dispatches_exactly_one_and_consumes_one()
+    {
+        var acquisition = new FakeAcquisition();
+        var authorization = Load();
+        var retry = SecEdgarFilingDocumentPartition.RetryBatches[0];
+
+        var outcome = await Runner(acquisition).RunAsync(
+            Context(
+                authorization,
+                retry with { Authorised = true, ExpectedPriorConsumption = 0 },
+                SecEdgarFilingDocumentPartition.TargetsFor(retry.Index)));
+
+        Assert.Equal(1, outcome.Dispatched);
+        Assert.Equal(1, outcome.ConsumedThisRun);
+        Assert.Equal(1, authorization.Consumed);
+        Assert.Equal(29, authorization.Remaining);
+
+        // The one request is the unresolved document and nothing else.
+        Assert.Equal(retry.Target, Assert.Single(acquisition.Requests).Subject.Identifier);
+    }
+
+    /// <summary>A retry carrying a second target is refused before anything is spent.</summary>
+    /// <remarks>
+    /// The count check is <c>batch.Count</c> rather than a literal five, which is what lets a batch
+    /// of one exist at all - so it is worth proving that generalising the number did not soften the
+    /// rule. A batch cut for one document that arrives holding two is refused on the same rule that
+    /// refuses a batch of five holding six.
+    /// </remarks>
+    [Fact]
+    public async Task A_retry_batch_holding_a_second_target_is_refused()
+    {
+        var acquisition = new FakeAcquisition();
+        var authorization = Load();
+        var retry = SecEdgarFilingDocumentPartition.RetryBatches[0];
+
+        var outcome = await Runner(acquisition).RunAsync(
+            Context(
+                authorization,
+                retry with { Authorised = true, ExpectedPriorConsumption = 0 },
+                [retry.Target!, BatchOneTargets[0]]));
+
+        Assert.Empty(acquisition.Requests);
+        Assert.Equal(SecFilingDocumentBatchRunner.MemberIdentityRule, outcome.RuleId);
+        Assert.Equal(0, outcome.ConsumedThisRun);
+        Assert.Equal(0, authorization.Consumed);
+    }
+
     private static SecFilingDocumentBatchRunner Runner(FakeAcquisition acquisition) =>
         new(acquisition, new FakeRunStore(), new FakeArchive(), new FixedClock(Now));
 

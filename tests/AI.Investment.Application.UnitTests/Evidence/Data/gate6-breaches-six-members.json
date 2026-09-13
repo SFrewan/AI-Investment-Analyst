@@ -1,0 +1,236 @@
+{
+  "Schema": "f6w-gate6-breach-fixture@1",
+  "Note": "The 23 session pairs SplitAdjustment refuses for six members, as characterised in artifacts/verify/gate6-unexplained-move-characterisation.md Section 2, keyed by issuer CIK and the archived price payload the series was read from. The vendor series key is provenance only. A test fixture, not evidence.",
+  "Breaches": [
+    {
+      "Label": "LGIQ",
+      "Cik": "0001335112",
+      "SeriesKey": "LGIQ.US",
+      "SeriesPayloadSha256": "6641c40203c2aa7fbddea7758f2380585d1544839ead0417bdb1b09924935513",
+      "From": "2022-12-29",
+      "To": "2022-12-30",
+      "MovePercent": "+77.44",
+      "Class": "B"
+    },
+    {
+      "Label": "LGIQ",
+      "Cik": "0001335112",
+      "SeriesKey": "LGIQ.US",
+      "SeriesPayloadSha256": "6641c40203c2aa7fbddea7758f2380585d1544839ead0417bdb1b09924935513",
+      "From": "2023-11-16",
+      "To": "2023-11-17",
+      "MovePercent": "+53.06",
+      "Class": "A"
+    },
+    {
+      "Label": "LGIQ",
+      "Cik": "0001335112",
+      "SeriesKey": "LGIQ.US",
+      "SeriesPayloadSha256": "6641c40203c2aa7fbddea7758f2380585d1544839ead0417bdb1b09924935513",
+      "From": "2023-12-22",
+      "To": "2023-12-26",
+      "MovePercent": "+124.00",
+      "Class": "A"
+    },
+    {
+      "Label": "NGM",
+      "Cik": "0001426332",
+      "SeriesKey": "NGM.US",
+      "SeriesPayloadSha256": "f82a23c8fb2927a987371760479fce7020ea2e1295a4b7215309f9b34bc7346d",
+      "From": "2022-10-14",
+      "To": "2022-10-17",
+      "MovePercent": "-70.48",
+      "Class": "A"
+    },
+    {
+      "Label": "ONEM",
+      "Cik": "0001404123",
+      "SeriesKey": "ONEM.US",
+      "SeriesPayloadSha256": "c4c76ee86cb00eb599a8dd6571f0a2665c0b33189f561aa27778c3c4957f81db",
+      "From": "2022-07-20",
+      "To": "2022-07-21",
+      "MovePercent": "+69.45",
+      "Class": "A"
+    },
+    {
+      "Label": "QUMU",
+      "Cik": "0000892482",
+      "SeriesKey": "QUMU.US",
+      "SeriesPayloadSha256": "906e1576088351ea9ab4f8008641c5d184699dfb2c711e830c9d3a59f6c0ead9",
+      "From": "2022-12-16",
+      "To": "2022-12-19",
+      "MovePercent": "+100",
+      "Class": "A"
+    },
+    {
+      "Label": "SDC",
+      "Cik": "0001775625",
+      "SeriesKey": "SDC.US",
+      "SeriesPayloadSha256": "923871b18d3d52c03ad41705566a5e794b782ec9d8fe552b59978bca0841b16c",
+      "From": "2023-09-29",
+      "To": "2023-10-02",
+      "MovePercent": "-61.18",
+      "Class": "A"
+    },
+    {
+      "Label": "SDC",
+      "Cik": "0001775625",
+      "SeriesKey": "SDC.US",
+      "SeriesPayloadSha256": "923871b18d3d52c03ad41705566a5e794b782ec9d8fe552b59978bca0841b16c",
+      "From": "2023-10-02",
+      "To": "2023-10-03",
+      "MovePercent": "-53.45",
+      "Class": "A"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2021-10-01",
+      "To": "2021-10-04",
+      "MovePercent": "+6308.45",
+      "Class": "A"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2021-10-19",
+      "To": "2021-10-20",
+      "MovePercent": "+51.47",
+      "Class": "B"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2024-07-02",
+      "To": "2024-07-03",
+      "MovePercent": "-62.05",
+      "Class": "E"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2024-07-05",
+      "To": "2024-07-08",
+      "MovePercent": "+132.19",
+      "Class": "A"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2024-07-18",
+      "To": "2024-07-19",
+      "MovePercent": "-67.99",
+      "Class": "A"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2024-07-19",
+      "To": "2024-07-22",
+      "MovePercent": "-55.75",
+      "Class": "B"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2024-07-25",
+      "To": "2024-07-26",
+      "MovePercent": "-57.98",
+      "Class": "A"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2024-08-01",
+      "To": "2024-08-02",
+      "MovePercent": "-99.33",
+      "Class": "A"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2024-08-05",
+      "To": "2024-08-06",
+      "MovePercent": "+100",
+      "Class": "B"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2024-10-07",
+      "To": "2024-10-08",
+      "MovePercent": "+900",
+      "Class": "E"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2024-10-14",
+      "To": "2024-10-15",
+      "MovePercent": "-80.0",
+      "Class": "A"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2024-10-17",
+      "To": "2024-10-18",
+      "MovePercent": "+100",
+      "Class": "B"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2024-10-22",
+      "To": "2024-10-23",
+      "MovePercent": "+100",
+      "Class": "C"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2024-10-29",
+      "To": "2024-10-30",
+      "MovePercent": "+100",
+      "Class": "A"
+    },
+    {
+      "Label": "SHPW",
+      "Cik": "0001784851",
+      "SeriesKey": "SHPW.US",
+      "SeriesPayloadSha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
+      "From": "2025-04-22",
+      "To": "2025-04-23",
+      "MovePercent": "+100",
+      "Class": "A"
+    }
+  ]
+}

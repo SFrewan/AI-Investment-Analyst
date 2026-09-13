@@ -204,15 +204,27 @@ public sealed class SecEdgarFilingDocumentPartitionTests
         // that legitimately moves: attempt 1 spent five units, so attempt 2 had to be approved
         // against five or runner.prior-consumption@1 would have refused it. Pinning the initial
         // value would make a correctly-recorded retry look like a defect.
+        // Asserted for batches 2-5, which are the ones still holding their original place in the
+        // queue. Batch 6's value is NOT pinned to twenty-five, and neither is batch 1's pinned to
+        // zero: both record what their most recent approval was given against, and both have
+        // legitimately moved. Batch 1 was re-approved against five for its second attempt; batch 6
+        // was re-approved against eleven and run ahead of 2-5, because F6q measured the QUMU five,
+        // found no symbol-change evidence, and sent the remaining budget to the member carrying 15
+        // of the 23 unexplained breaches. Pinning either would make a correctly-recorded approval
+        // look like a defect.
         Assert.Equal(
-            [5, 10, 15, 20, 25],
-            batches.Skip(1).Select(b => b.ExpectedPriorConsumption));
+            [5, 10, 15, 20],
+            batches.Skip(1).Take(4).Select(b => b.ExpectedPriorConsumption));
 
-        // Batch 1's own value is still a whole number of batches, and still leaves room for one.
-        var first = batches[0].ExpectedPriorConsumption;
-
-        Assert.Equal(0, first % SecEdgarFilingDocumentPartition.PerBatch);
-        Assert.InRange(first, 0, SecEdgarFilingDocumentPartition.PlannedRequests - SecEdgarFilingDocumentPartition.PerBatch);
+        // What holds for every batch, whatever order they run in: the value is a real accounting
+        // position, and it leaves room for the batch itself.
+        foreach (var moved in new[] { batches[0], batches[5] })
+        {
+            Assert.InRange(
+                moved.ExpectedPriorConsumption,
+                0,
+                SecEdgarFilingDocumentPartition.PlannedRequests - moved.Count);
+        }
 
         foreach (var batch in batches)
         {
@@ -235,9 +247,16 @@ public sealed class SecEdgarFilingDocumentPartitionTests
         Assert.Equal(30, all.Count);
         Assert.Equal(30, all.Distinct(StringComparer.Ordinal).Count());
 
-        // There is no seventh batch to reach for, and no default.
-        Assert.Throws<ArgumentOutOfRangeException>(() => SecEdgarFilingDocumentPartition.TargetsFor(7));
+        // There is nothing past the partition to reach for, and no default.
+        Assert.Throws<ArgumentOutOfRangeException>(() => SecEdgarFilingDocumentPartition.TargetsFor(8));
         Assert.Throws<ArgumentOutOfRangeException>(() => SecEdgarFilingDocumentPartition.TargetsFor(0));
+
+        // Seven exists, and it is not a member batch that grew: it is the declared single-target
+        // retry, which holds one document already inside the thirty above.
+        var retry = SecEdgarFilingDocumentPartition.TargetsFor(7);
+
+        Assert.Single(retry);
+        Assert.Contains(retry[0], all);
 
         // And each batch holds only its own member's documents.
         foreach (var batch in SecEdgarFilingDocumentPartition.Batches)

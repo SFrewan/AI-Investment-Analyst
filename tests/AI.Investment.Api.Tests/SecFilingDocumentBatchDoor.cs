@@ -72,7 +72,7 @@ internal static class SecFilingDocumentBatchDoor
             return null;
         }
 
-        return SecEdgarFilingDocumentPartition.Batches.SingleOrDefault(b => b.Index == index);
+        return SecEdgarFilingDocumentPartition.Definitions.SingleOrDefault(b => b.Index == index);
     }
 
     /// <summary>Loads the sealed authorisation, digest and declaration binding verified.</summary>

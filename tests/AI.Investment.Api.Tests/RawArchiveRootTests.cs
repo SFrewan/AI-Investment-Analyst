@@ -1,11 +1,16 @@
 using System.Text;
 using System.Text.Json;
+using AI.Investment.Application.Abstractions;
+using AI.Investment.Application.Actions;
+using AI.Investment.Application.Ingestion;
+using AI.Investment.Domain.Actions;
 using AI.Investment.Domain.Ingestion;
 using AI.Investment.Domain.Sources;
 using AI.Investment.Infrastructure.Configuration;
 using AI.Investment.Infrastructure.Ingestion;
 using AI.Investment.Infrastructure.Ingestion.Providers;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -124,16 +129,16 @@ public sealed class RawArchiveRootTests
     }
 
     /// <summary>
-    /// The host the authorised SEC filing-document batch runs under resolves the test root, not the
-    /// durable one.
+    /// The filing-document door decides which archive the acquisition host writes to, and nothing
+    /// else follows it.
     /// </summary>
     /// <remarks>
     /// <para>
     /// <c>SecFilingDocumentBatchTests</c> takes <see cref="UniverseApiFactory"/> as its class
     /// fixture, and <c>SecFilingDocumentBatchDoor.OpenAsync</c> resolves
     /// <c>IRawResponseArchive</c> out of that container - so this is the directory an authorised
-    /// document would be written to. Asserted against the real factory rather than reasoned about,
-    /// because the whole question of the gate is which of two directories this actually is.
+    /// document is written to. Asserted against the real factory rather than reasoned about,
+    /// because which of the two directories it is was the whole question of the gate.
     /// </para>
     /// <para>
     /// A connection string is layered on afterwards so the host can start without one in the
@@ -142,25 +147,91 @@ public sealed class RawArchiveRootTests
     /// </para>
     /// </remarks>
     [Fact]
-    public void The_authorised_filing_document_host_resolves_the_isolated_test_root()
+    public void The_door_decides_the_archive_and_moves_nothing_else()
     {
-        using var factory = new UniverseApiFactory();
-        using var host = factory.WithWebHostBuilder(builder =>
-            builder.ConfigureAppConfiguration((_, configuration) =>
-                configuration.AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["Database:ConnectionString"] =
-                        "Host=localhost;Port=5432;Database=api_tests_unreachable;Username=postgres;Password=postgres",
-                    ["Database:CommandTimeoutSeconds"] = "5",
-                })));
+        using var shut = Universe(doorOpen: false);
+        using var armed = Universe(doorOpen: true);
+        using var unrelated = new ApiFactory();
 
-        using var scope = host.Services.CreateScope();
+        var shutRoot = ArchiveRootOf(shut.Services);
+        var armedRoot = ArchiveRootOf(armed.Services);
 
-        var resolved = RawArchiveRoot.Resolve(
-            scope.ServiceProvider.GetRequiredService<IOptions<RawArchiveOptions>>().Value.RootPath);
+        // Shut: an ordinary run of the acquisition host archives where the rest of the assembly
+        // does, inside build output, and cannot reach the evidence store.
+        Assert.Equal(TestArchiveRoot.Location, shutRoot);
+        Assert.NotEqual(DurableArchive(), shutRoot);
 
-        Assert.Equal(TestArchiveRoot.Location, resolved);
-        Assert.NotEqual(DurableArchive(), resolved);
+        // Armed: an authorised acquisition archives where evidence is kept.
+        Assert.Equal(DurableArchive(), armedRoot);
+        Assert.NotEqual(TestArchiveRoot.Location, armedRoot);
+
+        Assert.NotEqual(shutRoot, armedRoot);
+
+        // Both hosts exist in this one process, so the override is per-host rather than a switch
+        // thrown for the whole run - which is the property that keeps an armed acquisition from
+        // dragging every other test into the evidence store.
+        Assert.Equal(TestArchiveRoot.Location, ArchiveRootOf(unrelated.Services));
+    }
+
+    /// <summary>
+    /// The armed door redirects the archive and touches nothing on the safety seam.
+    /// </summary>
+    /// <remarks>
+    /// Compares the implementation the container hands back on each side. An override that had
+    /// quietly swapped a gateway, a policy engine or a rate limiter would be a far more serious
+    /// change than the one intended, and it would not be visible in a test that only looked at the
+    /// archive.
+    /// </remarks>
+    [Fact]
+    public void Arming_the_door_changes_no_service_but_the_archive_root()
+    {
+        using var shut = Universe(doorOpen: false);
+        using var armed = Universe(doorOpen: true);
+
+        using var shutScope = shut.Services.CreateScope();
+        using var armedScope = armed.Services.CreateScope();
+
+        Assert.Equal(
+            Implementation<IActionGateway>(shutScope), Implementation<IActionGateway>(armedScope));
+        Assert.Equal(
+            Implementation<IPolicyEngine>(shutScope), Implementation<IPolicyEngine>(armedScope));
+        Assert.Equal(
+            Implementation<IProviderRateLimiter>(shutScope),
+            Implementation<IProviderRateLimiter>(armedScope));
+        Assert.Equal(
+            Implementation<IDataAcquisition>(shutScope), Implementation<IDataAcquisition>(armedScope));
+        Assert.Equal(
+            Implementation<IRawResponseArchive>(shutScope),
+            Implementation<IRawResponseArchive>(armedScope));
+
+        // The runner's own identities are constants, not configuration, and the door does not
+        // reach them.
+        Assert.Equal("sec-edgar", SecEdgarProvider.Id.Value);
+        Assert.Equal(
+            "f927ab5d5059a25379a20fd731efece5c192f0d6aba7d255eb5ac038d3d07a3b",
+            SecFilingDocumentBatchDoor.ApprovedDigest);
+    }
+
+    /// <summary>
+    /// The durable root the door opts into is the one the repository ships, and it does not move
+    /// with the working directory.
+    /// </summary>
+    [Fact]
+    public void The_durable_root_the_door_uses_is_the_shipped_one()
+    {
+        Assert.Equal(TestArchiveRoot.DurableRootPath, ConfiguredRoot("appsettings.json"));
+        Assert.Equal(TestArchiveRoot.DurableRootPath, ConfiguredRoot("appsettings.Development.json"));
+
+        Assert.False(Path.IsPathFullyQualified(TestArchiveRoot.DurableRootPath));
+        Assert.Equal(DurableArchive(), RawArchiveRoot.Resolve(TestArchiveRoot.DurableRootPath));
+
+        // Anchored to the working tree, so it is the same directory from any launch point, and it
+        // is not the working-directory answer.
+        Assert.Equal(RepositoryRoot(), RawArchiveRoot.Anchor());
+        Assert.DoesNotContain(
+            RawArchiveRoot.Resolve(TestArchiveRoot.DurableRootPath)
+                .Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+            segment => string.Equals(segment, "bin", StringComparison.OrdinalIgnoreCase));
     }
 
     // ---- 3, 4, 5, 6. the store itself is untouched -----------------------------------------------
@@ -403,6 +474,48 @@ public sealed class RawArchiveRootTests
             .GetProperty(nameof(RawArchiveOptions.RootPath))
             .GetString()!;
     }
+
+    /// <summary>
+    /// The real acquisition host, with the filing-document door reported open or shut.
+    /// </summary>
+    /// <remarks>
+    /// The door is reported through the factory's own seam rather than by setting the variable,
+    /// which would be visible to every test running beside this one. A connection string is
+    /// layered on last so the host starts without one in the environment; nothing here opens a
+    /// connection, and it does not touch <c>RawArchive</c>.
+    /// </remarks>
+    private static WebApplicationFactory<Program> Universe(bool doorOpen)
+    {
+        var factory = new UniverseApiFactory
+        {
+            EnvironmentReader = name =>
+                doorOpen && string.Equals(
+                    name, SecFilingDocumentBatchDoor.GateVariable, StringComparison.Ordinal)
+                    ? "1"
+                    : null,
+        };
+
+        return factory.WithWebHostBuilder(builder =>
+            builder.ConfigureAppConfiguration((_, configuration) =>
+                configuration.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["Database:ConnectionString"] =
+                        "Host=localhost;Port=5432;Database=api_tests_unreachable;Username=postgres;Password=postgres",
+                    ["Database:CommandTimeoutSeconds"] = "5",
+                })));
+    }
+
+    private static string ArchiveRootOf(IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+
+        return RawArchiveRoot.Resolve(
+            scope.ServiceProvider.GetRequiredService<IOptions<RawArchiveOptions>>().Value.RootPath);
+    }
+
+    private static string Implementation<T>(IServiceScope scope)
+        where T : notnull =>
+        scope.ServiceProvider.GetRequiredService<T>().GetType().FullName!;
 
     private static FileSystemRawResponseArchive Archive(string root) =>
         new(Options.Create(new RawArchiveOptions { RootPath = root }));

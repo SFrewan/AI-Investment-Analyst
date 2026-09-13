@@ -66,7 +66,7 @@ public sealed class SecFilingDocumentBatchTests : IClassFixture<UniverseApiFacto
 
         Assert.True(
             batch is not null,
-            Universe.Inv($"{SecFilingDocumentBatchDoor.IndexVariable} does not name a batch in the partition, which has {SecEdgarFilingDocumentPartition.Batches.Length}. There is no default."));
+            Universe.Inv($"{SecFilingDocumentBatchDoor.IndexVariable} does not name a batch in the partition, which has {SecEdgarFilingDocumentPartition.Definitions.Count}. There is no default."));
 
         var authorization = SecFilingDocumentBatchDoor.LoadAuthorization();
 
@@ -201,9 +201,17 @@ public sealed class SecFilingDocumentBatchTests : IClassFixture<UniverseApiFacto
         Assert.False(SecFilingDocumentBatchDoor.AdmissionRequested(Nothing));
         Assert.Null(SecFilingDocumentBatchDoor.Batch(Nothing));
 
-        // And an index that names no batch yields none rather than a default.
+        // And an index that names no batch yields none rather than a default. Eight, because
+        // seven is now the declared single-target retry - which the door does resolve, and which
+        // is still unapproved like every other batch.
         Assert.Null(SecFilingDocumentBatchDoor.Batch(v =>
-            v == SecFilingDocumentBatchDoor.IndexVariable ? "7" : null));
+            v == SecFilingDocumentBatchDoor.IndexVariable ? "8" : null));
+
+        var retry = SecFilingDocumentBatchDoor.Batch(v =>
+            v == SecFilingDocumentBatchDoor.IndexVariable ? "7" : null);
+
+        Assert.NotNull(retry);
+        Assert.False(retry.Authorised);
 
         Assert.Null(SecFilingDocumentBatchDoor.Batch(v =>
             v == SecFilingDocumentBatchDoor.IndexVariable ? "not a number" : null));

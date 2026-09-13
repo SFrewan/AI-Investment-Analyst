@@ -396,6 +396,26 @@ public sealed class AppDbContext : DbContext
                 $"Attempted: {string.Join(", ", rewrittenDeterminations)}.");
         }
 
+        // SEVENTH, and deliberately narrow. A filing document's stated facts are sealed by a fact-set determination
+        // whose output lists every one of them, so editing or removing one would leave the seal describing facts
+        // the table no longer holds. Only observations whose subject is a filing document are covered: every other
+        // observation keeps exactly the behaviour it had. Creation still needs an authorisation window. F7.
+        var rewrittenFilingFacts = ChangeTracker
+            .Entries()
+            .Where(e => e.State is EntityState.Modified or EntityState.Deleted)
+            .Where(IsFilingDocumentObservationRecord)
+            .Select(Describe)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        if (rewrittenFilingFacts.Count > 0)
+        {
+            throw new UnauthorizedWriteException(
+                "Filing-document observations are append-only: a fact-set seal lists every fact of its document, so " +
+                "modifying or deleting one makes the seal describe a fact the evidence base no longer holds. " +
+                $"Attempted: {string.Join(", ", rewrittenFilingFacts)}.");
+        }
+
         if (_writeAuthorization.IsAuthorized)
         {
             return;
@@ -595,6 +615,62 @@ public sealed class AppDbContext : DbContext
     /// </remarks>
     private static bool IsDeterminationRecord(EntityEntry entry) =>
         entry.Entity is Determination || RootOwnerType(entry) == typeof(Determination);
+
+    /// <summary>The subject kind whose observations the seventh rule protects.</summary>
+    /// <remarks>Stated here rather than referenced, so the guard does not depend on the landing rules it protects.</remarks>
+    private const string FilingDocumentSubjectKind = "FilingDocument";
+
+    /// <summary>
+    /// An observation of a filing document, or one of its owned values. F7.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Decided by the subject kind as it was loaded as well as as it is now, so an edit that renames the subject
+    /// away from <c>FilingDocument</c> is caught, and so is an edit that renames another subject to it.
+    /// </para>
+    /// <para>
+    /// An owned value - the subject, the value, the provenance - is tracked as its own entry, so an edit to one
+    /// arrives without its observation being marked modified. Such an entry is matched to its observation through
+    /// the observation's own references.
+    /// </para>
+    /// </remarks>
+    private bool IsFilingDocumentObservationRecord(EntityEntry entry)
+    {
+        if (entry.Entity is Observation observation)
+        {
+            return SubjectKinds(Entry(observation)).Contains(FilingDocumentSubjectKind, StringComparer.Ordinal);
+        }
+
+        if (RootOwnerType(entry) != typeof(Observation))
+        {
+            return false;
+        }
+
+        if (entry.Entity is IngestionSubject && KindValues(entry).Contains(FilingDocumentSubjectKind, StringComparer.Ordinal))
+        {
+            return true;
+        }
+
+        return ChangeTracker.Entries<Observation>()
+            .Where(o => o.References.Any(r => r.TargetEntry is { } target && ReferenceEquals(target.Entity, entry.Entity)))
+            .Any(o => SubjectKinds(o).Contains(FilingDocumentSubjectKind, StringComparer.Ordinal));
+    }
+
+    private static IEnumerable<string?> SubjectKinds(EntityEntry<Observation> observation)
+    {
+        var subject = observation.Reference(o => o.Subject).TargetEntry;
+
+        return subject is null
+            ? [observation.Entity.Subject?.Kind]
+            : KindValues(subject).Append(observation.Entity.Subject?.Kind);
+    }
+
+    private static IEnumerable<string?> KindValues(EntityEntry subject)
+    {
+        var kind = subject.Property(nameof(IngestionSubject.Kind));
+
+        return [kind.OriginalValue as string, kind.CurrentValue as string];
+    }
 
     private static bool IsReferenceDataType(Type? rootOwner) =>
         rootOwner == typeof(ListingEvent)
