@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Six-member Category-E replay (F8.14, hardened in F8.16): NGM, SDC, LGIQ, ONEM, QUMU, SHPW, in that order.
+
+    A NEW tool, separate from tools\replay-recover (the historical five-member recovery, left untouched).
+    The pure contract lives in ReplaySixContract.cs and is compiled by link into AI.Investment.Api.Tests, so every
+    guard is tested without a database. Program.cs holds the composition and the one database-facing port.
+
+    Composed through the production AddApplication + AddInfrastructure, like replay-recover. Deliberately NOT in
+    AI-Investment-Analyst.sln. It creates no authorisation, no backup and no restore, and it never runs a replay
+    without a complete, digest-bound written owner authorisation supplied as input.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>AI.Investment.Tools.ReplaySix</RootNamespace>
+    <AssemblyName>replay-six</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AI.Investment.Infrastructure\AI.Investment.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!--
+    F-07: stamp the binary with the commit it was built from and whether the tool or production source was dirty.
+    The executable refuses to replay unless the stamp equals the authorisation's ToolCommit and the build was clean.
+    Local git only; no network.
+  -->
+  <Target Name="ReplaySixStampSourceRevision" BeforeTargets="GetAssemblyAttributes">
+    <Exec Command="git rev-parse HEAD" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreExitCode="true" EchoOff="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="ReplaySixRevision" />
+      <Output TaskParameter="ExitCode" PropertyName="ReplaySixRevisionExit" />
+    </Exec>
+    <Exec Command="git status --porcelain --untracked-files=all -- . ../../src" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreExitCode="true" EchoOff="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="ReplaySixStatus" />
+      <Output TaskParameter="ExitCode" PropertyName="ReplaySixStatusExit" />
+    </Exec>
+    <PropertyGroup>
+      <ReplaySixDirty>false</ReplaySixDirty>
+      <ReplaySixDirty Condition="'$(ReplaySixStatus)' != '' Or '$(ReplaySixStatusExit)' != '0' Or '$(ReplaySixRevisionExit)' != '0'">true</ReplaySixDirty>
+    </PropertyGroup>
+    <ItemGroup>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>ReplaySixSourceRevision</_Parameter1>
+        <_Parameter2>$(ReplaySixRevision)</_Parameter2>
+      </AssemblyAttribute>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>ReplaySixSourceDirty</_Parameter1>
+        <_Parameter2>$(ReplaySixDirty)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+
+</Project>

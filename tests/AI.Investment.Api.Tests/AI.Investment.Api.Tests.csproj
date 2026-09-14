@@ -28,4 +28,9 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\AI.Investment.Api\AI.Investment.Api.csproj" />  </ItemGroup>
 
+  <!-- F8.14: the six-member replay tool's pure contract, compiled here by link so every guard is tested without a database. -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\replay-six\ReplaySixContract.cs" Link="ReplaySix\ReplaySixContract.cs" />
+  </ItemGroup>
+
 </Project>
