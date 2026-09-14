@@ -1236,67 +1236,12 @@ public sealed class PostBatchReviewTests : IClassFixture<UniverseApiFactory>
         return sources.Order(StringComparer.Ordinal).ToList();
     }
 
-    private static async Task<List<Member>> MembersAsync()
-    {
-        using var identity = JsonDocument.Parse(await File.ReadAllTextAsync(
-            Universe.RepositoryPath("artifacts", "universe", "identity-sample400.json")));
-
-        using var manifest = JsonDocument.Parse(await File.ReadAllTextAsync(
-            Universe.RepositoryPath("declarations", "universe-sample400-2021-2026.json")));
-
-        var windowFrom = DateOnly.FromDateTime(WindowStart);
-        var windowTo = DateOnly.FromDateTime(WindowEnd);
-
-        var finalCut = manifest.RootElement
-            .GetProperty("CohortCutDates")
-            .EnumerateArray()
-            .Select(c => c.GetString() ?? string.Empty)
-            .OrderBy(c => c, StringComparer.Ordinal)
-            .Last();
-
-        var cohorts = manifest.RootElement
-            .GetProperty("Members")
-            .EnumerateArray()
-            .ToDictionary(
-                m => m.GetProperty("Cik").GetString() ?? string.Empty,
-                m => m.GetProperty("Cohorts").EnumerateArray()
-                    .Select(c => c.GetString() ?? string.Empty)
-                    .OrderBy(c => c, StringComparer.Ordinal)
-                    .ToList(),
-                StringComparer.Ordinal);
-
-        return identity.RootElement
-            .GetProperty("Members")
-            .EnumerateArray()
-            .Select(m =>
-            {
-                var cik = m.GetProperty("Cik").GetString() ?? string.Empty;
-                List<string> list = cohorts.TryGetValue(cik, out var c) ? c : [];
-
-                var (spanFrom, spanTo) = MembershipSpan.Derive(
-                    [.. list.Select(d => DateOnly.Parse(d, CultureInfo.InvariantCulture))],
-                    DateOnly.Parse(finalCut, CultureInfo.InvariantCulture),
-                    windowFrom,
-                    windowTo);
-
-                var ticker = m.TryGetProperty("Ticker", out var t) && t.ValueKind == JsonValueKind.String
-                    ? t.GetString()
-                    : null;
-
-                var isReady = m.TryGetProperty("Ready", out var r) && r.ValueKind == JsonValueKind.True;
-
-                return new Member(
-                    cik,
-                    isReady,
-                    isReady && ticker is not null ? AcquisitionPlanning.SymbolFor(ticker) : null,
-                    m.TryGetProperty("SecurityKind", out var k) && k.ValueKind == JsonValueKind.String
-                        ? k.GetString()
-                        : null,
-                    spanFrom,
-                    spanTo);
-            })
+    // Moved verbatim to GateSixMembership (F8.7) so the Fault[2]-faithful evaluation reads the same members;
+    // GateSixMembershipEquivalenceTests proved the two identical before this delegation.
+    private static async Task<List<Member>> MembersAsync() =>
+        (await GateSixMembership.LoadAsync(WindowStart, WindowEnd))
+            .Select(m => new Member(m.Cik, m.Ready, m.Symbol, m.SecurityKind, m.SpanFrom, m.SpanTo))
             .ToList();
-    }
 
     private sealed record Prior(int Outcome, int Batches)
     {

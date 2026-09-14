@@ -27,6 +27,43 @@ public enum SeriesRefusal
 }
 
 /// <summary>
+/// The step an <see cref="SeriesRefusal.UnexplainedDiscontinuity"/> refusal was decided on, exactly as the
+/// adjuster measured it.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <strong>Data, not a second opinion.</strong> Every value here is the one the continuity walk compared: the
+/// two consecutive sessions, their closes after restatement by the known splits, the move computed from them and
+/// the tolerance it exceeded. Nothing is re-derived and nothing is parsed out of the explanation. The explanation
+/// is written from these same values and is unchanged.
+/// </para>
+/// <para>
+/// It exists so a caller that must record the refusal - Gate 6's sealed rule records "both session dates, the move,
+/// and the reason" and says the refusal must never be silent - can do so without reading prose.
+/// </para>
+/// </remarks>
+/// <param name="PreviousSessionCloseUtc">The earlier session of the refused pair.</param>
+/// <param name="CurrentSessionCloseUtc">The later session of the refused pair.</param>
+/// <param name="PreviousClose">The earlier close, restated by every split known to the adjuster.</param>
+/// <param name="CurrentClose">The later close, restated the same way.</param>
+/// <param name="Move">The absolute session-to-session move as a fraction of the earlier close, unrounded.</param>
+/// <param name="MaxUnexplainedMove">The tolerance the move was compared against, and exceeded.</param>
+public sealed record SeriesDiscontinuity(
+    DateTime PreviousSessionCloseUtc,
+    DateTime CurrentSessionCloseUtc,
+    decimal PreviousClose,
+    decimal CurrentClose,
+    decimal Move,
+    decimal MaxUnexplainedMove)
+{
+    /// <summary>The earlier session's date, formed the way the explanation writes it.</summary>
+    public DateOnly PreviousSessionDate => DateOnly.FromDateTime(PreviousSessionCloseUtc);
+
+    /// <summary>The later session's date, formed the way the explanation writes it.</summary>
+    public DateOnly CurrentSessionDate => DateOnly.FromDateTime(CurrentSessionCloseUtc);
+}
+
+/// <summary>
 /// A price series that has been made continuous, or a refusal saying why it could not be.
 /// </summary>
 public sealed record AdjustedSeries
@@ -34,11 +71,13 @@ public sealed record AdjustedSeries
     private AdjustedSeries(
         IReadOnlyList<ClosingPrice> prices,
         SeriesRefusal refusal,
-        string explanation)
+        string explanation,
+        SeriesDiscontinuity? discontinuity = null)
     {
         Prices = prices;
         Refusal = refusal;
         Explanation = explanation;
+        Discontinuity = discontinuity;
     }
 
     public IReadOnlyList<ClosingPrice> Prices { get; }
@@ -47,6 +86,13 @@ public sealed record AdjustedSeries
 
     /// <summary>Why it was refused, in the words an operator reads. Empty when it was not.</summary>
     public string Explanation { get; }
+
+    /// <summary>
+    /// The refused step as data. Present exactly when <see cref="Refusal"/> is
+    /// <see cref="SeriesRefusal.UnexplainedDiscontinuity"/> as decided by <see cref="SplitAdjustment.Apply"/>;
+    /// null for a usable series and for every other refusal.
+    /// </summary>
+    public SeriesDiscontinuity? Discontinuity { get; }
 
     public bool IsUsable => Refusal == SeriesRefusal.None;
 
@@ -58,6 +104,10 @@ public sealed record AdjustedSeries
 
     public static AdjustedSeries Refused(SeriesRefusal refusal, string explanation) =>
         new([], refusal, explanation);
+
+    /// <summary>The discontinuity refusal, carrying the step it was decided on.</summary>
+    internal static AdjustedSeries RefusedAt(SeriesDiscontinuity step, string explanation) =>
+        new([], SeriesRefusal.UnexplainedDiscontinuity, explanation, step);
 }
 
 /// <summary>
@@ -206,8 +256,14 @@ public static class SplitAdjustment
             var from = previous.SessionCloseUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             var to = current.SessionCloseUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-            return AdjustedSeries.Refused(
-                SeriesRefusal.UnexplainedDiscontinuity,
+            return AdjustedSeries.RefusedAt(
+                new SeriesDiscontinuity(
+                    previous.SessionCloseUtc,
+                    current.SessionCloseUtc,
+                    previous.Close,
+                    current.Close,
+                    move,
+                    maxUnexplainedMove),
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"the close moved {percent}% between {from} and {to}, which no known split explains. A step that size is a corporate action the platform has not been told about, or a bad row; either way the series cannot be screened as it stands."));
