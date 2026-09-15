@@ -1,0 +1,138 @@
+{
+  "Schema": "replay-evidence@1",
+  "AuthorizationId": "f818-rehearsal-20260914t215426181z_4b4261",
+  "AuthorizationDigest": "dabd0a10856d974ec1b0d3e9d15dc2772e9f74922114e0bb08ca34601007bddd",
+  "ToolCommit": "7eba4bde9248ede0b190e766ba31ac09539695d6",
+  "Phase": "rehearsal",
+  "TargetDatabase": "aiinv_f8replay_20260914t215426181z_4b4261_rehearsal",
+  "TargetServer": "127.0.0.1:5432",
+  "TargetUser": "postgres",
+  "Order": 1,
+  "Member": "NGM.US",
+  "Cik": "0001426332",
+  "OriginalRunId": "83c9768b-6f83-480d-8701-df199ac77a43",
+  "IdempotencyKey": "normalization.record:83c9768b-6f83-480d-8701-df199ac77a43",
+  "PayloadSha256": "f82a23c8fb2927a987371760479fce7020ea2e1295a4b7215309f9b34bc7346d",
+  "SidecarSha256": "ac73024920131f85db69683ad82e5d27d944ee30fb26fe9321c38462dccabed2",
+  "Outcome": "Executed",
+  "RecoveryRequired": false,
+  "RequiredAction": "none",
+  "OutcomeReason": "executed with the exact authorised deltas",
+  "ServiceStatus": "Replayed",
+  "ExceptionType": null,
+  "InvariantsPassed": true,
+  "Audits": [
+    {
+      "Id": "1c5281fb-64f3-473f-9be0-8a82e512ae43",
+      "EventType": 0,
+      "PolicyOutcome": "Execute"
+    },
+    {
+      "Id": "20a50d2e-53ef-44d5-bd67-bc77eeb5725b",
+      "EventType": 1,
+      "PolicyOutcome": "Execute"
+    }
+  ],
+  "Executions": [
+    {
+      "Id": "0bced8b5-0bfe-454c-ba09-06112001c1cb",
+      "Status": 0
+    }
+  ],
+  "ProcessedActionClaimed": true,
+  "ProcessedActionClaimedAtUtc": "2026-09-14T22:00:01.9407150Z",
+  "RowDeltas": {
+    "Expected": {
+      "action_executions": 1,
+      "audit_records": 2,
+      "ingestion_runs": 0,
+      "observations": 653,
+      "processed_actions": 1,
+      "quarantined_payloads": 0
+    },
+    "Actual": {
+      "action_executions": 1,
+      "audit_records": 2,
+      "ingestion_runs": 0,
+      "observations": 653,
+      "processed_actions": 1,
+      "quarantined_payloads": 0
+    }
+  },
+  "TableDeltas": {
+    "Expected": {
+      "public.__EFMigrationsHistory": 0,
+      "public.action_executions": 1,
+      "public.approval_tokens": 0,
+      "public.audit_records": 2,
+      "public.autonomy_grants": 0,
+      "public.companies": 0,
+      "public.data_sources": 0,
+      "public.escalations": 0,
+      "public.ingestion_runs": 0,
+      "public.kill_switch": 0,
+      "public.ledger_entries": 0,
+      "public.live_venue_authorizations": 0,
+      "public.observations": 653,
+      "public.operating_cycles": 0,
+      "public.opportunities": 0,
+      "public.outbox_messages": 0,
+      "public.position_events": 0,
+      "public.processed_actions": 1,
+      "public.promotion_warrants": 0,
+      "public.provider_exchanges": 0,
+      "public.quarantined_payloads": 0,
+      "public.shadow_decisions": 0,
+      "public.unreplayable_evidence": 0,
+      "public.watches": 0
+    },
+    "Actual": {
+      "public.__EFMigrationsHistory": 0,
+      "public.action_executions": 1,
+      "public.approval_tokens": 0,
+      "public.audit_records": 2,
+      "public.autonomy_grants": 0,
+      "public.companies": 0,
+      "public.data_sources": 0,
+      "public.escalations": 0,
+      "public.ingestion_runs": 0,
+      "public.kill_switch": 0,
+      "public.ledger_entries": 0,
+      "public.live_venue_authorizations": 0,
+      "public.observations": 653,
+      "public.operating_cycles": 0,
+      "public.opportunities": 0,
+      "public.outbox_messages": 0,
+      "public.position_events": 0,
+      "public.processed_actions": 1,
+      "public.promotion_warrants": 0,
+      "public.provider_exchanges": 0,
+      "public.quarantined_payloads": 0,
+      "public.shadow_decisions": 0,
+      "public.unreplayable_evidence": 0,
+      "public.watches": 0
+    }
+  },
+  "ProbeAdmitted": {
+    "Expected": 653,
+    "Actual": 653
+  },
+  "ProbeRejected": {
+    "Expected": 1,
+    "Actual": 1
+  },
+  "Observations": {
+    "Expected": 653,
+    "Actual": 653
+  },
+  "ObservationsBefore": 0,
+  "InsertedObservationCount": 653,
+  "InsertedObservationIdsDigest": "6fcdaf085c05ee00097d8e463b71f8849697df4c873b3e57571daad4c289b2f1",
+  "InsertedObservationContentDigest": "b9ba19648cdab8ad30d3c6fe3268c1ee66920d01bb992dda64b8b57488097cfd",
+  "CensusBeforeDigest": "50ed83c3d13952897d246d02dea2bd30ba6ae780ef8f1a068f875492a885bc73",
+  "CensusAfterDigest": "66033c95f40194d266b20e2e98d05c5301804e7dd626ce4cf118c8c6ab82e0d8",
+  "StartedAtUtc": "2026-09-14T21:59:52.8156060Z",
+  "FinishedAtUtc": "2026-09-14T22:00:12.9610564Z",
+  "Failures": [],
+  "FileName": "01-ngm-us.replay-evidence.json"
+}

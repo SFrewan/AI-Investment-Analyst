@@ -1,0 +1,138 @@
+{
+  "Schema": "replay-evidence@1",
+  "AuthorizationId": "f818-rehearsal-20260914t215426181z_4b4261",
+  "AuthorizationDigest": "dabd0a10856d974ec1b0d3e9d15dc2772e9f74922114e0bb08ca34601007bddd",
+  "ToolCommit": "7eba4bde9248ede0b190e766ba31ac09539695d6",
+  "Phase": "rehearsal",
+  "TargetDatabase": "aiinv_f8replay_20260914t215426181z_4b4261_rehearsal",
+  "TargetServer": "127.0.0.1:5432",
+  "TargetUser": "postgres",
+  "Order": 3,
+  "Member": "LGIQ.US",
+  "Cik": "0001335112",
+  "OriginalRunId": "8e29d1bf-8963-4a77-8e67-5a00a4d3632c",
+  "IdempotencyKey": "normalization.record:8e29d1bf-8963-4a77-8e67-5a00a4d3632c",
+  "PayloadSha256": "6641c40203c2aa7fbddea7758f2380585d1544839ead0417bdb1b09924935513",
+  "SidecarSha256": "230864bf003af458bf6bdd9ef7de0ab9089f8179a242e07f8629f28499468e2d",
+  "Outcome": "Executed",
+  "RecoveryRequired": false,
+  "RequiredAction": "none",
+  "OutcomeReason": "executed with the exact authorised deltas",
+  "ServiceStatus": "Replayed",
+  "ExceptionType": null,
+  "InvariantsPassed": true,
+  "Audits": [
+    {
+      "Id": "1832913a-5991-42a2-ade9-7cb3d286b5a7",
+      "EventType": 1,
+      "PolicyOutcome": "Execute"
+    },
+    {
+      "Id": "9079b124-f68a-4440-b55f-acd56e0af773",
+      "EventType": 0,
+      "PolicyOutcome": "Execute"
+    }
+  ],
+  "Executions": [
+    {
+      "Id": "0266ddf6-6d6a-49a2-9228-70eefbef3bb7",
+      "Status": 0
+    }
+  ],
+  "ProcessedActionClaimed": true,
+  "ProcessedActionClaimedAtUtc": "2026-09-14T22:00:39.2753970Z",
+  "RowDeltas": {
+    "Expected": {
+      "action_executions": 1,
+      "audit_records": 2,
+      "ingestion_runs": 0,
+      "observations": 900,
+      "processed_actions": 1,
+      "quarantined_payloads": 0
+    },
+    "Actual": {
+      "action_executions": 1,
+      "audit_records": 2,
+      "ingestion_runs": 0,
+      "observations": 900,
+      "processed_actions": 1,
+      "quarantined_payloads": 0
+    }
+  },
+  "TableDeltas": {
+    "Expected": {
+      "public.__EFMigrationsHistory": 0,
+      "public.action_executions": 1,
+      "public.approval_tokens": 0,
+      "public.audit_records": 2,
+      "public.autonomy_grants": 0,
+      "public.companies": 0,
+      "public.data_sources": 0,
+      "public.escalations": 0,
+      "public.ingestion_runs": 0,
+      "public.kill_switch": 0,
+      "public.ledger_entries": 0,
+      "public.live_venue_authorizations": 0,
+      "public.observations": 900,
+      "public.operating_cycles": 0,
+      "public.opportunities": 0,
+      "public.outbox_messages": 0,
+      "public.position_events": 0,
+      "public.processed_actions": 1,
+      "public.promotion_warrants": 0,
+      "public.provider_exchanges": 0,
+      "public.quarantined_payloads": 0,
+      "public.shadow_decisions": 0,
+      "public.unreplayable_evidence": 0,
+      "public.watches": 0
+    },
+    "Actual": {
+      "public.__EFMigrationsHistory": 0,
+      "public.action_executions": 1,
+      "public.approval_tokens": 0,
+      "public.audit_records": 2,
+      "public.autonomy_grants": 0,
+      "public.companies": 0,
+      "public.data_sources": 0,
+      "public.escalations": 0,
+      "public.ingestion_runs": 0,
+      "public.kill_switch": 0,
+      "public.ledger_entries": 0,
+      "public.live_venue_authorizations": 0,
+      "public.observations": 900,
+      "public.operating_cycles": 0,
+      "public.opportunities": 0,
+      "public.outbox_messages": 0,
+      "public.position_events": 0,
+      "public.processed_actions": 1,
+      "public.promotion_warrants": 0,
+      "public.provider_exchanges": 0,
+      "public.quarantined_payloads": 0,
+      "public.shadow_decisions": 0,
+      "public.unreplayable_evidence": 0,
+      "public.watches": 0
+    }
+  },
+  "ProbeAdmitted": {
+    "Expected": 900,
+    "Actual": 900
+  },
+  "ProbeRejected": {
+    "Expected": 3,
+    "Actual": 3
+  },
+  "Observations": {
+    "Expected": 900,
+    "Actual": 900
+  },
+  "ObservationsBefore": 0,
+  "InsertedObservationCount": 900,
+  "InsertedObservationIdsDigest": "c241d76146a3fb2a339e39eb8b0739408b2b1a0a1cb62c117d85a6f622c61e3a",
+  "InsertedObservationContentDigest": "70563f95c51df4e24ecbb15d60f2aca2be2242c0d10db2397e8fd73d09915f54",
+  "CensusBeforeDigest": "d1ffe297a6ff94adb8c1c4c24fdd2d180d16b9ef09e0ecdf147830027c97ad63",
+  "CensusAfterDigest": "c4f44e9a10251b5c394303b86a7ab0f1036bafaef5660576e3e2e2a4e3da19f4",
+  "StartedAtUtc": "2026-09-14T22:00:31.0927679Z",
+  "FinishedAtUtc": "2026-09-14T22:00:46.8522481Z",
+  "Failures": [],
+  "FileName": "03-lgiq-us.replay-evidence.json"
+}

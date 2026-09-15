@@ -1,0 +1,3 @@
+# Replay evidence is bound by SHA-256 of its exact bytes (replay-run-summary.json is verified by the real phase).
+# Store it byte-exact: no end-of-line normalization, whatever the clone's core.autocrlf.
+* -text

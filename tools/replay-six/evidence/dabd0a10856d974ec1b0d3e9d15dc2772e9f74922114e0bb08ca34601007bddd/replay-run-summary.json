@@ -1,0 +1,25 @@
+{
+  "Schema": "replay-run-summary@1",
+  "AuthorizationId": "f818-rehearsal-20260914t215426181z_4b4261",
+  "AuthorizationDigest": "dabd0a10856d974ec1b0d3e9d15dc2772e9f74922114e0bb08ca34601007bddd",
+  "Phase": "rehearsal",
+  "ToolCommit": "7eba4bde9248ede0b190e766ba31ac09539695d6",
+  "InputSetDigest": "d9cb29295fc97af29d8cc717af4deb35a5dda110665513473b3efe1858ce90a9",
+  "BaselineCensusDigest": "50ed83c3d13952897d246d02dea2bd30ba6ae780ef8f1a068f875492a885bc73",
+  "Target": "127.0.0.1:5432/aiinv_f8replay_20260914t215426181z_4b4261_rehearsal as postgres",
+  "CompletedAllSix": true,
+  "RecoveryRequired": false,
+  "RequiredAction": "none",
+  "StoppedAt": null,
+  "TotalInsertedObservations": 3832,
+  "WrittenEvidence": [
+    "01-ngm-us.replay-evidence.json",
+    "02-sdc-us.replay-evidence.json",
+    "03-lgiq-us.replay-evidence.json",
+    "04-onem-us.replay-evidence.json",
+    "05-qumu-us.replay-evidence.json",
+    "06-shpw-us.replay-evidence.json"
+  ],
+  "EvidenceComplete": true,
+  "Failures": []
+}
