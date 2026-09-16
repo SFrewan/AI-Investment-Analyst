@@ -22,7 +22,8 @@ namespace AI.Investment.Application.UnitTests.CorporateActions;
 /// </remarks>
 public sealed class CorporateActionLandingServiceTests
 {
-    private static readonly SourceId Eodhd = SourceId.Create("eodhd");
+    private static readonly SourceId Eodhd = SourceId.Create("eodhd-splits");
+    private static readonly SourceId EodhdEod = SourceId.Create("eodhd-eod");
     private static readonly SourceId Rival = SourceId.Create("rival-vendor");
     private static readonly ContentHash Evidence = ContentHash.Compute("splits-document"u8);
     private static readonly DateTime Published = new(2022, 6, 6, 20, 0, 0, DateTimeKind.Utc);
@@ -134,6 +135,11 @@ public sealed class CorporateActionLandingServiceTests
         new(
             SecurityIdentifierKind.VendorSymbol,
             identifier,
+
+            // The identifier assertion's source, which is the end-of-day feed - NOT the splits feed
+            // that is the event's own provenance. The sealed declaration states the rule: a
+            // corporate action sourced eodhd-splits resolves against an assertion sourced eodhd-eod.
+            EodhdEod,
             source ?? Eodhd,
             record,
             kind,

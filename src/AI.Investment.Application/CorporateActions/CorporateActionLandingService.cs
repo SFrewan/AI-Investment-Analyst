@@ -17,12 +17,24 @@ namespace AI.Investment.Application.CorporateActions;
 /// One corporate-action claim offered for landing, in the source's own terms.
 /// </summary>
 /// <remarks>
+/// <para>
+/// <strong>Two sources, and conflating them is the bug the identity declaration names.</strong>
+/// <c>IdentifierSource</c> is whose identifier assertion the resolution relies on;
+/// <c>SourceId</c> is the provenance of the event itself. The sealed declaration states the rule
+/// directly: "A corporate action sourced eodhd-splits resolves its security against an identifier
+/// assertion sourced eodhd-eod, and keeps eodhd-splits as its own provenance." They are distinct
+/// registered datasets and this creates no alias between them.
+/// </para>
+/// <para>
 /// Carries the source's identifier rather than a <see cref="SecurityId"/>, because resolving the two
 /// is the landing's job and not the caller's. A caller that already knew the security would be
 /// asserting the very thing the reference model exists to answer.
 /// </remarks>
 /// <param name="IdentifierKind">Which naming system the identifier belongs to.</param>
 /// <param name="Identifier">The identifier exactly as the source states it.</param>
+/// <param name="IdentifierSource">
+/// The source of the IDENTIFIER ASSERTION to resolve against - not the provenance of the event.
+/// </param>
 /// <param name="SourceId">Who made the claim.</param>
 /// <param name="SourceRecordId">Which of the source's records it came from.</param>
 /// <param name="ActionType">The sealed wire kind.</param>
@@ -36,6 +48,7 @@ namespace AI.Investment.Application.CorporateActions;
 public sealed record CorporateActionLandingRequest(
     SecurityIdentifierKind IdentifierKind,
     string Identifier,
+    SourceId IdentifierSource,
     SourceId SourceId,
     string SourceRecordId,
     WireKind ActionType,
@@ -127,7 +140,7 @@ public sealed class CorporateActionLandingService
             .ResolveAsync(
                 request.IdentifierKind,
                 request.Identifier,
-                request.SourceId,
+                request.IdentifierSource,
                 request.PublishedAtUtc,
                 cancellationToken)
             .ConfigureAwait(false);
@@ -144,7 +157,7 @@ public sealed class CorporateActionLandingService
         {
             return CorporateActionLandingResult.Refused(
                 CorporateActionLandingOutcome.IdentityUnresolved,
-                $"'{request.Identifier}' ({request.IdentifierKind}, {request.SourceId}) resolved to "
+                $"'{request.Identifier}' ({request.IdentifierKind}, {request.IdentifierSource}) resolved to "
                 + $"no security as at {request.PublishedAtUtc:O}: {resolution.Failure}. A corporate "
                 + "action is never attached to a symbol, and no security is created here.");
         }
