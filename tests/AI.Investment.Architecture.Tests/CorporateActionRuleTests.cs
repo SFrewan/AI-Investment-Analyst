@@ -166,32 +166,44 @@ public sealed class CorporateActionRuleTests
     }
 
     /// <summary>
-    /// The application surface is read-only by design. A writer registered as an ordinary port
-    /// would be a way around the Action/Policy seam, and recording a corporate action restates a
-    /// price series.
+    /// No corporate-action write port may rewrite or remove what was appended.
     /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>This rule was tighter in DOM-1, and the change is deliberate.</strong> It asserted
+    /// that the application exposed no corporate-action write method at all, which was right while
+    /// the write path did not exist: any writer then would have been a way around the Action/Policy
+    /// seam. DOM-2 builds the path properly, so an append port now exists - and it is not a side
+    /// door, because the only type that depends on it dispatches through the gateway. That is
+    /// asserted directly in <c>CorporateActionLandingRuleTests</c>, which is where the intent of the
+    /// old rule now lives.
+    /// </para>
+    /// <para>
+    /// What survives unchanged is the part no stage may relax: appending is the only verb. A port
+    /// offering an update or a delete would make the append-only guarantee depend on nobody calling
+    /// the method, and the guard would be refusing a write the code had asked for.
+    /// </para>
+    /// </remarks>
     [Fact]
-    public void The_application_exposes_no_corporate_action_write_port()
+    public void No_corporate_action_port_offers_an_update_or_a_delete()
     {
         var applicationAssembly = typeof(AI.Investment.Application.Actions.ActionGateway).Assembly;
 
-        var writeMethods = applicationAssembly.GetTypes()
+        var mutators = applicationAssembly.GetTypes()
             .Where(t => t.IsInterface && t.Name.Contains("CorporateAction", StringComparison.Ordinal))
             .SelectMany(t => t.GetMethods())
             .Where(m =>
-                m.Name.StartsWith("Record", StringComparison.Ordinal)
-                || m.Name.StartsWith("Append", StringComparison.Ordinal)
-                || m.Name.StartsWith("Save", StringComparison.Ordinal)
-                || m.Name.StartsWith("Add", StringComparison.Ordinal)
+                m.Name.StartsWith("Update", StringComparison.Ordinal)
                 || m.Name.StartsWith("Delete", StringComparison.Ordinal)
-                || m.Name.StartsWith("Update", StringComparison.Ordinal))
+                || m.Name.StartsWith("Remove", StringComparison.Ordinal)
+                || m.Name.StartsWith("Replace", StringComparison.Ordinal)
+                || m.Name.StartsWith("Overwrite", StringComparison.Ordinal))
             .Select(m => $"{m.DeclaringType!.Name}.{m.Name}")
             .ToList();
 
         Assert.True(
-            writeMethods.Count == 0,
-            "Recording a corporate action goes through the Action/Policy seam, not a repository "
-            + "port. Found: " + string.Join(", ", writeMethods));
+            mutators.Count == 0,
+            "A corporate action is append-only. Found: " + string.Join(", ", mutators));
     }
 
     private static bool IsRecordInitOnly(PropertyInfo property) =>

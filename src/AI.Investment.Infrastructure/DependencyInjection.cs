@@ -266,6 +266,12 @@ public static class DependencyInjection
         // moves a price series, so it goes through the Action/Policy seam rather than a repository.
         // DOM-1.
         services.AddScoped<ICorporateActionReader, EfCorporateActionReader>();
+
+        // Writes, and only ever from inside the action gateway's effect. DOM-2.
+        services.AddScoped<ISecurityRepository, SecurityRepository>();
+        services.AddScoped<AI.Investment.Application.Securities.SecurityResolver>();
+        services.AddScoped<ICorporateActionStore, EfCorporateActionStore>();
+        services.AddScoped<AI.Investment.Application.CorporateActions.CorporateActionLandingService>();
         services.AddScoped<IQuarantineStore, EfQuarantineStore>();
 
         // Append-only evidence of what was asked of a provider and what came back. Separate from
