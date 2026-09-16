@@ -1,0 +1,138 @@
+{
+  "Schema": "replay-evidence@1",
+  "AuthorizationId": "f830-real-six-member-20260916t114814879z",
+  "AuthorizationDigest": "409ec96608af4f4580e7ddfa3d5193a254e92ce7487cdc5453fbec67571a7289",
+  "ToolCommit": "d7451681a41c389de3c894eb7236d25f4ce4e9d5",
+  "Phase": "real",
+  "TargetDatabase": "ai_investment",
+  "TargetServer": "127.0.0.1:5432",
+  "TargetUser": "postgres",
+  "Order": 2,
+  "Member": "SDC.US",
+  "Cik": "0001775625",
+  "OriginalRunId": "2feb487e-9913-45ec-af42-dc494e3bc3ce",
+  "IdempotencyKey": "normalization.record:2feb487e-9913-45ec-af42-dc494e3bc3ce",
+  "PayloadSha256": "923871b18d3d52c03ad41705566a5e794b782ec9d8fe552b59978bca0841b16c",
+  "SidecarSha256": "7143fa3008bc218d1c9504f3c8d984a816c3b8be64463fdc2187a118cff32c48",
+  "Outcome": "Executed",
+  "RecoveryRequired": false,
+  "RequiredAction": "none",
+  "OutcomeReason": "executed with the exact authorised deltas",
+  "ServiceStatus": "Replayed",
+  "ExceptionType": null,
+  "InvariantsPassed": true,
+  "Audits": [
+    {
+      "Id": "884b9d4b-14a2-4771-b897-b32f77331077",
+      "EventType": 0,
+      "PolicyOutcome": "Execute"
+    },
+    {
+      "Id": "bce39ffc-917e-4b06-a968-65df99b40a23",
+      "EventType": 1,
+      "PolicyOutcome": "Execute"
+    }
+  ],
+  "Executions": [
+    {
+      "Id": "44d31bb1-0f54-42b8-9fa6-22bf988b6ad4",
+      "Status": 0
+    }
+  ],
+  "ProcessedActionClaimed": true,
+  "ProcessedActionClaimedAtUtc": "2026-09-16T12:47:11.9420750Z",
+  "RowDeltas": {
+    "Expected": {
+      "action_executions": 1,
+      "audit_records": 2,
+      "ingestion_runs": 0,
+      "observations": 569,
+      "processed_actions": 1,
+      "quarantined_payloads": 0
+    },
+    "Actual": {
+      "action_executions": 1,
+      "audit_records": 2,
+      "ingestion_runs": 0,
+      "observations": 569,
+      "processed_actions": 1,
+      "quarantined_payloads": 0
+    }
+  },
+  "TableDeltas": {
+    "Expected": {
+      "public.__EFMigrationsHistory": 0,
+      "public.action_executions": 1,
+      "public.approval_tokens": 0,
+      "public.audit_records": 2,
+      "public.autonomy_grants": 0,
+      "public.companies": 0,
+      "public.data_sources": 0,
+      "public.escalations": 0,
+      "public.ingestion_runs": 0,
+      "public.kill_switch": 0,
+      "public.ledger_entries": 0,
+      "public.live_venue_authorizations": 0,
+      "public.observations": 569,
+      "public.operating_cycles": 0,
+      "public.opportunities": 0,
+      "public.outbox_messages": 0,
+      "public.position_events": 0,
+      "public.processed_actions": 1,
+      "public.promotion_warrants": 0,
+      "public.provider_exchanges": 0,
+      "public.quarantined_payloads": 0,
+      "public.shadow_decisions": 0,
+      "public.unreplayable_evidence": 0,
+      "public.watches": 0
+    },
+    "Actual": {
+      "public.__EFMigrationsHistory": 0,
+      "public.action_executions": 1,
+      "public.approval_tokens": 0,
+      "public.audit_records": 2,
+      "public.autonomy_grants": 0,
+      "public.companies": 0,
+      "public.data_sources": 0,
+      "public.escalations": 0,
+      "public.ingestion_runs": 0,
+      "public.kill_switch": 0,
+      "public.ledger_entries": 0,
+      "public.live_venue_authorizations": 0,
+      "public.observations": 569,
+      "public.operating_cycles": 0,
+      "public.opportunities": 0,
+      "public.outbox_messages": 0,
+      "public.position_events": 0,
+      "public.processed_actions": 1,
+      "public.promotion_warrants": 0,
+      "public.provider_exchanges": 0,
+      "public.quarantined_payloads": 0,
+      "public.shadow_decisions": 0,
+      "public.unreplayable_evidence": 0,
+      "public.watches": 0
+    }
+  },
+  "ProbeAdmitted": {
+    "Expected": 569,
+    "Actual": 569
+  },
+  "ProbeRejected": {
+    "Expected": 2,
+    "Actual": 2
+  },
+  "Observations": {
+    "Expected": 569,
+    "Actual": 569
+  },
+  "ObservationsBefore": 0,
+  "InsertedObservationCount": 569,
+  "InsertedObservationIdsDigest": "742d66e0aa80aef2da3d35d9be79de76c4c164ef0e6461dfe574b20b20e403f8",
+  "InsertedObservationContentDigest": "e6afa1aadda879c25c569e47349b039940c4507fa92c9ff39ecea5430095c2c2",
+  "CensusBeforeDigest": "0f81849e38fd95ae1a26ded7733fbd806cded29264be0c49b0f9167f9627820a",
+  "CensusAfterDigest": "672ccde8ee8c36ade78e2f55edcce92e85e3c9fecb897c2d959bdebab877848f",
+  "StartedAtUtc": "2026-09-16T12:47:01.8122332Z",
+  "FinishedAtUtc": "2026-09-16T12:47:22.6152412Z",
+  "Failures": [],
+  "FileName": "02-sdc-us.replay-evidence.json"
+}

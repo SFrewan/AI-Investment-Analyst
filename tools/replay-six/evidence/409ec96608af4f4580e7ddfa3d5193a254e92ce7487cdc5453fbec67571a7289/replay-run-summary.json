@@ -1,0 +1,25 @@
+{
+  "Schema": "replay-run-summary@1",
+  "AuthorizationId": "f830-real-six-member-20260916t114814879z",
+  "AuthorizationDigest": "409ec96608af4f4580e7ddfa3d5193a254e92ce7487cdc5453fbec67571a7289",
+  "Phase": "real",
+  "ToolCommit": "d7451681a41c389de3c894eb7236d25f4ce4e9d5",
+  "InputSetDigest": "d9cb29295fc97af29d8cc717af4deb35a5dda110665513473b3efe1858ce90a9",
+  "BaselineCensusDigest": "50ed83c3d13952897d246d02dea2bd30ba6ae780ef8f1a068f875492a885bc73",
+  "Target": "127.0.0.1:5432/ai_investment as postgres",
+  "CompletedAllSix": true,
+  "RecoveryRequired": false,
+  "RequiredAction": "none",
+  "StoppedAt": null,
+  "TotalInsertedObservations": 3832,
+  "WrittenEvidence": [
+    "01-ngm-us.replay-evidence.json",
+    "02-sdc-us.replay-evidence.json",
+    "03-lgiq-us.replay-evidence.json",
+    "04-onem-us.replay-evidence.json",
+    "05-qumu-us.replay-evidence.json",
+    "06-shpw-us.replay-evidence.json"
+  ],
+  "EvidenceComplete": true,
+  "Failures": []
+}
