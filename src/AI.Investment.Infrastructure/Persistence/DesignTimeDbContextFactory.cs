@@ -42,11 +42,34 @@ namespace AI.Investment.Infrastructure.Persistence;
 /// <item><c>appsettings.json</c> in the API project.</item>
 /// </list>
 /// <para>
-/// The environment defaults to <c>Development</c> rather than <c>Production</c>. That is
-/// deliberate and it is the safer direction: running <c>database update</c> with nothing set
-/// targets the development database, and reaching a production database requires deliberately
-/// setting <c>ASPNETCORE_ENVIRONMENT</c>. A default that could silently migrate production would
-/// be the wrong kind of convenience.
+/// The environment defaults to <c>Development</c> rather than <c>Production</c>, so an
+/// <c>appsettings</c> file cannot reach a production database without someone setting
+/// <c>ASPNETCORE_ENVIRONMENT</c>.
+/// </para>
+/// <para>
+/// <strong>That default was once described here as what kept production out of reach. It is not,
+/// and the correction matters.</strong> Step 3 of the order above reads the API project's user
+/// secrets, and user secrets are not environment-scoped: they are read whatever
+/// <c>ASPNETCORE_ENVIRONMENT</c> says. On a machine where the real connection string lives there -
+/// which is exactly where this repository tells people to put it - a bare
+/// <c>dotnet ef database update</c> resolved to <c>ai_investment</c>, the evidence database. The
+/// environment default never engaged, because the value never came from a file the environment
+/// selects. Measured, not reasoned about: <c>dotnet ef dbcontext info</c> with nothing set
+/// reported <c>Database name: ai_investment</c>.
+/// </para>
+/// <para>
+/// So the protection is no longer an argument about defaults. <see cref="DesignTimeTargetPolicy"/>
+/// is consulted before any context is constructed, and it refuses a protected database unless the
+/// operator both supplied the target for this run and supplied the acknowledgement token. See that
+/// type for the reasoning.
+/// </para>
+/// <para>
+/// One consequence worth stating plainly, because it is the whole point: <strong>this factory
+/// always wins.</strong> EF builds the application host while it looks for contexts - so the host's
+/// log output appears, and a <c>HostAbortedException</c> is normal and expected - but a design-time
+/// factory takes precedence over the host's DI registration, so the context EF hands to the
+/// migrator is the one built here, behind the guard. A refusal throws, and EF does not then fall
+/// back to the host's registration.
 /// </para>
 /// </remarks>
 public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
@@ -64,11 +87,43 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<App
         var apiProjectDirectory = LocateApiProjectDirectory();
         var environmentName = ResolveEnvironmentName();
         var configuration = BuildConfiguration(apiProjectDirectory, environmentName);
-        var connectionString = ResolveConnectionString(configuration, apiProjectDirectory, environmentName);
+        var resolved = ResolveConnectionString(configuration, apiProjectDirectory, environmentName);
+
+        // The targeting guard. Every EF design-time command reaches the context through this
+        // method, so this is the one place that can make "a bare 'dotnet ef database update' must
+        // not silently target the evidence database" true rather than merely intended.
+        var decision = DesignTimeTargetPolicy.Evaluate(
+            resolved.ConnectionString,
+            resolved.Source,
+            Environment.GetEnvironmentVariable(DesignTimeTargetPolicy.AcknowledgementEnvironmentVariable));
+
+        if (!decision.Allowed)
+        {
+            // Throwing is what refusal looks like here: EF reports the exception and creates no
+            // context, so there is nothing for a migration to be applied through. The message
+            // names the database and never the connection string, which carries a password.
+            throw new InvalidOperationException(
+                "REFUSED: the EF design-time tooling may not target this database." +
+                Environment.NewLine + Environment.NewLine +
+                decision.Message +
+                Environment.NewLine + Environment.NewLine +
+                $"  database    : {(decision.Database.Length == 0 ? "(not named)" : decision.Database)}" +
+                Environment.NewLine +
+                $"  resolved by : {DescribeSource(decision.Source)}" +
+                Environment.NewLine +
+                $"  opt-in      : {(decision.AcknowledgementSupplied ? "supplied" : "not supplied")}" +
+                Environment.NewLine +
+                $"  refusal code: {decision.ExitCode}");
+        }
 
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly(
+            .UseNpgsql(resolved.ConnectionString, npgsql => npgsql.MigrationsAssembly(
                 typeof(DesignTimeDbContextFactory).Assembly.FullName))
+            // The decision above can still be overridden: the tooling's --connection argument is
+            // applied to this context after the factory returns, and the factory never sees it.
+            // The interceptor re-checks whatever is actually about to be opened, so the guard
+            // cannot be stepped around by supplying the target a different way.
+            .AddInterceptors(new DesignTimeTargetInterceptor())
             .Options;
 
         // The EF tooling never calls SaveChanges, so the write guard is never consulted. This
@@ -192,10 +247,31 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<App
         }
     }
 
+    /// <summary>A connection string together with where it came from.</summary>
+    private sealed record ResolvedConnection(string ConnectionString, DesignTimeTargetSource Source);
+
+    private static string DescribeSource(DesignTimeTargetSource source) => source switch
+    {
+        DesignTimeTargetSource.ExplicitOverride => $"{ConnectionStringEnvironmentVariable} (explicit)",
+        DesignTimeTargetSource.ExplicitEnvironment =>
+            $"{DatabaseOptions.SectionName}__ConnectionString environment variable (explicit)",
+        DesignTimeTargetSource.AmbientConfiguration => "user secrets or appsettings (ambient - nobody chose it for this run)",
+        _ => "(nothing configured)",
+    };
+
     /// <summary>
-    /// Resolves the connection string, or throws with instructions. There is no fallback.
+    /// Resolves the connection string and its source, or throws with instructions. There is no
+    /// fallback.
     /// </summary>
-    private static string ResolveConnectionString(
+    /// <remarks>
+    /// The source is returned alongside the string because the targeting guard needs to distinguish
+    /// "the operator set this for this run" from "this machine happens to be configured this way",
+    /// and <see cref="IConfiguration"/> cannot tell them apart once the providers are merged. That
+    /// is why <c>Database__ConnectionString</c> is read from the process environment directly
+    /// before falling through to configuration: the same key arriving from user secrets is a
+    /// different fact about intent.
+    /// </remarks>
+    private static ResolvedConnection ResolveConnectionString(
         IConfiguration configuration,
         string apiProjectDirectory,
         string environmentName)
@@ -204,14 +280,22 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<App
 
         if (!string.IsNullOrWhiteSpace(explicitOverride))
         {
-            return explicitOverride;
+            return new ResolvedConnection(explicitOverride, DesignTimeTargetSource.ExplicitOverride);
+        }
+
+        var fromEnvironment = Environment.GetEnvironmentVariable(
+            $"{DatabaseOptions.SectionName}__ConnectionString");
+
+        if (!string.IsNullOrWhiteSpace(fromEnvironment))
+        {
+            return new ResolvedConnection(fromEnvironment, DesignTimeTargetSource.ExplicitEnvironment);
         }
 
         var fromConfiguration = configuration[$"{DatabaseOptions.SectionName}:ConnectionString"];
 
         if (!string.IsNullOrWhiteSpace(fromConfiguration))
         {
-            return fromConfiguration;
+            return new ResolvedConnection(fromConfiguration, DesignTimeTargetSource.AmbientConfiguration);
         }
 
         throw new InvalidOperationException(

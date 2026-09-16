@@ -114,6 +114,43 @@ dotnet ef database update --project src\AI.Investment.Infrastructure --startup-p
 then `appsettings.{Environment}.json`, then `appsettings.json` — so once step 4 is done this needs
 no extra configuration.
 
+### If that command refuses
+
+It will refuse, by design, if the connection string it resolves names **`ai_investment`** — the
+evidence database. You will see `REFUSED: the EF design-time tooling may not target this database`
+and a refusal code, and **no context is created**, so nothing is applied.
+
+That is not a misconfiguration to work around. The command above used to resolve to `ai_investment`
+on a machine whose user secrets hold the real connection string, which is exactly where step 4 tells
+you to put it — so a bare `dotnet ef database update` would have applied schema to the evidence
+database. `DesignTimeTargetPolicy` now refuses that, and refuses it whichever variable the
+connection string arrived in, because the guard is on the database **name**.
+
+| Refusal code | Meaning | What to do |
+| --- | --- | --- |
+| 6 | `ai_investment` was reached from user secrets or `appsettings` — nobody chose it for this run | Point the tooling at your own database: `$env:AIINV_DESIGNTIME_DB = '…;Database=ai_investment_dev;…'` |
+| 4 | `ai_investment` was chosen explicitly, but without the acknowledgement | Only for a deliberate production deployment — see below |
+| 5 | The connection string does not name exactly one database | Fix the connection string; an ambiguous one is refused rather than guessed |
+| 3 | No connection string is configured at all | Complete step 4 |
+
+For ordinary local work the answer is always the first row: name a database that is not
+`ai_investment` and the tooling proceeds with no further ceremony.
+
+The same refusal applies to `dotnet ef … --connection "<…Database=ai_investment…>"`. That argument is
+applied *after* the design-time factory has chosen a connection, so it is checked again when the
+connection is actually opened — otherwise it would be a way to satisfy the guard with one database
+and then use another.
+
+Applying migrations to `ai_investment` deliberately requires **both** an explicit target and
+`AIINV_ALLOW_PRODUCTION_MIGRATIONS` set to the exact token the refusal message prints. That is a
+production deployment, not local setup: it goes through `scripts\p2-migration-preflight.ps1`, which
+verifies the backup, the census and the migration list before anything is applied.
+
+Two things that are normal and not errors: the API host's log lines and a `HostAbortedException`
+appear during any `dotnet ef` command, because EF builds the host while looking for contexts. And
+**never pass `--no-build`** — it can load a stale assembly that does not contain the newest
+migrations and then report "the database is already up to date" against a database that is not.
+
 ---
 
 ## 6. Run
