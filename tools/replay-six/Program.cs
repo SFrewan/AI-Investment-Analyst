@@ -209,19 +209,15 @@ internal static class Program
         }
 
         // 3. F-07: the running binary's embedded build revision, the checkout, the lock.
+        // F8.24 (M-1): the changed paths come from git diff --no-renames --name-status -z, so a move is a deletion plus an addition.
         var metadata = typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().ToDictionary(a => a.Key, a => a.Value, StringComparer.Ordinal);
-        var head = Git(repository, "rev-parse", "HEAD");
-        var ancestor = GitExitCode(repository, "merge-base", "--is-ancestor", authorization.ToolCommit, "HEAD") == 0;
-        var changed = Git(repository, "diff", "--name-only", authorization.ToolCommit, "HEAD");
 
         refusals.AddRange(ReplayRevisionGuard.Check(
-            new ReplayRevisionFacts(
+            ReplayGit.RevisionFacts(
+                repository,
+                authorization.ToolCommit,
                 metadata.GetValueOrDefault("ReplaySixSourceRevision"),
                 metadata.GetValueOrDefault("ReplaySixSourceDirty"),
-                head,
-                Git(repository, "status", "--porcelain", "--untracked-files=all"),
-                ancestor,
-                changed?.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
                 File.Exists(LockPath)),
             authorization.ToolCommit));
 
@@ -233,11 +229,13 @@ internal static class Program
 
         refusals.AddRange(ReplayEvidenceLocation.CheckUnconsumed(existing, authorization.AuthorizationDigest, authorization.AuthorizationId));
 
-        if (phase == ReplayPhase.Real)
-        {
-            var summaryPath = Path.Combine(ReplayEvidenceLocation.DirectoryFor(repository, authorization.RehearsalAuthorizationDigest!), ReplayEvidenceLocation.SummaryName);
-            refusals.AddRange(ReplayEvidenceLocation.VerifyRehearsal(authorization, File.Exists(summaryPath) ? await File.ReadAllBytesAsync(summaryPath).ConfigureAwait(false) : null));
-        }
+        // 4b. F8.22/F8.24 check A: backup real identity (no reparse point, final path from the opened handle, one hard link,
+        // outside the repository's real path) with size and streamed SHA-256 from that handle; for a real phase the EvidenceCommit
+        // with its committed rehearsal evidence read from git objects. Before the lock and any connection. The runner repeats it
+        // (check B) immediately before consumption and then holds the backup handle until this method returns.
+        using var preconsumption = new ReplayPreconsumption(repository, authorization);
+
+        refusals.AddRange(VerifyPreconsumption(preconsumption));
 
         // 5. archive root, composition, environment, kill switch, capability, providers (M2) - before any connection.
         var archiveRoot = DurableRoot(repository);
@@ -298,7 +296,7 @@ internal static class Program
 
         // 7. the ordered run. The runner classifies its own exceptions; anything escaping it is treated as recovery required.
         var evidenceDirectory = ReplayEvidenceLocation.DirectoryFor(repository, authorization.AuthorizationDigest);
-        var port = new DatabasePort(readProvider, writeProvider, archiveRoot, authorization, authorizationPath, evidenceDirectory);
+        var port = new DatabasePort(readProvider, writeProvider, archiveRoot, authorization, authorizationPath, evidenceDirectory, preconsumption);
         ReplaySixRunResult result;
 
 #pragma warning disable CA1031 // Deliberate (F-01): an escaping exception is recovery required, never success.
@@ -481,40 +479,19 @@ internal static class Program
         return map;
     }
 
-    private static string? Git(string repository, params string[] arguments)
+    /// <summary>Check A. An unexpected failure refuses before the lock: nothing is consumed and nothing is written.</summary>
+    private static IReadOnlyList<string> VerifyPreconsumption(ReplayPreconsumption preconsumption)
     {
-        var (exit, output) = RunGit(repository, arguments);
-
-        return exit == 0 ? output : null;
-    }
-
-    private static int GitExitCode(string repository, params string[] arguments) => RunGit(repository, arguments).ExitCode;
-
-    private static (int ExitCode, string Output) RunGit(string repository, string[] arguments)
-    {
-        var start = new ProcessStartInfo("git") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
-        start.ArgumentList.Add("-C");
-        start.ArgumentList.Add(repository);
-
-        foreach (var argument in arguments)
+#pragma warning disable CA1031 // Deliberate: any failure of a write-free verification refuses the run.
+        try
         {
-            start.ArgumentList.Add(argument);
+            return preconsumption.Verify(holdBackup: false);
         }
-
-        start.Environment["GIT_OPTIONAL_LOCKS"] = "0";
-
-        using var process = Process.Start(start);
-
-        if (process is null)
+        catch (Exception exception)
         {
-            return (-1, string.Empty);
+            return ["authorization-invalid: the pre-consumption verification could not complete (" + exception.GetType().FullName + "); nothing was consumed or written"];
         }
-
-        var output = process.StandardOutput.ReadToEnd();
-        process.StandardError.ReadToEnd();
-        process.WaitForExit();
-
-        return (process.ExitCode, output);
+#pragma warning restore CA1031
     }
 }
 
@@ -530,8 +507,9 @@ internal sealed class DatabasePort : IReplaySixPort
     private readonly ReplayAuthorization _authorization;
     private readonly string _authorizationPath;
     private readonly string _evidenceDirectory;
+    private readonly ReplayPreconsumption _preconsumption;
 
-    public DatabasePort(ServiceProvider read, ServiceProvider write, string archiveRoot, ReplayAuthorization authorization, string authorizationPath, string evidenceDirectory)
+    public DatabasePort(ServiceProvider read, ServiceProvider write, string archiveRoot, ReplayAuthorization authorization, string authorizationPath, string evidenceDirectory, ReplayPreconsumption preconsumption)
     {
         _read = read;
         _write = write;
@@ -539,9 +517,16 @@ internal sealed class DatabasePort : IReplaySixPort
         _authorization = authorization;
         _authorizationPath = authorizationPath;
         _evidenceDirectory = evidenceDirectory;
+        _preconsumption = preconsumption;
     }
 
     public DateTime UtcNow() => DateTime.UtcNow;
+
+    /// <summary>
+    /// F8.24 check B: backup identity and bytes re-verified and the committed evidence re-read immediately before the start marker;
+    /// on success the backup handle stays open (read sharing only) until the run ends. An exception reaches the runner's pre-write catch.
+    /// </summary>
+    public Task<IReadOnlyList<string>> VerifyBeforeConsumptionAsync() => Task.FromResult(_preconsumption.Verify(holdBackup: true));
 
     public (byte[]? Payload, byte[]? Sidecar) ReadInputs(ReplayMember member)
     {

@@ -23,6 +23,12 @@ namespace AI.Investment.Tools.ReplaySix;
 // Ratified owner decisions it encodes: O-1 whole stored series (no span clamp anywhere in this path); O-2 option M
 // compensating controls (M1-M5); O-3 backup and restore rehearsal mandatory before any real replay.
 // F8.16 fixes the F8.15 review findings F-01..F-07 and the LOW items recorded in stage-f8.16.
+// F8.22 (owner Option A, F8.21): replay-authorization@2 - explicit EvidenceCommit, enforced backup identity (path, size,
+// streamed SHA-256), bound rehearsal final state and Gate-6 result, raw/rejected/written rows, an explicit post-replay
+// capture contract and an enumerated stop-condition vocabulary. @1 is historical only. The backup guard takes a stream
+// opener from its caller, so this file still opens no file itself.
+// F8.24 (F8.23 M-1..M-3): git and backup file-system facts are gathered by ReplaySixHost.cs (strict no-rename NUL diffs, real
+// backup identity from the opened handle); this file keeps the pure decisions, plus the Gate-6 artifact self-integrity re-check.
 // =====================================================================================================================
 
 /// <summary>One pinned member: identity, durable input, original run and the preflight-measured expectations.</summary>
@@ -37,6 +43,7 @@ internal sealed record ReplayMember(
     string RetrievedAtUtc,
     string RunId,
     string CorrelationId,
+    int RawRows,
     int ExpectedObservations,
     int ExpectedRejectedRows,
     int ExpectedSplitObservations,
@@ -70,33 +77,40 @@ internal static class ReplaySixMembers
 
     public const int TotalExpectedObservations = 3832;
 
+    /// <summary>F8.22: the raw payload rows across the six (F8.12 section A; re-measured from the durable payloads in F8.21).</summary>
+    public const int TotalRawRows = 3866;
+
+    /// <summary>F8.22: the rows the normaliser rejects across the six (non-positive closes).</summary>
+    public const int TotalRejectedRows = 34;
+
     // Values: F8.11 manifest and F8.12 section A (payload and sidecar hashes and lengths, re-verified on disk), and the
     // six-member preflight v2 machine record (run ids, correlations, admitted and rejected counts, historical quarantine).
+    // F8.22 adds the raw payload row count per member (F8.12 section A; re-measured in F8.21 from the committed payloads).
     public static readonly IReadOnlyList<ReplayMember> All =
     [
         new(1, "NGM.US", "0001426332", "f82a23c8fb2927a987371760479fce7020ea2e1295a4b7215309f9b34bc7346d", 72300,
             "ac73024920131f85db69683ad82e5d27d944ee30fb26fe9321c38462dccabed2", 122, "2026-09-05T01:31:47.1127109Z",
-            "83c9768b-6f83-480d-8701-df199ac77a43", "batch-NGM-MarketPrices", 653, 1, 0,
+            "83c9768b-6f83-480d-8701-df199ac77a43", "batch-NGM-MarketPrices", 654, 653, 1, 0,
             "market-data.unreadable-row@1", "2026-09-05T01:31:49.6117630Z"),
         new(2, "SDC.US", "0001775625", "923871b18d3d52c03ad41705566a5e794b782ec9d8fe552b59978bca0841b16c", 63769,
             "7143fa3008bc218d1c9504f3c8d984a816c3b8be64463fdc2187a118cff32c48", 122, "2026-09-05T02:04:34.9755644Z",
-            "2feb487e-9913-45ec-af42-dc494e3bc3ce", "batch-SDC-MarketPrices", 569, 2, 0,
+            "2feb487e-9913-45ec-af42-dc494e3bc3ce", "batch-SDC-MarketPrices", 571, 569, 2, 0,
             "market-data.unreadable-row@1", "2026-09-05T02:04:38.7280620Z"),
         new(3, "LGIQ.US", "0001335112", "6641c40203c2aa7fbddea7758f2380585d1544839ead0417bdb1b09924935513", 104779,
             "230864bf003af458bf6bdd9ef7de0ab9089f8179a242e07f8629f28499468e2d", 123, "2026-09-05T01:28:07.0935728Z",
-            "8e29d1bf-8963-4a77-8e67-5a00a4d3632c", "batch-LGIQ-MarketPrices", 900, 3, 0,
+            "8e29d1bf-8963-4a77-8e67-5a00a4d3632c", "batch-LGIQ-MarketPrices", 903, 900, 3, 0,
             "market-data.unreadable-row@1", "2026-09-05T01:28:09.5326120Z"),
         new(4, "ONEM.US", "0001404123", "c4c76ee86cb00eb599a8dd6571f0a2665c0b33189f561aa27778c3c4957f81db", 42815,
             "df7703e5100b7705a817a688f04b67f221df6264b5a0dd2d1c284fa8b4cc0246", 122, "2026-09-05T01:57:24.9605289Z",
-            "b86708d5-f95b-4330-bbe5-194156d91d91", "batch-ONEM-MarketPrices", 378, 3, 0,
+            "b86708d5-f95b-4330-bbe5-194156d91d91", "batch-ONEM-MarketPrices", 381, 378, 3, 0,
             "market-data.unreadable-row@1", "2026-09-05T01:57:25.2466450Z"),
         new(5, "QUMU.US", "0000892482", "906e1576088351ea9ab4f8008641c5d184699dfb2c711e830c9d3a59f6c0ead9", 40250,
             "fcb2f2c09601600e514581842ec1e0caa80a74e0ad73ac792b969bee4c3f1e63", 122, "2026-09-05T01:59:30.9035762Z",
-            "41321466-4866-471e-bea7-4826d9a32c85", "batch-QUMU-MarketPrices", 363, 5, 0,
+            "41321466-4866-471e-bea7-4826d9a32c85", "batch-QUMU-MarketPrices", 368, 363, 5, 0,
             "market-data.unreadable-row@1", "2026-09-05T01:59:33.0311220Z"),
         new(6, "SHPW.US", "0001784851", "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458", 108642,
             "a5ff9a715ae89c838026c65d7daac66a14214b7d49dde0dc57bcc6d415202a03", 123, "2026-09-05T02:06:32.0728098Z",
-            "f1e15943-f09d-4780-903c-381119841084", "batch-SHPW-MarketPrices", 969, 20, 1,
+            "f1e15943-f09d-4780-903c-381119841084", "batch-SHPW-MarketPrices", 989, 969, 20, 1,
             "market-data.unreadable-row@1", "2026-09-05T02:06:36.5430510Z"),
     ];
 
@@ -117,10 +131,21 @@ internal static class ReplaySixMembers
             throw new InvalidOperationException("The pinned per-member observations do not total 3,832.");
         }
 
+        if (ordered.Any(m => m.RawRows - m.ExpectedRejectedRows != m.ExpectedObservations)
+            || ordered.Sum(m => m.RawRows) != TotalRawRows
+            || ordered.Sum(m => m.ExpectedRejectedRows) != TotalRejectedRows
+            || TotalRawRows - TotalRejectedRows != TotalExpectedObservations)
+        {
+            throw new InvalidOperationException("The pinned raw, rejected and written rows are not consistent (raw - rejected = written; 3,866 - 34 = 3,832).");
+        }
+
         return ordered;
     }
 
-    /// <summary>A digest of every pinned input fact. An authorisation binds to this as well as to each value.</summary>
+    /// <summary>
+    /// A digest of every pinned input fact. An authorisation binds to this as well as to each value. Its formula is
+    /// unchanged by F8.22: the raw row count is bound separately in the authorisation and re-measured from the payload bytes.
+    /// </summary>
     public static string InputSetDigest() =>
         ReplayDigests.Sha256Lines(Ordered().Select(m => string.Join('|',
             m.Order.ToString(CultureInfo.InvariantCulture), m.Symbol, m.Cik, m.ContentHash,
@@ -284,6 +309,15 @@ internal static class ReplayInputVerification
             {
                 failures.Add(member.Symbol + ": payload contains a CR byte (line-ending conversion)");
             }
+
+            // F8.22: the raw row count is re-measured from the bytes, never taken from the authorisation alone.
+            var rawRows = RawRowCount(payload);
+
+            if (rawRows != member.RawRows)
+            {
+                failures.Add(member.Symbol + ": payload holds " + (rawRows?.ToString(CultureInfo.InvariantCulture) ?? "no readable array of")
+                    + " raw rows, not the pinned " + member.RawRows.ToString(CultureInfo.InvariantCulture));
+            }
         }
 
         if (sidecar is null)
@@ -346,6 +380,23 @@ internal static class ReplayInputVerification
         }
 
         return failures;
+    }
+
+    /// <summary>The number of elements of the payload's top-level JSON array, or null when it is not one.</summary>
+    public static int? RawRowCount(byte[] payload)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+
+        try
+        {
+            using var document = JsonDocument.Parse(payload);
+
+            return document.RootElement.ValueKind == JsonValueKind.Array ? document.RootElement.GetArrayLength() : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 }
 
@@ -858,7 +909,10 @@ internal static class ReplayCommandLineParser
     }
 }
 
-/// <summary>The validated, complete written owner authorisation (F-06). This tool never creates one.</summary>
+/// <summary>The post-rehearsal Gate-6 V1 evaluation values a real authorisation binds (F8.22). Expected REHEARSAL values.</summary>
+internal sealed record ReplayGate6Result(string InputsDigest, string ResultDigest, int FaultMembers, int FaultEvents, int Fault2Count, int NoSeriesCount);
+
+/// <summary>The validated, complete written owner authorisation (replay-authorization@2). This tool never creates one.</summary>
 internal sealed record ReplayAuthorization(
     string AuthorizationId,
     string AuthorizationDigest,
@@ -867,16 +921,88 @@ internal sealed record ReplayAuthorization(
     DateTime ExpiresAtUtc,
     ReplayPhase Phase,
     string ToolCommit,
+    string? EvidenceCommit,
     ReplayTarget Target,
     string BaselineCensusDigest,
+    string BackupPath,
+    long BackupSizeBytes,
     string BackupSha256,
     string? RehearsalAuthorizationDigest,
-    string? RehearsalSummarySha256);
+    string? RehearsalSummarySha256,
+    string? RehearsalFinalCensusDigest,
+    ReplayGate6Result? RehearsalGate6);
 
-/// <summary>replay-authorization@1: every clause of F8.13 D6 is bound, canonically digested and verified.</summary>
+/// <summary>
+/// F8.22: the deterministic stop-condition vocabulary. Tool-enforced conditions are checked by this tool's own code; an
+/// externally enforced condition is a launch invariant the tool cannot observe (it sees no network traffic).
+/// </summary>
+internal static class ReplayStopConditions
+{
+    public static readonly IReadOnlyList<string> ToolEnforced = new[]
+    {
+        "acquisition-enabled",
+        "authorization-invalid",
+        "backup-hash-mismatch",
+        "backup-missing",
+        "backup-path-refused",
+        "backup-size-mismatch",
+        "claimed-key-zero-observations",
+        "dirty-binary",
+        "dirty-working-tree",
+        "duplicate-authorization",
+        "evidence-commit-mismatch",
+        "kill-switch-engaged",
+        "missing-evidence",
+        "post-write-invariant-failure",
+        "previous-member-replay",
+        "provider-enabled",
+        "recovery-required",
+        "rehearsal-evidence-mismatch",
+        "search-path-mismatch",
+        "server-mismatch",
+        "source-census-mismatch",
+        "target-mismatch",
+        "tool-commit-mismatch",
+        "unexpected-action-execution-delta",
+        "unexpected-audit-delta",
+        "unexpected-observation-delta",
+        "unexpected-processed-action-delta",
+        "unexpected-table-delta",
+        "user-mismatch",
+    }.Order(StringComparer.Ordinal).ToArray();
+
+    public static readonly IReadOnlyList<string> ExternallyEnforced = ["unexpected-network-activity"];
+}
+
+/// <summary>replay-authorization@2: every clause of F8.13 D6 and the F8.21/F8.22 hardening is bound, canonically digested and verified.</summary>
+/// <remarks>
+/// Schema evolution (F8.22): replay-authorization@1 (ToolCommit 7eba4bd) has a consumed instance, the F8.18 rehearsal
+/// authorisation. Following the repository's acquisition-authorization@1/@2/@3 convention, new integrity-bound fields get a
+/// new schema rather than a changed meaning for @1. @1 is historical only: this tool refuses to execute it.
+/// </remarks>
 internal static class ReplayAuthorizationGuard
 {
-    public const string Schema = "replay-authorization@1";
+    public const string Schema = "replay-authorization@2";
+
+    public const string HistoricalSchema = "replay-authorization@1";
+
+    public const string EvaluationKind = "gate6-v1-fault2-faithful-evaluation";
+
+    /// <summary>The sealed Gate-6 V1 declaration (declarations/coverage-gate6.json) every evaluation stands on.</summary>
+    public const string V1DeclarationSha256 = "23a4db2c5cadded0e030fced47457e3e461fc536fbf45580a761074e987f53d9";
+
+    /// <summary>
+    /// The first five canonical lines every Gate-6 V1 Fault[2]-faithful result carries (GateSixFaultTwoReport.Validate). F8.24
+    /// re-checks them, and the result's own digests, on the committed rehearsal evaluation.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Gate6IdentityLines =
+    [
+        "result-kind=gate6-v1-fault2-faithful-evaluation",
+        "rule=gate6-coverage@1",
+        "unexplained-move.ratio=0.5",
+        "unexplained-move.refusal=strictly-greater-than-ratio",
+        "fault2.wired=true",
+    ];
 
     public const string Purpose =
         "faithful data-recovery measurement; replay does not alter Gate-6 V1 semantics; the sealed result 24 / 130 / 0 is unchanged";
@@ -888,9 +1014,6 @@ internal static class ReplayAuthorizationGuard
         + "the first write and never removed; bound to the target's baseline census; a restored database requires explicit owner "
         + "recovery and a new authorisation";
 
-    public const string StopConditions =
-        "F8.13 D7 stop conditions 1-25 as enforced by tools/replay-six; any stop is final; no retry; no next member";
-
     public const string Prohibitions =
         "no provider or network call; no acquisition unit; no new ingestion run; no mutation beyond the authorised deltas; no update or "
         + "delete; no unrelated table; no migration or schema change; no declaration or code change during the sequence; no member "
@@ -899,13 +1022,26 @@ internal static class ReplayAuthorizationGuard
 
     public const string EvidenceRequirements =
         "the digest-keyed start marker, one replay-evidence@1 record per invoked member and replay-run-summary@1, committed to the "
-        + "repository after the run";
+        + "repository after the run; for a rehearsal, also the one post-rehearsal Gate-6 V1 evaluation result as "
+        + ReplayEvidenceLocation.Gate6EvaluationName + " in the same directory, committed in the EvidenceCommit";
+
+    public static readonly IReadOnlyList<string> RequiredCapture =
+        new[] { "EvaluationResultArtifact", "Fault2Count", "FaultEventCount", "FaultMemberCount", "InputsDigest", "NoSeriesCount", "ResultDigest" }
+            .Order(StringComparer.Ordinal).ToArray();
 
     private static readonly string[] TopLevelKeys =
     [
-        "AuthorizationDigest", "AuthorizationId", "Deltas", "EvidenceRequirements", "ExpiresAtUtc", "Inputs", "IssuedAtUtc", "Issuer",
-        "Members", "NoAcquisition", "Phase", "PostReplayEvaluation", "Prohibitions", "Purpose", "Recovery", "Rehearsal", "Schema",
+        "AuthorizationDigest", "AuthorizationId", "Deltas", "EvidenceCommit", "EvidenceRequirements", "ExpiresAtUtc", "Inputs", "IssuedAtUtc",
+        "Issuer", "Members", "NoAcquisition", "Phase", "PostReplayEvaluation", "Prohibitions", "Purpose", "Recovery", "Rehearsal", "Schema",
         "SingleUse", "StopConditions", "Target", "ToolCommit", "V1Semantics",
+    ];
+
+    private static readonly string[] RecoveryKeys = ["BackupPath", "BackupSha256", "BackupSizeBytes", "BaselineCensusDigest", "PartialFailurePolicy"];
+
+    private static readonly string[] RehearsalKeys =
+    [
+        "AuthorizationDigest", "FinalCensusDigest", "Gate6Fault2Count", "Gate6FaultEvents", "Gate6FaultMembers", "Gate6InputsDigest",
+        "Gate6NoSeriesCount", "Gate6ResultDigest", "SummarySha256",
     ];
 
     /// <summary>Every clause whose value is fixed by the contract, the pinned members and the explicit target.</summary>
@@ -914,7 +1050,6 @@ internal static class ReplayAuthorizationGuard
         ArgumentNullException.ThrowIfNull(target);
 
         var members = new JsonArray();
-        var perMember = new JsonArray();
 
         foreach (var m in ReplaySixMembers.Ordered())
         {
@@ -929,12 +1064,31 @@ internal static class ReplayAuthorizationGuard
                 ["SidecarBytes"] = m.SidecarBytes,
                 ["RetrievedAtUtc"] = m.RetrievedAtUtc,
                 ["OriginalRunId"] = m.RunId,
+                ["OriginalCorrelationId"] = m.CorrelationId,
                 ["IdempotencyKey"] = m.IdempotencyKey,
-                ["ExpectedRejectedRows"] = m.ExpectedRejectedRows,
+                ["RawRows"] = m.RawRows,
+                ["RejectedRows"] = m.ExpectedRejectedRows,
+                ["ExpectedWrittenRows"] = m.ExpectedObservations,
                 ["ExpectedSplitObservations"] = m.ExpectedSplitObservations,
             });
+        }
 
-            perMember.Add(new JsonObject { ["Symbol"] = m.Symbol, ["Observations"] = m.ExpectedObservations });
+        var tool = new JsonArray();
+        foreach (var code in ReplayStopConditions.ToolEnforced)
+        {
+            tool.Add(code);
+        }
+
+        var external = new JsonArray();
+        foreach (var code in ReplayStopConditions.ExternallyEnforced)
+        {
+            external.Add(code);
+        }
+
+        var capture = new JsonArray();
+        foreach (var field in RequiredCapture)
+        {
+            capture.Add(field);
         }
 
         return new JsonObject
@@ -944,9 +1098,9 @@ internal static class ReplayAuthorizationGuard
             ["Purpose"] = Purpose,
             ["NoAcquisition"] = NoAcquisition,
             ["SingleUse"] = SingleUse,
-            ["StopConditions"] = StopConditions,
             ["Prohibitions"] = Prohibitions,
             ["EvidenceRequirements"] = EvidenceRequirements,
+            ["StopConditions"] = new JsonObject { ["ToolEnforced"] = tool, ["ExternallyEnforced"] = external },
             ["Members"] = members,
             ["Inputs"] = new JsonObject
             {
@@ -969,7 +1123,7 @@ internal static class ReplayAuthorizationGuard
             },
             ["V1Semantics"] = new JsonObject
             {
-                ["DeclarationSha256"] = "23a4db2c5cadded0e030fced47457e3e461fc536fbf45580a761074e987f53d9",
+                ["DeclarationSha256"] = V1DeclarationSha256,
                 ["Comparator"] = "strictly-greater-than-0.5",
                 ["RefusalPrecedence"] = "refusal-before-no-series-and-gap-checks",
                 ["FirstQualifyingRefusalOnly"] = true,
@@ -977,8 +1131,9 @@ internal static class ReplayAuthorizationGuard
             },
             ["Deltas"] = new JsonObject
             {
-                ["PerMemberObservations"] = perMember,
-                ["TotalObservations"] = ReplaySixMembers.TotalExpectedObservations,
+                ["TotalRawRows"] = ReplaySixMembers.TotalRawRows,
+                ["TotalRejectedRows"] = ReplaySixMembers.TotalRejectedRows,
+                ["TotalExpectedWrittenRows"] = ReplaySixMembers.TotalExpectedObservations,
                 ["ProcessedActionsPerMember"] = 1,
                 ["ActionExecutionsPerMember"] = 1,
                 ["AuditRecordsPerMember"] = 2,
@@ -990,10 +1145,13 @@ internal static class ReplayAuthorizationGuard
             ["PostReplayEvaluation"] = new JsonObject
             {
                 ["Count"] = 1,
+                ["Kind"] = EvaluationKind,
                 ["Harness"] = "tests/AI.Investment.Api.Tests/GateSixFaultTwoStoreEvaluationTests",
                 ["Gate"] = "AIINV_GATE6_FAULT2_EVALUATION=1",
                 ["ReadOnlyTarget"] = true,
                 ["NewResultOnly"] = true,
+                ["RequiredCapture"] = capture,
+                ["ExpectedProductionResultPreAuthorized"] = false,
             },
         };
     }
@@ -1012,6 +1170,52 @@ internal static class ReplayAuthorizationGuard
         return ReplayDigests.Sha256(Encoding.UTF8.GetBytes(ReplayDigests.CanonicalJson(withoutDigest.RootElement)));
     }
 
+    /// <summary>
+    /// F8.22: a backup path must be one exact, absolute, fully qualified local path in canonical form. F8.24: no alternate data
+    /// stream. Repository containment and real file identity need the file system and are verified by ReplayBackupFile.
+    /// </summary>
+    public static IReadOnlyList<string> BackupPathShape(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return ["backup-path-refused: authorisation Recovery.BackupPath is missing"];
+        }
+
+        if (path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal))
+        {
+            return ["backup-path-refused: a UNC or device path is not a local backup path: " + path];
+        }
+
+        if (!Path.IsPathFullyQualified(path))
+        {
+            return ["backup-path-refused: the backup path is not absolute and fully qualified: " + path];
+        }
+
+        // F8.24: after the drive designator no colon may appear, so an NTFS alternate data stream is never a backup path.
+        if (path.IndexOf(':', 2) >= 0)
+        {
+            return ["backup-path-refused: an alternate data stream or colon-qualified name is not a backup file path: " + path];
+        }
+
+        string full;
+
+        try
+        {
+            full = Path.GetFullPath(path);
+        }
+        catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return ["backup-path-refused: the backup path cannot be resolved: " + path];
+        }
+
+        if (!string.Equals(full, path, StringComparison.Ordinal) || path.EndsWith(Path.DirectorySeparatorChar) || path.EndsWith(Path.AltDirectorySeparatorChar))
+        {
+            return ["backup-path-refused: the backup path is not in exact canonical form (relative segments, separators or trailing characters): " + path];
+        }
+
+        return [];
+    }
+
     public static (ReplayAuthorization? Authorization, IReadOnlyList<string> Failures) Validate(
         byte[]? document,
         string? expectedDigest,
@@ -1025,14 +1229,14 @@ internal static class ReplayAuthorizationGuard
 
         if (document is null)
         {
-            failures.Add("no authorisation document was supplied; a replay cannot run without a written owner authorisation");
+            failures.Add("authorization-invalid: no authorisation document was supplied; a replay cannot run without a written owner authorisation");
 
             return (null, failures);
         }
 
         if (!ReplayDigests.IsSha256Hex(expectedDigest))
         {
-            failures.Add("the expected authorisation digest was not supplied as 64 lower-case hexadecimal characters");
+            failures.Add("authorization-invalid: the expected authorisation digest was not supplied as 64 lower-case hexadecimal characters");
 
             return (null, failures);
         }
@@ -1045,7 +1249,7 @@ internal static class ReplayAuthorizationGuard
         }
         catch (JsonException)
         {
-            failures.Add("the authorisation is not valid JSON");
+            failures.Add("authorization-invalid: the authorisation is not valid JSON");
 
             return (null, failures);
         }
@@ -1056,7 +1260,7 @@ internal static class ReplayAuthorizationGuard
 
             if (root.ValueKind != JsonValueKind.Object)
             {
-                failures.Add("the authorisation is not a JSON object");
+                failures.Add("authorization-invalid: the authorisation is not a JSON object");
 
                 return (null, failures);
             }
@@ -1069,29 +1273,38 @@ internal static class ReplayAuthorizationGuard
             }
             catch (JsonException)
             {
-                failures.Add("the authorisation contains a duplicated property name");
+                failures.Add("authorization-invalid: the authorisation contains a duplicated property name");
 
                 return (null, failures);
+            }
+
+            string? Text(JsonElement e, string name) =>
+                e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null;
+
+            long? Integer(JsonElement e, string name) =>
+                e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.Number && p.TryGetInt64(out var v) ? v : null;
+
+            if (string.Equals(Text(root, "Schema"), HistoricalSchema, StringComparison.Ordinal))
+            {
+                failures.Add("authorization-invalid: replay-authorization@1 is historical (ToolCommit 7eba4bd, F8.18) and cannot be executed; "
+                    + "this tool requires " + Schema);
             }
 
             var keys = root.EnumerateObject().Select(p => p.Name).OrderBy(k => k, StringComparer.Ordinal).ToList();
 
             if (!keys.SequenceEqual(TopLevelKeys.Order(StringComparer.Ordinal), StringComparer.Ordinal))
             {
-                failures.Add("the authorisation's clauses are not exactly the replay-authorization@1 set");
+                failures.Add("authorization-invalid: the authorisation's clauses are not exactly the " + Schema + " set");
             }
-
-            string? Text(JsonElement e, string name) =>
-                e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null;
 
             if (!string.Equals(Text(root, "AuthorizationDigest"), digest, StringComparison.Ordinal))
             {
-                failures.Add("the authorisation's AuthorizationDigest is not its canonical digest");
+                failures.Add("authorization-invalid: the authorisation's AuthorizationDigest is not its canonical digest");
             }
 
             if (!string.Equals(expectedDigest, digest, StringComparison.Ordinal))
             {
-                failures.Add("the authorisation's canonical digest is not the one supplied on the command line");
+                failures.Add("authorization-invalid: the authorisation's canonical digest is not the one supplied on the command line");
             }
 
             // Every fixed clause must be exactly the contract's value.
@@ -1102,9 +1315,13 @@ internal static class ReplayAuthorizationGuard
                 if (!root.TryGetProperty(name, out var actual)
                     || !string.Equals(Canonical(actual), ReplayDigests.CanonicalJson(expected.RootElement), StringComparison.Ordinal))
                 {
-                    failures.Add("authorisation clause " + name + " is not exactly the contract's value");
+                    failures.Add("authorization-invalid: authorisation clause " + name + " is not exactly the contract's value");
                 }
             }
+
+            failures.AddRange(RowArithmetic(root));
+            failures.AddRange(StopConditionVocabulary(root));
+            failures.AddRange(CaptureContract(root));
 
             var id = Text(root, "AuthorizationId");
             var issuer = Text(root, "Issuer");
@@ -1112,17 +1329,17 @@ internal static class ReplayAuthorizationGuard
 
             if (string.IsNullOrWhiteSpace(id))
             {
-                failures.Add("authorisation AuthorizationId is missing");
+                failures.Add("authorization-invalid: authorisation AuthorizationId is missing");
             }
 
             if (string.IsNullOrWhiteSpace(issuer))
             {
-                failures.Add("authorisation Issuer is missing");
+                failures.Add("authorization-invalid: authorisation Issuer is missing");
             }
 
             if (!ReplayDigests.IsCommitHex(toolCommit))
             {
-                failures.Add("authorisation ToolCommit is not a 40-character lower-case commit");
+                failures.Add("tool-commit-mismatch: authorisation ToolCommit is not a 40-character lower-case commit");
             }
 
             DateTime? Instant(string name)
@@ -1139,59 +1356,111 @@ internal static class ReplayAuthorizationGuard
 
             if (issued is null || expires is null || !(issued < expires))
             {
-                failures.Add("the authorisation's IssuedAtUtc and ExpiresAtUtc are not two ordered UTC instants");
+                failures.Add("authorization-invalid: the authorisation's IssuedAtUtc and ExpiresAtUtc are not two ordered UTC instants");
             }
             else if (!(issued <= nowUtc && nowUtc < expires))
             {
-                failures.Add("the authorisation is not valid now (IssuedAtUtc <= now < ExpiresAtUtc)");
+                failures.Add("authorization-invalid: the authorisation is not valid now (IssuedAtUtc <= now < ExpiresAtUtc)");
             }
 
+            // ---- EvidenceCommit: explicit content, never inferred from HEAD --------------------------------------------
+            var evidenceProperty = root.TryGetProperty("EvidenceCommit", out var ev) ? ev : default;
+            string? evidenceCommit = null;
+
+            if (phase == ReplayPhase.Rehearsal)
+            {
+                if (evidenceProperty.ValueKind != JsonValueKind.Null)
+                {
+                    failures.Add("evidence-commit-mismatch: a rehearsal authorisation carries EvidenceCommit: null (its evidence does not exist yet)");
+                }
+            }
+            else
+            {
+                evidenceCommit = evidenceProperty.ValueKind == JsonValueKind.String ? evidenceProperty.GetString() : null;
+
+                if (!ReplayDigests.IsCommitHex(evidenceCommit))
+                {
+                    failures.Add("evidence-commit-mismatch: a real authorisation binds EvidenceCommit as a 40-character lower-case commit");
+                }
+                else if (string.Equals(evidenceCommit, toolCommit, StringComparison.Ordinal))
+                {
+                    failures.Add("evidence-commit-mismatch: EvidenceCommit cannot be the ToolCommit; the rehearsal evidence is committed after it");
+                }
+            }
+
+            // ---- Recovery: backup identity is part of the contract, not a comment --------------------------------------
             var recovery = root.TryGetProperty("Recovery", out var r) ? r : default;
             var baseline = Text(recovery, "BaselineCensusDigest");
             var backup = Text(recovery, "BackupSha256");
+            var backupPath = Text(recovery, "BackupPath");
+            var backupSize = Integer(recovery, "BackupSizeBytes");
 
             if (recovery.ValueKind != JsonValueKind.Object
-                || recovery.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).SequenceEqual(["BackupSha256", "BaselineCensusDigest", "PartialFailurePolicy"], StringComparer.Ordinal) is false
+                || recovery.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).SequenceEqual(RecoveryKeys, StringComparer.Ordinal) is false
                 || !string.Equals(Text(recovery, "PartialFailurePolicy"), "M", StringComparison.Ordinal))
             {
-                failures.Add("authorisation Recovery must be exactly PartialFailurePolicy M, BackupSha256 and BaselineCensusDigest");
+                failures.Add("authorization-invalid: authorisation Recovery must be exactly PartialFailurePolicy M, BackupPath, BackupSizeBytes, BackupSha256 and BaselineCensusDigest");
             }
 
             if (!ReplayDigests.IsSha256Hex(baseline))
             {
-                failures.Add("authorisation Recovery.BaselineCensusDigest is not a SHA-256");
+                failures.Add("source-census-mismatch: authorisation Recovery.BaselineCensusDigest is not a SHA-256");
             }
 
             if (!ReplayDigests.IsSha256Hex(backup))
             {
-                failures.Add("authorisation Recovery.BackupSha256 is not a SHA-256: a verified backup is mandatory");
+                failures.Add("backup-hash-mismatch: authorisation Recovery.BackupSha256 is not a SHA-256: a verified backup is mandatory");
             }
 
+            if (backupSize is null or <= 0)
+            {
+                failures.Add("backup-size-mismatch: authorisation Recovery.BackupSizeBytes is not a positive whole number of bytes");
+            }
+
+            failures.AddRange(BackupPathShape(backupPath));
+
+            // ---- Rehearsal binding ------------------------------------------------------------------------------------
             var rehearsal = root.TryGetProperty("Rehearsal", out var reh) ? reh : default;
             string? rehearsalDigest = null;
             string? rehearsalSummary = null;
+            string? rehearsalFinalCensus = null;
+            ReplayGate6Result? gate6 = null;
 
             if (phase == ReplayPhase.Rehearsal)
             {
                 if (rehearsal.ValueKind != JsonValueKind.Null)
                 {
-                    failures.Add("a rehearsal authorisation carries Rehearsal: null");
+                    failures.Add("rehearsal-evidence-mismatch: a rehearsal authorisation carries Rehearsal: null");
                 }
             }
             else
             {
                 rehearsalDigest = Text(rehearsal, "AuthorizationDigest");
                 rehearsalSummary = Text(rehearsal, "SummarySha256");
+                rehearsalFinalCensus = Text(rehearsal, "FinalCensusDigest");
+                var inputs = Text(rehearsal, "Gate6InputsDigest");
+                var result = Text(rehearsal, "Gate6ResultDigest");
+                var counts = new[] { Integer(rehearsal, "Gate6FaultMembers"), Integer(rehearsal, "Gate6FaultEvents"), Integer(rehearsal, "Gate6Fault2Count"), Integer(rehearsal, "Gate6NoSeriesCount") };
 
-                if (rehearsal.ValueKind != JsonValueKind.Object || rehearsal.EnumerateObject().Count() != 2
-                    || !ReplayDigests.IsSha256Hex(rehearsalDigest) || !ReplayDigests.IsSha256Hex(rehearsalSummary))
+                if (rehearsal.ValueKind != JsonValueKind.Object
+                    || !rehearsal.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).SequenceEqual(RehearsalKeys, StringComparer.Ordinal)
+                    || !ReplayDigests.IsSha256Hex(rehearsalDigest) || !ReplayDigests.IsSha256Hex(rehearsalSummary) || !ReplayDigests.IsSha256Hex(rehearsalFinalCensus)
+                    || !ReplayDigests.IsSha256Hex(inputs) || !ReplayDigests.IsSha256Hex(result)
+                    || counts.Any(c => c is null or < 0 or > int.MaxValue))
                 {
-                    failures.Add("a real replay requires Rehearsal { AuthorizationDigest, SummarySha256 }: the restore rehearsal is mandatory first");
+                    failures.Add("rehearsal-evidence-mismatch: a real replay requires Rehearsal { AuthorizationDigest, SummarySha256, FinalCensusDigest, "
+                        + "Gate6InputsDigest, Gate6ResultDigest, Gate6FaultMembers, Gate6FaultEvents, Gate6Fault2Count, Gate6NoSeriesCount }: "
+                        + "the restore rehearsal is mandatory first");
+                }
+                else
+                {
+                    gate6 = new ReplayGate6Result(inputs!, result!, (int)counts[0]!.Value, (int)counts[1]!.Value, (int)counts[2]!.Value, (int)counts[3]!.Value);
                 }
             }
 
             return failures.Count == 0
-                ? (new ReplayAuthorization(id!, digest, issuer!, issued!.Value, expires!.Value, phase, toolCommit!, target, baseline!, backup!, rehearsalDigest, rehearsalSummary), failures)
+                ? (new ReplayAuthorization(id!, digest, issuer!, issued!.Value, expires!.Value, phase, toolCommit!, evidenceCommit, target, baseline!,
+                    backupPath!, backupSize!.Value, backup!, rehearsalDigest, rehearsalSummary, rehearsalFinalCensus, gate6), failures)
                 : (null, failures);
         }
 
@@ -1206,6 +1475,304 @@ internal static class ReplayAuthorizationGuard
                 return string.Empty;
             }
         }
+    }
+
+    /// <summary>F8.22: RawRows - RejectedRows = ExpectedWrittenRows per member and in total; totals are the member sums.</summary>
+    internal static IReadOnlyList<string> RowArithmetic(JsonElement root)
+    {
+        var failures = new List<string>();
+
+        long? Integer(JsonElement e, string name) =>
+            e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.Number && p.TryGetInt64(out var v) ? v : null;
+
+        if (!root.TryGetProperty("Members", out var members) || members.ValueKind != JsonValueKind.Array)
+        {
+            return ["unexpected-observation-delta: authorisation Members is not an array"];
+        }
+
+        long raw = 0, rejected = 0, written = 0;
+        var symbols = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var member in members.EnumerateArray())
+        {
+            var symbol = member.ValueKind == JsonValueKind.Object && member.TryGetProperty("Symbol", out var s) && s.ValueKind == JsonValueKind.String ? s.GetString()! : "?";
+
+            if (!symbols.Add(symbol))
+            {
+                failures.Add("previous-member-replay: authorisation Members names " + symbol + " more than once");
+            }
+
+            var (r, j, w) = (Integer(member, "RawRows"), Integer(member, "RejectedRows"), Integer(member, "ExpectedWrittenRows"));
+
+            if (r is null || j is null || w is null || r < 0 || j < 0 || w < 0)
+            {
+                failures.Add("unexpected-observation-delta: member " + symbol + " does not bind RawRows, RejectedRows and ExpectedWrittenRows as non-negative integers");
+
+                continue;
+            }
+
+            if (r - j != w)
+            {
+                failures.Add("unexpected-observation-delta: member " + symbol + " RawRows - RejectedRows is not ExpectedWrittenRows");
+            }
+
+            raw += r.Value;
+            rejected += j.Value;
+            written += w.Value;
+        }
+
+        root.TryGetProperty("Deltas", out var deltas);
+        var (totalRaw, totalRejected, totalWritten) = (Integer(deltas, "TotalRawRows"), Integer(deltas, "TotalRejectedRows"), Integer(deltas, "TotalExpectedWrittenRows"));
+
+        if (totalRaw != raw || totalRejected != rejected || totalWritten != written)
+        {
+            failures.Add("unexpected-observation-delta: Deltas totals are not the sums of the member RawRows, RejectedRows and ExpectedWrittenRows");
+        }
+
+        if (totalRaw is not null && totalRejected is not null && totalWritten is not null && totalRaw - totalRejected != totalWritten)
+        {
+            failures.Add("unexpected-observation-delta: TotalRawRows - TotalRejectedRows is not TotalExpectedWrittenRows");
+        }
+
+        return failures;
+    }
+
+    /// <summary>F8.22: the stop conditions are exactly the vocabulary, each once, each in its enforcement class.</summary>
+    internal static IReadOnlyList<string> StopConditionVocabulary(JsonElement root)
+    {
+        var failures = new List<string>();
+
+        if (!root.TryGetProperty("StopConditions", out var stops) || stops.ValueKind != JsonValueKind.Object
+            || !stops.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).SequenceEqual(["ExternallyEnforced", "ToolEnforced"], StringComparer.Ordinal))
+        {
+            return ["authorization-invalid: StopConditions must be exactly { ToolEnforced, ExternallyEnforced }"];
+        }
+
+        List<string>? Codes(string name)
+        {
+            var array = stops.GetProperty(name);
+
+            return array.ValueKind == JsonValueKind.Array && array.EnumerateArray().All(e => e.ValueKind == JsonValueKind.String)
+                ? array.EnumerateArray().Select(e => e.GetString()!).ToList()
+                : null;
+        }
+
+        var tool = Codes("ToolEnforced");
+        var external = Codes("ExternallyEnforced");
+
+        if (tool is null || external is null)
+        {
+            return ["authorization-invalid: StopConditions classes must be arrays of condition codes"];
+        }
+
+        var vocabulary = ReplayStopConditions.ToolEnforced.Concat(ReplayStopConditions.ExternallyEnforced).ToHashSet(StringComparer.Ordinal);
+
+        foreach (var duplicate in tool.Concat(external).GroupBy(c => c, StringComparer.Ordinal).Where(g => g.Count() > 1))
+        {
+            failures.Add("authorization-invalid: stop condition " + duplicate.Key + " is listed more than once");
+        }
+
+        foreach (var unknown in tool.Concat(external).Where(c => !vocabulary.Contains(c)).Distinct(StringComparer.Ordinal))
+        {
+            failures.Add("authorization-invalid: stop condition " + unknown + " is not in the contract vocabulary");
+        }
+
+        foreach (var missing in vocabulary.Where(c => !tool.Contains(c) && !external.Contains(c)).Order(StringComparer.Ordinal))
+        {
+            failures.Add("authorization-invalid: mandatory stop condition " + missing + " is missing");
+        }
+
+        foreach (var misclassified in tool.Where(ReplayStopConditions.ExternallyEnforced.Contains).Concat(external.Where(ReplayStopConditions.ToolEnforced.Contains)).Distinct(StringComparer.Ordinal))
+        {
+            failures.Add("authorization-invalid: stop condition " + misclassified + " is in the wrong enforcement class (the tool cannot observe what is externally enforced)");
+        }
+
+        return failures;
+    }
+
+    /// <summary>F8.22: exactly one evaluation of the named kind, with every required capture field and no pre-authorised production result.</summary>
+    internal static IReadOnlyList<string> CaptureContract(JsonElement root)
+    {
+        var failures = new List<string>();
+
+        if (!root.TryGetProperty("PostReplayEvaluation", out var evaluation) || evaluation.ValueKind != JsonValueKind.Object)
+        {
+            return ["authorization-invalid: PostReplayEvaluation is missing"];
+        }
+
+        if (!evaluation.TryGetProperty("Count", out var count) || count.ValueKind != JsonValueKind.Number || !count.TryGetInt32(out var n) || n != 1)
+        {
+            failures.Add("authorization-invalid: exactly one post-replay evaluation is required");
+        }
+
+        if (!evaluation.TryGetProperty("Kind", out var kind) || kind.ValueKind != JsonValueKind.String || kind.GetString() != EvaluationKind)
+        {
+            failures.Add("authorization-invalid: the post-replay evaluation kind must be " + EvaluationKind);
+        }
+
+        var captured = evaluation.TryGetProperty("RequiredCapture", out var c) && c.ValueKind == JsonValueKind.Array
+            ? c.EnumerateArray().Select(e => e.ValueKind == JsonValueKind.String ? e.GetString()! : string.Empty).ToList()
+            : [];
+
+        foreach (var missing in RequiredCapture.Where(f => !captured.Contains(f, StringComparer.Ordinal)))
+        {
+            failures.Add("missing-evidence: required post-replay capture field " + missing + " is missing");
+        }
+
+        if (captured.Count != captured.Distinct(StringComparer.Ordinal).Count())
+        {
+            failures.Add("authorization-invalid: a post-replay capture field is listed more than once");
+        }
+
+        if (!evaluation.TryGetProperty("ExpectedProductionResultPreAuthorized", out var pre) || pre.ValueKind != JsonValueKind.False)
+        {
+            failures.Add("authorization-invalid: a production evaluation result cannot be pre-authorised; only its capture is required");
+        }
+
+        return failures;
+    }
+}
+
+/// <summary>
+/// F8.22/F8.24: the authorised backup's size and SHA-256, computed from a stream in bounded chunks - never loaded whole. Pure: the
+/// caller (ReplayBackupFile) opens the file only after its path, containment and real identity have been verified, and passes
+/// that same handle here.
+/// </summary>
+internal static class ReplayBackupGuard
+{
+    private const int BufferBytes = 1 << 20;
+
+    public static IReadOnlyList<string> VerifyStream(ReplayAuthorization authorization, Stream stream)
+    {
+        ArgumentNullException.ThrowIfNull(authorization);
+        ArgumentNullException.ThrowIfNull(stream);
+
+        if (stream.CanSeek && stream.Length != authorization.BackupSizeBytes)
+        {
+            return ["backup-size-mismatch: the backup is " + stream.Length.ToString(CultureInfo.InvariantCulture) + " bytes, not the authorised "
+                + authorization.BackupSizeBytes.ToString(CultureInfo.InvariantCulture)];
+        }
+
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var buffer = ArrayPool<byte>.Shared.Rent(BufferBytes);
+        long total = 0;
+
+        try
+        {
+            int read;
+
+            while ((read = stream.Read(buffer, 0, BufferBytes)) > 0)
+            {
+                hash.AppendData(buffer, 0, read);
+                total += read;
+            }
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
+
+        if (total != authorization.BackupSizeBytes)
+        {
+            return ["backup-size-mismatch: " + total.ToString(CultureInfo.InvariantCulture) + " bytes were read, not the authorised "
+                + authorization.BackupSizeBytes.ToString(CultureInfo.InvariantCulture)];
+        }
+
+        var sha = Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant();
+
+        return string.Equals(sha, authorization.BackupSha256, StringComparison.Ordinal)
+            ? []
+            : ["backup-hash-mismatch: the backup's SHA-256 " + sha + " is not the authorised " + authorization.BackupSha256];
+    }
+}
+
+/// <summary>What git says about the EvidenceCommit, and the rehearsal evidence read from that commit's objects (never the working tree).</summary>
+internal sealed record ReplayEvidenceCommitFacts(
+    bool EvidenceCommitExists,
+    bool ToolCommitIsAncestorOfEvidenceCommit,
+    bool EvidenceCommitIsAncestorOfHead,
+    IReadOnlyList<string>? PathsChangedToolCommitToEvidenceCommit,
+    IReadOnlyList<string>? PathsChangedEvidenceCommitToHead,
+    byte[]? Summary,
+    byte[]? FinalMemberRecord,
+    byte[]? Gate6Evaluation);
+
+/// <summary>F8.22: a real replay runs only against rehearsal evidence committed, unchanged, in the authorised EvidenceCommit.</summary>
+internal static class ReplayEvidenceCommitGuard
+{
+    public const string AllowedAfterEvidenceCommitPrefix = "declarations/replay-authorization-";
+
+    public static IReadOnlyList<string> Check(ReplayAuthorization authorization, ReplayEvidenceCommitFacts facts)
+    {
+        ArgumentNullException.ThrowIfNull(authorization);
+        ArgumentNullException.ThrowIfNull(facts);
+
+        if (authorization.Phase != ReplayPhase.Real)
+        {
+            return [];
+        }
+
+        var failures = new List<string>();
+        var evidence = authorization.EvidenceCommit;
+
+        if (!ReplayDigests.IsCommitHex(evidence))
+        {
+            return ["evidence-commit-mismatch: the authorisation binds no EvidenceCommit"];
+        }
+
+        if (!facts.EvidenceCommitExists)
+        {
+            return ["evidence-commit-mismatch: EvidenceCommit " + evidence + " does not exist in this repository"];
+        }
+
+        if (!facts.ToolCommitIsAncestorOfEvidenceCommit)
+        {
+            failures.Add("evidence-commit-mismatch: EvidenceCommit " + evidence + " does not descend from the ToolCommit " + authorization.ToolCommit);
+        }
+
+        if (!facts.EvidenceCommitIsAncestorOfHead)
+        {
+            failures.Add("evidence-commit-mismatch: HEAD does not descend from EvidenceCommit " + evidence);
+        }
+
+        var directory = ReplayEvidenceLocation.RelativeRoot + "/" + authorization.RehearsalAuthorizationDigest + "/";
+
+        if (facts.PathsChangedToolCommitToEvidenceCommit is null)
+        {
+            failures.Add("evidence-commit-mismatch: the changes between ToolCommit and EvidenceCommit could not be read");
+        }
+        else
+        {
+            foreach (var path in facts.PathsChangedToolCommitToEvidenceCommit.Where(p => !p.StartsWith(ReplayEvidenceLocation.RelativeRoot + "/", StringComparison.Ordinal)))
+            {
+                failures.Add("evidence-commit-mismatch: EvidenceCommit changed a path outside the evidence location: " + path);
+            }
+
+            foreach (var required in new[] { ReplayEvidenceLocation.SummaryName, ReplayEvidenceLocation.FinalMemberRecordName, ReplayEvidenceLocation.Gate6EvaluationName })
+            {
+                if (!facts.PathsChangedToolCommitToEvidenceCommit.Contains(directory + required, StringComparer.Ordinal))
+                {
+                    failures.Add("evidence-commit-mismatch: the rehearsal evidence " + directory + required + " was not committed between ToolCommit and EvidenceCommit");
+                }
+            }
+        }
+
+        if (facts.PathsChangedEvidenceCommitToHead is null)
+        {
+            failures.Add("evidence-commit-mismatch: the changes since EvidenceCommit could not be read");
+        }
+        else
+        {
+            foreach (var path in facts.PathsChangedEvidenceCommitToHead.Where(p => !p.StartsWith(AllowedAfterEvidenceCommitPrefix, StringComparison.Ordinal)))
+            {
+                failures.Add((path.StartsWith(ReplayEvidenceLocation.RelativeRoot + "/", StringComparison.Ordinal) ? "rehearsal-evidence-mismatch" : "evidence-commit-mismatch")
+                    + ": a commit after EvidenceCommit changed " + path);
+            }
+        }
+
+        failures.AddRange(ReplayEvidenceLocation.VerifyRehearsal(authorization, facts.Summary, facts.FinalMemberRecord, facts.Gate6Evaluation));
+
+        return failures;
     }
 }
 
@@ -1227,6 +1794,12 @@ internal static class ReplayEvidenceLocation
 
     public const string SummaryName = "replay-run-summary.json";
 
+    /// <summary>F8.22: the one post-rehearsal Gate-6 V1 evaluation result, copied unchanged from the harness output and committed.</summary>
+    public const string Gate6EvaluationName = "gate6-post-rehearsal-evaluation.json";
+
+    /// <summary>The last member's evidence record, which carries the rehearsal's final census.</summary>
+    public const string FinalMemberRecordName = "06-shpw-us.replay-evidence.json";
+
     public static string DirectoryFor(string repository, string authorizationDigest) =>
         Path.Combine(repository, "tools", "replay-six", "evidence", authorizationDigest);
 
@@ -1239,24 +1812,27 @@ internal static class ReplayEvidenceLocation
 
         if (existing.Any(e => string.Equals(e.DirectoryName, authorizationDigest, StringComparison.OrdinalIgnoreCase)))
         {
-            failures.Add("this authorisation (digest " + authorizationDigest + ") has already been consumed; it is single use and never re-armed");
+            failures.Add("duplicate-authorization: this authorisation (digest " + authorizationDigest + ") has already been consumed; it is single use and never re-armed");
         }
 
         if (existing.Any(e => string.Equals(e.AuthorizationId, authorizationId, StringComparison.Ordinal)))
         {
-            failures.Add("an authorisation with the identifier " + authorizationId + " has already been consumed");
+            failures.Add("duplicate-authorization: an authorisation with the identifier " + authorizationId + " has already been consumed");
         }
 
         if (existing.Any(e => e.AuthorizationId is null))
         {
-            failures.Add("an evidence directory without a readable start marker exists; the consumption state is ambiguous and needs owner review");
+            failures.Add("duplicate-authorization: an evidence directory without a readable start marker exists; the consumption state is ambiguous and needs owner review");
         }
 
         return failures;
     }
 
-    /// <summary>A real replay must point at a committed, completed rehearsal summary produced by the same tool and inputs.</summary>
-    public static IReadOnlyList<string> VerifyRehearsal(ReplayAuthorization authorization, byte[]? summary)
+    /// <summary>
+    /// A real replay must point at a completed, recovery-free rehearsal by the same tool and inputs and baseline, whose final
+    /// census and post-rehearsal Gate-6 evaluation are exactly the authorised values. The bytes come from the EvidenceCommit.
+    /// </summary>
+    public static IReadOnlyList<string> VerifyRehearsal(ReplayAuthorization authorization, byte[]? summary, byte[]? finalMemberRecord, byte[]? gate6Evaluation)
     {
         ArgumentNullException.ThrowIfNull(authorization);
 
@@ -1265,17 +1841,20 @@ internal static class ReplayEvidenceLocation
             return [];
         }
 
+        const string Code = "rehearsal-evidence-mismatch: ";
         var failures = new List<string>();
 
         if (summary is null)
         {
-            return ["the rehearsal summary for " + authorization.RehearsalAuthorizationDigest + " is not present in the evidence location"];
+            return [Code + "the rehearsal summary for " + authorization.RehearsalAuthorizationDigest + " is not present in the EvidenceCommit"];
         }
 
         if (!string.Equals(ReplayDigests.Sha256(summary), authorization.RehearsalSummarySha256, StringComparison.Ordinal))
         {
-            failures.Add("the rehearsal summary's SHA-256 is not the authorised one");
+            failures.Add(Code + "the rehearsal summary's SHA-256 is not the authorised one");
         }
+
+        string? rehearsalDatabase = null;
 
         try
         {
@@ -1294,12 +1873,162 @@ internal static class ReplayEvidenceLocation
                 || !Flag("CompletedAllSix")
                 || root.TryGetProperty("RecoveryRequired", out var recovery) && recovery.ValueKind != JsonValueKind.False)
             {
-                failures.Add("the rehearsal summary is not a completed, recovery-free rehearsal of the same tool, inputs and baseline");
+                failures.Add(Code + "the rehearsal summary is not a completed, recovery-free rehearsal of the same tool, inputs and baseline");
+            }
+
+            // "127.0.0.1:5432/<database> as <user>"
+            var target = Text("Target") ?? string.Empty;
+            var slash = target.IndexOf('/', StringComparison.Ordinal);
+            var asUser = target.IndexOf(" as ", StringComparison.Ordinal);
+            rehearsalDatabase = slash > 0 && asUser > slash ? target[(slash + 1)..asUser] : null;
+
+            if (rehearsalDatabase is null || !ReplayTargetGuard.IsRehearsalName(rehearsalDatabase))
+            {
+                failures.Add(Code + "the rehearsal summary does not name a generated rehearsal database");
             }
         }
         catch (JsonException)
         {
-            failures.Add("the rehearsal summary is not valid JSON");
+            failures.Add(Code + "the rehearsal summary is not valid JSON");
+        }
+
+        // ---- the final census, from the last member's record ----------------------------------------------------------
+        if (finalMemberRecord is null)
+        {
+            failures.Add(Code + "the rehearsal's final member record " + FinalMemberRecordName + " is not present in the EvidenceCommit");
+        }
+        else
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(finalMemberRecord);
+                var root = document.RootElement;
+
+                string? Text(string name) => root.ValueKind == JsonValueKind.Object && root.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null;
+
+                if (!string.Equals(Text("Schema"), ReplayEvidenceRecord.SchemaName, StringComparison.Ordinal)
+                    || !string.Equals(Text("Phase"), "rehearsal", StringComparison.Ordinal)
+                    || !string.Equals(Text("AuthorizationDigest"), authorization.RehearsalAuthorizationDigest, StringComparison.Ordinal)
+                    || !string.Equals(Text("ToolCommit"), authorization.ToolCommit, StringComparison.Ordinal)
+                    || !string.Equals(Text("Member"), ReplaySixMembers.Ordered()[^1].Symbol, StringComparison.Ordinal)
+                    || !string.Equals(Text("Outcome"), nameof(ReplayOutcome.Executed), StringComparison.Ordinal)
+                    || !(root.TryGetProperty("RecoveryRequired", out var recovery) && recovery.ValueKind == JsonValueKind.False))
+                {
+                    failures.Add(Code + "the rehearsal's final member record is not the executed, recovery-free last member of the same rehearsal");
+                }
+
+                if (!string.Equals(Text("CensusAfterDigest"), authorization.RehearsalFinalCensusDigest, StringComparison.Ordinal))
+                {
+                    failures.Add(Code + "the rehearsal's final census is not the authorised RehearsalFinalCensusDigest");
+                }
+            }
+            catch (JsonException)
+            {
+                failures.Add(Code + "the rehearsal's final member record is not valid JSON");
+            }
+        }
+
+        // ---- the one post-rehearsal Gate-6 evaluation (expected REHEARSAL values, not a production result) ------------
+        if (gate6Evaluation is null)
+        {
+            failures.Add(Code + "the post-rehearsal Gate-6 evaluation " + Gate6EvaluationName + " is not present in the EvidenceCommit");
+        }
+        else if (authorization.RehearsalGate6 is not { } expected)
+        {
+            failures.Add(Code + "the authorisation binds no rehearsal Gate-6 result");
+        }
+        else
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(gate6Evaluation);
+                var root = document.RootElement;
+
+                string? Text(JsonElement e, string name) => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null;
+
+                long? Count(string name)
+                {
+                    if (!root.TryGetProperty("Counts", out var counts) || counts.ValueKind != JsonValueKind.Array)
+                    {
+                        return null;
+                    }
+
+                    var matches = counts.EnumerateArray().Where(c => string.Equals(Text(c, "Name"), name, StringComparison.Ordinal)).ToList();
+
+                    return matches.Count == 1 && matches[0].TryGetProperty("Value", out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt64(out var n) ? n : null;
+                }
+
+                var source = root.TryGetProperty("Source", out var s) ? s : default;
+
+                if (!string.Equals(Text(root, "ResultKind"), ReplayAuthorizationGuard.EvaluationKind, StringComparison.Ordinal)
+                    || !(source.ValueKind == JsonValueKind.Object && source.TryGetProperty("ReadOnlySessionVerified", out var ro) && ro.ValueKind == JsonValueKind.True)
+                    || rehearsalDatabase is null || !string.Equals(Text(source, "Database"), rehearsalDatabase, StringComparison.Ordinal))
+                {
+                    failures.Add(Code + "the Gate-6 evaluation is not a read-only " + ReplayAuthorizationGuard.EvaluationKind + " of the rehearsal database");
+                }
+
+                // F8.24: the artifact's own integrity, by the report writer's existing rule (GateSixFaultTwoReport.Validate):
+                // ResultDigest = SHA-256 of the canonical lines joined by LF; InputsDigest = SHA-256 of the member input lines joined by LF.
+                List<string>? Lines(string name) =>
+                    root.TryGetProperty(name, out var array) && array.ValueKind == JsonValueKind.Array && array.EnumerateArray().All(e => e.ValueKind == JsonValueKind.String)
+                        ? array.EnumerateArray().Select(e => e.GetString()!).ToList()
+                        : null;
+
+                var canonicalLines = Lines("CanonicalLines");
+                var memberInputLines = Lines("MemberInputLines");
+
+                if (canonicalLines is null || memberInputLines is null
+                    || !string.Equals(ReplayDigests.Sha256Lines(canonicalLines), Text(root, "ResultDigest"), StringComparison.Ordinal)
+                    || !string.Equals(ReplayDigests.Sha256Lines(memberInputLines), Text(root, "InputsDigest"), StringComparison.Ordinal))
+                {
+                    failures.Add(Code + "the Gate-6 evaluation's digests do not match its own CanonicalLines and MemberInputLines");
+                }
+
+                if (canonicalLines is null || !canonicalLines.Take(5).SequenceEqual(ReplayAuthorizationGuard.Gate6IdentityLines, StringComparer.Ordinal))
+                {
+                    failures.Add(Code + "the Gate-6 evaluation does not carry the Gate-6 V1 Fault[2] contract identity lines");
+                }
+
+                if (!string.Equals(Text(root, "DeclarationSha256"), ReplayAuthorizationGuard.V1DeclarationSha256, StringComparison.Ordinal))
+                {
+                    failures.Add(Code + "the Gate-6 evaluation was not made against the sealed Gate-6 V1 declaration");
+                }
+
+                if (!(root.TryGetProperty("IsSealedHistoricalResult", out var sealedResult) && sealedResult.ValueKind == JsonValueKind.False)
+                    || !(root.TryGetProperty("ReplacesSealedResult", out var replaces) && replaces.ValueKind == JsonValueKind.False))
+                {
+                    failures.Add(Code + "the Gate-6 evaluation must be a new result that neither is nor replaces the sealed historical result");
+                }
+
+                if (!string.Equals(Text(root, "InputsDigest"), expected.InputsDigest, StringComparison.Ordinal))
+                {
+                    failures.Add(Code + "the rehearsal Gate-6 inputs digest is not the authorised one");
+                }
+
+                if (!string.Equals(Text(root, "ResultDigest"), expected.ResultDigest, StringComparison.Ordinal))
+                {
+                    failures.Add(Code + "the rehearsal Gate-6 result digest is not the authorised one");
+                }
+
+                foreach (var (name, value) in new[]
+                {
+                    ("Fault members", expected.FaultMembers),
+                    ("Fault events", expected.FaultEvents),
+                    ("Fault[2] coverage events recorded", expected.Fault2Count),
+                    ("no-series members", expected.NoSeriesCount),
+                    ("Silent refusals", 0),
+                })
+                {
+                    if (Count(name) != value)
+                    {
+                        failures.Add(Code + "the rehearsal Gate-6 count '" + name + "' is not the authorised " + value.ToString(CultureInfo.InvariantCulture));
+                    }
+                }
+            }
+            catch (JsonException)
+            {
+                failures.Add(Code + "the post-rehearsal Gate-6 evaluation is not valid JSON");
+            }
         }
 
         return failures;
@@ -1419,6 +2148,13 @@ internal static class ReplayPreconditions
             failures.Add(member.Symbol + ": normaliser admits " + probe.Admitted.ToString(CultureInfo.InvariantCulture) + " and rejects "
                 + probe.Rejected.ToString(CultureInfo.InvariantCulture) + ", not the pinned "
                 + member.ExpectedObservations.ToString(CultureInfo.InvariantCulture) + " / " + member.ExpectedRejectedRows.ToString(CultureInfo.InvariantCulture));
+        }
+
+        // F8.22: every raw row is either admitted or rejected; none may disappear silently.
+        if (probe.Admitted + probe.Rejected != member.RawRows)
+        {
+            failures.Add(member.Symbol + ": normaliser accounts for " + (probe.Admitted + probe.Rejected).ToString(CultureInfo.InvariantCulture)
+                + " rows, not the pinned " + member.RawRows.ToString(CultureInfo.InvariantCulture) + " raw rows");
         }
 
         return (failures.Count == 0 ? ReplayPreconditionVerdict.Ready : ReplayPreconditionVerdict.Refused, failures);
@@ -1788,6 +2524,13 @@ internal interface IReplaySixPort
 
     Task<ReplayCensus> CensusAsync();
 
+    /// <summary>
+    /// F8.22: re-verifies, immediately before consumption, everything checkable without a write - the backup's path, size and
+    /// streamed SHA-256, and for a real phase the EvidenceCommit and its committed rehearsal evidence. Any failure stops the
+    /// run before the start marker, so the authorisation is not consumed and nothing is written.
+    /// </summary>
+    Task<IReadOnlyList<string>> VerifyBeforeConsumptionAsync();
+
     /// <summary>Writes the digest-keyed start marker (consumption). Called once, immediately before the first write.</summary>
     Task WriteStartMarkerAsync();
 
@@ -1887,6 +2630,14 @@ internal static class ReplaySixRunner
                 // ---- consumption, once ----------------------------------------------------------------------------------
                 if (!markerWritten)
                 {
+                    // F8.22: the last deterministic, write-free checks. A failure here consumes nothing and writes nothing.
+                    var preconsumption = await port.VerifyBeforeConsumptionAsync().ConfigureAwait(false);
+
+                    if (preconsumption.Count > 0)
+                    {
+                        return Result(false, false, member.Symbol, null, preconsumption);
+                    }
+
                     // Counted as consumed before the call: a marker write that throws leaves the consumption state for owner review.
                     markerWritten = true;
                     await port.WriteStartMarkerAsync().ConfigureAwait(false);

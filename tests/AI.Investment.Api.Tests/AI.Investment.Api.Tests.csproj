@@ -31,6 +31,8 @@
   <!-- F8.14: the six-member replay tool's pure contract, compiled here by link so every guard is tested without a database. -->
   <ItemGroup>
     <Compile Include="..\..\tools\replay-six\ReplaySixContract.cs" Link="ReplaySix\ReplaySixContract.cs" />
+    <!-- F8.24: the replay tool's git and backup file-system adapters, so their production behaviour is tested here too. -->
+    <Compile Include="..\..\tools\replay-six\ReplaySixHost.cs" Link="ReplaySix\ReplaySixHost.cs" />
   </ItemGroup>
 
 </Project>
