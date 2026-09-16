@@ -118,8 +118,55 @@ public sealed class EvidenceLandingRuleTests
 
         Assert.DoesNotContain(domainNames, n =>
             n.Contains("FilingEvidence", StringComparison.Ordinal)
-            || n.Contains("CorporateAction", StringComparison.Ordinal)
             || n.Contains("IssuerEvent", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// The landing rules own no corporate-action model, and cannot reach the one that exists.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>This replaces a blanket ban on the name <c>CorporateAction</c> appearing anywhere in
+    /// the Domain.</strong> That ban was right when it was written and had stopped being right by
+    /// the time it failed. Its purpose, stated in this class's own remarks, is to prevent "a
+    /// competing model ... or a type whose name claims resolution the contract says is unavailable"
+    /// - and at F6w no corporate-action contract existed, so any such type would have been exactly
+    /// that. DOM-1 is the stage that supplies the contract: the master architecture lists
+    /// <c>Domain/CorporateActions</c> as a target namespace and marks <c>CorporateAction</c> as an
+    /// authoritative concept, so the type is now the contract rather than a claim that outruns one.
+    /// </para>
+    /// <para>
+    /// What the rule was actually protecting is kept, and tightened. The landing namespace must
+    /// still own no corporate-action type of its own, and must not depend on the one in the Domain -
+    /// a filing-evidence rule that reached for corporate actions would be inferring an issuer event
+    /// from a filing, which is the inference the evidence contract does not support.
+    /// </para>
+    /// </remarks>
+    [Fact]
+    public void The_landing_namespace_owns_no_corporate_action_model_and_cannot_reach_one()
+    {
+        var landingTypes = ApplicationAssembly.GetTypes()
+            .Where(t => t.Namespace == LandingNamespace)
+            .Select(t => t.Name)
+            .ToList();
+
+        // The landing namespace owns the CANDIDATE contract - CorporateActionCandidate, its verdict,
+        // its refusals and its rule - and that is F6v's design, not a leak. What it must not own is a
+        // persisted entity: a second CorporateAction beside the Domain's would be the competing model
+        // this class exists to prevent.
+        Assert.DoesNotContain(landingTypes, n => string.Equals(n, "CorporateAction", StringComparison.Ordinal));
+
+        var result = Types.InAssembly(ApplicationAssembly)
+            .That().ResideInNamespace(LandingNamespace)
+            .ShouldNot()
+            .HaveDependencyOn("AI.Investment.Domain.CorporateActions")
+            .GetResult();
+
+        Assert.True(
+            result.IsSuccessful,
+            "A filing-evidence landing rule that reached for corporate actions would be inferring "
+            + "an issuer event from a filing. Offenders: "
+            + string.Join(", ", result.FailingTypeNames ?? []));
     }
 
     /// <summary>

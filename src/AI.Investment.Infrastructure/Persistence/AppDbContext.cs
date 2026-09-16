@@ -5,6 +5,7 @@ using AI.Investment.Domain.Auditing;
 using AI.Investment.Domain.Autonomy;
 using AI.Investment.Domain.Capital;
 using AI.Investment.Domain.Companies;
+using AI.Investment.Domain.CorporateActions;
 using AI.Investment.Domain.Evidence;
 using AI.Investment.Domain.Ingestion;
 using AI.Investment.Domain.Normalization;
@@ -140,6 +141,17 @@ public sealed class AppDbContext : DbContext
     /// <see cref="Observations"/>, and the only place a non-Fact claim may live. Stage E.
     /// </summary>
     public DbSet<Determination> Determinations => Set<Determination>();
+
+    /// <summary>
+    /// Immutable claims that a corporate action affected a security, each bound to the evidence it
+    /// was read from. Append-only, and attached to a <c>SecurityId</c> - never to a ticker. DOM-1.
+    /// </summary>
+    /// <remarks>
+    /// The sibling to <see cref="Determinations"/> rather than a replacement for it: this is what a
+    /// source <em>said</em>, and a determination is what the platform <em>concluded</em>. Keeping
+    /// them in separate tables is what stops a conclusion from ever being read back as evidence.
+    /// </remarks>
+    public DbSet<CorporateAction> CorporateActions => Set<CorporateAction>();
 
     /// <summary>Opportunities, from discovery through to a recorded outcome. Phase 5.</summary>
     public DbSet<Opportunity> Opportunities => Set<Opportunity>();
@@ -416,6 +428,34 @@ public sealed class AppDbContext : DbContext
                 $"Attempted: {string.Join(", ", rewrittenFilingFacts)}.");
         }
 
+        // EIGHTH. A corporate action is what a source said about an event that restates a price
+        // series. Editing one would silently restate every price after it, and the adjusted history
+        // would then disagree with the archived document the row says it came from. A vendor's
+        // correction is a new row naming the one it supersedes; the predecessor is deliberately NOT
+        // marked, because marking it is this same update, and because it would erase the fact that
+        // the original was believed between the two publications.
+        //
+        // Like a listing event and a determination, and unlike the seam's own bookkeeping, it is NOT
+        // exempt from needing an authorisation to be created: recording evidence that moves a price
+        // series is a domain write, and the guard below is the right place for it to be refused.
+        // DOM-1.
+        var rewrittenCorporateActions = ChangeTracker
+            .Entries()
+            .Where(e => e.State is EntityState.Modified or EntityState.Deleted)
+            .Where(IsCorporateActionRecord)
+            .Select(Describe)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        if (rewrittenCorporateActions.Count > 0)
+        {
+            throw new UnauthorizedWriteException(
+                "Corporate actions are append-only: a price series is restated from them, so " +
+                "modifying or deleting one rewrites every price after it and leaves the row " +
+                "disagreeing with the evidence it cites. A correction is a new row that supersedes " +
+                $"the earlier claim. Attempted: {string.Join(", ", rewrittenCorporateActions)}.");
+        }
+
         if (_writeAuthorization.IsAuthorized)
         {
             return;
@@ -615,6 +655,21 @@ public sealed class AppDbContext : DbContext
     /// </remarks>
     private static bool IsDeterminationRecord(EntityEntry entry) =>
         entry.Entity is Determination || RootOwnerType(entry) == typeof(Determination);
+
+    /// <summary>
+    /// The append-only record of what a source claimed about a corporate event. DOM-1.
+    /// </summary>
+    /// <remarks>
+    /// Its own category, and not reference data or a determination, because the reason it must not
+    /// be edited is its own: a corporate action is the evidence that explains a step in a price
+    /// series, and the series is restated from it. Editing one would silently restate every price
+    /// after it, and the adjusted history would disagree with the archived document it claims to
+    /// have come from. A vendor's correction is a new row naming the one it supersedes - which is
+    /// also why the predecessor is never marked: marking it would be the very update this refuses,
+    /// and it would erase the fact that the original was believed for a while.
+    /// </remarks>
+    private static bool IsCorporateActionRecord(EntityEntry entry) =>
+        entry.Entity is CorporateAction || RootOwnerType(entry) == typeof(CorporateAction);
 
     /// <summary>The subject kind whose observations the seventh rule protects.</summary>
     /// <remarks>Stated here rather than referenced, so the guard does not depend on the landing rules it protects.</remarks>

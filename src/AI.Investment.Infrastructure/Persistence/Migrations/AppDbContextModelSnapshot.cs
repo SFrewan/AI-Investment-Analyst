@@ -573,6 +573,126 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                     b.ToTable("companies", (string)null);
                 });
 
+            modelBuilder.Entity("AI.Investment.Domain.CorporateActions.CorporateAction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("AnnouncedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("announced_at_utc");
+
+                    b.Property<string>("DeduplicationFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("deduplication_fingerprint");
+
+                    b.Property<DateOnly>("EffectiveDate")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_date");
+
+                    b.Property<string>("EvidenceContentHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("evidence_content_hash");
+
+                    b.Property<DateOnly?>("ExDate")
+                        .HasColumnType("date")
+                        .HasColumnName("ex_date");
+
+                    b.Property<string>("NormalizationRule")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("normalization_rule");
+
+                    b.Property<DateOnly?>("PayableDate")
+                        .HasColumnType("date")
+                        .HasColumnName("payable_date");
+
+                    b.Property<DateTime>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at_utc");
+
+                    b.Property<DateOnly?>("RecordDate")
+                        .HasColumnType("date")
+                        .HasColumnName("record_date");
+
+                    b.Property<DateTime>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at_utc");
+
+                    b.Property<Guid>("SecurityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("security_id");
+
+                    b.Property<string>("SourceId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("SourceRecordId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("source_record_id");
+
+                    b.Property<decimal?>("SplitNewShares")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("numeric(28,10)")
+                        .HasColumnName("split_new_shares");
+
+                    b.Property<decimal?>("SplitOldShares")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("numeric(28,10)")
+                        .HasColumnName("split_old_shares");
+
+                    b.Property<Guid?>("SupersedesId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("supersedes_id");
+
+                    b.Property<string>("SupersessionKind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("supersession_kind");
+
+                    b.Property<string>("SupersessionReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("supersession_reason");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeduplicationFingerprint")
+                        .IsUnique()
+                        .HasDatabaseName("ux_corporate_actions_fingerprint");
+
+                    b.HasIndex("EvidenceContentHash")
+                        .HasDatabaseName("ix_corporate_actions_evidence_content_hash");
+
+                    b.HasIndex("PublishedAtUtc")
+                        .HasDatabaseName("ix_corporate_actions_published_at_utc");
+
+                    b.HasIndex("SupersedesId")
+                        .HasDatabaseName("ix_corporate_actions_supersedes");
+
+                    b.HasIndex("SecurityId", "EffectiveDate")
+                        .HasDatabaseName("ix_corporate_actions_security_effective");
+
+                    b.ToTable("corporate_actions", (string)null);
+                });
+
             modelBuilder.Entity("AI.Investment.Domain.Evidence.Determination", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2451,6 +2571,7 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                     b.OwnsMany("AI.Investment.Domain.Securities.SecurityIdentifier", "Identifiers", b1 =>
                         {
                             b1.Property<Guid>("id")
+                                .ValueGeneratedOnAdd()
                                 .HasColumnType("uuid")
                                 .HasColumnName("id");
 

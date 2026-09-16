@@ -40,4 +40,19 @@ echo Exit code: %EXITCODE%
 echo Log: artifacts\verify\full-suite.log
 echo.
 pause
-endlocal
+
+REM  Propagate it, and note the shape of the line: 'endlocal & exit /b %EXITCODE%', not 'endlocal'
+REM  followed by 'exit /b %EXITCODE%'.
+REM
+REM  Without any propagation the script ENDED on 'pause'/'endlocal' and returned THEIR exit code,
+REM  which is always 0 - so a caller checking the status saw success while the log recorded a failed
+REM  project. That is the hollow green this script's header was written to prevent, arriving through
+REM  the one channel nobody reads. Observed in DOM-1, where a genuinely failing architecture test
+REM  still produced exit 0.
+REM
+REM  And the obvious repair does not work: 'endlocal' discards the variable set inside 'setlocal',
+REM  so a later 'exit /b %EXITCODE%' expands to 'exit /b' and returns 0 again - the same bug with a
+REM  line of code in front of it. On one line the whole command is parsed, and %EXITCODE% expanded,
+REM  before endlocal runs. Both forms were measured: the two-line form returned 0, this one
+REM  returned the code that was set.
+endlocal & exit /b %EXITCODE%

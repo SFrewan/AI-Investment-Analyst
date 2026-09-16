@@ -261,6 +261,11 @@ public static class DependencyInjection
         services.AddScoped<IUnreplayableEvidenceStore, EfUnreplayableEvidenceStore>();
         services.AddScoped<IPayloadReferenceIndex, EfPayloadReferenceIndex>();
         services.AddScoped<IObservationStore, EfObservationStore>();
+
+        // Read-only. There is no corporate-action writer registered here on purpose: recording one
+        // moves a price series, so it goes through the Action/Policy seam rather than a repository.
+        // DOM-1.
+        services.AddScoped<ICorporateActionReader, EfCorporateActionReader>();
         services.AddScoped<IQuarantineStore, EfQuarantineStore>();
 
         // Append-only evidence of what was asked of a provider and what came back. Separate from

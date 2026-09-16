@@ -94,6 +94,7 @@ public sealed class PostgresFixture : IAsyncLifetime
             "public"."audit_records",
             "public"."autonomy_grants",
             "public"."companies",
+            "public"."corporate_actions",
             "public"."data_sources",
             "public"."determinations",
             "public"."escalations",
