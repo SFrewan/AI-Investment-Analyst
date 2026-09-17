@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DOM-3E: a bounded, one-shot probe asking whether the lost original bytes can be recovered.
+
+    The scope is fixed before it runs and cannot be widened by anything it learns: the 43
+    quarantined originals whose bytes were missing at DOM-3D, bound by a sealed target manifest
+    whose digest this tool re-verifies before it opens a socket. 43 targets resolve to 25 distinct
+    historical requests, because SEC companyfacts was re-fetched over time and several lost
+    documents are different versions of the same CIK's document.
+
+    WHAT IT DOES NOT DO, and why each one matters.
+
+    It does not use IDataAcquisition. That contract writes an ingestion run to the ledger and then
+    normalises, and DOM-3E §13 forbids both: this stage answers "can we recover the original bytes"
+    and must not let a fresh download become a fact. So it calls IDataProvider.FetchAsync directly
+    and stops at the bytes.
+
+    It does not retry. Not on timeout, HTTP error, rate limit, parse failure or hash mismatch. A
+    failed request is a recorded outcome, not a thing to have another go at. Waiting for a rate-limit
+    permit is not a retry - no request has been sent - and is the one place this tool is allowed to
+    be patient.
+
+    It does not touch a database. The connection string is deliberately unreachable, so the
+    composition is the real one and nothing in it can reach a store.
+
+    It does not overwrite anything. Bytes go through the DOM-3D durable writer, which refuses a
+    volatile root, verifies what it wrote, and never replaces an object that already exists.
+
+    Deliberately NOT in AI-Investment-Analyst.sln, following tools\vldr-pilot: a tool that can spend
+    real provider requests should not be built by an ordinary suite run.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>AI.Investment.Tools.Dom3eRecovery</RootNamespace>
+    <AssemblyName>dom3e-recovery</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Relaxed for this tool only; the repository-wide settings are untouched. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AI.Investment.Infrastructure\AI.Investment.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -4,15 +4,17 @@
   "Purpose": "Every raw provider document this repository durably holds. One object per set of bytes, named by its own SHA-256, so the manifest is verifiable against the archive and the archive is verifiable against itself.",
   "DurableRoot": "src/AI.Investment.Api/archive",
   "AddressingRule": "<durable-root>/<first two hex of sha256>/<next two hex>/<sha256>.bin for the payload and .json for its sidecar. Identity is the hash, never the filename or the directory; two-level fan-out keeps directories small. Bytes are immutable and are never overwritten: a different payload has a different address by construction.",
-  "ObjectCount": 93,
-  "TotalBytes": 977696,
+  "ObjectCount": 118,
+  "TotalBytes": 79324382,
   "BoundSplitArchiveManifest": "declarations/split-archive-manifest-2021-2026.json",
   "BoundSplitArchiveManifestDigest": "712772ee90422e0b3ca12dcda430a7c29b54030a1f955bcb236d062d57b4b95f",
   "BoundLossLedger": "declarations/raw-evidence-loss-ledger.json",
   "BoundLossLedgerDigest": "5db337b413fba750082d156f1bc450c8a4ef5cdc928cb308a5bbc03b8ac5f278",
+  "BoundRecoveryDeclaration": "declarations/raw-evidence-recovery-dom3e.json",
+  "BoundRecoveryDeclarationDigest": "077476edf1376c796253034eb9d3c43e678f71ef315b083f509a582877062a7d",
   "BytePreservation": "src/AI.Investment.Api/archive/** is marked -text in .gitattributes, so Git performs no line-ending conversion on these bytes in either direction.",
   "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \"raw-evidence-manifest@1\", the object count in decimal, then one line per object ordered by Sha256 ascending of ArchiveRelativePath, SizeBytes and Sha256 separated by tabs. Lines joined with \"\\n\", no trailing newline. The path is archive-relative, so no machine path takes part and the digest is unchanged by where the archive is mounted.",
-  "MasterRawEvidenceManifestDigest": "08b309b56beeb79a50622d076af651ee775c16af845bb337eccbb136c4cec875",
+  "MasterRawEvidenceManifestDigest": "2f56f98dd5af6f964675d5894fc14543a13ad8742aaa84315ee2459ffd41591b",
   "Objects": [
     {
       "ContentHash": "084a8e1b7a56616f57026cb85a4e4aa840c985aa786908a45552e8c2a3151bfd",
@@ -24,7 +26,8 @@
       "SizeBytes": 105,
       "Sha256": "084a8e1b7a56616f57026cb85a4e4aa840c985aa786908a45552e8c2a3151bfd",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "08602fba9b02ae101ef195ac4620bdcc6c0cbc816f90d8c38742af72054135ec",
@@ -36,7 +39,8 @@
       "SizeBytes": 52,
       "Sha256": "08602fba9b02ae101ef195ac4620bdcc6c0cbc816f90d8c38742af72054135ec",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "08a0ee47321b8c831fe29e4eddfb2e9017207565c5b2a3d8d1309cd27d1fcd63",
@@ -48,7 +52,8 @@
       "SizeBytes": 54,
       "Sha256": "08a0ee47321b8c831fe29e4eddfb2e9017207565c5b2a3d8d1309cd27d1fcd63",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "0d1bce5e4a7a0efb609a6a9c3b77bf317c579611ebcf3f0a21355a046c0d718a",
@@ -60,7 +65,8 @@
       "SizeBytes": 210,
       "Sha256": "0d1bce5e4a7a0efb609a6a9c3b77bf317c579611ebcf3f0a21355a046c0d718a",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "0e87020f9c9863a8b8246c3a7840f95c439e01ed8dd31f4ebf9e2646903ffab4",
@@ -72,7 +78,8 @@
       "SizeBytes": 155,
       "Sha256": "0e87020f9c9863a8b8246c3a7840f95c439e01ed8dd31f4ebf9e2646903ffab4",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "1051784da2810aee8f667ba5e27131c2628addbaef8e35aac4966d0bec0d7774",
@@ -84,7 +91,8 @@
       "SizeBytes": 35677,
       "Sha256": "1051784da2810aee8f667ba5e27131c2628addbaef8e35aac4966d0bec0d7774",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "1309095156504c9f4423f721dbf36ff56fc4735531e8c59b6b1717d0097e73ed",
@@ -96,7 +104,21 @@
       "SizeBytes": 52,
       "Sha256": "1309095156504c9f4423f721dbf36ff56fc4735531e8c59b6b1717d0097e73ed",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0001045810",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/19/ef/19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff.bin",
+      "ArchiveRelativePath": "19/ef/19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff.bin",
+      "SizeBytes": 4092966,
+      "Sha256": "19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "1fb022cab3482c8f4982e09608c851abf9bb7f02e9b0bcb9e64d14d52ac843e6",
@@ -108,7 +130,8 @@
       "SizeBytes": 53,
       "Sha256": "1fb022cab3482c8f4982e09608c851abf9bb7f02e9b0bcb9e64d14d52ac843e6",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "21b6b9bf12d00f2266f6f130d6d61d9833a959b0cd3fab9137a00805a76d3537",
@@ -120,7 +143,21 @@
       "SizeBytes": 53,
       "Sha256": "21b6b9bf12d00f2266f6f130d6d61d9833a959b0cd3fab9137a00805a76d3537",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "2719a5e960fbd38d2759a183008267387324a5d705cca2c8c72a6980b3ed199b",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0002115436",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/27/19/2719a5e960fbd38d2759a183008267387324a5d705cca2c8c72a6980b3ed199b.bin",
+      "ArchiveRelativePath": "27/19/2719a5e960fbd38d2759a183008267387324a5d705cca2c8c72a6980b3ed199b.bin",
+      "SizeBytes": 77964,
+      "Sha256": "2719a5e960fbd38d2759a183008267387324a5d705cca2c8c72a6980b3ed199b",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "2c0b55ff7ac3f3cefce8813f14570eef32431f1ab16ebc079c27c43f792c1c49",
@@ -132,7 +169,8 @@
       "SizeBytes": 53,
       "Sha256": "2c0b55ff7ac3f3cefce8813f14570eef32431f1ab16ebc079c27c43f792c1c49",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "2f6fab45d067b053fd3b35aee544dc3da235a130abf469095dba184f9479cb24",
@@ -144,7 +182,8 @@
       "SizeBytes": 53,
       "Sha256": "2f6fab45d067b053fd3b35aee544dc3da235a130abf469095dba184f9479cb24",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "2facb8c0e722ca6e3d6e106e6b112f35bdc9be142d395faedb4282c703d19f9a",
@@ -156,7 +195,8 @@
       "SizeBytes": 516,
       "Sha256": "2facb8c0e722ca6e3d6e106e6b112f35bdc9be142d395faedb4282c703d19f9a",
       "ReferencedByIngestionRun": false,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "32044a1120623a635ac1eadcef02abb82f60fdf2ec5d6310ef1491846a16d263",
@@ -168,7 +208,8 @@
       "SizeBytes": 52,
       "Sha256": "32044a1120623a635ac1eadcef02abb82f60fdf2ec5d6310ef1491846a16d263",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "32412c4c7451996dc2784ff6ac6c403e6a39e28faba6b51090b118f4353137f8",
@@ -180,7 +221,8 @@
       "SizeBytes": 53,
       "Sha256": "32412c4c7451996dc2784ff6ac6c403e6a39e28faba6b51090b118f4353137f8",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "3263d5d479156a5b64771e4f350301b061fd164952308630c4946def980906b5",
@@ -192,7 +234,8 @@
       "SizeBytes": 53,
       "Sha256": "3263d5d479156a5b64771e4f350301b061fd164952308630c4946def980906b5",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "39839b657a17e0be354b50704170ba6576027088ed24b38cea02da1ee67f9067",
@@ -204,7 +247,21 @@
       "SizeBytes": 53,
       "Sha256": "39839b657a17e0be354b50704170ba6576027088ed24b38cea02da1ee67f9067",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "3a1800f739285222e8c3556c45a065f67c376ae9add821fdb67253bac3144541",
+      "Source": "eodhd-eod",
+      "PayloadType": "MarketPrices",
+      "Subject": "AAPL.US",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/3a/18/3a1800f739285222e8c3556c45a065f67c376ae9add821fdb67253bac3144541.bin",
+      "ArchiveRelativePath": "3a/18/3a1800f739285222e8c3556c45a065f67c376ae9add821fdb67253bac3144541.bin",
+      "SizeBytes": 2424,
+      "Sha256": "3a1800f739285222e8c3556c45a065f67c376ae9add821fdb67253bac3144541",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "3a60bda3ca1f93ee5ecfa499b7a423304bad7136f43c14acabb0950f4f9f1042",
@@ -216,7 +273,8 @@
       "SizeBytes": 53,
       "Sha256": "3a60bda3ca1f93ee5ecfa499b7a423304bad7136f43c14acabb0950f4f9f1042",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "3c2d89b0c5af3ed7673982a1a6730f24c57ce439d895bb454001166342ce62e2",
@@ -228,7 +286,8 @@
       "SizeBytes": 53,
       "Sha256": "3c2d89b0c5af3ed7673982a1a6730f24c57ce439d895bb454001166342ce62e2",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "3c4dae9a95b0319e7ddde8f19d6edf6a58bab7ba807502c5ec31cb0e215a0380",
@@ -240,7 +299,8 @@
       "SizeBytes": 108,
       "Sha256": "3c4dae9a95b0319e7ddde8f19d6edf6a58bab7ba807502c5ec31cb0e215a0380",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "3c6cf7017d4d7ed44e137a4cb319b8a460858c70bc5825cf878d460ca4684451",
@@ -252,7 +312,21 @@
       "SizeBytes": 53,
       "Sha256": "3c6cf7017d4d7ed44e137a4cb319b8a460858c70bc5825cf878d460ca4684451",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "438650fad031491550ee2f1c2d673d6da4a716d03cd2ab74f1124ce6212d270d",
+      "Source": "eodhd-eod",
+      "PayloadType": "MarketPrices",
+      "Subject": "EVBG.US",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/43/86/438650fad031491550ee2f1c2d673d6da4a716d03cd2ab74f1124ce6212d270d.bin",
+      "ArchiveRelativePath": "43/86/438650fad031491550ee2f1c2d673d6da4a716d03cd2ab74f1124ce6212d270d.bin",
+      "SizeBytes": 80661,
+      "Sha256": "438650fad031491550ee2f1c2d673d6da4a716d03cd2ab74f1124ce6212d270d",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "49acb1c25165f3f31261d09ef7ee0f8bdb1a981cb223004b6e57cf4c58f014d9",
@@ -264,7 +338,8 @@
       "SizeBytes": 53,
       "Sha256": "49acb1c25165f3f31261d09ef7ee0f8bdb1a981cb223004b6e57cf4c58f014d9",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "4e010fd3dd27162a2a7d679899e85008fccef54c7d443debf2cca5f78dccb18c",
@@ -276,7 +351,8 @@
       "SizeBytes": 80918,
       "Sha256": "4e010fd3dd27162a2a7d679899e85008fccef54c7d443debf2cca5f78dccb18c",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -288,7 +364,21 @@
       "SizeBytes": 2,
       "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0000021344",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/53/d3/53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40.bin",
+      "ArchiveRelativePath": "53/d3/53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40.bin",
+      "SizeBytes": 5028478,
+      "Sha256": "53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "5456782cdfab788ee98d20599ff537eef1f4c83d77ffc410c1e84b3e63f861a9",
@@ -300,7 +390,21 @@
       "SizeBytes": 105,
       "Sha256": "5456782cdfab788ee98d20599ff537eef1f4c83d77ffc410c1e84b3e63f861a9",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "54ec3fbf36dc203dd00a0333396b3df2b6695ecdf6cbb19b6ec41b053d86b517",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0000104169",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/54/ec/54ec3fbf36dc203dd00a0333396b3df2b6695ecdf6cbb19b6ec41b053d86b517.bin",
+      "ArchiveRelativePath": "54/ec/54ec3fbf36dc203dd00a0333396b3df2b6695ecdf6cbb19b6ec41b053d86b517.bin",
+      "SizeBytes": 3770257,
+      "Sha256": "54ec3fbf36dc203dd00a0333396b3df2b6695ecdf6cbb19b6ec41b053d86b517",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "5517bec232b3456b3cb6a893efc71eeb3f3494973779b3d4e13639bb0065b25d",
@@ -312,7 +416,8 @@
       "SizeBytes": 53,
       "Sha256": "5517bec232b3456b3cb6a893efc71eeb3f3494973779b3d4e13639bb0065b25d",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "570f0ec780ac5c86c920060d9d07f6b41a250b3ee273b3d8eb11c4b8189a0ddb",
@@ -324,7 +429,8 @@
       "SizeBytes": 53,
       "Sha256": "570f0ec780ac5c86c920060d9d07f6b41a250b3ee273b3d8eb11c4b8189a0ddb",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "5d3902011cbcb6d3333256bc33138109163c2a87e6b97306da9a9ee7419503ef",
@@ -336,7 +442,34 @@
       "SizeBytes": 53,
       "Sha256": "5d3902011cbcb6d3333256bc33138109163c2a87e6b97306da9a9ee7419503ef",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "606ad7056b611e91cfab9f7568b747404405772add188600efa5ccda5824f3d8",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0000080424",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/60/6a/606ad7056b611e91cfab9f7568b747404405772add188600efa5ccda5824f3d8.bin",
+      "ArchiveRelativePath": "60/6a/606ad7056b611e91cfab9f7568b747404405772add188600efa5ccda5824f3d8.bin",
+      "SizeBytes": 3911151,
+      "Sha256": "606ad7056b611e91cfab9f7568b747404405772add188600efa5ccda5824f3d8",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
+    },
+    {
+      "ContentHash": "626806275c359cc70dc7bdc9021375b4109556abeefca6190d2b468c4c487fc0",
+      "Source": "eodhd-eod",
+      "PayloadType": "MarketPrices",
+      "Subject": "GPP.US",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/62/68/626806275c359cc70dc7bdc9021375b4109556abeefca6190d2b468c4c487fc0.bin",
+      "ArchiveRelativePath": "62/68/626806275c359cc70dc7bdc9021375b4109556abeefca6190d2b468c4c487fc0.bin",
+      "SizeBytes": 67667,
+      "Sha256": "626806275c359cc70dc7bdc9021375b4109556abeefca6190d2b468c4c487fc0",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "634e9a18037483e1b7068acc46c4e43d6df20d17bb4e0e83377da46955b12dd6",
@@ -348,7 +481,8 @@
       "SizeBytes": 52,
       "Sha256": "634e9a18037483e1b7068acc46c4e43d6df20d17bb4e0e83377da46955b12dd6",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "65b2072e4145b64df3592d1c22acd06e8695af6e891831c12887274751e35f60",
@@ -360,7 +494,8 @@
       "SizeBytes": 58,
       "Sha256": "65b2072e4145b64df3592d1c22acd06e8695af6e891831c12887274751e35f60",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "6641c40203c2aa7fbddea7758f2380585d1544839ead0417bdb1b09924935513",
@@ -372,7 +507,8 @@
       "SizeBytes": 104779,
       "Sha256": "6641c40203c2aa7fbddea7758f2380585d1544839ead0417bdb1b09924935513",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "66e39d259b4f054f9396c971999b0a263b92fc830df2b1c3d4d5e54839151e3e",
@@ -384,7 +520,8 @@
       "SizeBytes": 53,
       "Sha256": "66e39d259b4f054f9396c971999b0a263b92fc830df2b1c3d4d5e54839151e3e",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "6bb4ee9cfda598971e85736ab683f04a80c9cc1cf7dcc7fa46a5924cb63a04fc",
@@ -396,7 +533,21 @@
       "SizeBytes": 52,
       "Sha256": "6bb4ee9cfda598971e85736ab683f04a80c9cc1cf7dcc7fa46a5924cb63a04fc",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "6c9dff59732b7c597542b2d5eadaae0313ca0de03defdba2c00203e693632d76",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0000731766",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/6c/9d/6c9dff59732b7c597542b2d5eadaae0313ca0de03defdba2c00203e693632d76.bin",
+      "ArchiveRelativePath": "6c/9d/6c9dff59732b7c597542b2d5eadaae0313ca0de03defdba2c00203e693632d76.bin",
+      "SizeBytes": 4384010,
+      "Sha256": "6c9dff59732b7c597542b2d5eadaae0313ca0de03defdba2c00203e693632d76",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "6cc5344fdb63d387e3b8dcde5930eda4ed04c528fbec5bfd1af2caf50bee4a7d",
@@ -408,7 +559,21 @@
       "SizeBytes": 55,
       "Sha256": "6cc5344fdb63d387e3b8dcde5930eda4ed04c528fbec5bfd1af2caf50bee4a7d",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "6d3c18170963aab334c176d8bbfee4927b93d28429a0d150479d907469578a2f",
+      "Source": "eodhd-eod",
+      "PayloadType": "MarketPrices",
+      "Subject": "WIRE.US",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/6d/3c/6d3c18170963aab334c176d8bbfee4927b93d28429a0d150479d907469578a2f.bin",
+      "ArchiveRelativePath": "6d/3c/6d3c18170963aab334c176d8bbfee4927b93d28429a0d150479d907469578a2f.bin",
+      "SizeBytes": 84953,
+      "Sha256": "6d3c18170963aab334c176d8bbfee4927b93d28429a0d150479d907469578a2f",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "6ece4a54e42d924e1dcf4ae9bcc7a62760b09d8d3b00b75f0183ca971359ca00",
@@ -420,7 +585,34 @@
       "SizeBytes": 53,
       "Sha256": "6ece4a54e42d924e1dcf4ae9bcc7a62760b09d8d3b00b75f0183ca971359ca00",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "7141c0c988fa1d30f779687b4c78ab561e19aa5990a58ad86a66467d0a783980",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0000200406",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/71/41/7141c0c988fa1d30f779687b4c78ab561e19aa5990a58ad86a66467d0a783980.bin",
+      "ArchiveRelativePath": "71/41/7141c0c988fa1d30f779687b4c78ab561e19aa5990a58ad86a66467d0a783980.bin",
+      "SizeBytes": 4168526,
+      "Sha256": "7141c0c988fa1d30f779687b4c78ab561e19aa5990a58ad86a66467d0a783980",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
+    },
+    {
+      "ContentHash": "73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0000320193",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/73/a8/73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43.bin",
+      "ArchiveRelativePath": "73/a8/73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43.bin",
+      "SizeBytes": 3789099,
+      "Sha256": "73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "742259affb3f63fb95a4fdca8452e5e68c77171b859a8de115780dd599d61eec",
@@ -432,7 +624,34 @@
       "SizeBytes": 104,
       "Sha256": "742259affb3f63fb95a4fdca8452e5e68c77171b859a8de115780dd599d61eec",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "7518e76d6dac2d016e1a3d1dec1cc55ff9ea3bdd58a151b16fcaa067a6c9d94e",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0001326801",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/75/18/7518e76d6dac2d016e1a3d1dec1cc55ff9ea3bdd58a151b16fcaa067a6c9d94e.bin",
+      "ArchiveRelativePath": "75/18/7518e76d6dac2d016e1a3d1dec1cc55ff9ea3bdd58a151b16fcaa067a6c9d94e.bin",
+      "SizeBytes": 2746680,
+      "Sha256": "7518e76d6dac2d016e1a3d1dec1cc55ff9ea3bdd58a151b16fcaa067a6c9d94e",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
+    },
+    {
+      "ContentHash": "7549fb68446eee40e1f50a166fa06b2d2ee6349e07c8553a4828757e032d3cd4",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0001018724",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/75/49/7549fb68446eee40e1f50a166fa06b2d2ee6349e07c8553a4828757e032d3cd4.bin",
+      "ArchiveRelativePath": "75/49/7549fb68446eee40e1f50a166fa06b2d2ee6349e07c8553a4828757e032d3cd4.bin",
+      "SizeBytes": 4478611,
+      "Sha256": "7549fb68446eee40e1f50a166fa06b2d2ee6349e07c8553a4828757e032d3cd4",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "75ea79d538cb195cb19491e50303878e46a174e94fb252d054f4b52f65a66680",
@@ -444,7 +663,34 @@
       "SizeBytes": 53,
       "Sha256": "75ea79d538cb195cb19491e50303878e46a174e94fb252d054f4b52f65a66680",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "7694c322779ef273d15b3791729e5f2d261ce6ed1839be8ff014a33f537375be",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0000077476",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/76/94/7694c322779ef273d15b3791729e5f2d261ce6ed1839be8ff014a33f537375be.bin",
+      "ArchiveRelativePath": "76/94/7694c322779ef273d15b3791729e5f2d261ce6ed1839be8ff014a33f537375be.bin",
+      "SizeBytes": 4932092,
+      "Sha256": "7694c322779ef273d15b3791729e5f2d261ce6ed1839be8ff014a33f537375be",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
+    },
+    {
+      "ContentHash": "78082e9cbae91bfa8c1480d214bd20c8d35fcbbcc72d71eaf01739c48b1e9511",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0001141391",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/78/08/78082e9cbae91bfa8c1480d214bd20c8d35fcbbcc72d71eaf01739c48b1e9511.bin",
+      "ArchiveRelativePath": "78/08/78082e9cbae91bfa8c1480d214bd20c8d35fcbbcc72d71eaf01739c48b1e9511.bin",
+      "SizeBytes": 4133615,
+      "Sha256": "78082e9cbae91bfa8c1480d214bd20c8d35fcbbcc72d71eaf01739c48b1e9511",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "795c0d042fb2dab085fbea04e50d8d2eb08ad7b84a0c897030ae2bd8c5bb58b2",
@@ -456,7 +702,8 @@
       "SizeBytes": 53,
       "Sha256": "795c0d042fb2dab085fbea04e50d8d2eb08ad7b84a0c897030ae2bd8c5bb58b2",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "7a073b8e44d7c0a744d509dbc4f341c591199a01674fd28a12af43d5629650f7",
@@ -468,7 +715,8 @@
       "SizeBytes": 52,
       "Sha256": "7a073b8e44d7c0a744d509dbc4f341c591199a01674fd28a12af43d5629650f7",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "7a7cfd956435d87745511ccb8b8a0d19241faa2112130dfc4a35a4277bf63268",
@@ -480,7 +728,8 @@
       "SizeBytes": 58,
       "Sha256": "7a7cfd956435d87745511ccb8b8a0d19241faa2112130dfc4a35a4277bf63268",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "7ad57c12666ce7c15802b02c7eb6375f6ba6d703198e89ad605cc8532b8ff5b5",
@@ -492,7 +741,8 @@
       "SizeBytes": 30228,
       "Sha256": "7ad57c12666ce7c15802b02c7eb6375f6ba6d703198e89ad605cc8532b8ff5b5",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "7c9f641ff6e03b70760dc976f6788a99fe5be7e12d4c13c0ab70309c78d9a044",
@@ -504,7 +754,8 @@
       "SizeBytes": 52,
       "Sha256": "7c9f641ff6e03b70760dc976f6788a99fe5be7e12d4c13c0ab70309c78d9a044",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "7eccb2622964515d0782b5f2959e3ef0744692a943ea4271ff23833889894d1b",
@@ -516,7 +767,8 @@
       "SizeBytes": 53,
       "Sha256": "7eccb2622964515d0782b5f2959e3ef0744692a943ea4271ff23833889894d1b",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "863c7b57f9c1ddea7d986cb7008ee66a2733f1a9acd9d4c84f66c50949b49c2e",
@@ -528,7 +780,8 @@
       "SizeBytes": 53,
       "Sha256": "863c7b57f9c1ddea7d986cb7008ee66a2733f1a9acd9d4c84f66c50949b49c2e",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "865aa74ce5938962d1955a7f54022e1951060bc5f190022f4de8318dad9d90cb",
@@ -540,7 +793,8 @@
       "SizeBytes": 56,
       "Sha256": "865aa74ce5938962d1955a7f54022e1951060bc5f190022f4de8318dad9d90cb",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "875f7bb9a6cbb4f3204d9e11100e00441733ad9ba3e66b388aafe31545c41c73",
@@ -552,7 +806,8 @@
       "SizeBytes": 50951,
       "Sha256": "875f7bb9a6cbb4f3204d9e11100e00441733ad9ba3e66b388aafe31545c41c73",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "880f7154c359d9b781b6f207d5f67389b922d460ce2af8e05bd9d6ca69dbfded",
@@ -564,7 +819,8 @@
       "SizeBytes": 53,
       "Sha256": "880f7154c359d9b781b6f207d5f67389b922d460ce2af8e05bd9d6ca69dbfded",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "906e1576088351ea9ab4f8008641c5d184699dfb2c711e830c9d3a59f6c0ead9",
@@ -576,7 +832,8 @@
       "SizeBytes": 40250,
       "Sha256": "906e1576088351ea9ab4f8008641c5d184699dfb2c711e830c9d3a59f6c0ead9",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "923871b18d3d52c03ad41705566a5e794b782ec9d8fe552b59978bca0841b16c",
@@ -588,7 +845,8 @@
       "SizeBytes": 63769,
       "Sha256": "923871b18d3d52c03ad41705566a5e794b782ec9d8fe552b59978bca0841b16c",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "94148f6094a051a3316a6afed7172686dad6a19e65c1f09a07474b623a35de66",
@@ -600,7 +858,8 @@
       "SizeBytes": 62,
       "Sha256": "94148f6094a051a3316a6afed7172686dad6a19e65c1f09a07474b623a35de66",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "96943afbe3719bb5160f733778b5276e23ab71e476aabffffce29120415c5415",
@@ -612,7 +871,8 @@
       "SizeBytes": 53,
       "Sha256": "96943afbe3719bb5160f733778b5276e23ab71e476aabffffce29120415c5415",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "9735681b8699a389a7efb7ad471de08d617c252514d863d3b3462ad690fae4a5",
@@ -624,7 +884,8 @@
       "SizeBytes": 58,
       "Sha256": "9735681b8699a389a7efb7ad471de08d617c252514d863d3b3462ad690fae4a5",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "98ba81aea71bef8e58870346348067c459196a33e3bdcf7711eebf896bb3efe5",
@@ -636,7 +897,8 @@
       "SizeBytes": 53,
       "Sha256": "98ba81aea71bef8e58870346348067c459196a33e3bdcf7711eebf896bb3efe5",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "9b4f3cd3ae79927e6743e331d86d1597c946c2ae06db9d115f66f0677b4d7fed",
@@ -648,7 +910,8 @@
       "SizeBytes": 53,
       "Sha256": "9b4f3cd3ae79927e6743e331d86d1597c946c2ae06db9d115f66f0677b4d7fed",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "9d90dd8120fe466d89a2bda47704f4683495eaba03acc1d76f4d2c8021b0767f",
@@ -660,7 +923,34 @@
       "SizeBytes": 105,
       "Sha256": "9d90dd8120fe466d89a2bda47704f4683495eaba03acc1d76f4d2c8021b0767f",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "a017f26ee88cb4a639d1c1ddb06d53b4afe22f0ac89cabec7cd67c88919fe1c5",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0001652044",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/a0/17/a017f26ee88cb4a639d1c1ddb06d53b4afe22f0ac89cabec7cd67c88919fe1c5.bin",
+      "ArchiveRelativePath": "a0/17/a017f26ee88cb4a639d1c1ddb06d53b4afe22f0ac89cabec7cd67c88919fe1c5.bin",
+      "SizeBytes": 3164517,
+      "Sha256": "a017f26ee88cb4a639d1c1ddb06d53b4afe22f0ac89cabec7cd67c88919fe1c5",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
+    },
+    {
+      "ContentHash": "a2b139e5e2c068b1c031c5ed0ca233550fdd9787f73f4b1fa63ada98771ac711",
+      "Source": "eodhd-eod",
+      "PayloadType": "MarketPrices",
+      "Subject": "VLDR.US",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/a2/b1/a2b139e5e2c068b1c031c5ed0ca233550fdd9787f73f4b1fa63ada98771ac711.bin",
+      "ArchiveRelativePath": "a2/b1/a2b139e5e2c068b1c031c5ed0ca233550fdd9787f73f4b1fa63ada98771ac711.bin",
+      "SizeBytes": 40824,
+      "Sha256": "a2b139e5e2c068b1c031c5ed0ca233550fdd9787f73f4b1fa63ada98771ac711",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
@@ -672,7 +962,8 @@
       "SizeBytes": 108642,
       "Sha256": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "acb89ce3195b7cfa6a1acfea0c3df892807c0468de550be120bbb7852a1a8faa",
@@ -684,7 +975,21 @@
       "SizeBytes": 53,
       "Sha256": "acb89ce3195b7cfa6a1acfea0c3df892807c0468de550be120bbb7852a1a8faa",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "ae79be18dc5534772905b3d184472916a45d0446b090b0f29af64237086dd679",
+      "Source": "eodhd-eod",
+      "PayloadType": "MarketPrices",
+      "Subject": "CCF.US",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/ae/79/ae79be18dc5534772905b3d184472916a45d0446b090b0f29af64237086dd679.bin",
+      "ArchiveRelativePath": "ae/79/ae79be18dc5534772905b3d184472916a45d0446b090b0f29af64237086dd679.bin",
+      "SizeBytes": 63822,
+      "Sha256": "ae79be18dc5534772905b3d184472916a45d0446b090b0f29af64237086dd679",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "afe07b7db5335b7cbc691c4a1c2294d84d5b0d75f4ac280d360a1a70d1a26142",
@@ -696,7 +1001,8 @@
       "SizeBytes": 39345,
       "Sha256": "afe07b7db5335b7cbc691c4a1c2294d84d5b0d75f4ac280d360a1a70d1a26142",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "b18fcdbf371f13859429a52d8ae7f6cb8510905a2e27a01f0299d6299d892daa",
@@ -708,7 +1014,21 @@
       "SizeBytes": 103,
       "Sha256": "b18fcdbf371f13859429a52d8ae7f6cb8510905a2e27a01f0299d6299d892daa",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "b543f950ac2a1479bf5b11b3dfa6dca87aa6d13dbf760a59173fde627aa9b366",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0000019617",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/b5/43/b543f950ac2a1479bf5b11b3dfa6dca87aa6d13dbf760a59173fde627aa9b366.bin",
+      "ArchiveRelativePath": "b5/43/b543f950ac2a1479bf5b11b3dfa6dca87aa6d13dbf760a59173fde627aa9b366.bin",
+      "SizeBytes": 7943288,
+      "Sha256": "b543f950ac2a1479bf5b11b3dfa6dca87aa6d13dbf760a59173fde627aa9b366",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "ba0e1765137e9831ba5e28b52d2a828983c58605c59160e366d2fbe88a1a4eb1",
@@ -720,7 +1040,8 @@
       "SizeBytes": 105,
       "Sha256": "ba0e1765137e9831ba5e28b52d2a828983c58605c59160e366d2fbe88a1a4eb1",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "bbf163c5ef38fa466186477f22ac68d1f894d4846c212987bdba9b7132da33f6",
@@ -732,7 +1053,21 @@
       "SizeBytes": 58,
       "Sha256": "bbf163c5ef38fa466186477f22ac68d1f894d4846c212987bdba9b7132da33f6",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "c09b160603412cb45acf1bb9bf3732e531dedfb548afa0e275fd8aefd7ab397e",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0000093410",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/c0/9b/c09b160603412cb45acf1bb9bf3732e531dedfb548afa0e275fd8aefd7ab397e.bin",
+      "ArchiveRelativePath": "c0/9b/c09b160603412cb45acf1bb9bf3732e531dedfb548afa0e275fd8aefd7ab397e.bin",
+      "SizeBytes": 4810683,
+      "Sha256": "c09b160603412cb45acf1bb9bf3732e531dedfb548afa0e275fd8aefd7ab397e",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "c0df037c123e30b1824bd800509d10da009b7f69331ec3eb95c1aa7593d5dda5",
@@ -744,7 +1079,8 @@
       "SizeBytes": 105,
       "Sha256": "c0df037c123e30b1824bd800509d10da009b7f69331ec3eb95c1aa7593d5dda5",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "c4660c185ae41563f40ceb29329542fedc88e41cd746e32adbcfc4e12251b446",
@@ -756,7 +1092,8 @@
       "SizeBytes": 54,
       "Sha256": "c4660c185ae41563f40ceb29329542fedc88e41cd746e32adbcfc4e12251b446",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "c4c76ee86cb00eb599a8dd6571f0a2665c0b33189f561aa27778c3c4957f81db",
@@ -768,7 +1105,8 @@
       "SizeBytes": 42815,
       "Sha256": "c4c76ee86cb00eb599a8dd6571f0a2665c0b33189f561aa27778c3c4957f81db",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "c52838806c8e3cd76be79f27f07b9749f9a0e611d2a98ba6ec41d9c9e0a98343",
@@ -780,7 +1118,8 @@
       "SizeBytes": 52,
       "Sha256": "c52838806c8e3cd76be79f27f07b9749f9a0e611d2a98ba6ec41d9c9e0a98343",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "c8f0028da1d3ea0bc06fedd0ae829fa9eb34377d42702cbd32f5a93aaaaa9332",
@@ -792,7 +1131,21 @@
       "SizeBytes": 33526,
       "Sha256": "c8f0028da1d3ea0bc06fedd0ae829fa9eb34377d42702cbd32f5a93aaaaa9332",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "d0c2b9288d027a6d735039a6fe874a348b65a7fdbc6c133130666c777c885204",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0001318605",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/d0/c2/d0c2b9288d027a6d735039a6fe874a348b65a7fdbc6c133130666c777c885204.bin",
+      "ArchiveRelativePath": "d0/c2/d0c2b9288d027a6d735039a6fe874a348b65a7fdbc6c133130666c777c885204.bin",
+      "SizeBytes": 3641344,
+      "Sha256": "d0c2b9288d027a6d735039a6fe874a348b65a7fdbc6c133130666c777c885204",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "d14361fa48ee506c8847f558cc1ab2136b86bbed9f3b5a20e88fe72f72d2a756",
@@ -804,7 +1157,8 @@
       "SizeBytes": 53,
       "Sha256": "d14361fa48ee506c8847f558cc1ab2136b86bbed9f3b5a20e88fe72f72d2a756",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "d1704f649f910bcb80bdda9d4cca1449f9b57ebd2c313933cc566e9cd702b14b",
@@ -816,7 +1170,8 @@
       "SizeBytes": 53,
       "Sha256": "d1704f649f910bcb80bdda9d4cca1449f9b57ebd2c313933cc566e9cd702b14b",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "d1ff9dde9891c8f616576b1d19d0c89d66d065db9174e01a0dcf30feb38cdafb",
@@ -828,7 +1183,8 @@
       "SizeBytes": 156,
       "Sha256": "d1ff9dde9891c8f616576b1d19d0c89d66d065db9174e01a0dcf30feb38cdafb",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "d4abcdc12eea9eddbbf0b68a9e51df1353f780856d8d99d6c9c128228e664500",
@@ -840,7 +1196,8 @@
       "SizeBytes": 156,
       "Sha256": "d4abcdc12eea9eddbbf0b68a9e51df1353f780856d8d99d6c9c128228e664500",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "d8ba68a2acaa8d15a5ced7df86fd97328e7621d60cefb83d7933e838e468e1f8",
@@ -852,7 +1209,8 @@
       "SizeBytes": 53,
       "Sha256": "d8ba68a2acaa8d15a5ced7df86fd97328e7621d60cefb83d7933e838e468e1f8",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "dc39320e53d68ee4c9968720156f635f4838dc089037df05881e3e9b66896c1b",
@@ -864,7 +1222,8 @@
       "SizeBytes": 57757,
       "Sha256": "dc39320e53d68ee4c9968720156f635f4838dc089037df05881e3e9b66896c1b",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "ddb90b74c56c625e1ea1327ef617111805336ba16dd3ea9d342e16d132d3e03a",
@@ -876,7 +1235,21 @@
       "SizeBytes": 111,
       "Sha256": "ddb90b74c56c625e1ea1327ef617111805336ba16dd3ea9d342e16d132d3e03a",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "de2e92301923703e6aee247c42c0cf2f1b741118ebca221fbaa5dc0e47644bd7",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0000310158",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/de/2e/de2e92301923703e6aee247c42c0cf2f1b741118ebca221fbaa5dc0e47644bd7.bin",
+      "ArchiveRelativePath": "de/2e/de2e92301923703e6aee247c42c0cf2f1b741118ebca221fbaa5dc0e47644bd7.bin",
+      "SizeBytes": 4487341,
+      "Sha256": "de2e92301923703e6aee247c42c0cf2f1b741118ebca221fbaa5dc0e47644bd7",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "de3d78c2ba9a010735afcbf43de17d701db8b84bc551b676c5923145d7af5443",
@@ -888,7 +1261,8 @@
       "SizeBytes": 53,
       "Sha256": "de3d78c2ba9a010735afcbf43de17d701db8b84bc551b676c5923145d7af5443",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "de7779d4ed9fed9049466f508facd2daa7f30c6c4e7d8bda96a466d35b052c04",
@@ -900,7 +1274,21 @@
       "SizeBytes": 52,
       "Sha256": "de7779d4ed9fed9049466f508facd2daa7f30c6c4e7d8bda96a466d35b052c04",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "df3caf7c5667296569fc3074ce2ff13629c9a555184a06c5ea9925b43e63971d",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0001403161",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/df/3c/df3caf7c5667296569fc3074ce2ff13629c9a555184a06c5ea9925b43e63971d.bin",
+      "ArchiveRelativePath": "df/3c/df3caf7c5667296569fc3074ce2ff13629c9a555184a06c5ea9925b43e63971d.bin",
+      "SizeBytes": 3564517,
+      "Sha256": "df3caf7c5667296569fc3074ce2ff13629c9a555184a06c5ea9925b43e63971d",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "dfdb188c7a68ac81225e67d1f4156208d074211e438cf4acee9413b3988bc387",
@@ -912,7 +1300,8 @@
       "SizeBytes": 53,
       "Sha256": "dfdb188c7a68ac81225e67d1f4156208d074211e438cf4acee9413b3988bc387",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "e1c05662498f9c04a4bf5b763dd7cc869d2d23c52805e8dfe1ad2fa10bba9d9f",
@@ -924,7 +1313,8 @@
       "SizeBytes": 53,
       "Sha256": "e1c05662498f9c04a4bf5b763dd7cc869d2d23c52805e8dfe1ad2fa10bba9d9f",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "e26c39e0b4125072a58fd7f3b1659ed9c9f9d2a7e833b28bde989250f18a9966",
@@ -936,7 +1326,8 @@
       "SizeBytes": 30353,
       "Sha256": "e26c39e0b4125072a58fd7f3b1659ed9c9f9d2a7e833b28bde989250f18a9966",
       "ReferencedByIngestionRun": false,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "e3526ba552476aa390ba2e54cb35dad33aa9e24edd03b2266629ccc017243e92",
@@ -948,7 +1339,8 @@
       "SizeBytes": 54,
       "Sha256": "e3526ba552476aa390ba2e54cb35dad33aa9e24edd03b2266629ccc017243e92",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "e3903d441fb3d280270a0aedab85efc2b7f7543f72e8d1597c7486d41f678208",
@@ -960,7 +1352,8 @@
       "SizeBytes": 52,
       "Sha256": "e3903d441fb3d280270a0aedab85efc2b7f7543f72e8d1597c7486d41f678208",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "e62dcdd23b6e7061a0839a797b063024d05429c74cf9f3186070a09b45f9a4c7",
@@ -972,7 +1365,8 @@
       "SizeBytes": 53,
       "Sha256": "e62dcdd23b6e7061a0839a797b063024d05429c74cf9f3186070a09b45f9a4c7",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "e64d0b3741ded3488c1df92ac8157ee18eb9d2590144a79a9939413f44b744f6",
@@ -984,7 +1378,8 @@
       "SizeBytes": 208,
       "Sha256": "e64d0b3741ded3488c1df92ac8157ee18eb9d2590144a79a9939413f44b744f6",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "e8985c3515938260038266ae18df6b657a5cca900ef0093a1c10faca32584776",
@@ -996,7 +1391,8 @@
       "SizeBytes": 67739,
       "Sha256": "e8985c3515938260038266ae18df6b657a5cca900ef0093a1c10faca32584776",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "e916545f88e8315903c49015cb8ce146b7a8da201b56cddeb694666c7e3b7824",
@@ -1008,7 +1404,8 @@
       "SizeBytes": 49810,
       "Sha256": "e916545f88e8315903c49015cb8ce146b7a8da201b56cddeb694666c7e3b7824",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "ea290f274f1a88a6081d8b02f3c3f8d2b3370a241288d2c7daf5afa39c1c176b",
@@ -1020,7 +1417,8 @@
       "SizeBytes": 55,
       "Sha256": "ea290f274f1a88a6081d8b02f3c3f8d2b3370a241288d2c7daf5afa39c1c176b",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "eb3d234d443f4da38884e8393525b477421293d7fb50e14b80eda7b70592e3b2",
@@ -1032,7 +1430,8 @@
       "SizeBytes": 52,
       "Sha256": "eb3d234d443f4da38884e8393525b477421293d7fb50e14b80eda7b70592e3b2",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "ecec377cb0715c9a4654c895159256d7f3972526267b4910858be90a5067e80e",
@@ -1044,7 +1443,8 @@
       "SizeBytes": 31101,
       "Sha256": "ecec377cb0715c9a4654c895159256d7f3972526267b4910858be90a5067e80e",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "f82a23c8fb2927a987371760479fce7020ea2e1295a4b7215309f9b34bc7346d",
@@ -1056,7 +1456,8 @@
       "SizeBytes": 72300,
       "Sha256": "f82a23c8fb2927a987371760479fce7020ea2e1295a4b7215309f9b34bc7346d",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "f83445959c0a608d79df926a66990229bcd9a4c328770559c3b3277cd56c97bc",
@@ -1068,7 +1469,21 @@
       "SizeBytes": 107,
       "Sha256": "f83445959c0a608d79df926a66990229bcd9a4c328770559c3b3277cd56c97bc",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
+    },
+    {
+      "ContentHash": "f8aae2965b20ad0df44bdf7ccbedf797d275b6b8dc030154a7a311361bb7246f",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "Subject": "0000789019",
+      "DurableRelativePath": "src/AI.Investment.Api/archive/f8/aa/f8aae2965b20ad0df44bdf7ccbedf797d275b6b8dc030154a7a311361bb7246f.bin",
+      "ArchiveRelativePath": "f8/aa/f8aae2965b20ad0df44bdf7ccbedf797d275b6b8dc030154a7a311361bb7246f.bin",
+      "SizeBytes": 4881196,
+      "Sha256": "f8aae2965b20ad0df44bdf7ccbedf797d275b6b8dc030154a7a311361bb7246f",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3E"
     },
     {
       "ContentHash": "f98b3d42ae3dda14f25b9e3790757b446cf3b2a3413ca6e550ad2541c6868f6b",
@@ -1080,7 +1495,8 @@
       "SizeBytes": 53,
       "Sha256": "f98b3d42ae3dda14f25b9e3790757b446cf3b2a3413ca6e550ad2541c6868f6b",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "f9dc60dec83c4e5f591faabe424e5eba905ffbdb4d08c37004c119eb2106509e",
@@ -1092,7 +1508,8 @@
       "SizeBytes": 53,
       "Sha256": "f9dc60dec83c4e5f591faabe424e5eba905ffbdb4d08c37004c119eb2106509e",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "faed79d2bca9b6225b2c29c2ba1a854fce8886ab318ee9789c09bff51d358e6c",
@@ -1104,7 +1521,8 @@
       "SizeBytes": 53,
       "Sha256": "faed79d2bca9b6225b2c29c2ba1a854fce8886ab318ee9789c09bff51d358e6c",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "ff236ec010eac10e533d12fdffabb227622dd3a126dc2120916bc26b38c11377",
@@ -1116,7 +1534,8 @@
       "SizeBytes": 53,
       "Sha256": "ff236ec010eac10e533d12fdffabb227622dd3a126dc2120916bc26b38c11377",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": true
+      "InSplitArchiveManifest": true,
+      "AcquiredAtStage": null
     },
     {
       "ContentHash": "ff9f56bc8604a785c817d8e4abfeb89d3ed4518ae7522091b1d9e3b238ffa2cc",
@@ -1128,7 +1547,8 @@
       "SizeBytes": 32173,
       "Sha256": "ff9f56bc8604a785c817d8e4abfeb89d3ed4518ae7522091b1d9e3b238ffa2cc",
       "ReferencedByIngestionRun": true,
-      "InSplitArchiveManifest": false
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": null
     }
   ]
 }

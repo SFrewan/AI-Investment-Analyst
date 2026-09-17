@@ -232,15 +232,27 @@ public sealed class RawEvidenceManifestTests
     }
 
     /// <summary>
-    /// Nothing is both held and lost.
+    /// Nothing is both held and lost without a recorded recovery saying why.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// The strongest single check on both documents. A hash in the manifest is a document whose
-    /// bytes are on disk; a hash in the ledger is one whose bytes are not. An overlap would mean one
-    /// of the two is lying, and it would not be visible from either document alone.
+    /// bytes are on disk; a hash in the ledger is one whose bytes were not. An unexplained overlap
+    /// means one of the two is lying, and it would not be visible from either document alone.
+    /// </para>
+    /// <para>
+    /// <strong>DOM-3E made overlap legitimate, and only in one shape.</strong> As written for DOM-3D
+    /// this forbade overlap outright, which was right while nothing had ever been recovered; the
+    /// probe then recovered originals byte-for-byte and the assertion began failing on a state that
+    /// is true. The rule is narrowed rather than dropped: an overlap is permitted exactly when
+    /// <c>declarations/raw-evidence-recovery-dom3e.json</c> records that hash as an
+    /// <c>ExactRecovery</c>. That is the additive model made enforceable - the ledger keeps saying
+    /// the bytes were missing at DOM-3D, which stays true, and the only way a document may also be
+    /// held is if a recovery record explains it.
+    /// </para>
     /// </remarks>
     [Fact]
-    public void The_manifest_and_the_ledger_never_claim_the_same_document()
+    public void The_manifest_and_the_ledger_only_overlap_where_a_recovery_explains_it()
     {
         var held = Read(ManifestPath).GetProperty("Objects").EnumerateArray()
             .Select(entry => entry.GetProperty("Sha256").GetString()!)
@@ -250,7 +262,43 @@ public sealed class RawEvidenceManifestTests
             .Select(entry => entry.GetProperty("ContentHash").GetString()!)
             .ToHashSet(StringComparer.Ordinal);
 
-        Assert.Empty(held.Intersect(lost, StringComparer.Ordinal));
+        var recoveryPath = Path.Combine(
+            DurableSplitArchive.Anchor(),
+            "declarations",
+            "raw-evidence-recovery-dom3e.json");
+
+        var recovered = new HashSet<string>(StringComparer.Ordinal);
+
+        if (File.Exists(recoveryPath))
+        {
+            var recovery = JsonDocument.Parse(File.ReadAllBytes(recoveryPath)).RootElement;
+
+            foreach (var entry in recovery.GetProperty("Entries").EnumerateArray()
+                .Where(entry => entry.GetProperty("Outcome").GetString() == "ExactRecovery"))
+            {
+                recovered.Add(entry.GetProperty("ExpectedSha256").GetString()!);
+            }
+
+            // An incidental recovery is a ledger entry that came back byte-for-byte inside a
+            // document fetched for a different target. It cost no extra request, and it explains an
+            // overlap exactly as well as a targeted one does.
+            foreach (var entry in recovery.GetProperty("IncidentalExactRecoveries").EnumerateArray())
+            {
+                recovered.Add(entry.GetProperty("ContentHash").GetString()!);
+            }
+        }
+
+        var unexplained = held.Intersect(lost, StringComparer.Ordinal)
+            .Where(hash => !recovered.Contains(hash))
+            .ToList();
+
+        Assert.True(
+            unexplained.Count == 0,
+            "A document cannot be both held and lost unless a recovery record says it was recovered "
+            + "exactly. Unexplained: " + string.Join(", ", unexplained));
+
+        // And the converse: every recorded exact recovery really is held now.
+        Assert.All(recovered, hash => Assert.Contains(hash, held));
     }
 
     /// <summary>The exact-recovery rule is stated, because a future stage will act on it.</summary>
