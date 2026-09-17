@@ -43,6 +43,17 @@ internal static class TestArchiveRoot
     internal const string ConfigurationVariable = "RawArchive__RootPath";
 
     /// <summary>
+    /// The environment form of <c>RawArchive:SyntheticFixtureArchive</c>.
+    /// </summary>
+    /// <remarks>
+    /// Set alongside the root, and it has to be. DOM-3D makes the archive refuse a root that a
+    /// build regenerates, and <see cref="Location"/> is exactly such a root - deliberately, because
+    /// build output is the right home for a test fixture. Declaring it says that out loud instead
+    /// of leaving the guard to be argued with.
+    /// </remarks>
+    internal const string SyntheticFixtureVariable = "RawArchive__SyntheticFixtureArchive";
+
+    /// <summary>
     /// The durable archive, as the shipped settings name it.
     /// </summary>
     /// <remarks>
@@ -66,6 +77,9 @@ internal static class TestArchiveRoot
     internal static string Location { get; } = Path.Combine(AppContext.BaseDirectory, "archive");
 
     [ModuleInitializer]
-    internal static void Isolate() =>
+    internal static void Isolate()
+    {
         Environment.SetEnvironmentVariable(ConfigurationVariable, Location);
+        Environment.SetEnvironmentVariable(SyntheticFixtureVariable, "true");
+    }
 }

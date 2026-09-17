@@ -47,13 +47,72 @@ public sealed class FileSystemRawResponseArchive : IRawResponseArchive
 
     private readonly string _rootPath;
 
+    /// <summary>
+    /// Resolves the root and refuses it if it cannot hold evidence durably.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>The check happens here, before anything is fetched.</strong> DOM-3C's loss was not a
+    /// write that failed - every write succeeded - it was writes that succeeded into a directory a
+    /// rebuild removes. Nothing downstream can detect that, because the bytes are present for as
+    /// long as anyone looks. The only place it is detectable is the moment the root is chosen.
+    /// </para>
+    /// <para>
+    /// A deliberately disposable archive stays legal, and says so:
+    /// <see cref="RawArchiveOptions.SyntheticFixtureArchive"/>.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="VolatileEvidenceRootException">The root is disposable and was not declared so.</exception>
     public FileSystemRawResponseArchive(IOptions<RawArchiveOptions> options)
     {
         ArgumentNullException.ThrowIfNull(options);
 
         _rootPath = RawArchiveRoot.Resolve(options.Value.RootPath);
+        IsSyntheticFixtureArchive = options.Value.SyntheticFixtureArchive;
+
+        if (!IsSyntheticFixtureArchive && DurableEvidenceRoot.Refuse(_rootPath) is { } refusal)
+        {
+            throw new VolatileEvidenceRootException(
+                $"The raw evidence archive was pointed at '{options.Value.RootPath}', which resolves to a directory "
+                + $"that cannot hold evidence durably: {refusal}. Raw provider bytes are the only copy of what a "
+                + "source actually returned, and writing them somewhere a build removes is how DOM-3C lost roughly "
+                + "1,580 archived documents. Configure a durable root such as "
+                + $"'{DurableEvidenceRoot.RepositoryRelativePath}', or set "
+                + $"'{DurableEvidenceRoot.SyntheticFixtureKey}' to true if this archive really is a throwaway "
+                + "fixture whose contents are not evidence.");
+        }
     }
 
+    /// <summary>Whether this archive was declared a throwaway fixture rather than evidence.</summary>
+    /// <remarks>
+    /// Exposed so a caller, a diagnostic or a test can tell the two apart without re-deriving the
+    /// answer from the path. Nothing in this class behaves differently because of it except the
+    /// root check: a fixture's bytes are verified exactly as carefully as evidence, because a
+    /// fixture that silently corrupts is a test that lies.
+    /// </remarks>
+    public bool IsSyntheticFixtureArchive { get; }
+
+    /// <summary>
+    /// Stores bytes durably and does not return until they are on disk and verified.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>Persist, verify, then return - in that order.</strong> The caller's next step is
+    /// normalisation, which produces database facts that outlive this process. If the bytes are not
+    /// really there, those facts become claims about evidence nobody holds, which is precisely the
+    /// state 43 <c>quarantined_payloads</c> rows are in today. So the write is read back and hashed
+    /// before the address is handed out, and a failure throws rather than returning a hash.
+    /// </para>
+    /// <para>
+    /// <strong>An existing object is verified, not assumed.</strong> The previous form returned
+    /// early on <see cref="File.Exists(string)"/> alone. Content addressing makes that sound - equal
+    /// names mean equal bytes - but only while nothing has damaged the file, and an archive whose
+    /// whole value is that it can be trusted years later should check rather than reason. A file
+    /// present under the right name with the wrong bytes is corruption, and it is reported as such
+    /// instead of being silently reused.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="RawEvidencePersistenceException">The bytes are not durably and verifiably stored.</exception>
     public async Task<ContentHash> StoreAsync(
         SourceId sourceId,
         ReadOnlyMemory<byte> payload,
@@ -69,14 +128,15 @@ public sealed class FileSystemRawResponseArchive : IRawResponseArchive
 
         if (File.Exists(payloadPath))
         {
-            // Already archived. The bytes are identical by definition - that is what the address
-            // means - so re-writing them would be work with no effect.
+            await VerifyAsync(payloadPath, hash, cancellationToken).ConfigureAwait(false);
+
             return hash;
         }
 
         Directory.CreateDirectory(Path.GetDirectoryName(payloadPath)!);
 
         await WriteAtomicAsync(payloadPath, payload, cancellationToken).ConfigureAwait(false);
+        await VerifyAsync(payloadPath, hash, cancellationToken).ConfigureAwait(false);
 
         var metadata = JsonSerializer.SerializeToUtf8Bytes(
             new ArchivedResponseMetadata(
@@ -90,6 +150,35 @@ public sealed class FileSystemRawResponseArchive : IRawResponseArchive
             .ConfigureAwait(false);
 
         return hash;
+    }
+
+    /// <summary>Reads the stored payload back and checks it still answers to its own address.</summary>
+    private static async Task VerifyAsync(string path, ContentHash expected, CancellationToken cancellationToken)
+    {
+        byte[] stored;
+
+        try
+        {
+            stored = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
+        }
+        catch (IOException exception)
+        {
+            throw new RawEvidencePersistenceException(
+                $"The archived payload {expected.Value} could not be read back after being written, so it is not "
+                + "known to be durably stored and nothing may be derived from it.",
+                exception);
+        }
+
+        var actual = ContentHash.Compute(stored);
+
+        if (actual.Value != expected.Value)
+        {
+            throw new RawEvidencePersistenceException(
+                $"The archived payload at the address {expected.Value} hashes to {actual.Value}. A content-addressed "
+                + "object whose bytes do not match its own name is corrupt; it is not overwritten and it is not "
+                + "reused, because either the stored bytes or the incoming bytes are wrong and this cannot tell "
+                + "which.");
+        }
     }
 
     public async Task<byte[]?> RetrieveAsync(
@@ -254,7 +343,11 @@ public sealed class FileSystemRawResponseArchive : IRawResponseArchive
                 useAsync: true))
             {
                 await stream.WriteAsync(content, cancellationToken).ConfigureAwait(false);
-                await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
+
+                // flushToDisk, not just FlushAsync. FlushAsync hands the bytes to the operating
+                // system, which is enough for another process to read them and not enough to
+                // survive the machine losing power a moment later. Evidence is worth the fsync.
+                stream.Flush(flushToDisk: true);
             }
 
             // overwrite: false - two callers racing on the same content would otherwise each

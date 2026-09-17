@@ -4,8 +4,11 @@ using System.Text.Json;
 using AI.Investment.Application;
 using AI.Investment.Application.Abstractions;
 using AI.Investment.Domain.Ingestion;
+using AI.Investment.Infrastructure.Ingestion;
 using AI.Investment.Infrastructure;
+using AI.Investment.Infrastructure.Ingestion;
 using AI.Investment.Infrastructure.Normalization;
+using AI.Investment.Infrastructure.Ingestion;
 using AI.Investment.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -59,7 +62,13 @@ internal static class Program
             return 3;
         }
 
-        var archiveRoot = Path.Combine(root, "tests", "AI.Investment.Api.Tests", "bin", "Release", "net8.0", "archive");
+        // DOM-3D: the durable archive, never build output.
+        //
+        // This read the test assembly's output folder until DOM-3D. That directory held every
+        // archived payload this system had acquired, and a routine build-output wipe emptied it -
+        // so this tool was reading an archive that a rebuild could silently empty underneath it,
+        // and after DOM-3C it was reading nothing at all.
+        var archiveRoot = Path.Combine(root, DurableEvidenceRoot.RepositoryRelativePath.Replace('/', Path.DirectorySeparatorChar));
 
         if (!Directory.Exists(archiveRoot))
         {

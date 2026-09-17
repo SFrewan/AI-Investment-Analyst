@@ -392,7 +392,7 @@ public sealed class ProviderExchangePersistenceTests : IAsyncLifetime
         var registry = new SingleSourceRegistry(ActiveSource());
 
         var archive = new FileSystemRawResponseArchive(
-            Options.Create(new RawArchiveOptions { RootPath = archiveRoot }));
+            Options.Create(new RawArchiveOptions { RootPath = archiveRoot, SyntheticFixtureArchive = true }));
 
         var gateway = new IngestionGateway(
             registry,

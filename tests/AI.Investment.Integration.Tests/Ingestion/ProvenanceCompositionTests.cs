@@ -123,6 +123,7 @@ public sealed class ProvenanceCompositionTests
             {
                 ["Database:ConnectionString"] = UnreachableConnectionString,
                 ["RawArchive:RootPath"] = archiveRoot,
+                ["RawArchive:SyntheticFixtureArchive"] = "true",
 
                 // No provider is reachable from this composition, so nothing here can spend a call
                 // even by accident.

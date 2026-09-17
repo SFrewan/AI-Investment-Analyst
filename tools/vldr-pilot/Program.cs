@@ -8,7 +8,9 @@ using AI.Investment.Domain.Ingestion;
 using AI.Investment.Domain.Sources;
 using AI.Investment.Domain.Common;
 using AI.Investment.Domain.ValueObjects;
+using AI.Investment.Infrastructure.Ingestion;
 using AI.Investment.Infrastructure;
+using AI.Investment.Infrastructure.Ingestion;
 using AI.Investment.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -161,16 +163,23 @@ internal static class Program
 
         // ---- composition --------------------------------------------------------------------
         var apiDirectory = Path.Combine(root, "src", "AI.Investment.Api");
-        var archiveRoot = Path.Combine(root, "artifacts", "verify", "pilot-archive");
+        // DOM-3D: the durable archive, because this tool acquires.
+        //
+        // This wrote to artifacts/verify/pilot-archive until DOM-3D, reasoning that a pilot which
+        // writes to the test database should archive beside it rather than leave a payload in the
+        // production root that no run in ai_investment refers to. The reasoning was sound about
+        // provenance and wrong about durability: artifacts/ is gitignored and disposable, so the
+        // one payload this tool ever acquired - 516 bytes of EODHD prices - ended up as the only
+        // copy of real provider evidence sitting in a directory nothing preserves. DOM-3D found it
+        // there and had to rescue it.
+        //
+        // The original concern is answered without the volatile root. The archive is
+        // content-addressed and additive, so an extra object damages nothing, and every object is
+        // now named in declarations/raw-evidence-manifest.json - so a payload no ingestion run
+        // refers to is recorded rather than unexplained.
+        var archiveRoot = Path.Combine(root, DurableEvidenceRoot.RepositoryRelativePath.Replace('/', Path.DirectorySeparatorChar));
 
         Directory.CreateDirectory(archiveRoot);
-
-        // A dedicated archive root, NOT the production one.
-        //
-        // The archive is content-addressed and additive, so writing into the production root would
-        // damage nothing - but it would leave a payload there that no run in ai_investment refers
-        // to, which is precisely the kind of unexplained artefact this whole arc has been
-        // reconciling. A pilot that writes to the test database archives beside it.
         var secrets = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "Microsoft", "UserSecrets", ApiUserSecretsId, "secrets.json");

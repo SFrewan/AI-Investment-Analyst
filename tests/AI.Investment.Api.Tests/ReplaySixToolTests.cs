@@ -2838,6 +2838,7 @@ public sealed class ReplaySixToolTests
             {
                 ["Database:ConnectionString"] = "Host=127.0.0.1;Port=1;Database=replay_six_no_database;Username=none;Password=none;Timeout=1",
                 ["RawArchive:RootPath"] = ArchiveRoot,
+                ["RawArchive:SyntheticFixtureArchive"] = "true",
                 ["Providers:Eodhd:Enabled"] = "false",
                 ["Providers:SecEdgar:Enabled"] = "false",
             })

@@ -125,6 +125,15 @@ public sealed class UniverseApiFactory : WebApplicationFactory<Program>
                 {
                     [$"{RawArchiveOptions.SectionName}:{nameof(RawArchiveOptions.RootPath)}"] =
                         TestArchiveRoot.DurableRootPath,
+
+                    // And NOT a synthetic fixture. The isolation declares one for the whole
+                    // assembly so DOM-3D's durable-root guard permits a build-output fixture root;
+                    // an armed acquisition is the one run here whose bytes are evidence, so it
+                    // withdraws that declaration as well as changing the root. If the two ever
+                    // disagreed the guard would refuse, which is the direction that cannot lose a
+                    // payload.
+                    [$"{RawArchiveOptions.SectionName}:{nameof(RawArchiveOptions.SyntheticFixtureArchive)}"] =
+                        "false",
                 });
             }
         });

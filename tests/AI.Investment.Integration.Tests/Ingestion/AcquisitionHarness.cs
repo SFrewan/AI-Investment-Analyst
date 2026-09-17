@@ -71,7 +71,7 @@ internal sealed class AcquisitionHarness : IDisposable
         Handler = new RoutingHandler();
 
         Archive = new FileSystemRawResponseArchive(
-            Options.Create(new RawArchiveOptions { RootPath = archiveRoot }));
+            Options.Create(new RawArchiveOptions { RootPath = archiveRoot, SyntheticFixtureArchive = true }));
 
         Runs = new EfIngestionRunStore(context);
         Observations = new EfObservationStore(context);

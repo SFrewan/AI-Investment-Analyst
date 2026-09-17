@@ -110,7 +110,7 @@ internal sealed class SecHarness : IAsyncDisposable
         var archiveRoot = Path.Combine(Path.GetTempPath(), "f4b-" + Guid.NewGuid().ToString("N"));
 
         var archive = new FileSystemRawResponseArchive(
-            Options.Create(new RawArchiveOptions { RootPath = archiveRoot }));
+            Options.Create(new RawArchiveOptions { RootPath = archiveRoot, SyntheticFixtureArchive = true }));
 
         var handler = new FakeSecTransport();
 

@@ -517,8 +517,9 @@ public sealed class RawArchiveRootTests
         where T : notnull =>
         scope.ServiceProvider.GetRequiredService<T>().GetType().FullName!;
 
+    /// <summary>A store over a throwaway root. Declared synthetic, because it is.</summary>
     private static FileSystemRawResponseArchive Archive(string root) =>
-        new(Options.Create(new RawArchiveOptions { RootPath = root }));
+        new(Options.Create(new RawArchiveOptions { RootPath = root, SyntheticFixtureArchive = true }));
 
     private static string DurableArchive() =>
         Path.GetFullPath(Path.Combine(RepositoryRoot(), "src", "AI.Investment.Api", "archive"));

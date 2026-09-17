@@ -54,7 +54,14 @@ internal sealed class FilingLandingHarness : IAsyncDisposable
             archiveRoot = _temporaryRoot;
         }
 
-        Archive = new FileSystemRawResponseArchive(Options.Create(new RawArchiveOptions { RootPath = archiveRoot }));
+        Archive = new FileSystemRawResponseArchive(Options.Create(new RawArchiveOptions
+        {
+            RootPath = archiveRoot,
+
+            // A per-test temporary directory. Declared synthetic so the durable-root guard permits
+            // it: nothing this harness writes is evidence, and it must never reach the real archive.
+            SyntheticFixtureArchive = true,
+        }));
         Store = new EfFilingEvidenceLandingStore(Context);
         Quarantine = new EfQuarantineStore(Context);
 

@@ -27,4 +27,24 @@ public sealed class RawArchiveOptions
     [Required]
     [MinLength(1)]
     public string RootPath { get; init; } = "archive";
+
+    /// <summary>
+    /// Declares this archive a throwaway fixture, so a disposable root is permitted.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>Default false, and the default is the point.</strong> A root that resolves into
+    /// build output is refused unless someone said in code that the archive is meant to be thrown
+    /// away. DOM-3C measured what the silent case costs: 1,654 documents lived in a test assembly's
+    /// output folder because configuration happened to resolve there, and a build-output wipe took
+    /// roughly 1,580 of them, including the bytes behind 43 <c>quarantined_payloads</c> rows.
+    /// </para>
+    /// <para>
+    /// <strong>Tests and tools should set it, and should mean it.</strong> A fixture archive in a
+    /// temporary directory is correct - far better than a test writing into the evidence store -
+    /// but nothing it holds is evidence, and nothing should later be read out of it as though it
+    /// were. Production configuration never sets it.
+    /// </para>
+    /// </remarks>
+    public bool SyntheticFixtureArchive { get; init; }
 }
