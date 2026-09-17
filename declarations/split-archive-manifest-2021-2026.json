@@ -1,0 +1,537 @@
+{
+  "Schema": "split-archive-manifest@1",
+  "ManifestId": "eodhd-splits-archive-2021-2026",
+  "Purpose": "Binds every archived EODHD splits document that corporate-action@2 reads its exact ratio halves from. These documents are the only held source of the lossless numerator/denominator: the security.split-ratio observations hold a divided quotient, and 21 of 95 of those no longer represent the archived ratio exactly.",
+  "Source": "eodhd-splits",
+  "DocumentCount": 74,
+  "ContentAddressed": "The file name is the SHA-256 of the file bytes. Integrity is therefore self-verifying: a file whose content changed no longer matches its own name.",
+  "BytePreservation": "src/AI.Investment.Api/archive/** is marked -text in .gitattributes, so Git performs no line-ending conversion on checkout. Verified: all 74 blobs hash to their original SHA-256 after the checkout filters are applied.",
+  "RecoveredFrom": "tests/AI.Investment.Api.Tests/bin/Release/net8.0/archive - a gitignored build output, which was the only copy held and would not have survived a clean.",
+  "SourceArchiveManifestDigest": "712772ee90422e0b3ca12dcda430a7c29b54030a1f955bcb236d062d57b4b95f",
+  "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of the newline-joined text:\n\n  line 1: the literal \"split-archive@1\" - the ARCHIVE schema, not this manifest's Schema field\n  line 2: the literal \"eodhd-splits\" - the Source field\n  line 3: the DocumentCount, in decimal\n  then one line per document, ordered by Sha256 ascending, of\n      ArchiveRelativePath <TAB> SizeBytes <TAB> Sha256\n\nLines are joined with \"\\n\" and there is no trailing newline. ArchiveRelativePath is the path\ninside the archive root, so the digest is identical whether the archive sits in the durable\nlocation or in the build output it was recovered from - which is exactly what makes it usable\nto prove the copy did not alter anything. No machine path takes part.",
+  "SubjectBinding": "SubjectIdentifier is the EODHD symbol whose splits endpoint returned the document. It is DERIVED,\nnot stated: the sidecar records only SourceId, MediaType, RetrievedAtUtc and ByteLength, and the\nprovider_exchanges ledger is empty, so nothing in the archive or the database names the symbol.\n\nThe binding is recovered by exact content match against the landed security.split-ratio\nobservations: a document matches a symbol when it has the same number of entries, the same\neffective dates in order, and each entry's numerator/denominator, divided and rounded to the\nscale of the landed value, equals that landed value exactly. Measured over all 74 documents this\nis unique for every one of the 73 symbols - 73 bound, 0 ambiguous, 0 unmatched. Four documents\ncollide on dates alone (CFMS.US/MSGM.US on 2022-11-10 and MRSN.US/CHPT.US on 2025-07-28) and are\nseparated by the ratio value.\n\nThis binding is evidence about which bytes answered which request. It is NOT an identity claim:\nit says nothing about which Security a symbol denoted, which remains the unresolved DOM-3A\nquestion for 76 of the 95 candidates.",
+  "EmptyResponseDocuments": "One of the 74 documents is the two-byte body \"[]\" - a splits endpoint that returned no splits.\nIt is content-addressed like any other, so every symbol that produced an empty response collapses\nonto the same single document and no symbol can be bound to it. 74 documents therefore carry 73\nsymbols and 95 split entries, with the 74th holding the absence of a split.",
+  "BoundToCommit": "8b34003cf225b5f0f93e191df68b4457bd432c5b",
+  "BoundToContract": "corporate-action@2",
+  "TotalBytes": 5047,
+  "Documents": [
+    {
+      "Path": "src/AI.Investment.Api/archive/08/4a/084a8e1b7a56616f57026cb85a4e4aa840c985aa786908a45552e8c2a3151bfd.bin",
+      "ArchiveRelativePath": "08/4a/084a8e1b7a56616f57026cb85a4e4aa840c985aa786908a45552e8c2a3151bfd.bin",
+      "SizeBytes": 105,
+      "Sha256": "084a8e1b7a56616f57026cb85a4e4aa840c985aa786908a45552e8c2a3151bfd",
+      "SubjectIdentifier": "ISPC.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/08/60/08602fba9b02ae101ef195ac4620bdcc6c0cbc816f90d8c38742af72054135ec.bin",
+      "ArchiveRelativePath": "08/60/08602fba9b02ae101ef195ac4620bdcc6c0cbc816f90d8c38742af72054135ec.bin",
+      "SizeBytes": 52,
+      "Sha256": "08602fba9b02ae101ef195ac4620bdcc6c0cbc816f90d8c38742af72054135ec",
+      "SubjectIdentifier": "BYFC.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/08/a0/08a0ee47321b8c831fe29e4eddfb2e9017207565c5b2a3d8d1309cd27d1fcd63.bin",
+      "ArchiveRelativePath": "08/a0/08a0ee47321b8c831fe29e4eddfb2e9017207565c5b2a3d8d1309cd27d1fcd63.bin",
+      "SizeBytes": 54,
+      "Sha256": "08a0ee47321b8c831fe29e4eddfb2e9017207565c5b2a3d8d1309cd27d1fcd63",
+      "SubjectIdentifier": "SVMB.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/0d/1b/0d1bce5e4a7a0efb609a6a9c3b77bf317c579611ebcf3f0a21355a046c0d718a.bin",
+      "ArchiveRelativePath": "0d/1b/0d1bce5e4a7a0efb609a6a9c3b77bf317c579611ebcf3f0a21355a046c0d718a.bin",
+      "SizeBytes": 210,
+      "Sha256": "0d1bce5e4a7a0efb609a6a9c3b77bf317c579611ebcf3f0a21355a046c0d718a",
+      "SubjectIdentifier": "LGMK.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/0e/87/0e87020f9c9863a8b8246c3a7840f95c439e01ed8dd31f4ebf9e2646903ffab4.bin",
+      "ArchiveRelativePath": "0e/87/0e87020f9c9863a8b8246c3a7840f95c439e01ed8dd31f4ebf9e2646903ffab4.bin",
+      "SizeBytes": 155,
+      "Sha256": "0e87020f9c9863a8b8246c3a7840f95c439e01ed8dd31f4ebf9e2646903ffab4",
+      "SubjectIdentifier": "AIMD.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/13/09/1309095156504c9f4423f721dbf36ff56fc4735531e8c59b6b1717d0097e73ed.bin",
+      "ArchiveRelativePath": "13/09/1309095156504c9f4423f721dbf36ff56fc4735531e8c59b6b1717d0097e73ed.bin",
+      "SizeBytes": 52,
+      "Sha256": "1309095156504c9f4423f721dbf36ff56fc4735531e8c59b6b1717d0097e73ed",
+      "SubjectIdentifier": "EFOI.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/1f/b0/1fb022cab3482c8f4982e09608c851abf9bb7f02e9b0bcb9e64d14d52ac843e6.bin",
+      "ArchiveRelativePath": "1f/b0/1fb022cab3482c8f4982e09608c851abf9bb7f02e9b0bcb9e64d14d52ac843e6.bin",
+      "SizeBytes": 53,
+      "Sha256": "1fb022cab3482c8f4982e09608c851abf9bb7f02e9b0bcb9e64d14d52ac843e6",
+      "SubjectIdentifier": "HYFM.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/21/b6/21b6b9bf12d00f2266f6f130d6d61d9833a959b0cd3fab9137a00805a76d3537.bin",
+      "ArchiveRelativePath": "21/b6/21b6b9bf12d00f2266f6f130d6d61d9833a959b0cd3fab9137a00805a76d3537.bin",
+      "SizeBytes": 53,
+      "Sha256": "21b6b9bf12d00f2266f6f130d6d61d9833a959b0cd3fab9137a00805a76d3537",
+      "SubjectIdentifier": "COOK.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/2c/0b/2c0b55ff7ac3f3cefce8813f14570eef32431f1ab16ebc079c27c43f792c1c49.bin",
+      "ArchiveRelativePath": "2c/0b/2c0b55ff7ac3f3cefce8813f14570eef32431f1ab16ebc079c27c43f792c1c49.bin",
+      "SizeBytes": 53,
+      "Sha256": "2c0b55ff7ac3f3cefce8813f14570eef32431f1ab16ebc079c27c43f792c1c49",
+      "SubjectIdentifier": "CDLX.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/2f/6f/2f6fab45d067b053fd3b35aee544dc3da235a130abf469095dba184f9479cb24.bin",
+      "ArchiveRelativePath": "2f/6f/2f6fab45d067b053fd3b35aee544dc3da235a130abf469095dba184f9479cb24.bin",
+      "SizeBytes": 53,
+      "Sha256": "2f6fab45d067b053fd3b35aee544dc3da235a130abf469095dba184f9479cb24",
+      "SubjectIdentifier": "SENS.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/32/04/32044a1120623a635ac1eadcef02abb82f60fdf2ec5d6310ef1491846a16d263.bin",
+      "ArchiveRelativePath": "32/04/32044a1120623a635ac1eadcef02abb82f60fdf2ec5d6310ef1491846a16d263.bin",
+      "SizeBytes": 52,
+      "Sha256": "32044a1120623a635ac1eadcef02abb82f60fdf2ec5d6310ef1491846a16d263",
+      "SubjectIdentifier": "NVEE.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/32/41/32412c4c7451996dc2784ff6ac6c403e6a39e28faba6b51090b118f4353137f8.bin",
+      "ArchiveRelativePath": "32/41/32412c4c7451996dc2784ff6ac6c403e6a39e28faba6b51090b118f4353137f8.bin",
+      "SizeBytes": 53,
+      "Sha256": "32412c4c7451996dc2784ff6ac6c403e6a39e28faba6b51090b118f4353137f8",
+      "SubjectIdentifier": "CFMS.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/32/63/3263d5d479156a5b64771e4f350301b061fd164952308630c4946def980906b5.bin",
+      "ArchiveRelativePath": "32/63/3263d5d479156a5b64771e4f350301b061fd164952308630c4946def980906b5.bin",
+      "SizeBytes": 53,
+      "Sha256": "3263d5d479156a5b64771e4f350301b061fd164952308630c4946def980906b5",
+      "SubjectIdentifier": "AXIL.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/39/83/39839b657a17e0be354b50704170ba6576027088ed24b38cea02da1ee67f9067.bin",
+      "ArchiveRelativePath": "39/83/39839b657a17e0be354b50704170ba6576027088ed24b38cea02da1ee67f9067.bin",
+      "SizeBytes": 53,
+      "Sha256": "39839b657a17e0be354b50704170ba6576027088ed24b38cea02da1ee67f9067",
+      "SubjectIdentifier": "DM.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/3a/60/3a60bda3ca1f93ee5ecfa499b7a423304bad7136f43c14acabb0950f4f9f1042.bin",
+      "ArchiveRelativePath": "3a/60/3a60bda3ca1f93ee5ecfa499b7a423304bad7136f43c14acabb0950f4f9f1042.bin",
+      "SizeBytes": 53,
+      "Sha256": "3a60bda3ca1f93ee5ecfa499b7a423304bad7136f43c14acabb0950f4f9f1042",
+      "SubjectIdentifier": "SOND.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/3c/2d/3c2d89b0c5af3ed7673982a1a6730f24c57ce439d895bb454001166342ce62e2.bin",
+      "ArchiveRelativePath": "3c/2d/3c2d89b0c5af3ed7673982a1a6730f24c57ce439d895bb454001166342ce62e2.bin",
+      "SizeBytes": 53,
+      "Sha256": "3c2d89b0c5af3ed7673982a1a6730f24c57ce439d895bb454001166342ce62e2",
+      "SubjectIdentifier": "CLSDQ.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/3c/4d/3c4dae9a95b0319e7ddde8f19d6edf6a58bab7ba807502c5ec31cb0e215a0380.bin",
+      "ArchiveRelativePath": "3c/4d/3c4dae9a95b0319e7ddde8f19d6edf6a58bab7ba807502c5ec31cb0e215a0380.bin",
+      "SizeBytes": 108,
+      "Sha256": "3c4dae9a95b0319e7ddde8f19d6edf6a58bab7ba807502c5ec31cb0e215a0380",
+      "SubjectIdentifier": "VATE.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/3c/6c/3c6cf7017d4d7ed44e137a4cb319b8a460858c70bc5825cf878d460ca4684451.bin",
+      "ArchiveRelativePath": "3c/6c/3c6cf7017d4d7ed44e137a4cb319b8a460858c70bc5825cf878d460ca4684451.bin",
+      "SizeBytes": 53,
+      "Sha256": "3c6cf7017d4d7ed44e137a4cb319b8a460858c70bc5825cf878d460ca4684451",
+      "SubjectIdentifier": "MSGM.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/49/ac/49acb1c25165f3f31261d09ef7ee0f8bdb1a981cb223004b6e57cf4c58f014d9.bin",
+      "ArchiveRelativePath": "49/ac/49acb1c25165f3f31261d09ef7ee0f8bdb1a981cb223004b6e57cf4c58f014d9.bin",
+      "SizeBytes": 53,
+      "Sha256": "49acb1c25165f3f31261d09ef7ee0f8bdb1a981cb223004b6e57cf4c58f014d9",
+      "SubjectIdentifier": "NXTP.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/4f/53/4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945.bin",
+      "ArchiveRelativePath": "4f/53/4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945.bin",
+      "SizeBytes": 2,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "SubjectIdentifier": null
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/54/56/5456782cdfab788ee98d20599ff537eef1f4c83d77ffc410c1e84b3e63f861a9.bin",
+      "ArchiveRelativePath": "54/56/5456782cdfab788ee98d20599ff537eef1f4c83d77ffc410c1e84b3e63f861a9.bin",
+      "SizeBytes": 105,
+      "Sha256": "5456782cdfab788ee98d20599ff537eef1f4c83d77ffc410c1e84b3e63f861a9",
+      "SubjectIdentifier": "STAF.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/55/17/5517bec232b3456b3cb6a893efc71eeb3f3494973779b3d4e13639bb0065b25d.bin",
+      "ArchiveRelativePath": "55/17/5517bec232b3456b3cb6a893efc71eeb3f3494973779b3d4e13639bb0065b25d.bin",
+      "SizeBytes": 53,
+      "Sha256": "5517bec232b3456b3cb6a893efc71eeb3f3494973779b3d4e13639bb0065b25d",
+      "SubjectIdentifier": "CELU.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/57/0f/570f0ec780ac5c86c920060d9d07f6b41a250b3ee273b3d8eb11c4b8189a0ddb.bin",
+      "ArchiveRelativePath": "57/0f/570f0ec780ac5c86c920060d9d07f6b41a250b3ee273b3d8eb11c4b8189a0ddb.bin",
+      "SizeBytes": 53,
+      "Sha256": "570f0ec780ac5c86c920060d9d07f6b41a250b3ee273b3d8eb11c4b8189a0ddb",
+      "SubjectIdentifier": "HYMC.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/5d/39/5d3902011cbcb6d3333256bc33138109163c2a87e6b97306da9a9ee7419503ef.bin",
+      "ArchiveRelativePath": "5d/39/5d3902011cbcb6d3333256bc33138109163c2a87e6b97306da9a9ee7419503ef.bin",
+      "SizeBytes": 53,
+      "Sha256": "5d3902011cbcb6d3333256bc33138109163c2a87e6b97306da9a9ee7419503ef",
+      "SubjectIdentifier": "UPXI.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/63/4e/634e9a18037483e1b7068acc46c4e43d6df20d17bb4e0e83377da46955b12dd6.bin",
+      "ArchiveRelativePath": "63/4e/634e9a18037483e1b7068acc46c4e43d6df20d17bb4e0e83377da46955b12dd6.bin",
+      "SizeBytes": 52,
+      "Sha256": "634e9a18037483e1b7068acc46c4e43d6df20d17bb4e0e83377da46955b12dd6",
+      "SubjectIdentifier": "PLUR.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/65/b2/65b2072e4145b64df3592d1c22acd06e8695af6e891831c12887274751e35f60.bin",
+      "ArchiveRelativePath": "65/b2/65b2072e4145b64df3592d1c22acd06e8695af6e891831c12887274751e35f60.bin",
+      "SizeBytes": 58,
+      "Sha256": "65b2072e4145b64df3592d1c22acd06e8695af6e891831c12887274751e35f60",
+      "SubjectIdentifier": "JEF.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/66/e3/66e39d259b4f054f9396c971999b0a263b92fc830df2b1c3d4d5e54839151e3e.bin",
+      "ArchiveRelativePath": "66/e3/66e39d259b4f054f9396c971999b0a263b92fc830df2b1c3d4d5e54839151e3e.bin",
+      "SizeBytes": 53,
+      "Sha256": "66e39d259b4f054f9396c971999b0a263b92fc830df2b1c3d4d5e54839151e3e",
+      "SubjectIdentifier": "GOOGL.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/6b/b4/6bb4ee9cfda598971e85736ab683f04a80c9cc1cf7dcc7fa46a5924cb63a04fc.bin",
+      "ArchiveRelativePath": "6b/b4/6bb4ee9cfda598971e85736ab683f04a80c9cc1cf7dcc7fa46a5924cb63a04fc.bin",
+      "SizeBytes": 52,
+      "Sha256": "6bb4ee9cfda598971e85736ab683f04a80c9cc1cf7dcc7fa46a5924cb63a04fc",
+      "SubjectIdentifier": "TSLA.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/6c/c5/6cc5344fdb63d387e3b8dcde5930eda4ed04c528fbec5bfd1af2caf50bee4a7d.bin",
+      "ArchiveRelativePath": "6c/c5/6cc5344fdb63d387e3b8dcde5930eda4ed04c528fbec5bfd1af2caf50bee4a7d.bin",
+      "SizeBytes": 55,
+      "Sha256": "6cc5344fdb63d387e3b8dcde5930eda4ed04c528fbec5bfd1af2caf50bee4a7d",
+      "SubjectIdentifier": "BSAI.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/6e/ce/6ece4a54e42d924e1dcf4ae9bcc7a62760b09d8d3b00b75f0183ca971359ca00.bin",
+      "ArchiveRelativePath": "6e/ce/6ece4a54e42d924e1dcf4ae9bcc7a62760b09d8d3b00b75f0183ca971359ca00.bin",
+      "SizeBytes": 53,
+      "Sha256": "6ece4a54e42d924e1dcf4ae9bcc7a62760b09d8d3b00b75f0183ca971359ca00",
+      "SubjectIdentifier": "FCCN.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/74/22/742259affb3f63fb95a4fdca8452e5e68c77171b859a8de115780dd599d61eec.bin",
+      "ArchiveRelativePath": "74/22/742259affb3f63fb95a4fdca8452e5e68c77171b859a8de115780dd599d61eec.bin",
+      "SizeBytes": 104,
+      "Sha256": "742259affb3f63fb95a4fdca8452e5e68c77171b859a8de115780dd599d61eec",
+      "SubjectIdentifier": "BGDE.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/75/ea/75ea79d538cb195cb19491e50303878e46a174e94fb252d054f4b52f65a66680.bin",
+      "ArchiveRelativePath": "75/ea/75ea79d538cb195cb19491e50303878e46a174e94fb252d054f4b52f65a66680.bin",
+      "SizeBytes": 53,
+      "Sha256": "75ea79d538cb195cb19491e50303878e46a174e94fb252d054f4b52f65a66680",
+      "SubjectIdentifier": "VTVT.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/79/5c/795c0d042fb2dab085fbea04e50d8d2eb08ad7b84a0c897030ae2bd8c5bb58b2.bin",
+      "ArchiveRelativePath": "79/5c/795c0d042fb2dab085fbea04e50d8d2eb08ad7b84a0c897030ae2bd8c5bb58b2.bin",
+      "SizeBytes": 53,
+      "Sha256": "795c0d042fb2dab085fbea04e50d8d2eb08ad7b84a0c897030ae2bd8c5bb58b2",
+      "SubjectIdentifier": "BOLT.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/7a/07/7a073b8e44d7c0a744d509dbc4f341c591199a01674fd28a12af43d5629650f7.bin",
+      "ArchiveRelativePath": "7a/07/7a073b8e44d7c0a744d509dbc4f341c591199a01674fd28a12af43d5629650f7.bin",
+      "SizeBytes": 52,
+      "Sha256": "7a073b8e44d7c0a744d509dbc4f341c591199a01674fd28a12af43d5629650f7",
+      "SubjectIdentifier": "CVNA.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/7a/7c/7a7cfd956435d87745511ccb8b8a0d19241faa2112130dfc4a35a4277bf63268.bin",
+      "ArchiveRelativePath": "7a/7c/7a7cfd956435d87745511ccb8b8a0d19241faa2112130dfc4a35a4277bf63268.bin",
+      "SizeBytes": 58,
+      "Sha256": "7a7cfd956435d87745511ccb8b8a0d19241faa2112130dfc4a35a4277bf63268",
+      "SubjectIdentifier": "CLRD.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/7c/9f/7c9f641ff6e03b70760dc976f6788a99fe5be7e12d4c13c0ab70309c78d9a044.bin",
+      "ArchiveRelativePath": "7c/9f/7c9f641ff6e03b70760dc976f6788a99fe5be7e12d4c13c0ab70309c78d9a044.bin",
+      "SizeBytes": 52,
+      "Sha256": "7c9f641ff6e03b70760dc976f6788a99fe5be7e12d4c13c0ab70309c78d9a044",
+      "SubjectIdentifier": "FTK.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/7e/cc/7eccb2622964515d0782b5f2959e3ef0744692a943ea4271ff23833889894d1b.bin",
+      "ArchiveRelativePath": "7e/cc/7eccb2622964515d0782b5f2959e3ef0744692a943ea4271ff23833889894d1b.bin",
+      "SizeBytes": 53,
+      "Sha256": "7eccb2622964515d0782b5f2959e3ef0744692a943ea4271ff23833889894d1b",
+      "SubjectIdentifier": "SSKN.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/86/3c/863c7b57f9c1ddea7d986cb7008ee66a2733f1a9acd9d4c84f66c50949b49c2e.bin",
+      "ArchiveRelativePath": "86/3c/863c7b57f9c1ddea7d986cb7008ee66a2733f1a9acd9d4c84f66c50949b49c2e.bin",
+      "SizeBytes": 53,
+      "Sha256": "863c7b57f9c1ddea7d986cb7008ee66a2733f1a9acd9d4c84f66c50949b49c2e",
+      "SubjectIdentifier": "NVDA.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/86/5a/865aa74ce5938962d1955a7f54022e1951060bc5f190022f4de8318dad9d90cb.bin",
+      "ArchiveRelativePath": "86/5a/865aa74ce5938962d1955a7f54022e1951060bc5f190022f4de8318dad9d90cb.bin",
+      "SizeBytes": 56,
+      "Sha256": "865aa74ce5938962d1955a7f54022e1951060bc5f190022f4de8318dad9d90cb",
+      "SubjectIdentifier": "SNDA.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/88/0f/880f7154c359d9b781b6f207d5f67389b922d460ce2af8e05bd9d6ca69dbfded.bin",
+      "ArchiveRelativePath": "88/0f/880f7154c359d9b781b6f207d5f67389b922d460ce2af8e05bd9d6ca69dbfded.bin",
+      "SizeBytes": 53,
+      "Sha256": "880f7154c359d9b781b6f207d5f67389b922d460ce2af8e05bd9d6ca69dbfded",
+      "SubjectIdentifier": "SIRI.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/94/14/94148f6094a051a3316a6afed7172686dad6a19e65c1f09a07474b623a35de66.bin",
+      "ArchiveRelativePath": "94/14/94148f6094a051a3316a6afed7172686dad6a19e65c1f09a07474b623a35de66.bin",
+      "SizeBytes": 62,
+      "Sha256": "94148f6094a051a3316a6afed7172686dad6a19e65c1f09a07474b623a35de66",
+      "SubjectIdentifier": "POWL.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/96/94/96943afbe3719bb5160f733778b5276e23ab71e476aabffffce29120415c5415.bin",
+      "ArchiveRelativePath": "96/94/96943afbe3719bb5160f733778b5276e23ab71e476aabffffce29120415c5415.bin",
+      "SizeBytes": 53,
+      "Sha256": "96943afbe3719bb5160f733778b5276e23ab71e476aabffffce29120415c5415",
+      "SubjectIdentifier": "CYRN.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/97/35/9735681b8699a389a7efb7ad471de08d617c252514d863d3b3462ad690fae4a5.bin",
+      "ArchiveRelativePath": "97/35/9735681b8699a389a7efb7ad471de08d617c252514d863d3b3462ad690fae4a5.bin",
+      "SizeBytes": 58,
+      "Sha256": "9735681b8699a389a7efb7ad471de08d617c252514d863d3b3462ad690fae4a5",
+      "SubjectIdentifier": "NTRB.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/98/ba/98ba81aea71bef8e58870346348067c459196a33e3bdcf7711eebf896bb3efe5.bin",
+      "ArchiveRelativePath": "98/ba/98ba81aea71bef8e58870346348067c459196a33e3bdcf7711eebf896bb3efe5.bin",
+      "SizeBytes": 53,
+      "Sha256": "98ba81aea71bef8e58870346348067c459196a33e3bdcf7711eebf896bb3efe5",
+      "SubjectIdentifier": "EAF.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/9b/4f/9b4f3cd3ae79927e6743e331d86d1597c946c2ae06db9d115f66f0677b4d7fed.bin",
+      "ArchiveRelativePath": "9b/4f/9b4f3cd3ae79927e6743e331d86d1597c946c2ae06db9d115f66f0677b4d7fed.bin",
+      "SizeBytes": 53,
+      "Sha256": "9b4f3cd3ae79927e6743e331d86d1597c946c2ae06db9d115f66f0677b4d7fed",
+      "SubjectIdentifier": "AXDX.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/9d/90/9d90dd8120fe466d89a2bda47704f4683495eaba03acc1d76f4d2c8021b0767f.bin",
+      "ArchiveRelativePath": "9d/90/9d90dd8120fe466d89a2bda47704f4683495eaba03acc1d76f4d2c8021b0767f.bin",
+      "SizeBytes": 105,
+      "Sha256": "9d90dd8120fe466d89a2bda47704f4683495eaba03acc1d76f4d2c8021b0767f",
+      "SubjectIdentifier": "BIOR.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/ac/b8/acb89ce3195b7cfa6a1acfea0c3df892807c0468de550be120bbb7852a1a8faa.bin",
+      "ArchiveRelativePath": "ac/b8/acb89ce3195b7cfa6a1acfea0c3df892807c0468de550be120bbb7852a1a8faa.bin",
+      "SizeBytes": 53,
+      "Sha256": "acb89ce3195b7cfa6a1acfea0c3df892807c0468de550be120bbb7852a1a8faa",
+      "SubjectIdentifier": "HOFV.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/b1/8f/b18fcdbf371f13859429a52d8ae7f6cb8510905a2e27a01f0299d6299d892daa.bin",
+      "ArchiveRelativePath": "b1/8f/b18fcdbf371f13859429a52d8ae7f6cb8510905a2e27a01f0299d6299d892daa.bin",
+      "SizeBytes": 103,
+      "Sha256": "b18fcdbf371f13859429a52d8ae7f6cb8510905a2e27a01f0299d6299d892daa",
+      "SubjectIdentifier": "TRLEF.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/ba/0e/ba0e1765137e9831ba5e28b52d2a828983c58605c59160e366d2fbe88a1a4eb1.bin",
+      "ArchiveRelativePath": "ba/0e/ba0e1765137e9831ba5e28b52d2a828983c58605c59160e366d2fbe88a1a4eb1.bin",
+      "SizeBytes": 105,
+      "Sha256": "ba0e1765137e9831ba5e28b52d2a828983c58605c59160e366d2fbe88a1a4eb1",
+      "SubjectIdentifier": "GRNQ.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/bb/f1/bbf163c5ef38fa466186477f22ac68d1f894d4846c212987bdba9b7132da33f6.bin",
+      "ArchiveRelativePath": "bb/f1/bbf163c5ef38fa466186477f22ac68d1f894d4846c212987bdba9b7132da33f6.bin",
+      "SizeBytes": 58,
+      "Sha256": "bbf163c5ef38fa466186477f22ac68d1f894d4846c212987bdba9b7132da33f6",
+      "SubjectIdentifier": "POST.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/c0/df/c0df037c123e30b1824bd800509d10da009b7f69331ec3eb95c1aa7593d5dda5.bin",
+      "ArchiveRelativePath": "c0/df/c0df037c123e30b1824bd800509d10da009b7f69331ec3eb95c1aa7593d5dda5.bin",
+      "SizeBytes": 105,
+      "Sha256": "c0df037c123e30b1824bd800509d10da009b7f69331ec3eb95c1aa7593d5dda5",
+      "SubjectIdentifier": "VCNX.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/c4/66/c4660c185ae41563f40ceb29329542fedc88e41cd746e32adbcfc4e12251b446.bin",
+      "ArchiveRelativePath": "c4/66/c4660c185ae41563f40ceb29329542fedc88e41cd746e32adbcfc4e12251b446.bin",
+      "SizeBytes": 54,
+      "Sha256": "c4660c185ae41563f40ceb29329542fedc88e41cd746e32adbcfc4e12251b446",
+      "SubjectIdentifier": "DPLS.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/c5/28/c52838806c8e3cd76be79f27f07b9749f9a0e611d2a98ba6ec41d9c9e0a98343.bin",
+      "ArchiveRelativePath": "c5/28/c52838806c8e3cd76be79f27f07b9749f9a0e611d2a98ba6ec41d9c9e0a98343.bin",
+      "SizeBytes": 52,
+      "Sha256": "c52838806c8e3cd76be79f27f07b9749f9a0e611d2a98ba6ec41d9c9e0a98343",
+      "SubjectIdentifier": "WMT.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/d1/43/d14361fa48ee506c8847f558cc1ab2136b86bbed9f3b5a20e88fe72f72d2a756.bin",
+      "ArchiveRelativePath": "d1/43/d14361fa48ee506c8847f558cc1ab2136b86bbed9f3b5a20e88fe72f72d2a756.bin",
+      "SizeBytes": 53,
+      "Sha256": "d14361fa48ee506c8847f558cc1ab2136b86bbed9f3b5a20e88fe72f72d2a756",
+      "SubjectIdentifier": "AMST.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/d1/70/d1704f649f910bcb80bdda9d4cca1449f9b57ebd2c313933cc566e9cd702b14b.bin",
+      "ArchiveRelativePath": "d1/70/d1704f649f910bcb80bdda9d4cca1449f9b57ebd2c313933cc566e9cd702b14b.bin",
+      "SizeBytes": 53,
+      "Sha256": "d1704f649f910bcb80bdda9d4cca1449f9b57ebd2c313933cc566e9cd702b14b",
+      "SubjectIdentifier": "SUIC.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/d1/ff/d1ff9dde9891c8f616576b1d19d0c89d66d065db9174e01a0dcf30feb38cdafb.bin",
+      "ArchiveRelativePath": "d1/ff/d1ff9dde9891c8f616576b1d19d0c89d66d065db9174e01a0dcf30feb38cdafb.bin",
+      "SizeBytes": 156,
+      "Sha256": "d1ff9dde9891c8f616576b1d19d0c89d66d065db9174e01a0dcf30feb38cdafb",
+      "SubjectIdentifier": "CHR.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/d4/ab/d4abcdc12eea9eddbbf0b68a9e51df1353f780856d8d99d6c9c128228e664500.bin",
+      "ArchiveRelativePath": "d4/ab/d4abcdc12eea9eddbbf0b68a9e51df1353f780856d8d99d6c9c128228e664500.bin",
+      "SizeBytes": 156,
+      "Sha256": "d4abcdc12eea9eddbbf0b68a9e51df1353f780856d8d99d6c9c128228e664500",
+      "SubjectIdentifier": "SEEL.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/d8/ba/d8ba68a2acaa8d15a5ced7df86fd97328e7621d60cefb83d7933e838e468e1f8.bin",
+      "ArchiveRelativePath": "d8/ba/d8ba68a2acaa8d15a5ced7df86fd97328e7621d60cefb83d7933e838e468e1f8.bin",
+      "SizeBytes": 53,
+      "Sha256": "d8ba68a2acaa8d15a5ced7df86fd97328e7621d60cefb83d7933e838e468e1f8",
+      "SubjectIdentifier": "NCPL.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/dd/b9/ddb90b74c56c625e1ea1327ef617111805336ba16dd3ea9d342e16d132d3e03a.bin",
+      "ArchiveRelativePath": "dd/b9/ddb90b74c56c625e1ea1327ef617111805336ba16dd3ea9d342e16d132d3e03a.bin",
+      "SizeBytes": 111,
+      "Sha256": "ddb90b74c56c625e1ea1327ef617111805336ba16dd3ea9d342e16d132d3e03a",
+      "SubjectIdentifier": "AIM.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/de/3d/de3d78c2ba9a010735afcbf43de17d701db8b84bc551b676c5923145d7af5443.bin",
+      "ArchiveRelativePath": "de/3d/de3d78c2ba9a010735afcbf43de17d701db8b84bc551b676c5923145d7af5443.bin",
+      "SizeBytes": 53,
+      "Sha256": "de3d78c2ba9a010735afcbf43de17d701db8b84bc551b676c5923145d7af5443",
+      "SubjectIdentifier": "FUBO.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/de/77/de7779d4ed9fed9049466f508facd2daa7f30c6c4e7d8bda96a466d35b052c04.bin",
+      "ArchiveRelativePath": "de/77/de7779d4ed9fed9049466f508facd2daa7f30c6c4e7d8bda96a466d35b052c04.bin",
+      "SizeBytes": 52,
+      "Sha256": "de7779d4ed9fed9049466f508facd2daa7f30c6c4e7d8bda96a466d35b052c04",
+      "SubjectIdentifier": "MDP.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/df/db/dfdb188c7a68ac81225e67d1f4156208d074211e438cf4acee9413b3988bc387.bin",
+      "ArchiveRelativePath": "df/db/dfdb188c7a68ac81225e67d1f4156208d074211e438cf4acee9413b3988bc387.bin",
+      "SizeBytes": 53,
+      "Sha256": "dfdb188c7a68ac81225e67d1f4156208d074211e438cf4acee9413b3988bc387",
+      "SubjectIdentifier": "AMZN.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/e1/c0/e1c05662498f9c04a4bf5b763dd7cc869d2d23c52805e8dfe1ad2fa10bba9d9f.bin",
+      "ArchiveRelativePath": "e1/c0/e1c05662498f9c04a4bf5b763dd7cc869d2d23c52805e8dfe1ad2fa10bba9d9f.bin",
+      "SizeBytes": 53,
+      "Sha256": "e1c05662498f9c04a4bf5b763dd7cc869d2d23c52805e8dfe1ad2fa10bba9d9f",
+      "SubjectIdentifier": "BRDS.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/e3/52/e3526ba552476aa390ba2e54cb35dad33aa9e24edd03b2266629ccc017243e92.bin",
+      "ArchiveRelativePath": "e3/52/e3526ba552476aa390ba2e54cb35dad33aa9e24edd03b2266629ccc017243e92.bin",
+      "SizeBytes": 54,
+      "Sha256": "e3526ba552476aa390ba2e54cb35dad33aa9e24edd03b2266629ccc017243e92",
+      "SubjectIdentifier": "QPRC.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/e3/90/e3903d441fb3d280270a0aedab85efc2b7f7543f72e8d1597c7486d41f678208.bin",
+      "ArchiveRelativePath": "e3/90/e3903d441fb3d280270a0aedab85efc2b7f7543f72e8d1597c7486d41f678208.bin",
+      "SizeBytes": 52,
+      "Sha256": "e3903d441fb3d280270a0aedab85efc2b7f7543f72e8d1597c7486d41f678208",
+      "SubjectIdentifier": "SHPW.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/e6/2d/e62dcdd23b6e7061a0839a797b063024d05429c74cf9f3186070a09b45f9a4c7.bin",
+      "ArchiveRelativePath": "e6/2d/e62dcdd23b6e7061a0839a797b063024d05429c74cf9f3186070a09b45f9a4c7.bin",
+      "SizeBytes": 53,
+      "Sha256": "e62dcdd23b6e7061a0839a797b063024d05429c74cf9f3186070a09b45f9a4c7",
+      "SubjectIdentifier": "COCP.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/e6/4d/e64d0b3741ded3488c1df92ac8157ee18eb9d2590144a79a9939413f44b744f6.bin",
+      "ArchiveRelativePath": "e6/4d/e64d0b3741ded3488c1df92ac8157ee18eb9d2590144a79a9939413f44b744f6.bin",
+      "SizeBytes": 208,
+      "Sha256": "e64d0b3741ded3488c1df92ac8157ee18eb9d2590144a79a9939413f44b744f6",
+      "SubjectIdentifier": "DCOY.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/ea/29/ea290f274f1a88a6081d8b02f3c3f8d2b3370a241288d2c7daf5afa39c1c176b.bin",
+      "ArchiveRelativePath": "ea/29/ea290f274f1a88a6081d8b02f3c3f8d2b3370a241288d2c7daf5afa39c1c176b.bin",
+      "SizeBytes": 55,
+      "Sha256": "ea290f274f1a88a6081d8b02f3c3f8d2b3370a241288d2c7daf5afa39c1c176b",
+      "SubjectIdentifier": "SLG.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/eb/3d/eb3d234d443f4da38884e8393525b477421293d7fb50e14b80eda7b70592e3b2.bin",
+      "ArchiveRelativePath": "eb/3d/eb3d234d443f4da38884e8393525b477421293d7fb50e14b80eda7b70592e3b2.bin",
+      "SizeBytes": 52,
+      "Sha256": "eb3d234d443f4da38884e8393525b477421293d7fb50e14b80eda7b70592e3b2",
+      "SubjectIdentifier": "ZWS.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/f8/34/f83445959c0a608d79df926a66990229bcd9a4c328770559c3b3277cd56c97bc.bin",
+      "ArchiveRelativePath": "f8/34/f83445959c0a608d79df926a66990229bcd9a4c328770559c3b3277cd56c97bc.bin",
+      "SizeBytes": 107,
+      "Sha256": "f83445959c0a608d79df926a66990229bcd9a4c328770559c3b3277cd56c97bc",
+      "SubjectIdentifier": "DVLT.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/f9/8b/f98b3d42ae3dda14f25b9e3790757b446cf3b2a3413ca6e550ad2541c6868f6b.bin",
+      "ArchiveRelativePath": "f9/8b/f98b3d42ae3dda14f25b9e3790757b446cf3b2a3413ca6e550ad2541c6868f6b.bin",
+      "SizeBytes": 53,
+      "Sha256": "f98b3d42ae3dda14f25b9e3790757b446cf3b2a3413ca6e550ad2541c6868f6b",
+      "SubjectIdentifier": "CHPT.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/f9/dc/f9dc60dec83c4e5f591faabe424e5eba905ffbdb4d08c37004c119eb2106509e.bin",
+      "ArchiveRelativePath": "f9/dc/f9dc60dec83c4e5f591faabe424e5eba905ffbdb4d08c37004c119eb2106509e.bin",
+      "SizeBytes": 53,
+      "Sha256": "f9dc60dec83c4e5f591faabe424e5eba905ffbdb4d08c37004c119eb2106509e",
+      "SubjectIdentifier": "MRSN.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/fa/ed/faed79d2bca9b6225b2c29c2ba1a854fce8886ab318ee9789c09bff51d358e6c.bin",
+      "ArchiveRelativePath": "fa/ed/faed79d2bca9b6225b2c29c2ba1a854fce8886ab318ee9789c09bff51d358e6c.bin",
+      "SizeBytes": 53,
+      "Sha256": "faed79d2bca9b6225b2c29c2ba1a854fce8886ab318ee9789c09bff51d358e6c",
+      "SubjectIdentifier": "MSTR.US"
+    },
+    {
+      "Path": "src/AI.Investment.Api/archive/ff/23/ff236ec010eac10e533d12fdffabb227622dd3a126dc2120916bc26b38c11377.bin",
+      "ArchiveRelativePath": "ff/23/ff236ec010eac10e533d12fdffabb227622dd3a126dc2120916bc26b38c11377.bin",
+      "SizeBytes": 53,
+      "Sha256": "ff236ec010eac10e533d12fdffabb227622dd3a126dc2120916bc26b38c11377",
+      "SubjectIdentifier": "HIPO.US"
+    }
+  ]
+}

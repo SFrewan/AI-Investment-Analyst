@@ -61,3 +61,23 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+###############################################################################
+# Raw evidence archive - byte-preserved, never line-ending converted.
+#
+# These files are content-addressed: the filename IS the SHA-256 of the bytes.
+# A single byte changed by newline conversion breaks that identity, and the
+# archive is the authority for evidence that cannot be re-acquired - the EODHD
+# splits documents are the only held source of the exact ratio halves that
+# corporate-action@2 depends on.
+#
+# Today the rule below changes nothing: Git's own heuristic already classifies
+# these as binary, which is why the 18 previously tracked documents survived
+# '* text=auto' intact. That is luck, not a guarantee - a future archived
+# document that Git reads as text would be converted on checkout and would stop
+# matching its own name. This states the guarantee instead of relying on
+# detection.
+#
+# Deliberately narrow: '* text=auto' above is unchanged for everything else.
+###############################################################################
+src/AI.Investment.Api/archive/** -text

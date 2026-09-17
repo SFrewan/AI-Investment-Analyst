@@ -35,4 +35,10 @@
     <Compile Include="..\..\tools\replay-six\ReplaySixHost.cs" Link="ReplaySix\ReplaySixHost.cs" />
   </ItemGroup>
 
+  <!-- DOM-3C: the durable split archive reader, compiled by link so the Gate 6 shadow harness in
+       AI.Investment.Api.Tests and the @2 landing harness here read the same bytes the same way. -->
+  <ItemGroup>
+    <Compile Include="..\shared\DurableSplitArchive.cs" Link="Evidence\DurableSplitArchive.cs" />
+  </ItemGroup>
+
 </Project>

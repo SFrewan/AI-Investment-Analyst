@@ -14,6 +14,7 @@ using AI.Investment.Infrastructure.Actions;
 using AI.Investment.Infrastructure.Auditing;
 using AI.Investment.Infrastructure.Persistence;
 using AI.Investment.Infrastructure.Persistence.Repositories;
+using AI.Investment.Tests.Evidence;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 using WireKind = AI.Investment.Application.Evidence.CorporateActionType;
@@ -27,12 +28,20 @@ namespace AI.Investment.Integration.Tests.CorporateActions;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The nineteen rows below are the real corpus. Each symbol, effective date and ratio was read from
-/// the archived EODHD splits document that the ingestion ledger names for that symbol, and each
-/// series interval from the sealed identity declaration. They are transcribed here rather than read
-/// from disk at run time because the archive currently lives in a build-output directory - see the
-/// report's LOW findings - and a test that silently skipped when that directory was cleaned would
-/// assert nothing while looking green.
+/// The nineteen rows below are the real corpus, and they are now <strong>read from the archived
+/// bytes</strong>: <see cref="DurableSplitArchive"/> resolves the tracked archive through the
+/// production <c>RawArchiveRoot</c>, verifies every document against the manifest's size and
+/// SHA-256, and parses the halves with the production <c>@2</c> parser. DOM-3B could not do this,
+/// because the only copy of the archive was a build-output directory that git ignores and a clean
+/// removes; a harness reading it would have asserted nothing the first time anyone rebuilt.
+/// </para>
+/// <para>
+/// <strong>The transcription is kept as the pin, not as the source.</strong>
+/// <see cref="PinnedSplits"/> is DOM-3B's table exactly as DOM-3B wrote it, and
+/// <c>The_durable_archive_reproduces_the_DOM_3B_corpus_exactly</c> asserts the bytes still produce
+/// it row for row. Deleting it would have removed the only thing that can detect the archive
+/// drifting away from what the sealed stage measured; keeping it as the authority would have left
+/// two sources of truth free to disagree in silence.
 /// </para>
 /// <para>
 /// <strong>Two of the nineteen are the whole reason the contract was versioned:</strong> HOFV.US is
@@ -72,7 +81,10 @@ public sealed class LosslessSplitLandingTests : IAsyncLifetime
         new("STAF.US", "0001499717", "2021-09-01", "2025-07-18"),
     ];
 
-    private static readonly ArchivedSplit[] Splits =
+    /// <summary>
+    /// DOM-3B's transcription, byte for byte. The regression pin, never the source.
+    /// </summary>
+    private static readonly ArchivedSplit[] PinnedSplits =
     [
         new("AXDX.US", "2023-07-12", 1m, 10m),
         new("BIOR.US", "2023-01-03", 1m, 25m),
@@ -94,6 +106,35 @@ public sealed class LosslessSplitLandingTests : IAsyncLifetime
         new("STAF.US", "2022-06-24", 1m, 10m),
         new("STAF.US", "2024-06-26", 1m, 10m),
     ];
+
+    /// <summary>
+    /// The corpus every test below lands: read from the durable archive, never transcribed.
+    /// </summary>
+    /// <remarks>
+    /// A field initialiser rather than a fixture, and deliberately so. If the archive is missing, a
+    /// document fails verification or a ratio cannot be parsed, <see cref="DurableSplitArchive"/>
+    /// throws and every test in this class fails loudly with the reason. The alternative - a
+    /// harness that notices the evidence is gone and quietly asserts less - is precisely the
+    /// failure mode this stage exists to remove.
+    /// </remarks>
+    private static readonly ArchivedSplit[] Splits = ReadFromDurableArchive();
+
+    /// <summary>Projects the verified archive onto the identity-backed symbols.</summary>
+    private static ArchivedSplit[] ReadFromDurableArchive()
+    {
+        var identified = Symbols.Select(symbol => symbol.Symbol).ToHashSet(StringComparer.Ordinal);
+
+        return
+        [
+            .. DurableSplitArchive.Read().Splits
+                .Where(row => identified.Contains(row.Symbol))
+                .Select(row => new ArchivedSplit(
+                    row.Symbol,
+                    row.Effective.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+                    row.Ratio.Numerator,
+                    row.Ratio.Denominator))
+        ];
+    }
 
     private readonly PostgresFixture _fixture;
 
@@ -265,6 +306,83 @@ public sealed class LosslessSplitLandingTests : IAsyncLifetime
     private sealed record LandingParameters(string Symbol, string Effective) : IActionParameters
     {
         public string Describe() => $"land split for {Symbol} effective {Effective}";
+    }
+
+    // ---------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The archived bytes still produce DOM-3B's corpus, row for row.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Not a <c>SkippableFact</c>: it touches no database, and the condition it guards against -
+    /// the evidence being gone or changed - must never be reported as a skip.
+    /// </para>
+    /// <para>
+    /// The comparison is on the halves as decimals, which in .NET compare by value and not by
+    /// scale, so the archive's <c>1.000000/10.000000</c> equals the pinned <c>1/10</c>. That is the
+    /// same insensitivity <c>SplitRatioHalves.Canonical</c> relies on, and it is asserted here too:
+    /// if scale ever started to matter, the <c>@2</c> hashes would move and this would say so.
+    /// </para>
+    /// </remarks>
+    [Fact]
+    public void The_durable_archive_reproduces_the_DOM_3B_corpus_exactly()
+    {
+        var archive = DurableSplitArchive.Read();
+
+        // The manifest's own rule, recomputed from the bytes, reproduces the digest it declares.
+        Assert.Equal(archive.SourceArchiveManifestDigest, archive.RecomputedDigest);
+        Assert.Equal(74, archive.DocumentCount);
+        Assert.Equal(74, archive.Documents.Count);
+
+        // 73 symbols carry splits; the 74th document is the empty response, bound to no symbol.
+        Assert.Equal(73, archive.Documents.Count(document => document.SubjectIdentifier is not null));
+        Assert.Single(archive.Documents, document => document.SubjectIdentifier is null);
+        Assert.Equal(95, archive.Splits.Count);
+
+        // And the identity-backed projection is DOM-3B's nineteen, in order, unchanged.
+        Assert.Equal(PinnedSplits.Length, Splits.Length);
+
+        for (var index = 0; index < PinnedSplits.Length; index++)
+        {
+            var pinned = PinnedSplits[index];
+            var read = Splits[index];
+
+            Assert.Equal(pinned.Symbol, read.Symbol);
+            Assert.Equal(pinned.Effective, read.Effective);
+            Assert.Equal(pinned.Numerator, read.Numerator);
+            Assert.Equal(pinned.Denominator, read.Denominator);
+
+            Assert.Equal(
+                new SplitRatioHalves(pinned.Numerator, pinned.Denominator).Canonical,
+                new SplitRatioHalves(read.Numerator, read.Denominator).Canonical);
+        }
+    }
+
+    /// <summary>
+    /// The archive the harness reads is the tracked one, never a build output.
+    /// </summary>
+    /// <remarks>
+    /// The point of DOM-3C's preservation work is that this location survives a clean, so a harness
+    /// that drifted back to <c>bin/</c> would quietly undo it. The assertion is on the resolved
+    /// path rather than on configuration, because configuration is what drifted last time.
+    /// </remarks>
+    [Fact]
+    public void The_harness_reads_the_durable_archive_and_not_a_build_output()
+    {
+        var location = DurableSplitArchive.Location();
+        var expected = Path.Combine(DurableSplitArchive.Anchor(), "src", "AI.Investment.Api", "archive");
+
+        Assert.Equal(expected, location.TrimEnd(Path.DirectorySeparatorChar));
+
+        foreach (var segment in location.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
+        {
+            Assert.NotEqual("bin", segment);
+            Assert.NotEqual("obj", segment);
+            Assert.NotEqual("artifacts", segment);
+        }
+
+        Assert.True(File.Exists(DurableSplitArchive.ManifestPath()));
     }
 
     // ---------------------------------------------------------------------------------------
