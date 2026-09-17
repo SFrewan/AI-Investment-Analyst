@@ -182,6 +182,122 @@ public static class CorporateActionTranslation
     /// <summary>The rule version recorded on every action this translator produces.</summary>
     public const string NormalizationRule = CorporateActionCandidateRule.ContentHashHeader;
 
+    /// <summary>The rule version recorded on an action translated from a @2 candidate.</summary>
+    public const string NormalizationRuleV2 = CorporateActionV2Rule.ContentHashHeader;
+
+    /// <summary>
+    /// Translates a <c>corporate-action@2</c> candidate, whose ratio is exact.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The same boundary as the <c>@1</c> overload and deliberately not a second pipeline: it
+    /// produces the same <see cref="CorporateAction"/>, through the same landing service, into the
+    /// same append-only table. Only the ratio's provenance differs.
+    /// </para>
+    /// <para>
+    /// <strong>There is no lossy step here.</strong> The <c>@1</c> overload has to re-express a
+    /// quotient as <c>q/1</c>, which is faithful to the number it was given but has already lost the
+    /// vendor's spelling. <c>@2</c> carries both halves from the archived document, so the domain's
+    /// <c>SplitRatio</c> receives exactly what the source stated - and when both are available,
+    /// this is the one to use.
+    /// </para>
+    /// </remarks>
+    public static CorporateActionLandingResult TranslateV2(
+        CorporateActionCandidateV2 candidate,
+        DateTime publishedAtUtc,
+        DateTime recordedAtUtc,
+        CorporateActionSupersession? supersession = null)
+    {
+        ArgumentNullException.ThrowIfNull(candidate);
+
+        if (candidate.SecurityId is not { } securityId || securityId.Value == Guid.Empty)
+        {
+            return CorporateActionLandingResult.Refused(
+                CorporateActionLandingOutcome.IdentityUnresolved,
+                "The candidate names no security.");
+        }
+
+        if (!CorporateActionKindMap.TryToDomain(candidate.ActionType, out var kind))
+        {
+            return CorporateActionLandingResult.Refused(
+                CorporateActionLandingOutcome.InvalidAction,
+                $"'{candidate.ActionType}' is not a corporate action kind this platform records.");
+        }
+
+        if (candidate.EffectiveDate is not { } effectiveDate)
+        {
+            return CorporateActionLandingResult.Refused(
+                CorporateActionLandingOutcome.InvalidAction,
+                "The candidate states no effective date, and an effective date is never inferred.");
+        }
+
+        if (candidate.SourceId is not { } sourceId || candidate.EvidenceContentHash is not { } evidenceHash)
+        {
+            return CorporateActionLandingResult.Refused(
+                CorporateActionLandingOutcome.InvalidEvidence,
+                "The candidate names no source or references no archived evidence.");
+        }
+
+        SplitRatio? ratio = null;
+
+        if (CorporateAction.IsSplit(kind))
+        {
+            if (candidate.Ratio is not { } halves)
+            {
+                return CorporateActionLandingResult.Refused(
+                    CorporateActionLandingOutcome.InvalidAction,
+                    "A split must carry exact halves. They are read from the archived document and "
+                    + "never reconstructed from a quotient.");
+            }
+
+            // Exactly as stated. No division, no rounding, no re-expression.
+            ratio = SplitRatio.Create(halves.Numerator, halves.Denominator);
+        }
+        else if (candidate.Ratio is not null)
+        {
+            return CorporateActionLandingResult.Refused(
+                CorporateActionLandingOutcome.InvalidAction,
+                $"A {kind} does not carry a split ratio.");
+        }
+
+        try
+        {
+            var action = CorporateAction.Record(
+                CorporateActionId.New(),
+                securityId,
+                kind,
+                CorporateActionDates.Create(
+                    effectiveDate,
+                    publishedAtUtc,
+                    recordedAtUtc,
+                    announcedAtUtc: ToInstant(candidate.AnnouncedDate),
+                    exDate: null,
+                    recordDate: candidate.RecordDate,
+                    payableDate: candidate.PayableDate),
+                CorporateActionEvidence.Create(
+                    sourceId,
+                    candidate.SourceRecordId ?? string.Empty,
+                    evidenceHash,
+                    NormalizationRuleV2),
+                ratio,
+                supersession);
+
+            return new CorporateActionLandingResult(
+                CorporateActionLandingOutcome.Accepted,
+                action,
+                null,
+                $"{kind} for {securityId} effective {effectiveDate:yyyy-MM-dd} "
+                + $"ratio {ratio?.Canonical ?? "-"}.");
+        }
+        catch (Exception error) when (error is Domain.Exceptions.DomainValidationException
+            or Domain.Exceptions.DomainRuleViolationException or ArgumentException)
+        {
+            return CorporateActionLandingResult.Refused(
+                CorporateActionLandingOutcome.InvalidAction,
+                error.Message);
+        }
+    }
+
     /// <summary>
     /// Translates, or refuses. <paramref name="candidate"/> must already have been accepted by
     /// <see cref="CorporateActionCandidateRule.Validate"/>.
