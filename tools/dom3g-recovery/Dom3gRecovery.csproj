@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DOM-3G: bounded exact-recovery of the 377 reconstructible EODHD market-price originals.
+
+    The successor to tools\dom3e-recovery, and deliberately the same shape: a sealed target manifest
+    whose digest is re-verified before a socket opens, one dispatch per target, no retry, SHA-256
+    equality as the only thing that closes a loss, and different bytes stored as new evidence under
+    their own address.
+
+    WHAT DOM-3F CHANGED, and why it had to come first.
+
+    Every byte this tool obtains goes to the ExternalDurable store, not into Git. DOM-3E committed 19
+    SEC documents and 78 MB with them; 377 price series are small, but the storage class is decided
+    by what the evidence is rather than by how big a batch happens to be. The external root is
+    operator-configured and appears in no committed file.
+
+    And the storage preflight runs BEFORE the first request. A metered request that succeeds and then
+    cannot be retained is worse than one never made: the unit is spent and the bytes are gone. So the
+    tool proves it can write, read back, verify and fit on disk, and refuses to dispatch if it cannot.
+
+    WHAT IT STILL DOES NOT DO.
+
+    No IDataAcquisition, no IngestionGateway, no normalisation pipeline: this answers "can we get the
+    original bytes back" and must not let a fresh download become a fact. The database connection
+    string is deliberately unreachable.
+
+    No retry. Not on timeout, 429, 5xx, connection error, empty response or hash mismatch. Waiting
+    for a rate-limit permit is not a retry - no request has been sent.
+
+    No SEC connector is registered at all, so a SEC request is not refused, it is impossible.
+
+    Every outbound HTTP request passes through a counting handler that records the redacted URI, so
+    the dispatch count in the report is measured rather than assumed, and an auxiliary call made by
+    something else would be visible.
+
+    Deliberately NOT in AI-Investment-Analyst.sln, following tools\vldr-pilot and tools\dom3e-recovery.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>AI.Investment.Tools.Dom3gRecovery</RootNamespace>
+    <AssemblyName>dom3g-recovery</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Relaxed for this tool only; the repository-wide settings are untouched. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AI.Investment.Infrastructure\AI.Investment.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

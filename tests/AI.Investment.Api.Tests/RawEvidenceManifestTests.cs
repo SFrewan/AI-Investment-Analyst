@@ -46,7 +46,23 @@ public sealed class RawEvidenceManifestTests
 
     // ---- the master manifest -------------------------------------------------------------------
 
-    /// <summary>Every object the manifest names is present, the right size and the right bytes.</summary>
+    /// <summary>
+    /// Every object the manifest names is accounted for: tracked ones on disk, external ones by address.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>The two classes are checked differently, and have to be.</strong> A TrackedRepository
+    /// object is in this checkout, so its bytes are hashed here. An ExternalDurable object lives in a
+    /// directory the operator configures, which a test run does not have and must not require - so
+    /// what is asserted is everything the manifest can be held to without it: the address is
+    /// well formed, it names its own hash, it is not resolvable inside the repository, and its size
+    /// is recorded.
+    /// </para>
+    /// <para>
+    /// Verifying external bytes against a real root is DOM-3G's external object audit, which ran with
+    /// one configured and checked all 377.
+    /// </para>
+    /// </remarks>
     [Fact]
     public void Every_manifest_object_is_present_and_hashes_correctly()
     {
@@ -61,9 +77,25 @@ public sealed class RawEvidenceManifestTests
 
         foreach (var entry in objects)
         {
-            var relative = entry.GetProperty("ArchiveRelativePath").GetString()!;
             var sha = entry.GetProperty("Sha256").GetString()!;
             var size = entry.GetProperty("SizeBytes").GetInt32();
+            var relative = entry.GetProperty("RelativeObjectPath").GetString()!;
+
+            total += size;
+
+            Assert.False(Path.IsPathRooted(relative), relative);
+            Assert.DoesNotContain("..", relative, StringComparison.Ordinal);
+            Assert.Equal(sha, Path.GetFileNameWithoutExtension(relative));
+
+            if (entry.GetProperty("StorageClass").GetString() == "ExternalDurable")
+            {
+                Assert.Equal(JsonValueKind.Null, entry.GetProperty("ArchiveRelativePath").ValueKind);
+                Assert.StartsWith("sha256/", relative, StringComparison.Ordinal);
+                Assert.False(File.Exists(Path.Combine(root, sha[..2], sha[2..4], sha + ".bin")), sha);
+
+                continue;
+            }
+
             var path = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
 
             Assert.True(File.Exists(path), relative);
@@ -72,9 +104,6 @@ public sealed class RawEvidenceManifestTests
 
             Assert.Equal(size, bytes.Length);
             Assert.Equal(sha, Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant());
-            Assert.Equal(sha, Path.GetFileNameWithoutExtension(relative));
-
-            total += size;
         }
 
         Assert.Equal(manifest.GetProperty("TotalBytes").GetInt64(), total);
@@ -92,13 +121,13 @@ public sealed class RawEvidenceManifestTests
 
         var builder = new StringBuilder();
 
-        builder.Append("raw-evidence-manifest@1").Append('\n');
+        builder.Append("raw-evidence-manifest@2").Append('\n');
         builder.Append(manifest.GetProperty("ObjectCount").GetInt32()).Append('\n');
 
         for (var index = 0; index < ordered.Count; index++)
         {
             builder
-                .Append(ordered[index].GetProperty("ArchiveRelativePath").GetString())
+                .Append(ordered[index].GetProperty("RelativeObjectPath").GetString())
                 .Append('\t')
                 .Append(ordered[index].GetProperty("SizeBytes").GetInt32())
                 .Append('\t')
@@ -285,6 +314,24 @@ public sealed class RawEvidenceManifestTests
             foreach (var entry in recovery.GetProperty("IncidentalExactRecoveries").EnumerateArray())
             {
                 recovered.Add(entry.GetProperty("ContentHash").GetString()!);
+            }
+        }
+
+        // DOM-3G recovered 222 more, into the external store. They explain an overlap exactly as a
+        // DOM-3E one does: the ledger still says the bytes were missing at DOM-3D, and a recovery
+        // record says they were obtained again afterwards.
+        var bulkPath = Path.Combine(
+            DurableSplitArchive.Anchor(),
+            "declarations",
+            "raw-evidence-recovery-dom3g-eodhd.json");
+
+        if (File.Exists(bulkPath))
+        {
+            foreach (var entry in JsonDocument.Parse(File.ReadAllBytes(bulkPath)).RootElement
+                .GetProperty("Entries").EnumerateArray()
+                .Where(entry => entry.GetProperty("Outcome").GetString() == "ExactRecovery"))
+            {
+                recovered.Add(entry.GetProperty("ExpectedSha256").GetString()!);
             }
         }
 
