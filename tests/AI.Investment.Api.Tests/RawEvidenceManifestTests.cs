@@ -335,6 +335,24 @@ public sealed class RawEvidenceManifestTests
             }
         }
 
+        // DOM-3H's SEC canary likewise. It records the recovered hash as the RETURNED one, because a
+        // response is checked against every missing hash for its CIK rather than only the row that
+        // selected it - so an incidental match is closed under the hash that actually came back.
+        var canaryPath = Path.Combine(
+            DurableSplitArchive.Anchor(),
+            "declarations",
+            "raw-evidence-recovery-dom3h-sec-companyprofile.json");
+
+        if (File.Exists(canaryPath))
+        {
+            foreach (var entry in JsonDocument.Parse(File.ReadAllBytes(canaryPath)).RootElement
+                .GetProperty("Entries").EnumerateArray()
+                .Where(entry => entry.GetProperty("Outcome").GetString() is "ExactRecovery" or "IncidentalExactRecovery"))
+            {
+                recovered.Add(entry.GetProperty("ReturnedSha256").GetString()!);
+            }
+        }
+
         var unexplained = held.Intersect(lost, StringComparer.Ordinal)
             .Where(hash => !recovered.Contains(hash))
             .ToList();

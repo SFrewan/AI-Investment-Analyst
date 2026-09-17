@@ -1,0 +1,335 @@
+{
+  "Schema": "sec-companyprofile-canary@1",
+  "Stage": "DOM-3H",
+  "Status": "SEALED CANARY TARGET SET",
+  "StartingCommit": "18328da48ee6c446412a2a91670db3c0e3201cba",
+  "Purpose": "Twenty-four distinct SEC CIKs whose CompanyProfile original bytes are missing, selected to measure real object sizes and real exact-recovery behaviour for the submissions endpoint before anyone scopes a 762-document bulk stage.",
+  "Scope": "SEC submissions/CIK<cik>.json only. No companyfacts, no FinancialStatements, no filing document, no search, no ticker lookup, no EODHD.",
+  "BoundLossLedgerDigest": "5db337b413fba750082d156f1bc450c8a4ef5cdc928cb308a5bbc03b8ac5f278",
+  "BoundDom3gRecoveryDigest": "cff501092c0eb7ce1b8a1eff102e268f02493ec1403e23fdec9942989b0a939b",
+  "GlobalLossReconciliationDigest": "9e4559346a86f1ed1924ff191aef4a34f9ca1a43fb5cdb9040d231770e5d5f95",
+  "EligibleCikCount": 762,
+  "SelectedCikCount": 24,
+  "SelectionRule": "SHA-256 over the canonical target identity \"sec-edgar|CompanyProfile|<cik>|<expected-sha256>\", lower-case hex; candidates sorted by that hash ascending with the CIK as tie-break; the first 24 distinct CIKs taken. Deterministic, reproducible from the ledger alone, and independent of any property that would let a company be hand-picked - no name, no size, no recency, no randomness.",
+  "SelectionRuleVersion": 1,
+  "RequestContract": "submissions/CIK<cik>.json with the ten-digit zero-padded CIK the ledger records, through the repository's existing SEC client and its configured fair-access identification.",
+  "MaxDispatches": 24,
+  "MaxRetries": 0,
+  "StorageClass": "ExternalDurable",
+  "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \"sec-companyprofile-canary@1\", the count 24, then one line per CIK ordered by Cik ascending of Cik, RequestPath, comma-joined MissingExpectedHashes and SelectionHash separated by tabs. Lines joined with \"\\n\", no trailing newline.",
+  "SecCompanyProfileCanaryManifestDigest": "f04b09e8b755c64ed6f1eb0c812365a584bf79c354fb8bd8a619731ab8f7b5ee",
+  "Targets": [
+    {
+      "Cik": "0000004904",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000004904.json",
+      "MissingExpectedHashes": [
+        "c98d7362ad3c4d89258ab75e41d2caa2796bb4ed05cd6104b3e78550ed62f856"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0000004904|c98d7362ad3c4d89258ab75e41d2caa2796bb4ed05cd6104b3e78550ed62f856",
+      "SelectionHash": "06dfb3ddc0a12631b83e111fefaf5574a062e38fc002239991330c01befebb92"
+    },
+    {
+      "Cik": "0000015615",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000015615.json",
+      "MissingExpectedHashes": [
+        "cdcb5065fee37da96e1a1a2bdfa3092f4e82d64ad64805a5ebeb218d124838aa"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0000015615|cdcb5065fee37da96e1a1a2bdfa3092f4e82d64ad64805a5ebeb218d124838aa",
+      "SelectionHash": "022c5ea406ee427d506d9a5b1d4adc824e717816f14f596223dd58426f6a1f84"
+    },
+    {
+      "Cik": "0000031462",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000031462.json",
+      "MissingExpectedHashes": [
+        "890e7e91e19b85eb571cf2704684e75320cdc1b6ed8316cd1e4cf89bc082636b"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0000031462|890e7e91e19b85eb571cf2704684e75320cdc1b6ed8316cd1e4cf89bc082636b",
+      "SelectionHash": "054fa5e0c974934dd5f4a1c749811682e49cfff2fd5c9e338a29bc596ae4c2b4"
+    },
+    {
+      "Cik": "0000052827",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000052827.json",
+      "MissingExpectedHashes": [
+        "833f30fc2ff1ce641be9557d6f9e3404d74e4c200e61a6d2edcf3eee849c58aa"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0000052827|833f30fc2ff1ce641be9557d6f9e3404d74e4c200e61a6d2edcf3eee849c58aa",
+      "SelectionHash": "0145e935d8ec0da14c1c0481a73ce729067f2b6d0dc3e298631f52818afe0bc1"
+    },
+    {
+      "Cik": "0000072205",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000072205.json",
+      "MissingExpectedHashes": [
+        "b5e51e8fce5b3397df787dbc0de545fe6c8bc39c36b784fe8893770251de6bca"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0000072205|b5e51e8fce5b3397df787dbc0de545fe6c8bc39c36b784fe8893770251de6bca",
+      "SelectionHash": "03e6e0796e5e7542909f82a48300becd2f011fb29e9489a86465cc43980264eb"
+    },
+    {
+      "Cik": "0000072741",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000072741.json",
+      "MissingExpectedHashes": [
+        "60d078994720be6c481e29c9592a4b55ef485b15c5afa715f37efc6223039eb5"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0000072741|60d078994720be6c481e29c9592a4b55ef485b15c5afa715f37efc6223039eb5",
+      "SelectionHash": "0132a9ddbbe2b68cceb6b36e6ff579c667fb7842d29ac9bb2fbab4c851ad9436"
+    },
+    {
+      "Cik": "0000087347",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000087347.json",
+      "MissingExpectedHashes": [
+        "0ce6915e3b6c91ca2d1886aee624eb07265b13a4baa7d759ee82d8fd73ab25ff"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0000087347|0ce6915e3b6c91ca2d1886aee624eb07265b13a4baa7d759ee82d8fd73ab25ff",
+      "SelectionHash": "07dad516057fd85810391c7a3f7d5973f03dd04c8d08605b5b1191ce3ce2d9dc"
+    },
+    {
+      "Cik": "0000092122",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000092122.json",
+      "MissingExpectedHashes": [
+        "8e190ef719570adc1497824f274b64bbf982b8867f29f3217d06f2b2de18f832"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0000092122|8e190ef719570adc1497824f274b64bbf982b8867f29f3217d06f2b2de18f832",
+      "SelectionHash": "04d5823b10fb05c7e3403b29b24ae72233657c02b4f314c5f68b6ffdd2f95081"
+    },
+    {
+      "Cik": "0000315189",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000315189.json",
+      "MissingExpectedHashes": [
+        "5230a4950ca25553f72cd6e98c2c44bffa05f705b6aec0a792f304331b632794"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0000315189|5230a4950ca25553f72cd6e98c2c44bffa05f705b6aec0a792f304331b632794",
+      "SelectionHash": "04d745f9c2f973e0957bc80db660de51ff5133b82dc87c461ed5a3b68b0ed75f"
+    },
+    {
+      "Cik": "0000715787",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000715787.json",
+      "MissingExpectedHashes": [
+        "ec0c20eeefd5f30c3ada50a547b1299c90a0157e55024b003eb9c055de0ac44b"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0000715787|ec0c20eeefd5f30c3ada50a547b1299c90a0157e55024b003eb9c055de0ac44b",
+      "SelectionHash": "010b5233b334bff6f36ca91ac6d46dfe6c01b7630424ca6557de8c5d05c1d0af"
+    },
+    {
+      "Cik": "0000804269",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000804269.json",
+      "MissingExpectedHashes": [
+        "913d83c66a04421a13590abcb96db8b3a4bae07560152669b41556feecc10426"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0000804269|913d83c66a04421a13590abcb96db8b3a4bae07560152669b41556feecc10426",
+      "SelectionHash": "0777d859ec3c1616a75103d30edd97dd3c5b0f3f1c9fc9ab96ca61f69fb85877"
+    },
+    {
+      "Cik": "0000804328",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000804328.json",
+      "MissingExpectedHashes": [
+        "48dbb8a81e616b4f0f7d641a4d53e09f48b0342aa4fb81e29dff84aca17d8155"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0000804328|48dbb8a81e616b4f0f7d641a4d53e09f48b0342aa4fb81e29dff84aca17d8155",
+      "SelectionHash": "052d576558504ca47b53dd500a20ca1e30b2070c874bbb7b19dc653005fddd7f"
+    },
+    {
+      "Cik": "0000822416",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000822416.json",
+      "MissingExpectedHashes": [
+        "ebf90fd93cda1d80e3ed062f137cfa32a190560338158743aa2c416682bdbbac"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0000822416|ebf90fd93cda1d80e3ed062f137cfa32a190560338158743aa2c416682bdbbac",
+      "SelectionHash": "01bc3528a35dbf45dde671db909a8c311bb4bcc87638034b37cd3fb8fac90f3c"
+    },
+    {
+      "Cik": "0000946644",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000946644.json",
+      "MissingExpectedHashes": [
+        "f6bc471f6b5bba17e672b7a8675a824d544d8972ca2e933b8a6570b3dcfae670"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0000946644|f6bc471f6b5bba17e672b7a8675a824d544d8972ca2e933b8a6570b3dcfae670",
+      "SelectionHash": "032a7b90ab7a075a09cbc342c9a4bcf4607b46adbedff3e6c2f592c4c39f3ff1"
+    },
+    {
+      "Cik": "0001043509",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001043509.json",
+      "MissingExpectedHashes": [
+        "590160c5c42139f1afeae10650dfa5cbfec5989b410743927e2b9feaab669086"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0001043509|590160c5c42139f1afeae10650dfa5cbfec5989b410743927e2b9feaab669086",
+      "SelectionHash": "05a06a77aa6d277ebddafccf194a8c3fd620a4a4b152f5d045abae97f49a25d7"
+    },
+    {
+      "Cik": "0001050743",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001050743.json",
+      "MissingExpectedHashes": [
+        "8f53c03d9aff33233b1d3d42dbc6d7803cc089b8ec58e73b120d60c354fc19f8"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0001050743|8f53c03d9aff33233b1d3d42dbc6d7803cc089b8ec58e73b120d60c354fc19f8",
+      "SelectionHash": "04692a39792616f20c63c8db14e095f805606ff5a7f4c6b958ed52d58c8ba47a"
+    },
+    {
+      "Cik": "0001069878",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001069878.json",
+      "MissingExpectedHashes": [
+        "7ca8f5791488f240735946afcd2c8661ebe349328ae6927824a1166c5559120a"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0001069878|7ca8f5791488f240735946afcd2c8661ebe349328ae6927824a1166c5559120a",
+      "SelectionHash": "0680514a111f1015856abae227ab5e51075129eeaf49ccf220550e185eeae57e"
+    },
+    {
+      "Cik": "0001144519",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001144519.json",
+      "MissingExpectedHashes": [
+        "b97f35dd046a824582579899b079d1deb9e1c2595a8cc6234035ca77336272ce"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0001144519|b97f35dd046a824582579899b079d1deb9e1c2595a8cc6234035ca77336272ce",
+      "SelectionHash": "00c9f52d150af25a3e88f23488d0ac995e3a5fcdc5810b44f3258f86043ce545"
+    },
+    {
+      "Cik": "0001166003",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001166003.json",
+      "MissingExpectedHashes": [
+        "e2b0cfa8d93d0aed147e7ba25bb05d6fff084511736b29556004e8fa8cf2fc4f"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0001166003|e2b0cfa8d93d0aed147e7ba25bb05d6fff084511736b29556004e8fa8cf2fc4f",
+      "SelectionHash": "047b70e030fcb44930fa0ed250d2babe394a8fdcda9aa8b79e0e69ece5d31619"
+    },
+    {
+      "Cik": "0001506293",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001506293.json",
+      "MissingExpectedHashes": [
+        "df0e726c220e18018c0098bfc09b35779b6a3cbd1db3495e1e9fa8b0f22e0b65"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0001506293|df0e726c220e18018c0098bfc09b35779b6a3cbd1db3495e1e9fa8b0f22e0b65",
+      "SelectionHash": "02553f2c112ded93d6cf8a56439e803e70457359a54d931748dd8fd2267a4004"
+    },
+    {
+      "Cik": "0001646972",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001646972.json",
+      "MissingExpectedHashes": [
+        "1bfd3a30aa87201f206aba70c1cfa7d3d49e9011bf399acb3e8f01297a1966ed"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0001646972|1bfd3a30aa87201f206aba70c1cfa7d3d49e9011bf399acb3e8f01297a1966ed",
+      "SelectionHash": "0223f78417770998aeeb9de3ec037c63a90778e639af70f56170cb71e4175cd2"
+    },
+    {
+      "Cik": "0001666071",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001666071.json",
+      "MissingExpectedHashes": [
+        "129ae8835f7ad78ab33cdc390595a067074e7eb921fa17a0e65c7e1b5bb8f177"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0001666071|129ae8835f7ad78ab33cdc390595a067074e7eb921fa17a0e65c7e1b5bb8f177",
+      "SelectionHash": "00244289efd7ed25a4d640e203769b1e611b2108ea568d86723da1bb6cf9af9f"
+    },
+    {
+      "Cik": "0001682149",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001682149.json",
+      "MissingExpectedHashes": [
+        "0b0046ade21a7594fb1344ccef356be4760ae734b47fb7aa61504ee1ae0f8b77"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0001682149|0b0046ade21a7594fb1344ccef356be4760ae734b47fb7aa61504ee1ae0f8b77",
+      "SelectionHash": "0229ce9e9ba9d42dbd267f1e386f90b5497955a0b69f5a1bbc475df6da8e1143"
+    },
+    {
+      "Cik": "0001807166",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001807166.json",
+      "MissingExpectedHashes": [
+        "e548dac359ee69b9a263affd339a9c8f1bdb618986b56105cae05768706b99b1"
+      ],
+      "MissingVersionCount": 1,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|CompanyProfile|0001807166|e548dac359ee69b9a263affd339a9c8f1bdb618986b56105cae05768706b99b1",
+      "SelectionHash": "026b9c8451c71c4212c9cfb075ca779da3b30094f550123a60303ce991bac870"
+    }
+  ]
+}

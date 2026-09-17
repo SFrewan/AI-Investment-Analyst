@@ -1,0 +1,591 @@
+{
+  "Schema": "raw-evidence-recovery-dom3h@1",
+  "Stage": "DOM-3H",
+  "StartingCommit": "18328da48ee6c446412a2a91670db3c0e3201cba",
+  "Purpose": "A 24-CIK canary against the SEC submissions endpoint, run to measure real CompanyProfile object sizes and real exact-recovery behaviour before anyone scopes a 762-document bulk stage. A measurement, not a recovery operation.",
+  "Scope": "submissions/CIK<cik>.json for 24 sealed CIKs. No companyfacts, no FinancialStatements, no filing document, no search, no ticker lookup, no EODHD.",
+  "GlobalLossReconciliationDigest": "9e4559346a86f1ed1924ff191aef4a34f9ca1a43fb5cdb9040d231770e5d5f95",
+  "SecCompanyProfileCanaryManifestDigest": "f04b09e8b755c64ed6f1eb0c812365a584bf79c354fb8bd8a619731ab8f7b5ee",
+  "DOM3HExecutionManifestDigest": "f6dd1760021c362acf3b9525d6c0b9c934172d661585fa6df8136600932583a2",
+  "StorageClass": "ExternalDurable",
+  "ExternalRootNote": "Operator-configured and named nowhere in this file. Every object is located by its content hash and root-relative path.",
+  "OperationByteCeiling": 536870912,
+  "StoragePreflightPassed": true,
+  "StoragePreflightChecks": [
+    {
+      "Name": "external root configured",
+      "Passed": true,
+      "Detail": "an external evidence root is configured"
+    },
+    {
+      "Name": "root accepted by safety policy",
+      "Passed": true,
+      "Detail": "the root is absolute, is not a file, and lies outside every volatile location"
+    },
+    {
+      "Name": "root exists",
+      "Passed": true,
+      "Detail": "the root directory is present"
+    },
+    {
+      "Name": "write probe",
+      "Passed": true,
+      "Detail": "a probe object was written"
+    },
+    {
+      "Name": "read-back probe",
+      "Passed": true,
+      "Detail": "the probe object was read back"
+    },
+    {
+      "Name": "hash verification",
+      "Passed": true,
+      "Detail": "the probe object verified against its own address"
+    },
+    {
+      "Name": "capacity",
+      "Passed": true,
+      "Detail": "98,379,120,640 bytes free; 1,610,612,736 required (536,870,912 budget plus 1,073,741,824 reserve)"
+    }
+  ],
+  "SelectedCikCount": 24,
+  "DispatchCount": 24,
+  "RetryCount": 0,
+  "SuccessfulResponseCount": 24,
+  "FailedCount": 0,
+  "ExactRecoveredCount": 7,
+  "IncidentalExactRecoveredCount": 0,
+  "DifferentByteCount": 17,
+  "HistoricalOriginalHashesRepresented": 24,
+  "OtherStillMissingHashesForSameSubjects": 12,
+  "SizeBytesMinimum": 58424,
+  "SizeBytesMedian": 159980,
+  "SizeBytesP75": 163126,
+  "SizeBytesP90": 165229,
+  "SizeBytesMaximum": 167579,
+  "SizeBytesTotal": 3672538,
+  "SizeMeasurementNote": "Integer byte counts from the 24 responses actually received. Not a statistical sample of 762: the CIKs were chosen by a hash of their identity, which is deterministic and unbiased by company size, but 24 observations describe 24 documents.",
+  "StorageScenarioNote": "Planning scenarios, not confidence intervals.",
+  "StorageScenarioMedianBytes": 121904760,
+  "StorageScenarioP90Bytes": 125904498,
+  "StorageScenarioMaxBytes": 127695198,
+  "StorageSafetyMarginRecommendation": "Provision twice the p90 scenario - about 240 MB - which covers the observed maximum with room for documents larger than anything seen here. The measured spread is narrow and the absolute figures are small, so a generous margin costs almost nothing.",
+  "PriorForecastCorrection": "DOM-3F projected CompanyProfile storage from companyfacts sizes and reported 0.06-5.64 GB with a 2.91 GB midpoint. Measured, the median submissions document is 159,980 bytes - the projection overstated it by a factor of about 25.7, and the whole remaining category is roughly 120 MB rather than gigabytes. The two endpoints return different documents and one was never evidence for the other.",
+  "BoundLossLedger": "declarations/raw-evidence-loss-ledger.json",
+  "BoundLossLedgerDigest": "5db337b413fba750082d156f1bc450c8a4ef5cdc928cb308a5bbc03b8ac5f278",
+  "LossLedgerUnchanged": "The loss ledger was not edited. Its 1,569 entries still read MissingOriginalBytes, including the 251 whose bytes are now held again.",
+  "HistoricalLossEntries": 1569,
+  "ExactRecoveredBeforeDom3h": 244,
+  "ExactRecoveredDom3h": 7,
+  "StillMissingAfterDom3h": 1318,
+  "StillMissingByCategory": [
+    {
+      "Category": "eodhd-eod/MarketPrices",
+      "Historical": 382,
+      "Recovered": 227,
+      "StillMissing": 155
+    },
+    {
+      "Category": "sec-edgar/CompanyProfile",
+      "Historical": 762,
+      "Recovered": 7,
+      "StillMissing": 755
+    },
+    {
+      "Category": "sec-edgar/FinancialStatements",
+      "Historical": 418,
+      "Recovered": 17,
+      "StillMissing": 401
+    },
+    {
+      "Category": "sec-edgar/MarketWideDisclosure",
+      "Historical": 7,
+      "Recovered": 0,
+      "StillMissing": 7
+    }
+  ],
+  "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \"raw-evidence-recovery-dom3h@1\", the entry count in decimal, then one line per entry ordered by Cik ascending of Cik, Outcome, ReturnedSha256 and ReturnedByteLength separated by tabs. Lines joined with \"\\n\", no trailing newline.",
+  "DOM3HRecoveryDeclarationDigest": "1cb5a6ba19aee64c6c852eeb101c6d32a5d5e9fd6d02f4d69d0e85119efa7800",
+  "Entries": [
+    {
+      "Cik": "0000004904",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000004904.json",
+      "MissingExpectedHashes": [
+        "c98d7362ad3c4d89258ab75e41d2caa2796bb4ed05cd6104b3e78550ed62f856"
+      ],
+      "OtherMissingForSubject": [
+        "c9040e99381d768142f28e73688dbd888766a5619dd7f701d653a7905d17b84d"
+      ],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "1ad6a2be3c2455c09b1bc3919995ab2f17868df571b465da6cdd99d1faf19cfc",
+      "ReturnedByteLength": 162045,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/1a/d6/1ad6a2be3c2455c09b1bc3919995ab2f17868df571b465da6cdd99d1faf19cfc.raw",
+      "LogicalIdentity": "sha256:1ad6a2be3c2455c09b1bc3919995ab2f17868df571b465da6cdd99d1faf19cfc",
+      "RequestedAtUtc": "2026-09-17T16:48:38.8245304Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0000015615",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000015615.json",
+      "MissingExpectedHashes": [
+        "cdcb5065fee37da96e1a1a2bdfa3092f4e82d64ad64805a5ebeb218d124838aa"
+      ],
+      "OtherMissingForSubject": [],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "cdcb5065fee37da96e1a1a2bdfa3092f4e82d64ad64805a5ebeb218d124838aa",
+      "ReturnedByteLength": 159920,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/cd/cb/cdcb5065fee37da96e1a1a2bdfa3092f4e82d64ad64805a5ebeb218d124838aa.raw",
+      "LogicalIdentity": "sha256:cdcb5065fee37da96e1a1a2bdfa3092f4e82d64ad64805a5ebeb218d124838aa",
+      "RequestedAtUtc": "2026-09-17T16:48:39.7980893Z",
+      "ByteEquivalent": "YES",
+      "Note": null
+    },
+    {
+      "Cik": "0000031462",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000031462.json",
+      "MissingExpectedHashes": [
+        "890e7e91e19b85eb571cf2704684e75320cdc1b6ed8316cd1e4cf89bc082636b"
+      ],
+      "OtherMissingForSubject": [
+        "d1bde94130ee5039309a29a510152a8ae865bac9075851449780c3c9fcd6c135"
+      ],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "4945567db475a775a85888f51cb8474ce537fea24aadac5e01a4ddaf69a43183",
+      "ReturnedByteLength": 157115,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/49/45/4945567db475a775a85888f51cb8474ce537fea24aadac5e01a4ddaf69a43183.raw",
+      "LogicalIdentity": "sha256:4945567db475a775a85888f51cb8474ce537fea24aadac5e01a4ddaf69a43183",
+      "RequestedAtUtc": "2026-09-17T16:48:40.0922261Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0000052827",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000052827.json",
+      "MissingExpectedHashes": [
+        "833f30fc2ff1ce641be9557d6f9e3404d74e4c200e61a6d2edcf3eee849c58aa"
+      ],
+      "OtherMissingForSubject": [],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "d6dd7075221045e48f58135cbb26a40372623e417f1ac93b7f38331f31edd9d6",
+      "ReturnedByteLength": 158596,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/d6/dd/d6dd7075221045e48f58135cbb26a40372623e417f1ac93b7f38331f31edd9d6.raw",
+      "LogicalIdentity": "sha256:d6dd7075221045e48f58135cbb26a40372623e417f1ac93b7f38331f31edd9d6",
+      "RequestedAtUtc": "2026-09-17T16:48:40.5211211Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0000072205",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000072205.json",
+      "MissingExpectedHashes": [
+        "b5e51e8fce5b3397df787dbc0de545fe6c8bc39c36b784fe8893770251de6bca"
+      ],
+      "OtherMissingForSubject": [],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "4b80e65c36f867e526fb5399605d468c71db69dd88711af47b232625398908f0",
+      "ReturnedByteLength": 72615,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/4b/80/4b80e65c36f867e526fb5399605d468c71db69dd88711af47b232625398908f0.raw",
+      "LogicalIdentity": "sha256:4b80e65c36f867e526fb5399605d468c71db69dd88711af47b232625398908f0",
+      "RequestedAtUtc": "2026-09-17T16:48:40.8458376Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0000072741",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000072741.json",
+      "MissingExpectedHashes": [
+        "60d078994720be6c481e29c9592a4b55ef485b15c5afa715f37efc6223039eb5"
+      ],
+      "OtherMissingForSubject": [
+        "e188d2e3ec734e7bf2f7e3a2e3d8480ccb2e9ea02ac405e33bc2bc16b6680ad5"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "60d078994720be6c481e29c9592a4b55ef485b15c5afa715f37efc6223039eb5",
+      "ReturnedByteLength": 162371,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/60/d0/60d078994720be6c481e29c9592a4b55ef485b15c5afa715f37efc6223039eb5.raw",
+      "LogicalIdentity": "sha256:60d078994720be6c481e29c9592a4b55ef485b15c5afa715f37efc6223039eb5",
+      "RequestedAtUtc": "2026-09-17T16:48:41.2497513Z",
+      "ByteEquivalent": "YES",
+      "Note": null
+    },
+    {
+      "Cik": "0000087347",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000087347.json",
+      "MissingExpectedHashes": [
+        "0ce6915e3b6c91ca2d1886aee624eb07265b13a4baa7d759ee82d8fd73ab25ff"
+      ],
+      "OtherMissingForSubject": [
+        "8ae73ad4b096441afa9626e414020b112e1b1f3434938b01d26ea0aae504a822"
+      ],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "f1088e32c684eb9d00db2b647f2f9926f7fbbcc93ba5a0384b99123a6d478ca8",
+      "ReturnedByteLength": 158129,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/f1/08/f1088e32c684eb9d00db2b647f2f9926f7fbbcc93ba5a0384b99123a6d478ca8.raw",
+      "LogicalIdentity": "sha256:f1088e32c684eb9d00db2b647f2f9926f7fbbcc93ba5a0384b99123a6d478ca8",
+      "RequestedAtUtc": "2026-09-17T16:48:41.6542494Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0000092122",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000092122.json",
+      "MissingExpectedHashes": [
+        "8e190ef719570adc1497824f274b64bbf982b8867f29f3217d06f2b2de18f832"
+      ],
+      "OtherMissingForSubject": [
+        "8a5eaa0e10d41a4bc087833509ed5f2e2983630e9d33d9151d8a9157551febc3"
+      ],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "26ef87ce52f7780ff2ce759a8a91a01275b94caaaccebd15aaa771ba4fcb7e4c",
+      "ReturnedByteLength": 156698,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/26/ef/26ef87ce52f7780ff2ce759a8a91a01275b94caaaccebd15aaa771ba4fcb7e4c.raw",
+      "LogicalIdentity": "sha256:26ef87ce52f7780ff2ce759a8a91a01275b94caaaccebd15aaa771ba4fcb7e4c",
+      "RequestedAtUtc": "2026-09-17T16:48:41.9958026Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0000315189",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000315189.json",
+      "MissingExpectedHashes": [
+        "5230a4950ca25553f72cd6e98c2c44bffa05f705b6aec0a792f304331b632794"
+      ],
+      "OtherMissingForSubject": [
+        "b845478ca3e2c2a83471cfb92524b33d83ec47fd3c1c68614f3f2487f1606b6c"
+      ],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "608a46c8a4c41ab74dcab966c29251ee656f58f0ffb3cb014c6694acb3fc1671",
+      "ReturnedByteLength": 163852,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/60/8a/608a46c8a4c41ab74dcab966c29251ee656f58f0ffb3cb014c6694acb3fc1671.raw",
+      "LogicalIdentity": "sha256:608a46c8a4c41ab74dcab966c29251ee656f58f0ffb3cb014c6694acb3fc1671",
+      "RequestedAtUtc": "2026-09-17T16:48:42.3448141Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0000715787",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000715787.json",
+      "MissingExpectedHashes": [
+        "ec0c20eeefd5f30c3ada50a547b1299c90a0157e55024b003eb9c055de0ac44b"
+      ],
+      "OtherMissingForSubject": [],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "54ffb8a7342c4c693647bea8fbcb4f603ac19a86d6a35c01ff6fe997b877ebf8",
+      "ReturnedByteLength": 161014,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/54/ff/54ffb8a7342c4c693647bea8fbcb4f603ac19a86d6a35c01ff6fe997b877ebf8.raw",
+      "LogicalIdentity": "sha256:54ffb8a7342c4c693647bea8fbcb4f603ac19a86d6a35c01ff6fe997b877ebf8",
+      "RequestedAtUtc": "2026-09-17T16:48:42.6877979Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0000804269",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000804269.json",
+      "MissingExpectedHashes": [
+        "913d83c66a04421a13590abcb96db8b3a4bae07560152669b41556feecc10426"
+      ],
+      "OtherMissingForSubject": [
+        "9537b981801c1d97692610678b9054a83e387b884c58c41b79380e6a224f610a"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "913d83c66a04421a13590abcb96db8b3a4bae07560152669b41556feecc10426",
+      "ReturnedByteLength": 165000,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/91/3d/913d83c66a04421a13590abcb96db8b3a4bae07560152669b41556feecc10426.raw",
+      "LogicalIdentity": "sha256:913d83c66a04421a13590abcb96db8b3a4bae07560152669b41556feecc10426",
+      "RequestedAtUtc": "2026-09-17T16:48:43.0440269Z",
+      "ByteEquivalent": "YES",
+      "Note": null
+    },
+    {
+      "Cik": "0000804328",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000804328.json",
+      "MissingExpectedHashes": [
+        "48dbb8a81e616b4f0f7d641a4d53e09f48b0342aa4fb81e29dff84aca17d8155"
+      ],
+      "OtherMissingForSubject": [
+        "a466da4777ec1202313896d695272832882fd9875e955bab974ce9185bf4a8e7"
+      ],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "8e8f0d483992eb3de5f30050e87aa2491a2440aff665276bea66aecc6473ee4e",
+      "ReturnedByteLength": 159512,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/8e/8f/8e8f0d483992eb3de5f30050e87aa2491a2440aff665276bea66aecc6473ee4e.raw",
+      "LogicalIdentity": "sha256:8e8f0d483992eb3de5f30050e87aa2491a2440aff665276bea66aecc6473ee4e",
+      "RequestedAtUtc": "2026-09-17T16:48:43.4136408Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0000822416",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000822416.json",
+      "MissingExpectedHashes": [
+        "ebf90fd93cda1d80e3ed062f137cfa32a190560338158743aa2c416682bdbbac"
+      ],
+      "OtherMissingForSubject": [
+        "270f1d3f97ce3e72b5ca00c5416d1544ef9cdd72c09fcee63497c8e3e173dc14"
+      ],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "01e139fc47760ae7b9783da3d9572036c765ee028ffccf2ea5441961464fd045",
+      "ReturnedByteLength": 165229,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/01/e1/01e139fc47760ae7b9783da3d9572036c765ee028ffccf2ea5441961464fd045.raw",
+      "LogicalIdentity": "sha256:01e139fc47760ae7b9783da3d9572036c765ee028ffccf2ea5441961464fd045",
+      "RequestedAtUtc": "2026-09-17T16:48:43.5743959Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0000946644",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0000946644.json",
+      "MissingExpectedHashes": [
+        "f6bc471f6b5bba17e672b7a8675a824d544d8972ca2e933b8a6570b3dcfae670"
+      ],
+      "OtherMissingForSubject": [],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "9d2976101e3dcd2636901e6ec502a7891ee9ece587a197b11754a287f93d3ee9",
+      "ReturnedByteLength": 159464,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/9d/29/9d2976101e3dcd2636901e6ec502a7891ee9ece587a197b11754a287f93d3ee9.raw",
+      "LogicalIdentity": "sha256:9d2976101e3dcd2636901e6ec502a7891ee9ece587a197b11754a287f93d3ee9",
+      "RequestedAtUtc": "2026-09-17T16:48:44.0129596Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0001043509",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001043509.json",
+      "MissingExpectedHashes": [
+        "590160c5c42139f1afeae10650dfa5cbfec5989b410743927e2b9feaab669086"
+      ],
+      "OtherMissingForSubject": [
+        "8274005e2ecfe54b7d31184ef2fbcdf63a58bb4b7caaf68c1309cfe6ee665205"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "590160c5c42139f1afeae10650dfa5cbfec5989b410743927e2b9feaab669086",
+      "ReturnedByteLength": 159174,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/59/01/590160c5c42139f1afeae10650dfa5cbfec5989b410743927e2b9feaab669086.raw",
+      "LogicalIdentity": "sha256:590160c5c42139f1afeae10650dfa5cbfec5989b410743927e2b9feaab669086",
+      "RequestedAtUtc": "2026-09-17T16:48:44.4324632Z",
+      "ByteEquivalent": "YES",
+      "Note": null
+    },
+    {
+      "Cik": "0001050743",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001050743.json",
+      "MissingExpectedHashes": [
+        "8f53c03d9aff33233b1d3d42dbc6d7803cc089b8ec58e73b120d60c354fc19f8"
+      ],
+      "OtherMissingForSubject": [],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "8f53c03d9aff33233b1d3d42dbc6d7803cc089b8ec58e73b120d60c354fc19f8",
+      "ReturnedByteLength": 163126,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/8f/53/8f53c03d9aff33233b1d3d42dbc6d7803cc089b8ec58e73b120d60c354fc19f8.raw",
+      "LogicalIdentity": "sha256:8f53c03d9aff33233b1d3d42dbc6d7803cc089b8ec58e73b120d60c354fc19f8",
+      "RequestedAtUtc": "2026-09-17T16:48:44.7669205Z",
+      "ByteEquivalent": "YES",
+      "Note": null
+    },
+    {
+      "Cik": "0001069878",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001069878.json",
+      "MissingExpectedHashes": [
+        "7ca8f5791488f240735946afcd2c8661ebe349328ae6927824a1166c5559120a"
+      ],
+      "OtherMissingForSubject": [],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "10fda8c6775b62ad0fec19ebf7d7e8b914722b14353ed2c61df31dd073810dd5",
+      "ReturnedByteLength": 159620,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/10/fd/10fda8c6775b62ad0fec19ebf7d7e8b914722b14353ed2c61df31dd073810dd5.raw",
+      "LogicalIdentity": "sha256:10fda8c6775b62ad0fec19ebf7d7e8b914722b14353ed2c61df31dd073810dd5",
+      "RequestedAtUtc": "2026-09-17T16:48:45.1611661Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0001144519",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001144519.json",
+      "MissingExpectedHashes": [
+        "b97f35dd046a824582579899b079d1deb9e1c2595a8cc6234035ca77336272ce"
+      ],
+      "OtherMissingForSubject": [
+        "5e66ebb317ab7a9c90fbb6b3aad3db34757a5f025e72ab82859de6ad51ee1264"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "b97f35dd046a824582579899b079d1deb9e1c2595a8cc6234035ca77336272ce",
+      "ReturnedByteLength": 165395,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/b9/7f/b97f35dd046a824582579899b079d1deb9e1c2595a8cc6234035ca77336272ce.raw",
+      "LogicalIdentity": "sha256:b97f35dd046a824582579899b079d1deb9e1c2595a8cc6234035ca77336272ce",
+      "RequestedAtUtc": "2026-09-17T16:48:45.4996226Z",
+      "ByteEquivalent": "YES",
+      "Note": null
+    },
+    {
+      "Cik": "0001166003",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001166003.json",
+      "MissingExpectedHashes": [
+        "e2b0cfa8d93d0aed147e7ba25bb05d6fff084511736b29556004e8fa8cf2fc4f"
+      ],
+      "OtherMissingForSubject": [],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "a051f2091d49289649784538c1ffe35c43aa9d8b149d809551dfcd4c471b05e4",
+      "ReturnedByteLength": 167579,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/a0/51/a051f2091d49289649784538c1ffe35c43aa9d8b149d809551dfcd4c471b05e4.raw",
+      "LogicalIdentity": "sha256:a051f2091d49289649784538c1ffe35c43aa9d8b149d809551dfcd4c471b05e4",
+      "RequestedAtUtc": "2026-09-17T16:48:45.903317Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0001506293",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001506293.json",
+      "MissingExpectedHashes": [
+        "df0e726c220e18018c0098bfc09b35779b6a3cbd1db3495e1e9fa8b0f22e0b65"
+      ],
+      "OtherMissingForSubject": [],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "451e54e30dbdf8b3b854010b2558a63b4c1ddd9c08a896194a729bd13ee6cec8",
+      "ReturnedByteLength": 161505,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/45/1e/451e54e30dbdf8b3b854010b2558a63b4c1ddd9c08a896194a729bd13ee6cec8.raw",
+      "LogicalIdentity": "sha256:451e54e30dbdf8b3b854010b2558a63b4c1ddd9c08a896194a729bd13ee6cec8",
+      "RequestedAtUtc": "2026-09-17T16:48:46.302907Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0001646972",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001646972.json",
+      "MissingExpectedHashes": [
+        "1bfd3a30aa87201f206aba70c1cfa7d3d49e9011bf399acb3e8f01297a1966ed"
+      ],
+      "OtherMissingForSubject": [
+        "65ed1c3261a848b2b8d4ca5540792b86806eb770aad663a020f24c4d385be90c"
+      ],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "6dcd84f6471032500b41d835013ed23d7f61b098625d1b8e3cddc8f002c36501",
+      "ReturnedByteLength": 160040,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/6d/cd/6dcd84f6471032500b41d835013ed23d7f61b098625d1b8e3cddc8f002c36501.raw",
+      "LogicalIdentity": "sha256:6dcd84f6471032500b41d835013ed23d7f61b098625d1b8e3cddc8f002c36501",
+      "RequestedAtUtc": "2026-09-17T16:48:46.7202613Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0001666071",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001666071.json",
+      "MissingExpectedHashes": [
+        "129ae8835f7ad78ab33cdc390595a067074e7eb921fa17a0e65c7e1b5bb8f177"
+      ],
+      "OtherMissingForSubject": [],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "0258cc6d9692babf0344166180a7100147878b32c54049d10cfece3425910373",
+      "ReturnedByteLength": 164418,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/02/58/0258cc6d9692babf0344166180a7100147878b32c54049d10cfece3425910373.raw",
+      "LogicalIdentity": "sha256:0258cc6d9692babf0344166180a7100147878b32c54049d10cfece3425910373",
+      "RequestedAtUtc": "2026-09-17T16:48:47.0765735Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    },
+    {
+      "Cik": "0001682149",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001682149.json",
+      "MissingExpectedHashes": [
+        "0b0046ade21a7594fb1344ccef356be4760ae734b47fb7aa61504ee1ae0f8b77"
+      ],
+      "OtherMissingForSubject": [],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "0b0046ade21a7594fb1344ccef356be4760ae734b47fb7aa61504ee1ae0f8b77",
+      "ReturnedByteLength": 151697,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/0b/00/0b0046ade21a7594fb1344ccef356be4760ae734b47fb7aa61504ee1ae0f8b77.raw",
+      "LogicalIdentity": "sha256:0b0046ade21a7594fb1344ccef356be4760ae734b47fb7aa61504ee1ae0f8b77",
+      "RequestedAtUtc": "2026-09-17T16:48:47.4670609Z",
+      "ByteEquivalent": "YES",
+      "Note": null
+    },
+    {
+      "Cik": "0001807166",
+      "Source": "sec-edgar",
+      "Category": "CompanyProfile",
+      "RequestPath": "submissions/CIK0001807166.json",
+      "MissingExpectedHashes": [
+        "e548dac359ee69b9a263affd339a9c8f1bdb618986b56105cae05768706b99b1"
+      ],
+      "OtherMissingForSubject": [],
+      "Outcome": "NewEvidenceDifferentBytes",
+      "ReturnedSha256": "a44f1d27731964f7d7156658427455dc0bb1925ec443c55f911c1b29b75894b3",
+      "ReturnedByteLength": 58424,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/a4/4f/a44f1d27731964f7d7156658427455dc0bb1925ec443c55f911c1b29b75894b3.raw",
+      "LogicalIdentity": "sha256:a44f1d27731964f7d7156658427455dc0bb1925ec443c55f911c1b29b75894b3",
+      "RequestedAtUtc": "2026-09-17T16:48:47.8637901Z",
+      "ByteEquivalent": "NO",
+      "Note": "the document the endpoint serves today is not the lost original"
+    }
+  ]
+}

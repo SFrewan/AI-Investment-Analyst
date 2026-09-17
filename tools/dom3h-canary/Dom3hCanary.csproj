@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DOM-3H: a 24-CIK canary against the SEC submissions endpoint.
+
+    A measurement, not a recovery operation. 762 CompanyProfile originals are the largest remaining
+    category and nothing is known about them that was measured rather than projected: DOM-3F's size
+    forecast for them came from companyfacts documents, a different shape entirely, and DOM-3G showed
+    that method understating EODHD by a factor of two. Twenty-four requests buy a real object size
+    and a real exact-recovery rate.
+
+    THE SHAPE IS DOM-3G'S, because it worked: a sealed target manifest whose digest is re-verified
+    before a socket opens, one dispatch per target, no retry, external-durable storage before any
+    classification, SHA-256 equality as the only thing that closes a loss, and a counting handler on
+    every HTTP client so the dispatch total is measured rather than asserted.
+
+    WHAT IS DIFFERENT.
+
+    The EODHD connectors are not registered. DOM-3G disabled SEC; this disables EODHD, so a price
+    request is not refused - it has nowhere to go.
+
+    Only submissions/CIK<cik>.json is reachable. companyfacts, frames, filing documents, ticker
+    lookups and search are all a different endpoint or a different category, and the tool constructs
+    exactly one request shape.
+
+    A returned document is compared against EVERY still-missing hash recorded for that CIK, not only
+    the one that selected it - so an incidental recovery is found rather than missed. One response
+    can close at most one distinct hash.
+
+    The byte ceiling is 512 MiB: generous, because the point of the stage is that nobody knows how
+    large these documents are, and bounded, because "nobody knows" is not a reason to let a run fill
+    a disk.
+
+    Deliberately NOT in AI-Investment-Analyst.sln, following tools\vldr-pilot, tools\dom3e-recovery
+    and tools\dom3g-recovery.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>AI.Investment.Tools.Dom3hCanary</RootNamespace>
+    <AssemblyName>dom3h-canary</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Relaxed for this tool only; the repository-wide settings are untouched. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AI.Investment.Infrastructure\AI.Investment.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

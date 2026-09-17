@@ -22,8 +22,8 @@
   "GitSizePolicy": "Storage class is chosen by what the evidence IS, not by a byte threshold. A threshold would have to\nbe guessed, would be argued with, and would put two documents from one acquisition in two places.\n\nTrackedRepository is for small sealed reference evidence that the system reads out of a fresh\ncheckout: the 74 archived split documents corporate-action@2 depends on, filing documents the\nsix-member replay reads, and the handful of payloads already committed. These are bounded sets,\nnamed in declarations, and reviewable.\n\nExternalDurable is the default for everything a provider returns from here on, and it is the default\nprecisely because nobody chose it the first time. DOM-3E committed 19 SEC companyfacts documents and\n78 MB with them; the 401 still missing would add between 0.03 and 2.97 GB depending on which issuers\nthey belong to, and 762 CompanyProfile documents have never been measured at all. A repository is a\npoor place to learn that.\n\nAn unconfigured external root is a refusal, never a fallback to the repository and never to build\noutput. Acquisition fails before the provider is dispatched, because bytes that cannot be retained\nshould not be fetched.",
   "AddressingRule": "<durable-root>/<first two hex of sha256>/<next two hex>/<sha256>.bin for the payload and .json for its sidecar. Identity is the hash, never the filename or the directory; two-level fan-out keeps directories small. Bytes are immutable and are never overwritten: a different payload has a different address by construction.",
   "ExternalAddressingRule": "<external-root>/sha256/<first two hex>/<next two hex>/<sha256>.raw. Identity is the hash; the sha256/ prefix leaves room for another algorithm without moving anything, and the full hash is in the filename so an object found alone still states what it claims to be. No source, subject or date appears in the path - that belongs in this manifest, which is versioned and reviewable, rather than in a directory tree, which is neither.",
-  "ObjectCount": 494,
-  "TotalBytes": 125641942,
+  "ObjectCount": 518,
+  "TotalBytes": 129314480,
   "BoundSplitArchiveManifest": "declarations/split-archive-manifest-2021-2026.json",
   "BoundSplitArchiveManifestDigest": "712772ee90422e0b3ca12dcda430a7c29b54030a1f955bcb236d062d57b4b95f",
   "BoundLossLedger": "declarations/raw-evidence-loss-ledger.json",
@@ -33,11 +33,13 @@
   "BytePreservation": "src/AI.Investment.Api/archive/** is marked -text in .gitattributes, so Git performs no line-ending conversion on these bytes in either direction.",
   "TrackedRepositoryObjectCount": 118,
   "TrackedRepositoryManifestDigestV1": "2f56f98dd5af6f964675d5894fc14543a13ad8742aaa84315ee2459ffd41591b",
-  "ExternalDurableObjectCount": 376,
+  "ExternalDurableObjectCount": 400,
   "BoundDom3gRecoveryDeclaration": "declarations/raw-evidence-recovery-dom3g-eodhd.json",
   "BoundDom3gRecoveryDeclarationDigest": "cff501092c0eb7ce1b8a1eff102e268f02493ec1403e23fdec9942989b0a939b",
   "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \"raw-evidence-manifest@2\", the object count in decimal, then one line per object ordered by Sha256 ascending of RelativeObjectPath, SizeBytes and Sha256 separated by tabs. Lines joined with \"\\n\", no trailing newline. The path is relative to the object's storage-class root, so no machine path takes part.",
-  "MasterRawEvidenceManifestDigest": "5a02e7270732d64d05cc0cad71a3f5cc79b720ffeb8178498b8784f627e1d2be",
+  "BoundDom3hRecoveryDeclaration": "declarations/raw-evidence-recovery-dom3h-sec-companyprofile.json",
+  "BoundDom3hRecoveryDeclarationDigest": "1cb5a6ba19aee64c6c852eeb101c6d32a5d5e9fd6d02f4d69d0e85119efa7800",
+  "MasterRawEvidenceManifestDigest": "dddffcc17fe1941122c8aa1e0aad536487e874122a8ee237d8fd8ec41f8238e4",
   "Objects": [
     {
       "LogicalIdentity": "sha256:00424f343d155f4c1233e19b1456b014fdc7b01be03c5dc924ed3f258e8475dc",
@@ -106,6 +108,40 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:01e139fc47760ae7b9783da3d9572036c765ee028ffccf2ea5441961464fd045",
+      "ContentHash": "01e139fc47760ae7b9783da3d9572036c765ee028ffccf2ea5441961464fd045",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0000822416",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/01/e1/01e139fc47760ae7b9783da3d9572036c765ee028ffccf2ea5441961464fd045.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 165229,
+      "Sha256": "01e139fc47760ae7b9783da3d9572036c765ee028ffccf2ea5441961464fd045",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
+    },
+    {
+      "LogicalIdentity": "sha256:0258cc6d9692babf0344166180a7100147878b32c54049d10cfece3425910373",
+      "ContentHash": "0258cc6d9692babf0344166180a7100147878b32c54049d10cfece3425910373",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0001666071",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/02/58/0258cc6d9692babf0344166180a7100147878b32c54049d10cfece3425910373.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 164418,
+      "Sha256": "0258cc6d9692babf0344166180a7100147878b32c54049d10cfece3425910373",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:02629b9069bc1c490266a234be33084e198b7c18d86e8c018d3bc568b49e12e8",
@@ -380,6 +416,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:0b0046ade21a7594fb1344ccef356be4760ae734b47fb7aa61504ee1ae0f8b77",
+      "ContentHash": "0b0046ade21a7594fb1344ccef356be4760ae734b47fb7aa61504ee1ae0f8b77",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0001682149",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/0b/00/0b0046ade21a7594fb1344ccef356be4760ae734b47fb7aa61504ee1ae0f8b77.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 151697,
+      "Sha256": "0b0046ade21a7594fb1344ccef356be4760ae734b47fb7aa61504ee1ae0f8b77",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
+    },
+    {
       "LogicalIdentity": "sha256:0b9abc98371d597f8dabded4a0ca5eaff3d17e191dc289725cb9846d565d98d5",
       "ContentHash": "0b9abc98371d597f8dabded4a0ca5eaff3d17e191dc289725cb9846d565d98d5",
       "Source": "eodhd-eod",
@@ -565,6 +618,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:10fda8c6775b62ad0fec19ebf7d7e8b914722b14353ed2c61df31dd073810dd5",
+      "ContentHash": "10fda8c6775b62ad0fec19ebf7d7e8b914722b14353ed2c61df31dd073810dd5",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0001069878",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/10/fd/10fda8c6775b62ad0fec19ebf7d7e8b914722b14353ed2c61df31dd073810dd5.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 159620,
+      "Sha256": "10fda8c6775b62ad0fec19ebf7d7e8b914722b14353ed2c61df31dd073810dd5",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:111d0579e087354ed412f8d7685815d2044601fd875eec06e4c634ceed9ad982",
@@ -973,6 +1043,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:1ad6a2be3c2455c09b1bc3919995ab2f17868df571b465da6cdd99d1faf19cfc",
+      "ContentHash": "1ad6a2be3c2455c09b1bc3919995ab2f17868df571b465da6cdd99d1faf19cfc",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0000004904",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/1a/d6/1ad6a2be3c2455c09b1bc3919995ab2f17868df571b465da6cdd99d1faf19cfc.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 162045,
+      "Sha256": "1ad6a2be3c2455c09b1bc3919995ab2f17868df571b465da6cdd99d1faf19cfc",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:1c5eb0d13c1da437b926465ce44d78bfab8a80fd3403b23189c0bea08fb3d5ec",
@@ -1415,6 +1502,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:26ef87ce52f7780ff2ce759a8a91a01275b94caaaccebd15aaa771ba4fcb7e4c",
+      "ContentHash": "26ef87ce52f7780ff2ce759a8a91a01275b94caaaccebd15aaa771ba4fcb7e4c",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0000092122",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/26/ef/26ef87ce52f7780ff2ce759a8a91a01275b94caaaccebd15aaa771ba4fcb7e4c.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 156698,
+      "Sha256": "26ef87ce52f7780ff2ce759a8a91a01275b94caaaccebd15aaa771ba4fcb7e4c",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:2719a5e960fbd38d2759a183008267387324a5d705cca2c8c72a6980b3ed199b",
@@ -2403,6 +2507,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:451e54e30dbdf8b3b854010b2558a63b4c1ddd9c08a896194a729bd13ee6cec8",
+      "ContentHash": "451e54e30dbdf8b3b854010b2558a63b4c1ddd9c08a896194a729bd13ee6cec8",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0001506293",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/45/1e/451e54e30dbdf8b3b854010b2558a63b4c1ddd9c08a896194a729bd13ee6cec8.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 161505,
+      "Sha256": "451e54e30dbdf8b3b854010b2558a63b4c1ddd9c08a896194a729bd13ee6cec8",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
+    },
+    {
       "LogicalIdentity": "sha256:4597f6ae8bb7b5d645325652fd3c7dd58ea05513f75891d32c179240f863513b",
       "ContentHash": "4597f6ae8bb7b5d645325652fd3c7dd58ea05513f75891d32c179240f863513b",
       "Source": "eodhd-eod",
@@ -2469,6 +2590,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:4945567db475a775a85888f51cb8474ce537fea24aadac5e01a4ddaf69a43183",
+      "ContentHash": "4945567db475a775a85888f51cb8474ce537fea24aadac5e01a4ddaf69a43183",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0000031462",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/49/45/4945567db475a775a85888f51cb8474ce537fea24aadac5e01a4ddaf69a43183.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 157115,
+      "Sha256": "4945567db475a775a85888f51cb8474ce537fea24aadac5e01a4ddaf69a43183",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:49acb1c25165f3f31261d09ef7ee0f8bdb1a981cb223004b6e57cf4c58f014d9",
@@ -2554,6 +2692,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:4b80e65c36f867e526fb5399605d468c71db69dd88711af47b232625398908f0",
+      "ContentHash": "4b80e65c36f867e526fb5399605d468c71db69dd88711af47b232625398908f0",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0000072205",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/4b/80/4b80e65c36f867e526fb5399605d468c71db69dd88711af47b232625398908f0.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 72615,
+      "Sha256": "4b80e65c36f867e526fb5399605d468c71db69dd88711af47b232625398908f0",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:4bf1fc07d35e3aba9c45a7e47a88ceb2f6b5c082002155d0087b756ed25856b6",
@@ -2811,6 +2966,23 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:54ffb8a7342c4c693647bea8fbcb4f603ac19a86d6a35c01ff6fe997b877ebf8",
+      "ContentHash": "54ffb8a7342c4c693647bea8fbcb4f603ac19a86d6a35c01ff6fe997b877ebf8",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0000715787",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/54/ff/54ffb8a7342c4c693647bea8fbcb4f603ac19a86d6a35c01ff6fe997b877ebf8.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 161014,
+      "Sha256": "54ffb8a7342c4c693647bea8fbcb4f603ac19a86d6a35c01ff6fe997b877ebf8",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
+    },
+    {
       "LogicalIdentity": "sha256:5517bec232b3456b3cb6a893efc71eeb3f3494973779b3d4e13639bb0065b25d",
       "ContentHash": "5517bec232b3456b3cb6a893efc71eeb3f3494973779b3d4e13639bb0065b25d",
       "Source": "eodhd-splits",
@@ -2911,6 +3083,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:590160c5c42139f1afeae10650dfa5cbfec5989b410743927e2b9feaab669086",
+      "ContentHash": "590160c5c42139f1afeae10650dfa5cbfec5989b410743927e2b9feaab669086",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0001043509",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/59/01/590160c5c42139f1afeae10650dfa5cbfec5989b410743927e2b9feaab669086.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 159174,
+      "Sha256": "590160c5c42139f1afeae10650dfa5cbfec5989b410743927e2b9feaab669086",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:591e84dd12d9760205b70a0745a22ab7ab756cb5947b80849f49e27fd53d4014",
@@ -3081,6 +3270,40 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3E"
+    },
+    {
+      "LogicalIdentity": "sha256:608a46c8a4c41ab74dcab966c29251ee656f58f0ffb3cb014c6694acb3fc1671",
+      "ContentHash": "608a46c8a4c41ab74dcab966c29251ee656f58f0ffb3cb014c6694acb3fc1671",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0000315189",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/60/8a/608a46c8a4c41ab74dcab966c29251ee656f58f0ffb3cb014c6694acb3fc1671.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 163852,
+      "Sha256": "608a46c8a4c41ab74dcab966c29251ee656f58f0ffb3cb014c6694acb3fc1671",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
+    },
+    {
+      "LogicalIdentity": "sha256:60d078994720be6c481e29c9592a4b55ef485b15c5afa715f37efc6223039eb5",
+      "ContentHash": "60d078994720be6c481e29c9592a4b55ef485b15c5afa715f37efc6223039eb5",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0000072741",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/60/d0/60d078994720be6c481e29c9592a4b55ef485b15c5afa715f37efc6223039eb5.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 162371,
+      "Sha256": "60d078994720be6c481e29c9592a4b55ef485b15c5afa715f37efc6223039eb5",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:60f6bbb71113db4c742d49dd38b9d7ec07874a87a87e5258f07be00219631b79",
@@ -3659,6 +3882,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:6dcd84f6471032500b41d835013ed23d7f61b098625d1b8e3cddc8f002c36501",
+      "ContentHash": "6dcd84f6471032500b41d835013ed23d7f61b098625d1b8e3cddc8f002c36501",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0001646972",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/6d/cd/6dcd84f6471032500b41d835013ed23d7f61b098625d1b8e3cddc8f002c36501.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 160040,
+      "Sha256": "6dcd84f6471032500b41d835013ed23d7f61b098625d1b8e3cddc8f002c36501",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:6ece4a54e42d924e1dcf4ae9bcc7a62760b09d8d3b00b75f0183ca971359ca00",
@@ -4579,6 +4819,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:8e8f0d483992eb3de5f30050e87aa2491a2440aff665276bea66aecc6473ee4e",
+      "ContentHash": "8e8f0d483992eb3de5f30050e87aa2491a2440aff665276bea66aecc6473ee4e",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0000804328",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/8e/8f/8e8f0d483992eb3de5f30050e87aa2491a2440aff665276bea66aecc6473ee4e.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 159512,
+      "Sha256": "8e8f0d483992eb3de5f30050e87aa2491a2440aff665276bea66aecc6473ee4e",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
+    },
+    {
       "LogicalIdentity": "sha256:8eecc2f24ca7a00496dbee3a7f788fc8244980491a5d2e13817bfd3b95fe78f2",
       "ContentHash": "8eecc2f24ca7a00496dbee3a7f788fc8244980491a5d2e13817bfd3b95fe78f2",
       "Source": "eodhd-eod",
@@ -4611,6 +4868,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:8f53c03d9aff33233b1d3d42dbc6d7803cc089b8ec58e73b120d60c354fc19f8",
+      "ContentHash": "8f53c03d9aff33233b1d3d42dbc6d7803cc089b8ec58e73b120d60c354fc19f8",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0001050743",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/8f/53/8f53c03d9aff33233b1d3d42dbc6d7803cc089b8ec58e73b120d60c354fc19f8.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 163126,
+      "Sha256": "8f53c03d9aff33233b1d3d42dbc6d7803cc089b8ec58e73b120d60c354fc19f8",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:906e1576088351ea9ab4f8008641c5d184699dfb2c711e830c9d3a59f6c0ead9",
@@ -4662,6 +4936,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:913d83c66a04421a13590abcb96db8b3a4bae07560152669b41556feecc10426",
+      "ContentHash": "913d83c66a04421a13590abcb96db8b3a4bae07560152669b41556feecc10426",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0000804269",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/91/3d/913d83c66a04421a13590abcb96db8b3a4bae07560152669b41556feecc10426.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 165000,
+      "Sha256": "913d83c66a04421a13590abcb96db8b3a4bae07560152669b41556feecc10426",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:923871b18d3d52c03ad41705566a5e794b782ec9d8fe552b59978bca0841b16c",
@@ -5072,6 +5363,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:9d2976101e3dcd2636901e6ec502a7891ee9ece587a197b11754a287f93d3ee9",
+      "ContentHash": "9d2976101e3dcd2636901e6ec502a7891ee9ece587a197b11754a287f93d3ee9",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0000946644",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/9d/29/9d2976101e3dcd2636901e6ec502a7891ee9ece587a197b11754a287f93d3ee9.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 159464,
+      "Sha256": "9d2976101e3dcd2636901e6ec502a7891ee9ece587a197b11754a287f93d3ee9",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
+    },
+    {
       "LogicalIdentity": "sha256:9d90dd8120fe466d89a2bda47704f4683495eaba03acc1d76f4d2c8021b0767f",
       "ContentHash": "9d90dd8120fe466d89a2bda47704f4683495eaba03acc1d76f4d2c8021b0767f",
       "Source": "eodhd-splits",
@@ -5155,6 +5463,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3E"
+    },
+    {
+      "LogicalIdentity": "sha256:a051f2091d49289649784538c1ffe35c43aa9d8b149d809551dfcd4c471b05e4",
+      "ContentHash": "a051f2091d49289649784538c1ffe35c43aa9d8b149d809551dfcd4c471b05e4",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0001166003",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/a0/51/a051f2091d49289649784538c1ffe35c43aa9d8b149d809551dfcd4c471b05e4.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 167579,
+      "Sha256": "a051f2091d49289649784538c1ffe35c43aa9d8b149d809551dfcd4c471b05e4",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:a0b04b2addfb907f45df7ff5d4e7931c7782fe25c90453508a9dd66510865e24",
@@ -5342,6 +5667,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:a44f1d27731964f7d7156658427455dc0bb1925ec443c55f911c1b29b75894b3",
+      "ContentHash": "a44f1d27731964f7d7156658427455dc0bb1925ec443c55f911c1b29b75894b3",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0001807166",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/a4/4f/a44f1d27731964f7d7156658427455dc0bb1925ec443c55f911c1b29b75894b3.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 58424,
+      "Sha256": "a44f1d27731964f7d7156658427455dc0bb1925ec443c55f911c1b29b75894b3",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
@@ -6041,6 +6383,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:b97f35dd046a824582579899b079d1deb9e1c2595a8cc6234035ca77336272ce",
+      "ContentHash": "b97f35dd046a824582579899b079d1deb9e1c2595a8cc6234035ca77336272ce",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0001144519",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/b9/7f/b97f35dd046a824582579899b079d1deb9e1c2595a8cc6234035ca77336272ce.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 165395,
+      "Sha256": "b97f35dd046a824582579899b079d1deb9e1c2595a8cc6234035ca77336272ce",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
+    },
+    {
       "LogicalIdentity": "sha256:b983473ec1d53d421e82bc217dc27295d7655d154228caa84bb81e8ba91a17ac",
       "ContentHash": "b983473ec1d53d421e82bc217dc27295d7655d154228caa84bb81e8ba91a17ac",
       "Source": "eodhd-eod",
@@ -6721,6 +7080,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:cdcb5065fee37da96e1a1a2bdfa3092f4e82d64ad64805a5ebeb218d124838aa",
+      "ContentHash": "cdcb5065fee37da96e1a1a2bdfa3092f4e82d64ad64805a5ebeb218d124838aa",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0000015615",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/cd/cb/cdcb5065fee37da96e1a1a2bdfa3092f4e82d64ad64805a5ebeb218d124838aa.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 159920,
+      "Sha256": "cdcb5065fee37da96e1a1a2bdfa3092f4e82d64ad64805a5ebeb218d124838aa",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
+    },
+    {
       "LogicalIdentity": "sha256:cdfb3bbaf5497aba90d8f1a36fa689f4ef6ccc581505a6cd75506527a8757fd8",
       "ContentHash": "cdfb3bbaf5497aba90d8f1a36fa689f4ef6ccc581505a6cd75506527a8757fd8",
       "Source": "eodhd-eod",
@@ -7059,6 +7435,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:d6dd7075221045e48f58135cbb26a40372623e417f1ac93b7f38331f31edd9d6",
+      "ContentHash": "d6dd7075221045e48f58135cbb26a40372623e417f1ac93b7f38331f31edd9d6",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0000052827",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/d6/dd/d6dd7075221045e48f58135cbb26a40372623e417f1ac93b7f38331f31edd9d6.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 158596,
+      "Sha256": "d6dd7075221045e48f58135cbb26a40372623e417f1ac93b7f38331f31edd9d6",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:d7e3faa701e5ad7b0f6246250338dd5a9fe78fa2cf37e82dd697c0976a9d1bb7",
@@ -7875,6 +8268,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:f1088e32c684eb9d00db2b647f2f9926f7fbbcc93ba5a0384b99123a6d478ca8",
+      "ContentHash": "f1088e32c684eb9d00db2b647f2f9926f7fbbcc93ba5a0384b99123a6d478ca8",
+      "Source": "sec-edgar",
+      "PayloadType": "CompanyProfile",
+      "PayloadKind": "CompanyProfile",
+      "Subject": "0000087347",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/f1/08/f1088e32c684eb9d00db2b647f2f9926f7fbbcc93ba5a0384b99123a6d478ca8.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 158129,
+      "Sha256": "f1088e32c684eb9d00db2b647f2f9926f7fbbcc93ba5a0384b99123a6d478ca8",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3H"
     },
     {
       "LogicalIdentity": "sha256:f15391fa495441a6c17c3f8d03ef3a0aa4af413755571c49fbb065c9ab5396fc",
