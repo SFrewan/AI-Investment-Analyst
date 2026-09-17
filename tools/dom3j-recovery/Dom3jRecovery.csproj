@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DOM-3J: the whole MarketWideDisclosure loss category - seven originals - in one bounded attempt.
+
+    A closure attempt, not a sample. This is the only loss category small enough that measuring it
+    and finishing it are the same run, and it is the last of the four never tested against a live
+    endpoint.
+
+    THE SHAPE IS DOM-3I'S, because it worked: a sealed target manifest whose digest is re-verified
+    before a socket opens, one dispatch per target, no retry, external-durable storage before any
+    classification, SHA-256 equality as the only thing that closes a loss, and a counting handler on
+    every HTTP client so the dispatch total is measured rather than asserted.
+
+    WHAT IS DIFFERENT.
+
+    The request is built entirely from a string in the loss ledger. A frame is addressed by
+    taxonomy/concept/unit/period and by nothing else - no CIK, no window, no date - so every path
+    segment is read from the ledger subject and none is chosen by this tool. That is also the risk:
+    one edited field could point the tool anywhere under the frames endpoint, so the path is rebuilt
+    from the subject and refused if the two disagree.
+
+    Only api/xbrl/frames/... is reachable. companyfacts belongs to DOM-3I and submissions to DOM-3H.
+
+    A response is checked against every still-missing original in the category rather than only the
+    target that asked for it, and a hash may close at most one loss - whether the competing claim
+    comes from an earlier stage or from an earlier response in this same run.
+
+    The byte ceiling is 256 MiB: no historical size was preserved for any of the seven, and a frame
+    is a cross-section of every filer that reported a concept in a period, so the size is genuinely
+    unknown rather than merely unmeasured.
+
+    Deliberately NOT in AI-Investment-Analyst.sln, following tools\dom3e-recovery,
+    tools\dom3g-recovery, tools\dom3h-canary and tools\dom3i-canary.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>AI.Investment.Tools.Dom3jRecovery</RootNamespace>
+    <AssemblyName>dom3j-recovery</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Relaxed for this tool only; the repository-wide settings are untouched. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AI.Investment.Infrastructure\AI.Investment.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

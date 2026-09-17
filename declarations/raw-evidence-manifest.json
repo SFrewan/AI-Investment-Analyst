@@ -22,8 +22,8 @@
   "GitSizePolicy": "Storage class is chosen by what the evidence IS, not by a byte threshold. A threshold would have to\nbe guessed, would be argued with, and would put two documents from one acquisition in two places.\n\nTrackedRepository is for small sealed reference evidence that the system reads out of a fresh\ncheckout: the 74 archived split documents corporate-action@2 depends on, filing documents the\nsix-member replay reads, and the handful of payloads already committed. These are bounded sets,\nnamed in declarations, and reviewable.\n\nExternalDurable is the default for everything a provider returns from here on, and it is the default\nprecisely because nobody chose it the first time. DOM-3E committed 19 SEC companyfacts documents and\n78 MB with them; the 401 still missing would add between 0.03 and 2.97 GB depending on which issuers\nthey belong to, and 762 CompanyProfile documents have never been measured at all. A repository is a\npoor place to learn that.\n\nAn unconfigured external root is a refusal, never a fallback to the repository and never to build\noutput. Acquisition fails before the provider is dispatched, because bytes that cannot be retained\nshould not be fetched.",
   "AddressingRule": "<durable-root>/<first two hex of sha256>/<next two hex>/<sha256>.bin for the payload and .json for its sidecar. Identity is the hash, never the filename or the directory; two-level fan-out keeps directories small. Bytes are immutable and are never overwritten: a different payload has a different address by construction.",
   "ExternalAddressingRule": "<external-root>/sha256/<first two hex>/<next two hex>/<sha256>.raw. Identity is the hash; the sha256/ prefix leaves room for another algorithm without moving anything, and the full hash is in the filename so an object found alone still states what it claims to be. No source, subject or date appears in the path - that belongs in this manifest, which is versioned and reviewable, rather than in a directory tree, which is neither.",
-  "ObjectCount": 540,
-  "TotalBytes": 207651780,
+  "ObjectCount": 547,
+  "TotalBytes": 212713632,
   "BoundSplitArchiveManifest": "declarations/split-archive-manifest-2021-2026.json",
   "BoundSplitArchiveManifestDigest": "712772ee90422e0b3ca12dcda430a7c29b54030a1f955bcb236d062d57b4b95f",
   "BoundLossLedger": "declarations/raw-evidence-loss-ledger.json",
@@ -33,13 +33,13 @@
   "BytePreservation": "src/AI.Investment.Api/archive/** is marked -text in .gitattributes, so Git performs no line-ending conversion on these bytes in either direction.",
   "TrackedRepositoryObjectCount": 118,
   "TrackedRepositoryManifestDigestV1": "2f56f98dd5af6f964675d5894fc14543a13ad8742aaa84315ee2459ffd41591b",
-  "ExternalDurableObjectCount": 422,
+  "ExternalDurableObjectCount": 429,
   "BoundDom3gRecoveryDeclaration": "declarations/raw-evidence-recovery-dom3g-eodhd.json",
   "BoundDom3gRecoveryDeclarationDigest": "cff501092c0eb7ce1b8a1eff102e268f02493ec1403e23fdec9942989b0a939b",
   "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \"raw-evidence-manifest@2\", the object count in decimal, then one line per object ordered by Sha256 ascending of RelativeObjectPath, SizeBytes and Sha256 separated by tabs. Lines joined with \"\\n\", no trailing newline. The path is relative to the object's storage-class root, so no machine path takes part.",
   "BoundDom3hRecoveryDeclaration": "declarations/raw-evidence-recovery-dom3h-sec-companyprofile.json",
   "BoundDom3hRecoveryDeclarationDigest": "1cb5a6ba19aee64c6c852eeb101c6d32a5d5e9fd6d02f4d69d0e85119efa7800",
-  "MasterRawEvidenceManifestDigest": "72fdb8544944464608be732d62702d1d2c987e2f58a5d2c846fe374a42c935e5",
+  "MasterRawEvidenceManifestDigest": "c353cd130aeb30a22325efb5bd700deedd12cae7b28e51675b3f8b8ff3c9e565",
   "Objects": [
     {
       "LogicalIdentity": "sha256:00424f343d155f4c1233e19b1456b014fdc7b01be03c5dc924ed3f258e8475dc",
@@ -2507,6 +2507,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:431e15f9e0c3660cd386b5cadb5ede499e1ffe16ab6463292052974755ca88e7",
+      "ContentHash": "431e15f9e0c3660cd386b5cadb5ede499e1ffe16ab6463292052974755ca88e7",
+      "Source": "sec-edgar",
+      "PayloadType": "MarketWideDisclosure",
+      "PayloadKind": "MarketWideDisclosure",
+      "Subject": "us-gaap/Assets/USD/CY2023Q2I",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/43/1e/431e15f9e0c3660cd386b5cadb5ede499e1ffe16ab6463292052974755ca88e7.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 841957,
+      "Sha256": "431e15f9e0c3660cd386b5cadb5ede499e1ffe16ab6463292052974755ca88e7",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3J"
+    },
+    {
       "LogicalIdentity": "sha256:438650fad031491550ee2f1c2d673d6da4a716d03cd2ab74f1124ce6212d270d",
       "ContentHash": "438650fad031491550ee2f1c2d673d6da4a716d03cd2ab74f1124ce6212d270d",
       "Source": "eodhd-eod",
@@ -3236,6 +3253,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:5bcc9b206699f30bf380a11ecac52565eb2365b6d7b4c4af599dc58ac92a2c5b",
+      "ContentHash": "5bcc9b206699f30bf380a11ecac52565eb2365b6d7b4c4af599dc58ac92a2c5b",
+      "Source": "sec-edgar",
+      "PayloadType": "MarketWideDisclosure",
+      "PayloadKind": "MarketWideDisclosure",
+      "Subject": "us-gaap/Revenues/USD/CY2020",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/5b/cc/5bcc9b206699f30bf380a11ecac52565eb2365b6d7b4c4af599dc58ac92a2c5b.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 422753,
+      "Sha256": "5bcc9b206699f30bf380a11ecac52565eb2365b6d7b4c4af599dc58ac92a2c5b",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3J"
     },
     {
       "LogicalIdentity": "sha256:5d3902011cbcb6d3333256bc33138109163c2a87e6b97306da9a9ee7419503ef",
@@ -6434,6 +6468,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:b40afb04f6ca0f415cc636eae938e58b8ed23fc04090a47142f04bd2d248eb30",
+      "ContentHash": "b40afb04f6ca0f415cc636eae938e58b8ed23fc04090a47142f04bd2d248eb30",
+      "Source": "sec-edgar",
+      "PayloadType": "MarketWideDisclosure",
+      "PayloadKind": "MarketWideDisclosure",
+      "Subject": "us-gaap/Assets/USD/CY2022Q2I",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/b4/0a/b40afb04f6ca0f415cc636eae938e58b8ed23fc04090a47142f04bd2d248eb30.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 892348,
+      "Sha256": "b40afb04f6ca0f415cc636eae938e58b8ed23fc04090a47142f04bd2d248eb30",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3J"
+    },
+    {
       "LogicalIdentity": "sha256:b4f594193c07796577e9740d0c66457c6e2f15a6476e17f8bcf0bbfe3b723a70",
       "ContentHash": "b4f594193c07796577e9740d0c66457c6e2f15a6476e17f8bcf0bbfe3b723a70",
       "Source": "eodhd-eod",
@@ -7010,6 +7061,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:c0c32bfddbfb21c4cd8426d80cb9bc48801a34ba4a15d4396b4fe545b27bf4bb",
+      "ContentHash": "c0c32bfddbfb21c4cd8426d80cb9bc48801a34ba4a15d4396b4fe545b27bf4bb",
+      "Source": "sec-edgar",
+      "PayloadType": "MarketWideDisclosure",
+      "PayloadKind": "MarketWideDisclosure",
+      "Subject": "us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax/USD/CY2020",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/c0/c3/c0c32bfddbfb21c4cd8426d80cb9bc48801a34ba4a15d4396b4fe545b27bf4bb.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 483833,
+      "Sha256": "c0c32bfddbfb21c4cd8426d80cb9bc48801a34ba4a15d4396b4fe545b27bf4bb",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3J"
     },
     {
       "LogicalIdentity": "sha256:c0df037c123e30b1824bd800509d10da009b7f69331ec3eb95c1aa7593d5dda5",
@@ -7811,6 +7879,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:d8f89c8bb4715385312f484abcea1ce3113ca12e743c87c083a700f6dcb11cd8",
+      "ContentHash": "d8f89c8bb4715385312f484abcea1ce3113ca12e743c87c083a700f6dcb11cd8",
+      "Source": "sec-edgar",
+      "PayloadType": "MarketWideDisclosure",
+      "PayloadKind": "MarketWideDisclosure",
+      "Subject": "us-gaap/Assets/USD/CY2021Q2I",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/d8/f8/d8f89c8bb4715385312f484abcea1ce3113ca12e743c87c083a700f6dcb11cd8.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 863855,
+      "Sha256": "d8f89c8bb4715385312f484abcea1ce3113ca12e743c87c083a700f6dcb11cd8",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3J"
+    },
+    {
       "LogicalIdentity": "sha256:da003cfd5fc7aab41889f4330fd43410b9a8566fb1bfdd14b8a4e2b75b92db54",
       "ContentHash": "da003cfd5fc7aab41889f4330fd43410b9a8566fb1bfdd14b8a4e2b75b92db54",
       "Source": "eodhd-eod",
@@ -8542,6 +8627,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:ee7c348177387a092bc4ef2ccbdf12b824e153a50dda63f9b322f7bf1ea13037",
+      "ContentHash": "ee7c348177387a092bc4ef2ccbdf12b824e153a50dda63f9b322f7bf1ea13037",
+      "Source": "sec-edgar",
+      "PayloadType": "MarketWideDisclosure",
+      "PayloadKind": "MarketWideDisclosure",
+      "Subject": "us-gaap/Assets/USD/CY2025Q2I",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/ee/7c/ee7c348177387a092bc4ef2ccbdf12b824e153a50dda63f9b322f7bf1ea13037.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 767693,
+      "Sha256": "ee7c348177387a092bc4ef2ccbdf12b824e153a50dda63f9b322f7bf1ea13037",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3J"
+    },
+    {
       "LogicalIdentity": "sha256:eec711cb1c4e58a4df59c0969acee2b34cd1f94ef2eb7d70aea8e702d8ebca23",
       "ContentHash": "eec711cb1c4e58a4df59c0969acee2b34cd1f94ef2eb7d70aea8e702d8ebca23",
       "Source": "eodhd-eod",
@@ -8574,6 +8676,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:f0f137b537e679d1454f2eba9171347791cabffbbdd4fe33b730bad6e5ea6f49",
+      "ContentHash": "f0f137b537e679d1454f2eba9171347791cabffbbdd4fe33b730bad6e5ea6f49",
+      "Source": "sec-edgar",
+      "PayloadType": "MarketWideDisclosure",
+      "PayloadKind": "MarketWideDisclosure",
+      "Subject": "us-gaap/Assets/USD/CY2024Q2I",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/f0/f1/f0f137b537e679d1454f2eba9171347791cabffbbdd4fe33b730bad6e5ea6f49.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 789413,
+      "Sha256": "f0f137b537e679d1454f2eba9171347791cabffbbdd4fe33b730bad6e5ea6f49",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3J"
     },
     {
       "LogicalIdentity": "sha256:f101e32b78f6a078549e05f224e5ac7e6cb15df8f512b49c97225562bc5e1ee7",
@@ -9224,5 +9343,7 @@
   ],
   "BoundDom3iRecoveryDeclaration": "declarations/raw-evidence-recovery-dom3i-sec-financialstatements.json",
   "BoundDom3iRecoveryDeclarationDigest": "b6bd6028aa3085d0e87c6c08f6e168aacde065bb9d49d58ffcb755aa8549a3d6",
-  "CrossClassDuplicatePolicy": "One content hash is listed once. Where the same bytes are physically present in both the tracked archive and the external durable store, the tracked entry is the one listed, because it is the copy a checkout can verify without an external root. DOM-3G raised this as an open question when AAPL.US September 2024 first landed in both classes; DOM-3I settles it, because two of its twenty-four responses were bytes DOM-3E had already committed to the tracked archive. The external store therefore holds three more files than this manifest lists external objects, and each of the three is listed here under TrackedRepository. Nothing was deleted: a physical copy in the second class is a harmless redundancy, and content addressing guarantees the two copies are the same bytes."
+  "CrossClassDuplicatePolicy": "One content hash is listed once. Where the same bytes are physically present in both the tracked archive and the external durable store, the tracked entry is the one listed, because it is the copy a checkout can verify without an external root. DOM-3G raised this as an open question when AAPL.US September 2024 first landed in both classes; DOM-3I settles it, because two of its twenty-four responses were bytes DOM-3E had already committed to the tracked archive. The external store therefore holds three more files than this manifest lists external objects, and each of the three is listed here under TrackedRepository. Nothing was deleted: a physical copy in the second class is a harmless redundancy, and content addressing guarantees the two copies are the same bytes.",
+  "BoundDom3jRecoveryDeclaration": "declarations/raw-evidence-recovery-dom3j-market-wide-disclosure.json",
+  "BoundDom3jRecoveryDeclarationDigest": "fe8fdf012b3593d7404de15fb7b46efa2a0dcc0a6db8cce98e8af858abddbf7b"
 }

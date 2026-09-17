@@ -372,6 +372,24 @@ public sealed class RawEvidenceManifestTests
             }
         }
 
+        // DOM-3J's market-wide frames, on the same rule. A frame is keyed by the returned hash for the
+        // same reason DOM-3H and DOM-3I are: a response is checked against every still-missing original
+        // in the category, not only the target that asked for it.
+        var framesPath = Path.Combine(
+            DurableSplitArchive.Anchor(),
+            "declarations",
+            "raw-evidence-recovery-dom3j-market-wide-disclosure.json");
+
+        if (File.Exists(framesPath))
+        {
+            foreach (var entry in JsonDocument.Parse(File.ReadAllBytes(framesPath)).RootElement
+                .GetProperty("Entries").EnumerateArray()
+                .Where(entry => entry.GetProperty("Outcome").GetString() == "ExactRecovery"))
+            {
+                recovered.Add(entry.GetProperty("ReturnedSha256").GetString()!);
+            }
+        }
+
         var unexplained = held.Intersect(lost, StringComparer.Ordinal)
             .Where(hash => !recovered.Contains(hash))
             .ToList();

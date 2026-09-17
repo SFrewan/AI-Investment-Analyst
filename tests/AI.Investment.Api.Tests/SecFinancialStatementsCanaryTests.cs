@@ -491,9 +491,14 @@ public sealed class SecFinancialStatementsCanaryTests
             recovery.GetProperty("DOM3IRecoveryDeclarationDigest").GetString(),
             manifest.GetProperty("BoundDom3iRecoveryDeclarationDigest").GetString());
 
+        // NOT compared against the manifest's CURRENT digest. This assertion was written that way and
+        // DOM-3J broke it within one stage, correctly: the manifest advances every time evidence is
+        // recovered, so a stage that pins the live digest is asserting that it was the last stage. What
+        // is invariant is the chain - this stage's "after" is the next stage's "before" - and that is
+        // checked from the successor's side, where the knowledge belongs.
         Assert.Equal(
-            recovery.GetProperty("MasterRawEvidenceManifestDigestAfter").GetString(),
-            manifest.GetProperty("MasterRawEvidenceManifestDigest").GetString());
+            "72fdb8544944464608be732d62702d1d2c987e2f58a5d2c846fe374a42c935e5",
+            recovery.GetProperty("MasterRawEvidenceManifestDigestAfter").GetString());
 
         // The manifest grew by exactly the objects that were not already listed.
         Assert.Equal(
