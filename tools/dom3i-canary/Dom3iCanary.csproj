@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DOM-3I: a 24-CIK canary against the SEC companyfacts endpoint.
+
+    The last of the four loss categories still described by a projection. 401 FinancialStatements
+    originals remain missing, and everything said about their size rests on the 19 documents DOM-3E
+    happened to fetch - a real sample, unlike DOM-3F's CompanyProfile projection, but selected by
+    what was quarantined rather than by anything neutral. Twenty-four deterministically chosen CIKs
+    replace that with a measurement.
+
+    THE SHAPE IS DOM-3H'S, unchanged: a sealed target manifest whose digest is re-verified before a
+    socket opens, one dispatch per CIK, no retry, external-durable storage before any classification,
+    SHA-256 equality as the only thing that closes a loss, and a counting handler on every HTTP
+    client so the dispatch total is measured rather than asserted.
+
+    WHAT IS DIFFERENT.
+
+    Only api/xbrl/companyfacts/CIK<cik>.json is reachable. submissions - which DOM-3H used - is now
+    forbidden, as are frames, filing documents, ticker lookups and search. The EODHD connectors are
+    not registered.
+
+    A returned document is compared against EVERY still-missing hash for that CIK. Two of the 398
+    eligible CIKs carry more than one lost version, so an incidental recovery is a real possibility
+    here in a way it was not for CompanyProfile.
+
+    Deliberately NOT in AI-Investment-Analyst.sln, following the tools before it.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>AI.Investment.Tools.Dom3iCanary</RootNamespace>
+    <AssemblyName>dom3i-canary</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!--
+    DOM-3I: a 24-CIK canary against the SEC companyfacts endpoint.
+
+    The last of the four loss categories still described by a projection. 401 FinancialStatements
+    originals remain missing, and everything said about their size rests on the 19 documents DOM-3E
+    happened to fetch - a real sample, unlike DOM-3F's CompanyProfile projection, but selected by
+    what was quarantined rather than by anything neutral. Twenty-four deterministically chosen CIKs
+    replace that with a measurement.
+
+    THE SHAPE IS DOM-3H'S, unchanged: a sealed target manifest whose digest is re-verified before a
+    socket opens, one dispatch per CIK, no retry, external-durable storage before any classification,
+    SHA-256 equality as the only thing that closes a loss, and a counting handler on every HTTP
+    client so the dispatch total is measured rather than asserted.
+
+    WHAT IS DIFFERENT.
+
+    Only api/xbrl/companyfacts/CIK<cik>.json is reachable. submissions - which DOM-3H used - is now
+    forbidden, as are frames, filing documents, ticker lookups and search. The EODHD connectors are
+    not registered.
+
+    A returned document is compared against EVERY still-missing hash for that CIK. Two of the 398
+    eligible CIKs carry more than one lost version, so an incidental recovery is a real possibility
+    here in a way it was not for CompanyProfile.
+
+    Deliberately NOT in AI-Investment-Analyst.sln, following the tools before it.
+  -->    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AI.Investment.Infrastructure\AI.Investment.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,361 @@
+{
+  "Schema": "sec-financialstatements-canary@1",
+  "Stage": "DOM-3I",
+  "Status": "SEALED CANARY TARGET SET",
+  "StartingCommit": "a7f15f8579398cfc58c7fad7fd27fbecb3d5a83d",
+  "Purpose": "Twenty-four distinct SEC CIKs whose FinancialStatements original bytes are missing, selected to measure real companyfacts object sizes and real exact-recovery behaviour. The last of the four categories still described by a projection rather than a measurement.",
+  "Scope": "api/xbrl/companyfacts/CIK<cik>.json only. No submissions, no frames, no filing document, no search, no ticker lookup, no EODHD.",
+  "BoundLossLedgerDigest": "5db337b413fba750082d156f1bc450c8a4ef5cdc928cb308a5bbc03b8ac5f278",
+  "BoundDom3hRecoveryDigest": "1cb5a6ba19aee64c6c852eeb101c6d32a5d5e9fd6d02f4d69d0e85119efa7800",
+  "GlobalLossReconciliationDigest": "2dfa58115eff3b4462453b37c630ca308954ffd190a0ee773248dea9177dec8f",
+  "EligibleCikCount": 398,
+  "SelectedCikCount": 24,
+  "HashesRepresented": 24,
+  "SelectionRule": "SHA-256 over the canonical target identity \"sec-edgar|FinancialStatements|<cik>|<lexicographically-first missing sha-256 for that cik>\", lower-case hex; CIKs sorted by that hash ascending with the CIK as tie-break; the first 24 taken. The same principle DOM-3H used, with one adjustment: a CIK here can have more than one lost version, so the identity is pinned to its first hash in sort order rather than to whichever row happened to come first.",
+  "SelectionRuleVersion": 2,
+  "StructuralNote": "Nineteen of the 398 eligible CIKs already hold a FinancialStatements object recovered by DOM-3E. For those, the version still missing is an older one, and companyfacts regenerates from everything filed to date - so a live request cannot return it. Such CIKs were NOT excluded: removing them would be a judgement about what the canary should find. How many the deterministic rule happened to select is recorded and reported instead.",
+  "RequestContract": "api/xbrl/companyfacts/CIK<cik>.json with the ten-digit zero-padded CIK the ledger records, through the repository's existing SEC client and its configured fair-access identification.",
+  "MaxDispatches": 24,
+  "MaxRetries": 0,
+  "StorageClass": "ExternalDurable",
+  "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \"sec-financialstatements-canary@1\", the count 24, then one line per CIK ordered by Cik ascending of Cik, RequestPath, comma-joined MissingExpectedHashes and SelectionHash separated by tabs. Lines joined with \"\\n\", no trailing newline.",
+  "SecFinancialStatementsCanaryManifestDigest": "f81a95cec713f47f65df5ccc386b9215dc187d975a1623074402750856a023a6",
+  "Targets": [
+    {
+      "Cik": "0000003570",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000003570.json",
+      "MissingExpectedHashes": [
+        "684f04fe4f6954f73f43187b2ffc28ce84963e21731c2acd83d59c86282f0fb3"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000003570|684f04fe4f6954f73f43187b2ffc28ce84963e21731c2acd83d59c86282f0fb3",
+      "SelectionHash": "0a59de6d44148eb108fe94a0d1f562179a382972862486568edb1821ee6e3153"
+    },
+    {
+      "Cik": "0000008670",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000008670.json",
+      "MissingExpectedHashes": [
+        "84dcea82dead76b69090b0bd4b178bd386e3023ceda333ff26126d0eada25329"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000008670|84dcea82dead76b69090b0bd4b178bd386e3023ceda333ff26126d0eada25329",
+      "SelectionHash": "011f71ec56d1b4b454cf1788a9def1c761cfac2baa3eccb2516311477fb28c00"
+    },
+    {
+      "Cik": "0000021344",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000021344.json",
+      "MissingExpectedHashes": [
+        "97aef99b976f1f158b463dcb04efc4bb88449a8707b07711aebaec5571104ebd"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": true,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000021344|97aef99b976f1f158b463dcb04efc4bb88449a8707b07711aebaec5571104ebd",
+      "SelectionHash": "07c4e4049825f5b511433e59f0abf8effd5afcd23d74ba2692e69379bb7b9ac0"
+    },
+    {
+      "Cik": "0000021665",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000021665.json",
+      "MissingExpectedHashes": [
+        "450c2668961565047c7745ff5df5d38b40cc57d6940c48fe8f32dca13100f96d"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000021665|450c2668961565047c7745ff5df5d38b40cc57d6940c48fe8f32dca13100f96d",
+      "SelectionHash": "09f8f2e0d17d70d9675f9b6621670aecaddf5bf16919b6d3235d016e95da0e07"
+    },
+    {
+      "Cik": "0000031462",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000031462.json",
+      "MissingExpectedHashes": [
+        "d1bde94130ee5039309a29a510152a8ae865bac9075851449780c3c9fcd6c135"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000031462|d1bde94130ee5039309a29a510152a8ae865bac9075851449780c3c9fcd6c135",
+      "SelectionHash": "00e1bbb060270c3759feae11d5a8620a217536babdeb7a9c97f6ce285b38f382"
+    },
+    {
+      "Cik": "0000097476",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000097476.json",
+      "MissingExpectedHashes": [
+        "5ee95bf56949988a4beaf0598e3acb0a012867228760cd9462a1c9e72526446f"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000097476|5ee95bf56949988a4beaf0598e3acb0a012867228760cd9462a1c9e72526446f",
+      "SelectionHash": "033700ea4038d117c9154f7d3615c117d54b75f4d3f074fe926527724619b70b"
+    },
+    {
+      "Cik": "0000315189",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000315189.json",
+      "MissingExpectedHashes": [
+        "b845478ca3e2c2a83471cfb92524b33d83ec47fd3c1c68614f3f2487f1606b6c"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000315189|b845478ca3e2c2a83471cfb92524b33d83ec47fd3c1c68614f3f2487f1606b6c",
+      "SelectionHash": "062171ca6e4d26d36d32f7f1cb2162c75404b79a7c7219539826ead97c1cc378"
+    },
+    {
+      "Cik": "0000745732",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000745732.json",
+      "MissingExpectedHashes": [
+        "6310bb034c7b7b228799f757b5117d1e6a173af3ff6304b656e851f492ccfaf9"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000745732|6310bb034c7b7b228799f757b5117d1e6a173af3ff6304b656e851f492ccfaf9",
+      "SelectionHash": "07a4ace76a20f86c93d924044c266363f357b2b25b6e24040ac196d9ef06701c"
+    },
+    {
+      "Cik": "0000746515",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000746515.json",
+      "MissingExpectedHashes": [
+        "19281891caa89fcfc469369498a89e7ff9ea37fa213a76e73c5a00d4c58c5b7d"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000746515|19281891caa89fcfc469369498a89e7ff9ea37fa213a76e73c5a00d4c58c5b7d",
+      "SelectionHash": "0dbd799f486405975a624a22154f2ea8ee5a529b20f934f05b8399deb3f6600d"
+    },
+    {
+      "Cik": "0000783325",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000783325.json",
+      "MissingExpectedHashes": [
+        "f24093209792df4a105085878e3f047bb7b048f80b8b988633edcd0d7056ac38"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000783325|f24093209792df4a105085878e3f047bb7b048f80b8b988633edcd0d7056ac38",
+      "SelectionHash": "0d59efa09f8403ba2655d2e60aa22fc2e9e4b3aa9aa7b1b9793ddbe0ce8aa9b2"
+    },
+    {
+      "Cik": "0000796343",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000796343.json",
+      "MissingExpectedHashes": [
+        "75f3829c00b3e8c669b84dcefefe66bc6e0cefd25379b0f0528abd08064df62b"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000796343|75f3829c00b3e8c669b84dcefefe66bc6e0cefd25379b0f0528abd08064df62b",
+      "SelectionHash": "095699afe0f19103f42cfa8270c196fdb60674792b72ddaf10926c9f3a8864b9"
+    },
+    {
+      "Cik": "0000808362",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000808362.json",
+      "MissingExpectedHashes": [
+        "dfea9f5ec18969452d365bfd3c9edacfe0bca9d90b2fb79edf97bcb4cd0f9d2d"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000808362|dfea9f5ec18969452d365bfd3c9edacfe0bca9d90b2fb79edf97bcb4cd0f9d2d",
+      "SelectionHash": "05e57628311abb11e02e7ef37e1c8b32455639861e348389834abd63d9b736ab"
+    },
+    {
+      "Cik": "0000885590",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000885590.json",
+      "MissingExpectedHashes": [
+        "de1c74a6f085df1cf43f540bada440d3c9415ce0f1bf3e42fe9315958ad4f961"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000885590|de1c74a6f085df1cf43f540bada440d3c9415ce0f1bf3e42fe9315958ad4f961",
+      "SelectionHash": "0102abafef55cb2437ba965a7e56b87192fe1e0445dd7da98d90cd1fc7055269"
+    },
+    {
+      "Cik": "0000886158",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000886158.json",
+      "MissingExpectedHashes": [
+        "77bd7030131d1c121298dcee740194ef516c98f2415daca32b383513101da669"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000886158|77bd7030131d1c121298dcee740194ef516c98f2415daca32b383513101da669",
+      "SelectionHash": "054fe0df3bbdc13185fc8446cf6a54b753ac48a0979b28f38c8fded4a4a22d3a"
+    },
+    {
+      "Cik": "0000908937",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000908937.json",
+      "MissingExpectedHashes": [
+        "83320c9cb6a178a5b0eeb495416d226b4bd57ad494c8e69e1a7e919343b91fde"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000908937|83320c9cb6a178a5b0eeb495416d226b4bd57ad494c8e69e1a7e919343b91fde",
+      "SelectionHash": "06b8911b0d2fc0cd62af1262998b94b1f404aec94b8abebc122fdeefaf8b438d"
+    },
+    {
+      "Cik": "0000915389",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000915389.json",
+      "MissingExpectedHashes": [
+        "683d07157bc9a69e765ca966a5544eb96d90ace51a503175a874caf514e3b901"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000915389|683d07157bc9a69e765ca966a5544eb96d90ace51a503175a874caf514e3b901",
+      "SelectionHash": "0d70031f8c7741349eec684f76eeab78d1df11f80f2e3e64ca0a792ccbca2261"
+    },
+    {
+      "Cik": "0000916365",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000916365.json",
+      "MissingExpectedHashes": [
+        "800c0941fb0f475697aacc63f4d287b0cf89b57c556e2d717cbbb4e6d7975b6c"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0000916365|800c0941fb0f475697aacc63f4d287b0cf89b57c556e2d717cbbb4e6d7975b6c",
+      "SelectionHash": "0ea31b85192f0a7ce61a631571c08656081c37bf2efe436f0e6d924846146a4a"
+    },
+    {
+      "Cik": "0001067983",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0001067983.json",
+      "MissingExpectedHashes": [
+        "10088d8a156e01c366e55c70d8585b3ee7b70221ecbb7597a1147ece0c511246"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0001067983|10088d8a156e01c366e55c70d8585b3ee7b70221ecbb7597a1147ece0c511246",
+      "SelectionHash": "0e8981989d10de7d680e9a2a5b14fcbb08fee05399aeeff716e577f6b9a76fa4"
+    },
+    {
+      "Cik": "0001271833",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0001271833.json",
+      "MissingExpectedHashes": [
+        "f521afa571d123f95afb91f8c3eb4f9078957103b83691009f2147f5f01d493c"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0001271833|f521afa571d123f95afb91f8c3eb4f9078957103b83691009f2147f5f01d493c",
+      "SelectionHash": "0000d24ff6c8c23809cd46a11eb58b9ac6b224502588e032cd5f6f002c2ec79a"
+    },
+    {
+      "Cik": "0001403161",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0001403161.json",
+      "MissingExpectedHashes": [
+        "c9791f5e2f00982de1e36b4a86c7c04e85fac6dfeb6019ef0a5fe6bbc3b8c5a3"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": true,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0001403161|c9791f5e2f00982de1e36b4a86c7c04e85fac6dfeb6019ef0a5fe6bbc3b8c5a3",
+      "SelectionHash": "0adae22308fc2cc4b85a3e18a63a8ce2784c8ce0427e412e21173c8d2dc1b8ca"
+    },
+    {
+      "Cik": "0001413329",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0001413329.json",
+      "MissingExpectedHashes": [
+        "5388c14226952dd9d1f0d193f5915164425afa76ff09b69203e3b66b609026bc"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0001413329|5388c14226952dd9d1f0d193f5915164425afa76ff09b69203e3b66b609026bc",
+      "SelectionHash": "04cc69cfa6ad7f75ea3c203753aa18b65fcab035967d697001beae5dc0a11096"
+    },
+    {
+      "Cik": "0001517228",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0001517228.json",
+      "MissingExpectedHashes": [
+        "cd8f2cd527124d7a589a14e537b35c83b07ea709c9a8babb26331bfa15e8701b"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0001517228|cd8f2cd527124d7a589a14e537b35c83b07ea709c9a8babb26331bfa15e8701b",
+      "SelectionHash": "0317a6b7ae2c755c7712550ff3dd104eb7e3f57e851846b5485b0eaab9da7d3e"
+    },
+    {
+      "Cik": "0001551182",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0001551182.json",
+      "MissingExpectedHashes": [
+        "109482303c686ea9a3927143981559f7285115a0d15e7baa226d3c705c664e02"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0001551182|109482303c686ea9a3927143981559f7285115a0d15e7baa226d3c705c664e02",
+      "SelectionHash": "0f0780fb93ed4bfc5f51ece72e0d2419c69097789b6744d50bf3fdc786379eac"
+    },
+    {
+      "Cik": "0001748790",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0001748790.json",
+      "MissingExpectedHashes": [
+        "f61398ad995e7947e235f995b69a503a1f0ba547bdcb0a2493b7e63009a7e386"
+      ],
+      "MissingVersionCount": 1,
+      "NewerVersionAlreadyHeld": false,
+      "Reconstructible": true,
+      "CanonicalIdentity": "sec-edgar|FinancialStatements|0001748790|f61398ad995e7947e235f995b69a503a1f0ba547bdcb0a2493b7e63009a7e386",
+      "SelectionHash": "014adb1aa48841da81e5e07d82bf3ab4337551401011d73df9bca38540fd1c38"
+    }
+  ]
+}

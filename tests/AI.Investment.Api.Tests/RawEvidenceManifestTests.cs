@@ -353,6 +353,25 @@ public sealed class RawEvidenceManifestTests
             }
         }
 
+        // DOM-3I's companyfacts canary, on the same rule. Its DuplicateOfExistingRecovery outcome is
+        // deliberately NOT included: those responses matched hashes an earlier stage had already
+        // recovered, so the earlier record is what explains the overlap and counting them here would
+        // say two stages recovered one document.
+        var factsPath = Path.Combine(
+            DurableSplitArchive.Anchor(),
+            "declarations",
+            "raw-evidence-recovery-dom3i-sec-financialstatements.json");
+
+        if (File.Exists(factsPath))
+        {
+            foreach (var entry in JsonDocument.Parse(File.ReadAllBytes(factsPath)).RootElement
+                .GetProperty("Entries").EnumerateArray()
+                .Where(entry => entry.GetProperty("Outcome").GetString() is "ExactRecovery" or "IncidentalExactRecovery"))
+            {
+                recovered.Add(entry.GetProperty("ReturnedSha256").GetString()!);
+            }
+        }
+
         var unexplained = held.Intersect(lost, StringComparer.Ordinal)
             .Where(hash => !recovered.Contains(hash))
             .ToList();

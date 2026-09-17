@@ -1,0 +1,631 @@
+{
+  "Schema": "raw-evidence-recovery-dom3i@1",
+  "Stage": "DOM-3I",
+  "StartingCommit": "a7f15f8579398cfc58c7fad7fd27fbecb3d5a83d",
+  "Purpose": "A 24-CIK canary against the SEC companyfacts endpoint, measuring real FinancialStatements object sizes and real exact-recovery behaviour. The last of the four loss categories to be measured rather than projected.",
+  "Scope": "api/xbrl/companyfacts/CIK<cik>.json only. No submissions, no frames, no filing document, no search, no EODHD.",
+  "GlobalLossReconciliationDigest": "2dfa58115eff3b4462453b37c630ca308954ffd190a0ee773248dea9177dec8f",
+  "SecFinancialStatementsCanaryManifestDigest": "f81a95cec713f47f65df5ccc386b9215dc187d975a1623074402750856a023a6",
+  "DOM3IExecutionManifestDigest": "a834693bfbe25da61168c0f7d94da7c848008c399374c4236d02e690848aa07b",
+  "StorageClass": "ExternalDurable",
+  "ExternalRootNote": "Operator-configured and named nowhere in this file.",
+  "ByteCeiling": 536870912,
+  "StoragePreflightPassed": true,
+  "StoragePreflightChecks": [
+    {
+      "Name": "external root configured",
+      "Passed": true,
+      "Detail": "an external evidence root is configured"
+    },
+    {
+      "Name": "root accepted by safety policy",
+      "Passed": true,
+      "Detail": "the root is absolute, is not a file, and lies outside every volatile location"
+    },
+    {
+      "Name": "root exists",
+      "Passed": true,
+      "Detail": "the root directory is present"
+    },
+    {
+      "Name": "write probe",
+      "Passed": true,
+      "Detail": "a probe object was written"
+    },
+    {
+      "Name": "read-back probe",
+      "Passed": true,
+      "Detail": "the probe object was read back"
+    },
+    {
+      "Name": "hash verification",
+      "Passed": true,
+      "Detail": "the probe object verified against its own address"
+    },
+    {
+      "Name": "capacity",
+      "Passed": true,
+      "Detail": "98,666,041,344 bytes free; 1,610,612,736 required (536,870,912 budget plus 1,073,741,824 reserve)"
+    }
+  ],
+  "SelectedCIKs": 24,
+  "DispatchCount": 24,
+  "RetryCount": 0,
+  "SuccessCount": 24,
+  "FailureCount": 0,
+  "ExactRecoveryCount": 22,
+  "IncidentalExactRecoveryCount": 0,
+  "DuplicateOfExistingRecoveryCount": 2,
+  "DifferentBytesCount": 0,
+  "ClassificationCorrection": "The run initially reported 2 of the 24 as IncidentalExactRecovery. They were not. Both returned documents matching hashes DOM-3E had already recovered, so nothing still-missing was closed by them and counting them would have inflated the global total by two. The tool compared returns against every ledger hash for a CIK rather than every STILL-MISSING one - its own doc comment claimed the filter and the code omitted it. The code was fixed, a DuplicateOfExistingRecovery outcome added, and the classification re-derived locally from the stored responses. No request was repeated.",
+  "StructuralFinding": "Both duplicates are CIKs the candidate declaration had flagged NewerVersionAlreadyHeld. companyfacts regenerates from everything filed to date, so where DOM-3E already recovered a CIK's current document, the older version still recorded against that CIK cannot be returned by any live request. Nineteen of the 398 eligible CIKs are in that class; the deterministic rule selected two of them, and both behaved exactly as the structure predicts.",
+  "HistoricalOriginalHashesRepresented": 24,
+  "SizeBytesMinimum": 1950114,
+  "SizeBytesMedian": 3573448,
+  "SizeBytesP75": 4228095,
+  "SizeBytesP90": 4892915,
+  "SizeBytesMaximum": 5244762,
+  "SizeBytesTotal": 86930295,
+  "SizeBytesMeanAuxiliary": 3622096,
+  "SizeMeasurementNote": "Integer byte counts from the 24 documents actually returned. Not a statistical sample of 401: the CIKs were chosen by a hash of their identity, which is unbiased by issuer size, but 24 observations describe 24 documents. The mean is auxiliary and should not be used alone for budgeting.",
+  "FinancialStatementsStillMissingAfter": 379,
+  "StorageScenarioNote": "Planning scenarios, not confidence intervals.",
+  "StorageScenarioMedianBytes": 1354336792,
+  "StorageScenarioP90Bytes": 1854414785,
+  "StorageScenarioMaxBytes": 1987764798,
+  "BoundLossLedger": "declarations/raw-evidence-loss-ledger.json",
+  "BoundLossLedgerDigest": "5db337b413fba750082d156f1bc450c8a4ef5cdc928cb308a5bbc03b8ac5f278",
+  "LossLedgerUnchanged": "The loss ledger was not edited. Its 1,569 entries still read MissingOriginalBytes, including the 273 whose bytes are now held again.",
+  "HistoricalLossEntries": 1569,
+  "ExactRecoveredTotal": 273,
+  "StillMissingTotal": 1296,
+  "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \"raw-evidence-recovery-dom3i@1\", the entry count in decimal, then one line per entry ordered by Cik ascending of Cik, Outcome, ReturnedSha256 and ReturnedByteLength separated by tabs. Lines joined with \"\\n\", no trailing newline.",
+  "DOM3IRecoveryDeclarationDigest": "b6bd6028aa3085d0e87c6c08f6e168aacde065bb9d49d58ffcb755aa8549a3d6",
+  "ManifestObjectsAdded": 22,
+  "ManifestObjectsSuppressedAsAlreadyHeld": 2,
+  "ManifestNote": "All 24 returned documents were written to the external durable store and all 24 verified by read-back. The manifest gained 22 objects rather than 24 because the two DuplicateOfExistingRecovery hashes are already listed under TrackedRepository, where DOM-3E committed them, and the manifest lists one content hash once. The suppressed external copies are real files and were not deleted.",
+  "MasterRawEvidenceManifestDigestBefore": "dddffcc17fe1941122c8aa1e0aad536487e874122a8ee237d8fd8ec41f8238e4",
+  "MasterRawEvidenceManifestDigestAfter": "72fdb8544944464608be732d62702d1d2c987e2f58a5d2c846fe374a42c935e5",
+  "SelectedCikCount": 24,
+  "SuccessfulResponseCount": 24,
+  "ExactRecoveredCount": 22,
+  "IncidentalExactRecoveredCount": 0,
+  "OtherStillMissingHashesForSameSubjects": 24,
+  "ExactRecoveredBeforeDom3i": 251,
+  "ExactRecoveredDom3i": 22,
+  "StillMissingAfterDom3i": 1296,
+  "StillMissingByCategory": [
+    {
+      "Category": "eodhd-eod/MarketPrices",
+      "Historical": 382,
+      "Recovered": 227,
+      "StillMissing": 155
+    },
+    {
+      "Category": "sec-edgar/CompanyProfile",
+      "Historical": 762,
+      "Recovered": 7,
+      "StillMissing": 755
+    },
+    {
+      "Category": "sec-edgar/FinancialStatements",
+      "Historical": 418,
+      "Recovered": 39,
+      "StillMissing": 379
+    },
+    {
+      "Category": "sec-edgar/MarketWideDisclosure",
+      "Historical": 7,
+      "Recovered": 0,
+      "StillMissing": 7
+    }
+  ],
+  "AccountingNote": "Derived mechanically from the 1,569-entry ledger and all four recovery declarations, not by subtraction. Every recovered hash is a ledger hash, every DOM-3I recovery falls in sec-edgar/FinancialStatements, and the four category remainders sum to the global remainder. One trap is worth naming: DOM-3E records its single incidental recovery as a top-level object, not as a field on an entry, so a pass that reads entries alone loses it and every downstream figure drifts by one. It was lost exactly that way once while preparing this stage and caught by the category sums refusing to close.",
+  "HashListNote": "MissingExpectedHashes is the sealed candidate row. OtherStillMissingForSubject is every OTHER ledger hash for that CIK that is still missing - that is, after removing the 251 an earlier stage had already recovered. The run itself listed those other hashes unfiltered, which is what made it read two duplicates as incidental recoveries; the lists here are the filtered ones the corrected rule uses, so the outcome beside each entry follows from the hashes printed beside it.",
+  "Entries": [
+    {
+      "Cik": "0000003570",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000003570.json",
+      "MissingExpectedHashes": [
+        "684f04fe4f6954f73f43187b2ffc28ce84963e21731c2acd83d59c86282f0fb3"
+      ],
+      "OtherStillMissingForSubject": [
+        "77ef059bd93da94d586f7c15fccc7634d393ab2f976d5af69777ec4a6518e186"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "684f04fe4f6954f73f43187b2ffc28ce84963e21731c2acd83d59c86282f0fb3",
+      "ReturnedByteLength": 3490860,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/68/4f/684f04fe4f6954f73f43187b2ffc28ce84963e21731c2acd83d59c86282f0fb3.raw",
+      "LogicalIdentity": "sha256:684f04fe4f6954f73f43187b2ffc28ce84963e21731c2acd83d59c86282f0fb3",
+      "RequestedAtUtc": "2026-09-17T14:21:51Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000008670",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000008670.json",
+      "MissingExpectedHashes": [
+        "84dcea82dead76b69090b0bd4b178bd386e3023ceda333ff26126d0eada25329"
+      ],
+      "OtherStillMissingForSubject": [
+        "0619ea2470589c5dee45c11ed06f2252ab3b8becb015ca7760fabd19a071059c"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "84dcea82dead76b69090b0bd4b178bd386e3023ceda333ff26126d0eada25329",
+      "ReturnedByteLength": 4892915,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/84/dc/84dcea82dead76b69090b0bd4b178bd386e3023ceda333ff26126d0eada25329.raw",
+      "LogicalIdentity": "sha256:84dcea82dead76b69090b0bd4b178bd386e3023ceda333ff26126d0eada25329",
+      "RequestedAtUtc": "2026-09-17T14:21:53Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000021344",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000021344.json",
+      "MissingExpectedHashes": [
+        "97aef99b976f1f158b463dcb04efc4bb88449a8707b07711aebaec5571104ebd"
+      ],
+      "OtherStillMissingForSubject": [
+        "f3e144fdab520ef86dc9aea18d5b93485df2aceababe570cae9084a675beb652"
+      ],
+      "Outcome": "DuplicateOfExistingRecovery",
+      "ReturnedSha256": "53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40",
+      "ReturnedByteLength": 5028478,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/53/d3/53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40.raw",
+      "LogicalIdentity": "sha256:53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40",
+      "RequestedAtUtc": "2026-09-17T14:21:53Z",
+      "ByteEquivalent": "NO",
+      "Note": "the endpoint returned a document this system already holds, recovered by an earlier stage; nothing still-missing was closed"
+    },
+    {
+      "Cik": "0000021665",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000021665.json",
+      "MissingExpectedHashes": [
+        "450c2668961565047c7745ff5df5d38b40cc57d6940c48fe8f32dca13100f96d"
+      ],
+      "OtherStillMissingForSubject": [
+        "73e1308a7b2c4f7246ed1ba981e7a8e89e8fdd6a40b01c3374be95fabad45b9d"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "450c2668961565047c7745ff5df5d38b40cc57d6940c48fe8f32dca13100f96d",
+      "ReturnedByteLength": 3582380,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/45/0c/450c2668961565047c7745ff5df5d38b40cc57d6940c48fe8f32dca13100f96d.raw",
+      "LogicalIdentity": "sha256:450c2668961565047c7745ff5df5d38b40cc57d6940c48fe8f32dca13100f96d",
+      "RequestedAtUtc": "2026-09-17T14:21:54Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000031462",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000031462.json",
+      "MissingExpectedHashes": [
+        "d1bde94130ee5039309a29a510152a8ae865bac9075851449780c3c9fcd6c135"
+      ],
+      "OtherStillMissingForSubject": [
+        "890e7e91e19b85eb571cf2704684e75320cdc1b6ed8316cd1e4cf89bc082636b"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "d1bde94130ee5039309a29a510152a8ae865bac9075851449780c3c9fcd6c135",
+      "ReturnedByteLength": 4430632,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/d1/bd/d1bde94130ee5039309a29a510152a8ae865bac9075851449780c3c9fcd6c135.raw",
+      "LogicalIdentity": "sha256:d1bde94130ee5039309a29a510152a8ae865bac9075851449780c3c9fcd6c135",
+      "RequestedAtUtc": "2026-09-17T14:21:55Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000097476",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000097476.json",
+      "MissingExpectedHashes": [
+        "5ee95bf56949988a4beaf0598e3acb0a012867228760cd9462a1c9e72526446f"
+      ],
+      "OtherStillMissingForSubject": [
+        "c6deae715c16966b751713037b53d6ec0f064838ecf06b465c82eb8893147330"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "5ee95bf56949988a4beaf0598e3acb0a012867228760cd9462a1c9e72526446f",
+      "ReturnedByteLength": 3650054,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/5e/e9/5ee95bf56949988a4beaf0598e3acb0a012867228760cd9462a1c9e72526446f.raw",
+      "LogicalIdentity": "sha256:5ee95bf56949988a4beaf0598e3acb0a012867228760cd9462a1c9e72526446f",
+      "RequestedAtUtc": "2026-09-17T14:21:56Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000315189",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000315189.json",
+      "MissingExpectedHashes": [
+        "b845478ca3e2c2a83471cfb92524b33d83ec47fd3c1c68614f3f2487f1606b6c"
+      ],
+      "OtherStillMissingForSubject": [
+        "5230a4950ca25553f72cd6e98c2c44bffa05f705b6aec0a792f304331b632794"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "b845478ca3e2c2a83471cfb92524b33d83ec47fd3c1c68614f3f2487f1606b6c",
+      "ReturnedByteLength": 5244762,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/b8/45/b845478ca3e2c2a83471cfb92524b33d83ec47fd3c1c68614f3f2487f1606b6c.raw",
+      "LogicalIdentity": "sha256:b845478ca3e2c2a83471cfb92524b33d83ec47fd3c1c68614f3f2487f1606b6c",
+      "RequestedAtUtc": "2026-09-17T14:21:56Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000745732",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000745732.json",
+      "MissingExpectedHashes": [
+        "6310bb034c7b7b228799f757b5117d1e6a173af3ff6304b656e851f492ccfaf9"
+      ],
+      "OtherStillMissingForSubject": [
+        "99827804d20506f693e026934d221214e8b790fed273a640a017a6ea89aaa853"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "6310bb034c7b7b228799f757b5117d1e6a173af3ff6304b656e851f492ccfaf9",
+      "ReturnedByteLength": 3055271,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/63/10/6310bb034c7b7b228799f757b5117d1e6a173af3ff6304b656e851f492ccfaf9.raw",
+      "LogicalIdentity": "sha256:6310bb034c7b7b228799f757b5117d1e6a173af3ff6304b656e851f492ccfaf9",
+      "RequestedAtUtc": "2026-09-17T14:21:58Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000746515",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000746515.json",
+      "MissingExpectedHashes": [
+        "19281891caa89fcfc469369498a89e7ff9ea37fa213a76e73c5a00d4c58c5b7d"
+      ],
+      "OtherStillMissingForSubject": [
+        "f6bdf7dac25968f9c504af168ff295c51aa0bba99bdef7fd81c35fa4fbf94d32"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "19281891caa89fcfc469369498a89e7ff9ea37fa213a76e73c5a00d4c58c5b7d",
+      "ReturnedByteLength": 3170162,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/19/28/19281891caa89fcfc469369498a89e7ff9ea37fa213a76e73c5a00d4c58c5b7d.raw",
+      "LogicalIdentity": "sha256:19281891caa89fcfc469369498a89e7ff9ea37fa213a76e73c5a00d4c58c5b7d",
+      "RequestedAtUtc": "2026-09-17T14:21:59Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000783325",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000783325.json",
+      "MissingExpectedHashes": [
+        "f24093209792df4a105085878e3f047bb7b048f80b8b988633edcd0d7056ac38"
+      ],
+      "OtherStillMissingForSubject": [
+        "74ef45e980c89d46a7ac4a229766110d46fbebdb159f3b8e6fb6b29f96efaa95"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "f24093209792df4a105085878e3f047bb7b048f80b8b988633edcd0d7056ac38",
+      "ReturnedByteLength": 4185336,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/f2/40/f24093209792df4a105085878e3f047bb7b048f80b8b988633edcd0d7056ac38.raw",
+      "LogicalIdentity": "sha256:f24093209792df4a105085878e3f047bb7b048f80b8b988633edcd0d7056ac38",
+      "RequestedAtUtc": "2026-09-17T14:21:59Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000796343",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000796343.json",
+      "MissingExpectedHashes": [
+        "75f3829c00b3e8c669b84dcefefe66bc6e0cefd25379b0f0528abd08064df62b"
+      ],
+      "OtherStillMissingForSubject": [
+        "cd5e23a96f8458f99ca9e8f6b7765a28b8b9a83f588d80a35cae769fe01e3112"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "75f3829c00b3e8c669b84dcefefe66bc6e0cefd25379b0f0528abd08064df62b",
+      "ReturnedByteLength": 4286575,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/75/f3/75f3829c00b3e8c669b84dcefefe66bc6e0cefd25379b0f0528abd08064df62b.raw",
+      "LogicalIdentity": "sha256:75f3829c00b3e8c669b84dcefefe66bc6e0cefd25379b0f0528abd08064df62b",
+      "RequestedAtUtc": "2026-09-17T14:22:00Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000808362",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000808362.json",
+      "MissingExpectedHashes": [
+        "dfea9f5ec18969452d365bfd3c9edacfe0bca9d90b2fb79edf97bcb4cd0f9d2d"
+      ],
+      "OtherStillMissingForSubject": [
+        "4b88d35dc44c50d48a9a6da0113b505a20495d96afceb809edba078b9cd36f75"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "dfea9f5ec18969452d365bfd3c9edacfe0bca9d90b2fb79edf97bcb4cd0f9d2d",
+      "ReturnedByteLength": 3312208,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/df/ea/dfea9f5ec18969452d365bfd3c9edacfe0bca9d90b2fb79edf97bcb4cd0f9d2d.raw",
+      "LogicalIdentity": "sha256:dfea9f5ec18969452d365bfd3c9edacfe0bca9d90b2fb79edf97bcb4cd0f9d2d",
+      "RequestedAtUtc": "2026-09-17T14:22:01Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000885590",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000885590.json",
+      "MissingExpectedHashes": [
+        "de1c74a6f085df1cf43f540bada440d3c9415ce0f1bf3e42fe9315958ad4f961"
+      ],
+      "OtherStillMissingForSubject": [
+        "45453f1d0c60d9195870c59cc11adb294a3c6a63d305bc8b39902a06f2ac522e"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "de1c74a6f085df1cf43f540bada440d3c9415ce0f1bf3e42fe9315958ad4f961",
+      "ReturnedByteLength": 4228095,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/de/1c/de1c74a6f085df1cf43f540bada440d3c9415ce0f1bf3e42fe9315958ad4f961.raw",
+      "LogicalIdentity": "sha256:de1c74a6f085df1cf43f540bada440d3c9415ce0f1bf3e42fe9315958ad4f961",
+      "RequestedAtUtc": "2026-09-17T14:22:02Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000886158",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000886158.json",
+      "MissingExpectedHashes": [
+        "77bd7030131d1c121298dcee740194ef516c98f2415daca32b383513101da669"
+      ],
+      "OtherStillMissingForSubject": [
+        "21b1179f6f667f9004c0b1d352eb0bdcaba0f4d80dd234c767f944307c08d0ca"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "77bd7030131d1c121298dcee740194ef516c98f2415daca32b383513101da669",
+      "ReturnedByteLength": 2489472,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/77/bd/77bd7030131d1c121298dcee740194ef516c98f2415daca32b383513101da669.raw",
+      "LogicalIdentity": "sha256:77bd7030131d1c121298dcee740194ef516c98f2415daca32b383513101da669",
+      "RequestedAtUtc": "2026-09-17T14:22:02Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000908937",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000908937.json",
+      "MissingExpectedHashes": [
+        "83320c9cb6a178a5b0eeb495416d226b4bd57ad494c8e69e1a7e919343b91fde"
+      ],
+      "OtherStillMissingForSubject": [
+        "49b8e8f882278085c479b2f3c674299a009f8139a1044d32038df31e93ef14c6"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "83320c9cb6a178a5b0eeb495416d226b4bd57ad494c8e69e1a7e919343b91fde",
+      "ReturnedByteLength": 3848685,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/83/32/83320c9cb6a178a5b0eeb495416d226b4bd57ad494c8e69e1a7e919343b91fde.raw",
+      "LogicalIdentity": "sha256:83320c9cb6a178a5b0eeb495416d226b4bd57ad494c8e69e1a7e919343b91fde",
+      "RequestedAtUtc": "2026-09-17T14:22:03Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000915389",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000915389.json",
+      "MissingExpectedHashes": [
+        "683d07157bc9a69e765ca966a5544eb96d90ace51a503175a874caf514e3b901"
+      ],
+      "OtherStillMissingForSubject": [
+        "2aaaa6f121733b314a4198fe8a7d1a8cd9460a9949a6409244e188a2dd02912d"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "683d07157bc9a69e765ca966a5544eb96d90ace51a503175a874caf514e3b901",
+      "ReturnedByteLength": 4364521,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/68/3d/683d07157bc9a69e765ca966a5544eb96d90ace51a503175a874caf514e3b901.raw",
+      "LogicalIdentity": "sha256:683d07157bc9a69e765ca966a5544eb96d90ace51a503175a874caf514e3b901",
+      "RequestedAtUtc": "2026-09-17T14:22:04Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0000916365",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0000916365.json",
+      "MissingExpectedHashes": [
+        "800c0941fb0f475697aacc63f4d287b0cf89b57c556e2d717cbbb4e6d7975b6c"
+      ],
+      "OtherStillMissingForSubject": [
+        "cf960051dcc0131bb3a5928702f5173ab86b0d01f74ee92ca16a74ad8bdc82fb"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "800c0941fb0f475697aacc63f4d287b0cf89b57c556e2d717cbbb4e6d7975b6c",
+      "ReturnedByteLength": 3145587,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/80/0c/800c0941fb0f475697aacc63f4d287b0cf89b57c556e2d717cbbb4e6d7975b6c.raw",
+      "LogicalIdentity": "sha256:800c0941fb0f475697aacc63f4d287b0cf89b57c556e2d717cbbb4e6d7975b6c",
+      "RequestedAtUtc": "2026-09-17T14:22:05Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0001067983",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0001067983.json",
+      "MissingExpectedHashes": [
+        "10088d8a156e01c366e55c70d8585b3ee7b70221ecbb7597a1147ece0c511246"
+      ],
+      "OtherStillMissingForSubject": [
+        "ca619a37dc072dc39fd55adf7a825439255962e9b6be1b41cc632475d78957d7"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "10088d8a156e01c366e55c70d8585b3ee7b70221ecbb7597a1147ece0c511246",
+      "ReturnedByteLength": 2797863,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/10/08/10088d8a156e01c366e55c70d8585b3ee7b70221ecbb7597a1147ece0c511246.raw",
+      "LogicalIdentity": "sha256:10088d8a156e01c366e55c70d8585b3ee7b70221ecbb7597a1147ece0c511246",
+      "RequestedAtUtc": "2026-09-17T14:22:05Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0001271833",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0001271833.json",
+      "MissingExpectedHashes": [
+        "f521afa571d123f95afb91f8c3eb4f9078957103b83691009f2147f5f01d493c"
+      ],
+      "OtherStillMissingForSubject": [
+        "6e2f376cef22c8586d177a8f922045cf026b14a536da4950fc4e48c79f331a46"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "f521afa571d123f95afb91f8c3eb4f9078957103b83691009f2147f5f01d493c",
+      "ReturnedByteLength": 1950114,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/f5/21/f521afa571d123f95afb91f8c3eb4f9078957103b83691009f2147f5f01d493c.raw",
+      "LogicalIdentity": "sha256:f521afa571d123f95afb91f8c3eb4f9078957103b83691009f2147f5f01d493c",
+      "RequestedAtUtc": "2026-09-17T14:22:05Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0001403161",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0001403161.json",
+      "MissingExpectedHashes": [
+        "c9791f5e2f00982de1e36b4a86c7c04e85fac6dfeb6019ef0a5fe6bbc3b8c5a3"
+      ],
+      "OtherStillMissingForSubject": [
+        "01fa26f6e48cdcce723b18be7bd86bf6e4780b932f3584702a36527d3d1ff6a8"
+      ],
+      "Outcome": "DuplicateOfExistingRecovery",
+      "ReturnedSha256": "df3caf7c5667296569fc3074ce2ff13629c9a555184a06c5ea9925b43e63971d",
+      "ReturnedByteLength": 3564517,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/df/3c/df3caf7c5667296569fc3074ce2ff13629c9a555184a06c5ea9925b43e63971d.raw",
+      "LogicalIdentity": "sha256:df3caf7c5667296569fc3074ce2ff13629c9a555184a06c5ea9925b43e63971d",
+      "RequestedAtUtc": "2026-09-17T14:22:06Z",
+      "ByteEquivalent": "NO",
+      "Note": "the endpoint returned a document this system already holds, recovered by an earlier stage; nothing still-missing was closed"
+    },
+    {
+      "Cik": "0001413329",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0001413329.json",
+      "MissingExpectedHashes": [
+        "5388c14226952dd9d1f0d193f5915164425afa76ff09b69203e3b66b609026bc"
+      ],
+      "OtherStillMissingForSubject": [
+        "28749eba159a0cd218ead6b51f26d568de7a5a225bfc7d9d1fe948622693a7ac"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "5388c14226952dd9d1f0d193f5915164425afa76ff09b69203e3b66b609026bc",
+      "ReturnedByteLength": 4130821,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/53/88/5388c14226952dd9d1f0d193f5915164425afa76ff09b69203e3b66b609026bc.raw",
+      "LogicalIdentity": "sha256:5388c14226952dd9d1f0d193f5915164425afa76ff09b69203e3b66b609026bc",
+      "RequestedAtUtc": "2026-09-17T14:22:07Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0001517228",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0001517228.json",
+      "MissingExpectedHashes": [
+        "cd8f2cd527124d7a589a14e537b35c83b07ea709c9a8babb26331bfa15e8701b"
+      ],
+      "OtherStillMissingForSubject": [
+        "8c5857404b051637e4016830a0e7dd246cffd7eff2eb43033cf2006eb228fa1e"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "cd8f2cd527124d7a589a14e537b35c83b07ea709c9a8babb26331bfa15e8701b",
+      "ReturnedByteLength": 2885135,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/cd/8f/cd8f2cd527124d7a589a14e537b35c83b07ea709c9a8babb26331bfa15e8701b.raw",
+      "LogicalIdentity": "sha256:cd8f2cd527124d7a589a14e537b35c83b07ea709c9a8babb26331bfa15e8701b",
+      "RequestedAtUtc": "2026-09-17T14:22:07Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0001551182",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0001551182.json",
+      "MissingExpectedHashes": [
+        "109482303c686ea9a3927143981559f7285115a0d15e7baa226d3c705c664e02"
+      ],
+      "OtherStillMissingForSubject": [
+        "ab57ee76eca5e184522c1e08d28d2c6c10fa7c38c779d83511bca2d0181394bc"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "109482303c686ea9a3927143981559f7285115a0d15e7baa226d3c705c664e02",
+      "ReturnedByteLength": 2931687,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/10/94/109482303c686ea9a3927143981559f7285115a0d15e7baa226d3c705c664e02.raw",
+      "LogicalIdentity": "sha256:109482303c686ea9a3927143981559f7285115a0d15e7baa226d3c705c664e02",
+      "RequestedAtUtc": "2026-09-17T14:22:08Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    },
+    {
+      "Cik": "0001748790",
+      "Source": "sec-edgar",
+      "Category": "FinancialStatements",
+      "RequestPath": "api/xbrl/companyfacts/CIK0001748790.json",
+      "MissingExpectedHashes": [
+        "f61398ad995e7947e235f995b69a503a1f0ba547bdcb0a2493b7e63009a7e386"
+      ],
+      "OtherStillMissingForSubject": [
+        "dc14431da392b1af867b92766edcabdf995bf6227cd2229f843f6962afd2e0d7"
+      ],
+      "Outcome": "ExactRecovery",
+      "ReturnedSha256": "f61398ad995e7947e235f995b69a503a1f0ba547bdcb0a2493b7e63009a7e386",
+      "ReturnedByteLength": 2264165,
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/f6/13/f61398ad995e7947e235f995b69a503a1f0ba547bdcb0a2493b7e63009a7e386.raw",
+      "LogicalIdentity": "sha256:f61398ad995e7947e235f995b69a503a1f0ba547bdcb0a2493b7e63009a7e386",
+      "RequestedAtUtc": "2026-09-17T14:22:08Z",
+      "ByteEquivalent": "YES",
+      "Note": "the companyfacts endpoint returned the lost original byte-for-byte"
+    }
+  ]
+}

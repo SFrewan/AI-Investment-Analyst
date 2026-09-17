@@ -22,8 +22,8 @@
   "GitSizePolicy": "Storage class is chosen by what the evidence IS, not by a byte threshold. A threshold would have to\nbe guessed, would be argued with, and would put two documents from one acquisition in two places.\n\nTrackedRepository is for small sealed reference evidence that the system reads out of a fresh\ncheckout: the 74 archived split documents corporate-action@2 depends on, filing documents the\nsix-member replay reads, and the handful of payloads already committed. These are bounded sets,\nnamed in declarations, and reviewable.\n\nExternalDurable is the default for everything a provider returns from here on, and it is the default\nprecisely because nobody chose it the first time. DOM-3E committed 19 SEC companyfacts documents and\n78 MB with them; the 401 still missing would add between 0.03 and 2.97 GB depending on which issuers\nthey belong to, and 762 CompanyProfile documents have never been measured at all. A repository is a\npoor place to learn that.\n\nAn unconfigured external root is a refusal, never a fallback to the repository and never to build\noutput. Acquisition fails before the provider is dispatched, because bytes that cannot be retained\nshould not be fetched.",
   "AddressingRule": "<durable-root>/<first two hex of sha256>/<next two hex>/<sha256>.bin for the payload and .json for its sidecar. Identity is the hash, never the filename or the directory; two-level fan-out keeps directories small. Bytes are immutable and are never overwritten: a different payload has a different address by construction.",
   "ExternalAddressingRule": "<external-root>/sha256/<first two hex>/<next two hex>/<sha256>.raw. Identity is the hash; the sha256/ prefix leaves room for another algorithm without moving anything, and the full hash is in the filename so an object found alone still states what it claims to be. No source, subject or date appears in the path - that belongs in this manifest, which is versioned and reviewable, rather than in a directory tree, which is neither.",
-  "ObjectCount": 518,
-  "TotalBytes": 129314480,
+  "ObjectCount": 540,
+  "TotalBytes": 207651780,
   "BoundSplitArchiveManifest": "declarations/split-archive-manifest-2021-2026.json",
   "BoundSplitArchiveManifestDigest": "712772ee90422e0b3ca12dcda430a7c29b54030a1f955bcb236d062d57b4b95f",
   "BoundLossLedger": "declarations/raw-evidence-loss-ledger.json",
@@ -33,13 +33,13 @@
   "BytePreservation": "src/AI.Investment.Api/archive/** is marked -text in .gitattributes, so Git performs no line-ending conversion on these bytes in either direction.",
   "TrackedRepositoryObjectCount": 118,
   "TrackedRepositoryManifestDigestV1": "2f56f98dd5af6f964675d5894fc14543a13ad8742aaa84315ee2459ffd41591b",
-  "ExternalDurableObjectCount": 400,
+  "ExternalDurableObjectCount": 422,
   "BoundDom3gRecoveryDeclaration": "declarations/raw-evidence-recovery-dom3g-eodhd.json",
   "BoundDom3gRecoveryDeclarationDigest": "cff501092c0eb7ce1b8a1eff102e268f02493ec1403e23fdec9942989b0a939b",
   "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \"raw-evidence-manifest@2\", the object count in decimal, then one line per object ordered by Sha256 ascending of RelativeObjectPath, SizeBytes and Sha256 separated by tabs. Lines joined with \"\\n\", no trailing newline. The path is relative to the object's storage-class root, so no machine path takes part.",
   "BoundDom3hRecoveryDeclaration": "declarations/raw-evidence-recovery-dom3h-sec-companyprofile.json",
   "BoundDom3hRecoveryDeclarationDigest": "1cb5a6ba19aee64c6c852eeb101c6d32a5d5e9fd6d02f4d69d0e85119efa7800",
-  "MasterRawEvidenceManifestDigest": "dddffcc17fe1941122c8aa1e0aad536487e874122a8ee237d8fd8ec41f8238e4",
+  "MasterRawEvidenceManifestDigest": "72fdb8544944464608be732d62702d1d2c987e2f58a5d2c846fe374a42c935e5",
   "Objects": [
     {
       "LogicalIdentity": "sha256:00424f343d155f4c1233e19b1456b014fdc7b01be03c5dc924ed3f258e8475dc",
@@ -552,6 +552,23 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:10088d8a156e01c366e55c70d8585b3ee7b70221ecbb7597a1147ece0c511246",
+      "ContentHash": "10088d8a156e01c366e55c70d8585b3ee7b70221ecbb7597a1147ece0c511246",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0001067983",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/10/08/10088d8a156e01c366e55c70d8585b3ee7b70221ecbb7597a1147ece0c511246.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 2797863,
+      "Sha256": "10088d8a156e01c366e55c70d8585b3ee7b70221ecbb7597a1147ece0c511246",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
+    },
+    {
       "LogicalIdentity": "sha256:1051784da2810aee8f667ba5e27131c2628addbaef8e35aac4966d0bec0d7774",
       "ContentHash": "1051784da2810aee8f667ba5e27131c2628addbaef8e35aac4966d0bec0d7774",
       "Source": "sec-edgar",
@@ -584,6 +601,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:109482303c686ea9a3927143981559f7285115a0d15e7baa226d3c705c664e02",
+      "ContentHash": "109482303c686ea9a3927143981559f7285115a0d15e7baa226d3c705c664e02",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0001551182",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/10/94/109482303c686ea9a3927143981559f7285115a0d15e7baa226d3c705c664e02.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 2931687,
+      "Sha256": "109482303c686ea9a3927143981559f7285115a0d15e7baa226d3c705c664e02",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
     },
     {
       "LogicalIdentity": "sha256:10a6ff2900aec0c38190f7795f2fa5bdbd2211eb0e83907dbefe637a05dea7bc",
@@ -992,6 +1026,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:19281891caa89fcfc469369498a89e7ff9ea37fa213a76e73c5a00d4c58c5b7d",
+      "ContentHash": "19281891caa89fcfc469369498a89e7ff9ea37fa213a76e73c5a00d4c58c5b7d",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000746515",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/19/28/19281891caa89fcfc469369498a89e7ff9ea37fa213a76e73c5a00d4c58c5b7d.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 3170162,
+      "Sha256": "19281891caa89fcfc469369498a89e7ff9ea37fa213a76e73c5a00d4c58c5b7d",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
     },
     {
       "LogicalIdentity": "sha256:19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff",
@@ -2490,6 +2541,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:450c2668961565047c7745ff5df5d38b40cc57d6940c48fe8f32dca13100f96d",
+      "ContentHash": "450c2668961565047c7745ff5df5d38b40cc57d6940c48fe8f32dca13100f96d",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000021665",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/45/0c/450c2668961565047c7745ff5df5d38b40cc57d6940c48fe8f32dca13100f96d.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 3582380,
+      "Sha256": "450c2668961565047c7745ff5df5d38b40cc57d6940c48fe8f32dca13100f96d",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
+    },
+    {
       "LogicalIdentity": "sha256:451be9088204b8ea86a24fa1b09e3dd2f9dc73107cf3e2aaf33e0efb9632a677",
       "ContentHash": "451be9088204b8ea86a24fa1b09e3dd2f9dc73107cf3e2aaf33e0efb9632a677",
       "Source": "eodhd-eod",
@@ -2898,6 +2966,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:5388c14226952dd9d1f0d193f5915164425afa76ff09b69203e3b66b609026bc",
+      "ContentHash": "5388c14226952dd9d1f0d193f5915164425afa76ff09b69203e3b66b609026bc",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0001413329",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/53/88/5388c14226952dd9d1f0d193f5915164425afa76ff09b69203e3b66b609026bc.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 4130821,
+      "Sha256": "5388c14226952dd9d1f0d193f5915164425afa76ff09b69203e3b66b609026bc",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
+    },
+    {
       "LogicalIdentity": "sha256:53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40",
       "ContentHash": "53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40",
       "Source": "sec-edgar",
@@ -3221,6 +3306,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:5ee95bf56949988a4beaf0598e3acb0a012867228760cd9462a1c9e72526446f",
+      "ContentHash": "5ee95bf56949988a4beaf0598e3acb0a012867228760cd9462a1c9e72526446f",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000097476",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/5e/e9/5ee95bf56949988a4beaf0598e3acb0a012867228760cd9462a1c9e72526446f.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 3650054,
+      "Sha256": "5ee95bf56949988a4beaf0598e3acb0a012867228760cd9462a1c9e72526446f",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
+    },
+    {
       "LogicalIdentity": "sha256:5fb834844cad9eb22b8d6e8fa48542e83f4d56d747f840ae229b8d3fc073bec3",
       "ContentHash": "5fb834844cad9eb22b8d6e8fa48542e83f4d56d747f840ae229b8d3fc073bec3",
       "Source": "eodhd-eod",
@@ -3355,6 +3457,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3E"
+    },
+    {
+      "LogicalIdentity": "sha256:6310bb034c7b7b228799f757b5117d1e6a173af3ff6304b656e851f492ccfaf9",
+      "ContentHash": "6310bb034c7b7b228799f757b5117d1e6a173af3ff6304b656e851f492ccfaf9",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000745732",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/63/10/6310bb034c7b7b228799f757b5117d1e6a173af3ff6304b656e851f492ccfaf9.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 3055271,
+      "Sha256": "6310bb034c7b7b228799f757b5117d1e6a173af3ff6304b656e851f492ccfaf9",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
     },
     {
       "LogicalIdentity": "sha256:634e9a18037483e1b7068acc46c4e43d6df20d17bb4e0e83377da46955b12dd6",
@@ -3593,6 +3712,40 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:683d07157bc9a69e765ca966a5544eb96d90ace51a503175a874caf514e3b901",
+      "ContentHash": "683d07157bc9a69e765ca966a5544eb96d90ace51a503175a874caf514e3b901",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000915389",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/68/3d/683d07157bc9a69e765ca966a5544eb96d90ace51a503175a874caf514e3b901.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 4364521,
+      "Sha256": "683d07157bc9a69e765ca966a5544eb96d90ace51a503175a874caf514e3b901",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
+    },
+    {
+      "LogicalIdentity": "sha256:684f04fe4f6954f73f43187b2ffc28ce84963e21731c2acd83d59c86282f0fb3",
+      "ContentHash": "684f04fe4f6954f73f43187b2ffc28ce84963e21731c2acd83d59c86282f0fb3",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000003570",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/68/4f/684f04fe4f6954f73f43187b2ffc28ce84963e21731c2acd83d59c86282f0fb3.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 3490860,
+      "Sha256": "684f04fe4f6954f73f43187b2ffc28ce84963e21731c2acd83d59c86282f0fb3",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
     },
     {
       "LogicalIdentity": "sha256:68af0c4cfe3abae14f25c4cafc625cc30ec0712f74ceb5611bdc8b6941dc97aa",
@@ -4156,6 +4309,23 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:75f3829c00b3e8c669b84dcefefe66bc6e0cefd25379b0f0528abd08064df62b",
+      "ContentHash": "75f3829c00b3e8c669b84dcefefe66bc6e0cefd25379b0f0528abd08064df62b",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000796343",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/75/f3/75f3829c00b3e8c669b84dcefefe66bc6e0cefd25379b0f0528abd08064df62b.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 4286575,
+      "Sha256": "75f3829c00b3e8c669b84dcefefe66bc6e0cefd25379b0f0528abd08064df62b",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
+    },
+    {
       "LogicalIdentity": "sha256:7694c322779ef273d15b3791729e5f2d261ce6ed1839be8ff014a33f537375be",
       "ContentHash": "7694c322779ef273d15b3791729e5f2d261ce6ed1839be8ff014a33f537375be",
       "Source": "sec-edgar",
@@ -4222,6 +4392,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:77bd7030131d1c121298dcee740194ef516c98f2415daca32b383513101da669",
+      "ContentHash": "77bd7030131d1c121298dcee740194ef516c98f2415daca32b383513101da669",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000886158",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/77/bd/77bd7030131d1c121298dcee740194ef516c98f2415daca32b383513101da669.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 2489472,
+      "Sha256": "77bd7030131d1c121298dcee740194ef516c98f2415daca32b383513101da669",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
     },
     {
       "LogicalIdentity": "sha256:77c6de68ca758d4dec75b99cf225065e5df22ed235417675afcaa0048627f7db",
@@ -4428,6 +4615,23 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:800c0941fb0f475697aacc63f4d287b0cf89b57c556e2d717cbbb4e6d7975b6c",
+      "ContentHash": "800c0941fb0f475697aacc63f4d287b0cf89b57c556e2d717cbbb4e6d7975b6c",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000916365",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/80/0c/800c0941fb0f475697aacc63f4d287b0cf89b57c556e2d717cbbb4e6d7975b6c.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 3145587,
+      "Sha256": "800c0941fb0f475697aacc63f4d287b0cf89b57c556e2d717cbbb4e6d7975b6c",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
+    },
+    {
       "LogicalIdentity": "sha256:80255bf71d468f09ed78c079c7afbc96628146f4094f6fcc4a9ce9bbecb06034",
       "ContentHash": "80255bf71d468f09ed78c079c7afbc96628146f4094f6fcc4a9ce9bbecb06034",
       "Source": "eodhd-eod",
@@ -4496,6 +4700,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:83320c9cb6a178a5b0eeb495416d226b4bd57ad494c8e69e1a7e919343b91fde",
+      "ContentHash": "83320c9cb6a178a5b0eeb495416d226b4bd57ad494c8e69e1a7e919343b91fde",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000908937",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/83/32/83320c9cb6a178a5b0eeb495416d226b4bd57ad494c8e69e1a7e919343b91fde.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 3848685,
+      "Sha256": "83320c9cb6a178a5b0eeb495416d226b4bd57ad494c8e69e1a7e919343b91fde",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
+    },
+    {
       "LogicalIdentity": "sha256:835a90ac8082b4eb89392fa7dee39034f801e0e8efee026672400ab39ababd96",
       "ContentHash": "835a90ac8082b4eb89392fa7dee39034f801e0e8efee026672400ab39ababd96",
       "Source": "eodhd-eod",
@@ -4562,6 +4783,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:84dcea82dead76b69090b0bd4b178bd386e3023ceda333ff26126d0eada25329",
+      "ContentHash": "84dcea82dead76b69090b0bd4b178bd386e3023ceda333ff26126d0eada25329",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000008670",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/84/dc/84dcea82dead76b69090b0bd4b178bd386e3023ceda333ff26126d0eada25329.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 4892915,
+      "Sha256": "84dcea82dead76b69090b0bd4b178bd386e3023ceda333ff26126d0eada25329",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
     },
     {
       "LogicalIdentity": "sha256:84f7d6f3bcce5c1510c55e77b041223f5f81dd82f0b5c1b651c6e6e4e735afcb",
@@ -6366,6 +6604,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:b845478ca3e2c2a83471cfb92524b33d83ec47fd3c1c68614f3f2487f1606b6c",
+      "ContentHash": "b845478ca3e2c2a83471cfb92524b33d83ec47fd3c1c68614f3f2487f1606b6c",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000315189",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/b8/45/b845478ca3e2c2a83471cfb92524b33d83ec47fd3c1c68614f3f2487f1606b6c.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 5244762,
+      "Sha256": "b845478ca3e2c2a83471cfb92524b33d83ec47fd3c1c68614f3f2487f1606b6c",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
+    },
+    {
       "LogicalIdentity": "sha256:b90ed79456dd50710c44da0a89650d0e33f12f4ae67a34a324e733573359d5ab",
       "ContentHash": "b90ed79456dd50710c44da0a89650d0e33f12f4ae67a34a324e733573359d5ab",
       "Source": "eodhd-eod",
@@ -7080,6 +7335,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:cd8f2cd527124d7a589a14e537b35c83b07ea709c9a8babb26331bfa15e8701b",
+      "ContentHash": "cd8f2cd527124d7a589a14e537b35c83b07ea709c9a8babb26331bfa15e8701b",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0001517228",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/cd/8f/cd8f2cd527124d7a589a14e537b35c83b07ea709c9a8babb26331bfa15e8701b.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 2885135,
+      "Sha256": "cd8f2cd527124d7a589a14e537b35c83b07ea709c9a8babb26331bfa15e8701b",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
+    },
+    {
       "LogicalIdentity": "sha256:cdcb5065fee37da96e1a1a2bdfa3092f4e82d64ad64805a5ebeb218d124838aa",
       "ContentHash": "cdcb5065fee37da96e1a1a2bdfa3092f4e82d64ad64805a5ebeb218d124838aa",
       "Source": "sec-edgar",
@@ -7282,6 +7554,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:d1bde94130ee5039309a29a510152a8ae865bac9075851449780c3c9fcd6c135",
+      "ContentHash": "d1bde94130ee5039309a29a510152a8ae865bac9075851449780c3c9fcd6c135",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000031462",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/d1/bd/d1bde94130ee5039309a29a510152a8ae865bac9075851449780c3c9fcd6c135.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 4430632,
+      "Sha256": "d1bde94130ee5039309a29a510152a8ae865bac9075851449780c3c9fcd6c135",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
     },
     {
       "LogicalIdentity": "sha256:d1fbaa655530f5d51776273bb3d6e3cb5e61c7d38c4672e1ff6ce45877f6f7fb",
@@ -7624,6 +7913,23 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:de1c74a6f085df1cf43f540bada440d3c9415ce0f1bf3e42fe9315958ad4f961",
+      "ContentHash": "de1c74a6f085df1cf43f540bada440d3c9415ce0f1bf3e42fe9315958ad4f961",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000885590",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/de/1c/de1c74a6f085df1cf43f540bada440d3c9415ce0f1bf3e42fe9315958ad4f961.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 4228095,
+      "Sha256": "de1c74a6f085df1cf43f540bada440d3c9415ce0f1bf3e42fe9315958ad4f961",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
+    },
+    {
       "LogicalIdentity": "sha256:de2e92301923703e6aee247c42c0cf2f1b741118ebca221fbaa5dc0e47644bd7",
       "ContentHash": "de2e92301923703e6aee247c42c0cf2f1b741118ebca221fbaa5dc0e47644bd7",
       "Source": "sec-edgar",
@@ -7724,6 +8030,23 @@
       "ReferencedByIngestionRun": true,
       "InSplitArchiveManifest": true,
       "AcquiredAtStage": null
+    },
+    {
+      "LogicalIdentity": "sha256:dfea9f5ec18969452d365bfd3c9edacfe0bca9d90b2fb79edf97bcb4cd0f9d2d",
+      "ContentHash": "dfea9f5ec18969452d365bfd3c9edacfe0bca9d90b2fb79edf97bcb4cd0f9d2d",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000808362",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/df/ea/dfea9f5ec18969452d365bfd3c9edacfe0bca9d90b2fb79edf97bcb4cd0f9d2d.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 3312208,
+      "Sha256": "dfea9f5ec18969452d365bfd3c9edacfe0bca9d90b2fb79edf97bcb4cd0f9d2d",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
     },
     {
       "LogicalIdentity": "sha256:e064a1a49c746e6036c4ee32ff750a76e58e4bea0b4ba0920de77711de456e0a",
@@ -8321,6 +8644,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:f24093209792df4a105085878e3f047bb7b048f80b8b988633edcd0d7056ac38",
+      "ContentHash": "f24093209792df4a105085878e3f047bb7b048f80b8b988633edcd0d7056ac38",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0000783325",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/f2/40/f24093209792df4a105085878e3f047bb7b048f80b8b988633edcd0d7056ac38.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 4185336,
+      "Sha256": "f24093209792df4a105085878e3f047bb7b048f80b8b988633edcd0d7056ac38",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
+    },
+    {
       "LogicalIdentity": "sha256:f2494c20c7fd1b668edc3a409105cd90cb13ab8ca5ceedc9ea4f8e0c90fe2c46",
       "ContentHash": "f2494c20c7fd1b668edc3a409105cd90cb13ab8ca5ceedc9ea4f8e0c90fe2c46",
       "Source": "eodhd-eod",
@@ -8372,6 +8712,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:f521afa571d123f95afb91f8c3eb4f9078957103b83691009f2147f5f01d493c",
+      "ContentHash": "f521afa571d123f95afb91f8c3eb4f9078957103b83691009f2147f5f01d493c",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0001271833",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/f5/21/f521afa571d123f95afb91f8c3eb4f9078957103b83691009f2147f5f01d493c.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 1950114,
+      "Sha256": "f521afa571d123f95afb91f8c3eb4f9078957103b83691009f2147f5f01d493c",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
+    },
+    {
       "LogicalIdentity": "sha256:f5bee12141fbefb0ef72a3efdef7af1acb1113f397b93c13b0226633373a0a08",
       "ContentHash": "f5bee12141fbefb0ef72a3efdef7af1acb1113f397b93c13b0226633373a0a08",
       "Source": "eodhd-eod",
@@ -8387,6 +8744,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:f61398ad995e7947e235f995b69a503a1f0ba547bdcb0a2493b7e63009a7e386",
+      "ContentHash": "f61398ad995e7947e235f995b69a503a1f0ba547bdcb0a2493b7e63009a7e386",
+      "Source": "sec-edgar",
+      "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
+      "Subject": "0001748790",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/f6/13/f61398ad995e7947e235f995b69a503a1f0ba547bdcb0a2493b7e63009a7e386.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 2264165,
+      "Sha256": "f61398ad995e7947e235f995b69a503a1f0ba547bdcb0a2493b7e63009a7e386",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-3I"
     },
     {
       "LogicalIdentity": "sha256:f63c268f336f9a6582d8a9896d5afc90c13087b617ddb8d3eb85c11f102d4414",
@@ -8847,5 +9221,8 @@
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": null
     }
-  ]
+  ],
+  "BoundDom3iRecoveryDeclaration": "declarations/raw-evidence-recovery-dom3i-sec-financialstatements.json",
+  "BoundDom3iRecoveryDeclarationDigest": "b6bd6028aa3085d0e87c6c08f6e168aacde065bb9d49d58ffcb755aa8549a3d6",
+  "CrossClassDuplicatePolicy": "One content hash is listed once. Where the same bytes are physically present in both the tracked archive and the external durable store, the tracked entry is the one listed, because it is the copy a checkout can verify without an external root. DOM-3G raised this as an open question when AAPL.US September 2024 first landed in both classes; DOM-3I settles it, because two of its twenty-four responses were bytes DOM-3E had already committed to the tracked archive. The external store therefore holds three more files than this manifest lists external objects, and each of the three is listed here under TrackedRepository. Nothing was deleted: a physical copy in the second class is a harmless redundancy, and content addressing guarantees the two copies are the same bytes."
 }
