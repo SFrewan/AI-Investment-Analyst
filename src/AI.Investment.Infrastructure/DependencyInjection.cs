@@ -94,6 +94,14 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(RawArchiveOptions.SectionName))
             .ValidateDataAnnotations();
 
+        // DOM-3F: where bulk raw evidence lives, and which storage class new bytes default to.
+        // Deliberately NOT validated into existence here - an absent external root is a legitimate
+        // configuration for a process that never acquires, and the refusal belongs at the moment
+        // something tries to write rather than at start-up.
+        services.AddOptions<RawEvidenceOptions>()
+            .Bind(configuration.GetSection(RawEvidenceOptions.SectionName))
+            .ValidateDataAnnotations();
+
         services.AddOptions<PromptStoreOptions>()
             .Bind(configuration.GetSection(PromptStoreOptions.SectionName))
             .ValidateDataAnnotations();
@@ -314,6 +322,12 @@ public static class DependencyInjection
         // Singleton: the archive holds no per-request state, and its only field is a resolved
         // root path. Its idempotence comes from content addressing rather than from coordination.
         services.AddSingleton<IRawResponseArchive, FileSystemRawResponseArchive>();
+
+        // DOM-3F: the external content-addressed store, and the preflight that proves - before a
+        // provider is dispatched - that bytes acquired now could actually be kept. Singletons for
+        // the same reason the archive is one: no per-request state, and a resolved root.
+        services.AddSingleton<ExternalRawEvidenceStore>();
+        services.AddSingleton<AcquisitionStoragePreflight>();
 
         // IIngestionGateway and IRetentionEnforcer are Application services and are registered in
         // AddApplication, alongside IActionGateway. What made them wait was this layer: until the

@@ -14,6 +14,7 @@ using AI.Investment.Domain.Common;
 using AI.Investment.Domain.Ingestion;
 using AI.Investment.Domain.Sources;
 using AI.Investment.Infrastructure.Configuration;
+using AI.Investment.Infrastructure.Ingestion;
 using AI.Investment.Infrastructure.Ingestion.Providers;
 using AI.Investment.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
@@ -134,6 +135,16 @@ public sealed class UniverseApiFactory : WebApplicationFactory<Program>
                     // payload.
                     [$"{RawArchiveOptions.SectionName}:{nameof(RawArchiveOptions.SyntheticFixtureArchive)}"] =
                         "false",
+
+                    // And explicitly repository-tracked, which DOM-3F made a choice rather than the
+                    // only option. Bulk provider responses now default to the external store because
+                    // DOM-3E measured what committing them costs; filing documents obtained under an
+                    // armed door are the other case - a small, sealed, reviewable set that the
+                    // six-member replay reads out of a fresh checkout. Selecting it here is what §17
+                    // means by an approved tracked-evidence use case, and saying so is the point:
+                    // nothing falls back to the repository by accident.
+                    [$"{RawEvidenceOptions.SectionName}:{nameof(RawEvidenceOptions.DefaultStorageClass)}"] =
+                        nameof(RawEvidenceStorageClass.TrackedRepository),
                 });
             }
         });

@@ -1,9 +1,27 @@
 {
   "Schema": "raw-evidence-manifest@1",
+  "SchemaNote": "Still raw-evidence-manifest@1. DOM-3F added LogicalIdentity, PayloadKind, StorageClass and RelativeObjectPath to every object; the digest rule covers ArchiveRelativePath, SizeBytes and Sha256 only, so the digest is unchanged and every earlier verification of it still holds. A version bump would have invalidated the DOM-3E recovery declaration's binding for no gain.",
   "ManifestId": "durable-raw-evidence",
   "Purpose": "Every raw provider document this repository durably holds. One object per set of bytes, named by its own SHA-256, so the manifest is verifiable against the archive and the archive is verifiable against itself.",
   "DurableRoot": "src/AI.Investment.Api/archive",
+  "DurableRootNote": "The TrackedRepository class's root, and still the root every object in this manifest resolves against. DOM-3F added a second class whose root is operator-configured and never named here; see StorageClasses.",
+  "StorageClasses": [
+    {
+      "Name": "TrackedRepository",
+      "Root": "src/AI.Investment.Api/archive",
+      "RootConfiguration": "RawArchive:RootPath",
+      "Description": "Committed to the repository. A fresh checkout has the bytes, and a reviewer can read them. Suited to small sealed reference evidence."
+    },
+    {
+      "Name": "ExternalDurable",
+      "Root": "(operator-configured, absolute, never committed)",
+      "RootConfiguration": "RawEvidence:ExternalRootPath",
+      "Description": "A directory outside the repository, outside every build output and outside every temporary location. The default for new provider bytes."
+    }
+  ],
+  "GitSizePolicy": "Storage class is chosen by what the evidence IS, not by a byte threshold. A threshold would have to\nbe guessed, would be argued with, and would put two documents from one acquisition in two places.\n\nTrackedRepository is for small sealed reference evidence that the system reads out of a fresh\ncheckout: the 74 archived split documents corporate-action@2 depends on, filing documents the\nsix-member replay reads, and the handful of payloads already committed. These are bounded sets,\nnamed in declarations, and reviewable.\n\nExternalDurable is the default for everything a provider returns from here on, and it is the default\nprecisely because nobody chose it the first time. DOM-3E committed 19 SEC companyfacts documents and\n78 MB with them; the 401 still missing would add between 0.03 and 2.97 GB depending on which issuers\nthey belong to, and 762 CompanyProfile documents have never been measured at all. A repository is a\npoor place to learn that.\n\nAn unconfigured external root is a refusal, never a fallback to the repository and never to build\noutput. Acquisition fails before the provider is dispatched, because bytes that cannot be retained\nshould not be fetched.",
   "AddressingRule": "<durable-root>/<first two hex of sha256>/<next two hex>/<sha256>.bin for the payload and .json for its sidecar. Identity is the hash, never the filename or the directory; two-level fan-out keeps directories small. Bytes are immutable and are never overwritten: a different payload has a different address by construction.",
+  "ExternalAddressingRule": "<external-root>/sha256/<first two hex>/<next two hex>/<sha256>.raw. Identity is the hash; the sha256/ prefix leaves room for another algorithm without moving anything, and the full hash is in the filename so an object found alone still states what it claims to be. No source, subject or date appears in the path - that belongs in this manifest, which is versioned and reviewable, rather than in a directory tree, which is neither.",
   "ObjectCount": 118,
   "TotalBytes": 79324382,
   "BoundSplitArchiveManifest": "declarations/split-archive-manifest-2021-2026.json",
@@ -17,10 +35,14 @@
   "MasterRawEvidenceManifestDigest": "2f56f98dd5af6f964675d5894fc14543a13ad8742aaa84315ee2459ffd41591b",
   "Objects": [
     {
+      "LogicalIdentity": "sha256:084a8e1b7a56616f57026cb85a4e4aa840c985aa786908a45552e8c2a3151bfd",
       "ContentHash": "084a8e1b7a56616f57026cb85a4e4aa840c985aa786908a45552e8c2a3151bfd",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "ISPC.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "08/4a/084a8e1b7a56616f57026cb85a4e4aa840c985aa786908a45552e8c2a3151bfd.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/08/4a/084a8e1b7a56616f57026cb85a4e4aa840c985aa786908a45552e8c2a3151bfd.bin",
       "ArchiveRelativePath": "08/4a/084a8e1b7a56616f57026cb85a4e4aa840c985aa786908a45552e8c2a3151bfd.bin",
       "SizeBytes": 105,
@@ -30,10 +52,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:08602fba9b02ae101ef195ac4620bdcc6c0cbc816f90d8c38742af72054135ec",
       "ContentHash": "08602fba9b02ae101ef195ac4620bdcc6c0cbc816f90d8c38742af72054135ec",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "BYFC.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "08/60/08602fba9b02ae101ef195ac4620bdcc6c0cbc816f90d8c38742af72054135ec.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/08/60/08602fba9b02ae101ef195ac4620bdcc6c0cbc816f90d8c38742af72054135ec.bin",
       "ArchiveRelativePath": "08/60/08602fba9b02ae101ef195ac4620bdcc6c0cbc816f90d8c38742af72054135ec.bin",
       "SizeBytes": 52,
@@ -43,10 +69,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:08a0ee47321b8c831fe29e4eddfb2e9017207565c5b2a3d8d1309cd27d1fcd63",
       "ContentHash": "08a0ee47321b8c831fe29e4eddfb2e9017207565c5b2a3d8d1309cd27d1fcd63",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "SVMB.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "08/a0/08a0ee47321b8c831fe29e4eddfb2e9017207565c5b2a3d8d1309cd27d1fcd63.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/08/a0/08a0ee47321b8c831fe29e4eddfb2e9017207565c5b2a3d8d1309cd27d1fcd63.bin",
       "ArchiveRelativePath": "08/a0/08a0ee47321b8c831fe29e4eddfb2e9017207565c5b2a3d8d1309cd27d1fcd63.bin",
       "SizeBytes": 54,
@@ -56,10 +86,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:0d1bce5e4a7a0efb609a6a9c3b77bf317c579611ebcf3f0a21355a046c0d718a",
       "ContentHash": "0d1bce5e4a7a0efb609a6a9c3b77bf317c579611ebcf3f0a21355a046c0d718a",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "LGMK.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "0d/1b/0d1bce5e4a7a0efb609a6a9c3b77bf317c579611ebcf3f0a21355a046c0d718a.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/0d/1b/0d1bce5e4a7a0efb609a6a9c3b77bf317c579611ebcf3f0a21355a046c0d718a.bin",
       "ArchiveRelativePath": "0d/1b/0d1bce5e4a7a0efb609a6a9c3b77bf317c579611ebcf3f0a21355a046c0d718a.bin",
       "SizeBytes": 210,
@@ -69,10 +103,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:0e87020f9c9863a8b8246c3a7840f95c439e01ed8dd31f4ebf9e2646903ffab4",
       "ContentHash": "0e87020f9c9863a8b8246c3a7840f95c439e01ed8dd31f4ebf9e2646903ffab4",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "AIMD.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "0e/87/0e87020f9c9863a8b8246c3a7840f95c439e01ed8dd31f4ebf9e2646903ffab4.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/0e/87/0e87020f9c9863a8b8246c3a7840f95c439e01ed8dd31f4ebf9e2646903ffab4.bin",
       "ArchiveRelativePath": "0e/87/0e87020f9c9863a8b8246c3a7840f95c439e01ed8dd31f4ebf9e2646903ffab4.bin",
       "SizeBytes": 155,
@@ -82,10 +120,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:1051784da2810aee8f667ba5e27131c2628addbaef8e35aac4966d0bec0d7774",
       "ContentHash": "1051784da2810aee8f667ba5e27131c2628addbaef8e35aac4966d0bec0d7774",
       "Source": "sec-edgar",
       "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
       "Subject": "0001784851",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "10/51/1051784da2810aee8f667ba5e27131c2628addbaef8e35aac4966d0bec0d7774.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/10/51/1051784da2810aee8f667ba5e27131c2628addbaef8e35aac4966d0bec0d7774.bin",
       "ArchiveRelativePath": "10/51/1051784da2810aee8f667ba5e27131c2628addbaef8e35aac4966d0bec0d7774.bin",
       "SizeBytes": 35677,
@@ -95,10 +137,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:1309095156504c9f4423f721dbf36ff56fc4735531e8c59b6b1717d0097e73ed",
       "ContentHash": "1309095156504c9f4423f721dbf36ff56fc4735531e8c59b6b1717d0097e73ed",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "EFOI.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "13/09/1309095156504c9f4423f721dbf36ff56fc4735531e8c59b6b1717d0097e73ed.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/13/09/1309095156504c9f4423f721dbf36ff56fc4735531e8c59b6b1717d0097e73ed.bin",
       "ArchiveRelativePath": "13/09/1309095156504c9f4423f721dbf36ff56fc4735531e8c59b6b1717d0097e73ed.bin",
       "SizeBytes": 52,
@@ -108,10 +154,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff",
       "ContentHash": "19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0001045810",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "19/ef/19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/19/ef/19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff.bin",
       "ArchiveRelativePath": "19/ef/19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff.bin",
       "SizeBytes": 4092966,
@@ -121,10 +171,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:1fb022cab3482c8f4982e09608c851abf9bb7f02e9b0bcb9e64d14d52ac843e6",
       "ContentHash": "1fb022cab3482c8f4982e09608c851abf9bb7f02e9b0bcb9e64d14d52ac843e6",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "HYFM.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "1f/b0/1fb022cab3482c8f4982e09608c851abf9bb7f02e9b0bcb9e64d14d52ac843e6.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/1f/b0/1fb022cab3482c8f4982e09608c851abf9bb7f02e9b0bcb9e64d14d52ac843e6.bin",
       "ArchiveRelativePath": "1f/b0/1fb022cab3482c8f4982e09608c851abf9bb7f02e9b0bcb9e64d14d52ac843e6.bin",
       "SizeBytes": 53,
@@ -134,10 +188,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:21b6b9bf12d00f2266f6f130d6d61d9833a959b0cd3fab9137a00805a76d3537",
       "ContentHash": "21b6b9bf12d00f2266f6f130d6d61d9833a959b0cd3fab9137a00805a76d3537",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "COOK.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "21/b6/21b6b9bf12d00f2266f6f130d6d61d9833a959b0cd3fab9137a00805a76d3537.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/21/b6/21b6b9bf12d00f2266f6f130d6d61d9833a959b0cd3fab9137a00805a76d3537.bin",
       "ArchiveRelativePath": "21/b6/21b6b9bf12d00f2266f6f130d6d61d9833a959b0cd3fab9137a00805a76d3537.bin",
       "SizeBytes": 53,
@@ -147,10 +205,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:2719a5e960fbd38d2759a183008267387324a5d705cca2c8c72a6980b3ed199b",
       "ContentHash": "2719a5e960fbd38d2759a183008267387324a5d705cca2c8c72a6980b3ed199b",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0002115436",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "27/19/2719a5e960fbd38d2759a183008267387324a5d705cca2c8c72a6980b3ed199b.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/27/19/2719a5e960fbd38d2759a183008267387324a5d705cca2c8c72a6980b3ed199b.bin",
       "ArchiveRelativePath": "27/19/2719a5e960fbd38d2759a183008267387324a5d705cca2c8c72a6980b3ed199b.bin",
       "SizeBytes": 77964,
@@ -160,10 +222,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:2c0b55ff7ac3f3cefce8813f14570eef32431f1ab16ebc079c27c43f792c1c49",
       "ContentHash": "2c0b55ff7ac3f3cefce8813f14570eef32431f1ab16ebc079c27c43f792c1c49",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "CDLX.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "2c/0b/2c0b55ff7ac3f3cefce8813f14570eef32431f1ab16ebc079c27c43f792c1c49.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/2c/0b/2c0b55ff7ac3f3cefce8813f14570eef32431f1ab16ebc079c27c43f792c1c49.bin",
       "ArchiveRelativePath": "2c/0b/2c0b55ff7ac3f3cefce8813f14570eef32431f1ab16ebc079c27c43f792c1c49.bin",
       "SizeBytes": 53,
@@ -173,10 +239,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:2f6fab45d067b053fd3b35aee544dc3da235a130abf469095dba184f9479cb24",
       "ContentHash": "2f6fab45d067b053fd3b35aee544dc3da235a130abf469095dba184f9479cb24",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "SENS.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "2f/6f/2f6fab45d067b053fd3b35aee544dc3da235a130abf469095dba184f9479cb24.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/2f/6f/2f6fab45d067b053fd3b35aee544dc3da235a130abf469095dba184f9479cb24.bin",
       "ArchiveRelativePath": "2f/6f/2f6fab45d067b053fd3b35aee544dc3da235a130abf469095dba184f9479cb24.bin",
       "SizeBytes": 53,
@@ -186,10 +256,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:2facb8c0e722ca6e3d6e106e6b112f35bdc9be142d395faedb4282c703d19f9a",
       "ContentHash": "2facb8c0e722ca6e3d6e106e6b112f35bdc9be142d395faedb4282c703d19f9a",
       "Source": "eodhd-eod",
       "PayloadType": null,
+      "PayloadKind": null,
       "Subject": null,
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "2f/ac/2facb8c0e722ca6e3d6e106e6b112f35bdc9be142d395faedb4282c703d19f9a.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/2f/ac/2facb8c0e722ca6e3d6e106e6b112f35bdc9be142d395faedb4282c703d19f9a.bin",
       "ArchiveRelativePath": "2f/ac/2facb8c0e722ca6e3d6e106e6b112f35bdc9be142d395faedb4282c703d19f9a.bin",
       "SizeBytes": 516,
@@ -199,10 +273,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:32044a1120623a635ac1eadcef02abb82f60fdf2ec5d6310ef1491846a16d263",
       "ContentHash": "32044a1120623a635ac1eadcef02abb82f60fdf2ec5d6310ef1491846a16d263",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "NVEE.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "32/04/32044a1120623a635ac1eadcef02abb82f60fdf2ec5d6310ef1491846a16d263.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/32/04/32044a1120623a635ac1eadcef02abb82f60fdf2ec5d6310ef1491846a16d263.bin",
       "ArchiveRelativePath": "32/04/32044a1120623a635ac1eadcef02abb82f60fdf2ec5d6310ef1491846a16d263.bin",
       "SizeBytes": 52,
@@ -212,10 +290,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:32412c4c7451996dc2784ff6ac6c403e6a39e28faba6b51090b118f4353137f8",
       "ContentHash": "32412c4c7451996dc2784ff6ac6c403e6a39e28faba6b51090b118f4353137f8",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "CFMS.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "32/41/32412c4c7451996dc2784ff6ac6c403e6a39e28faba6b51090b118f4353137f8.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/32/41/32412c4c7451996dc2784ff6ac6c403e6a39e28faba6b51090b118f4353137f8.bin",
       "ArchiveRelativePath": "32/41/32412c4c7451996dc2784ff6ac6c403e6a39e28faba6b51090b118f4353137f8.bin",
       "SizeBytes": 53,
@@ -225,10 +307,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:3263d5d479156a5b64771e4f350301b061fd164952308630c4946def980906b5",
       "ContentHash": "3263d5d479156a5b64771e4f350301b061fd164952308630c4946def980906b5",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "AXIL.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "32/63/3263d5d479156a5b64771e4f350301b061fd164952308630c4946def980906b5.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/32/63/3263d5d479156a5b64771e4f350301b061fd164952308630c4946def980906b5.bin",
       "ArchiveRelativePath": "32/63/3263d5d479156a5b64771e4f350301b061fd164952308630c4946def980906b5.bin",
       "SizeBytes": 53,
@@ -238,10 +324,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:39839b657a17e0be354b50704170ba6576027088ed24b38cea02da1ee67f9067",
       "ContentHash": "39839b657a17e0be354b50704170ba6576027088ed24b38cea02da1ee67f9067",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "DM.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "39/83/39839b657a17e0be354b50704170ba6576027088ed24b38cea02da1ee67f9067.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/39/83/39839b657a17e0be354b50704170ba6576027088ed24b38cea02da1ee67f9067.bin",
       "ArchiveRelativePath": "39/83/39839b657a17e0be354b50704170ba6576027088ed24b38cea02da1ee67f9067.bin",
       "SizeBytes": 53,
@@ -251,10 +341,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:3a1800f739285222e8c3556c45a065f67c376ae9add821fdb67253bac3144541",
       "ContentHash": "3a1800f739285222e8c3556c45a065f67c376ae9add821fdb67253bac3144541",
       "Source": "eodhd-eod",
       "PayloadType": "MarketPrices",
+      "PayloadKind": "MarketPrices",
       "Subject": "AAPL.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "3a/18/3a1800f739285222e8c3556c45a065f67c376ae9add821fdb67253bac3144541.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/3a/18/3a1800f739285222e8c3556c45a065f67c376ae9add821fdb67253bac3144541.bin",
       "ArchiveRelativePath": "3a/18/3a1800f739285222e8c3556c45a065f67c376ae9add821fdb67253bac3144541.bin",
       "SizeBytes": 2424,
@@ -264,10 +358,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:3a60bda3ca1f93ee5ecfa499b7a423304bad7136f43c14acabb0950f4f9f1042",
       "ContentHash": "3a60bda3ca1f93ee5ecfa499b7a423304bad7136f43c14acabb0950f4f9f1042",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "SOND.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "3a/60/3a60bda3ca1f93ee5ecfa499b7a423304bad7136f43c14acabb0950f4f9f1042.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/3a/60/3a60bda3ca1f93ee5ecfa499b7a423304bad7136f43c14acabb0950f4f9f1042.bin",
       "ArchiveRelativePath": "3a/60/3a60bda3ca1f93ee5ecfa499b7a423304bad7136f43c14acabb0950f4f9f1042.bin",
       "SizeBytes": 53,
@@ -277,10 +375,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:3c2d89b0c5af3ed7673982a1a6730f24c57ce439d895bb454001166342ce62e2",
       "ContentHash": "3c2d89b0c5af3ed7673982a1a6730f24c57ce439d895bb454001166342ce62e2",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "CLSDQ.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "3c/2d/3c2d89b0c5af3ed7673982a1a6730f24c57ce439d895bb454001166342ce62e2.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/3c/2d/3c2d89b0c5af3ed7673982a1a6730f24c57ce439d895bb454001166342ce62e2.bin",
       "ArchiveRelativePath": "3c/2d/3c2d89b0c5af3ed7673982a1a6730f24c57ce439d895bb454001166342ce62e2.bin",
       "SizeBytes": 53,
@@ -290,10 +392,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:3c4dae9a95b0319e7ddde8f19d6edf6a58bab7ba807502c5ec31cb0e215a0380",
       "ContentHash": "3c4dae9a95b0319e7ddde8f19d6edf6a58bab7ba807502c5ec31cb0e215a0380",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "VATE.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "3c/4d/3c4dae9a95b0319e7ddde8f19d6edf6a58bab7ba807502c5ec31cb0e215a0380.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/3c/4d/3c4dae9a95b0319e7ddde8f19d6edf6a58bab7ba807502c5ec31cb0e215a0380.bin",
       "ArchiveRelativePath": "3c/4d/3c4dae9a95b0319e7ddde8f19d6edf6a58bab7ba807502c5ec31cb0e215a0380.bin",
       "SizeBytes": 108,
@@ -303,10 +409,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:3c6cf7017d4d7ed44e137a4cb319b8a460858c70bc5825cf878d460ca4684451",
       "ContentHash": "3c6cf7017d4d7ed44e137a4cb319b8a460858c70bc5825cf878d460ca4684451",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "MSGM.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "3c/6c/3c6cf7017d4d7ed44e137a4cb319b8a460858c70bc5825cf878d460ca4684451.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/3c/6c/3c6cf7017d4d7ed44e137a4cb319b8a460858c70bc5825cf878d460ca4684451.bin",
       "ArchiveRelativePath": "3c/6c/3c6cf7017d4d7ed44e137a4cb319b8a460858c70bc5825cf878d460ca4684451.bin",
       "SizeBytes": 53,
@@ -316,10 +426,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:438650fad031491550ee2f1c2d673d6da4a716d03cd2ab74f1124ce6212d270d",
       "ContentHash": "438650fad031491550ee2f1c2d673d6da4a716d03cd2ab74f1124ce6212d270d",
       "Source": "eodhd-eod",
       "PayloadType": "MarketPrices",
+      "PayloadKind": "MarketPrices",
       "Subject": "EVBG.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "43/86/438650fad031491550ee2f1c2d673d6da4a716d03cd2ab74f1124ce6212d270d.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/43/86/438650fad031491550ee2f1c2d673d6da4a716d03cd2ab74f1124ce6212d270d.bin",
       "ArchiveRelativePath": "43/86/438650fad031491550ee2f1c2d673d6da4a716d03cd2ab74f1124ce6212d270d.bin",
       "SizeBytes": 80661,
@@ -329,10 +443,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:49acb1c25165f3f31261d09ef7ee0f8bdb1a981cb223004b6e57cf4c58f014d9",
       "ContentHash": "49acb1c25165f3f31261d09ef7ee0f8bdb1a981cb223004b6e57cf4c58f014d9",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "NXTP.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "49/ac/49acb1c25165f3f31261d09ef7ee0f8bdb1a981cb223004b6e57cf4c58f014d9.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/49/ac/49acb1c25165f3f31261d09ef7ee0f8bdb1a981cb223004b6e57cf4c58f014d9.bin",
       "ArchiveRelativePath": "49/ac/49acb1c25165f3f31261d09ef7ee0f8bdb1a981cb223004b6e57cf4c58f014d9.bin",
       "SizeBytes": 53,
@@ -342,10 +460,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:4e010fd3dd27162a2a7d679899e85008fccef54c7d443debf2cca5f78dccb18c",
       "ContentHash": "4e010fd3dd27162a2a7d679899e85008fccef54c7d443debf2cca5f78dccb18c",
       "Source": "sec-edgar",
       "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
       "Subject": "0000892482",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "4e/01/4e010fd3dd27162a2a7d679899e85008fccef54c7d443debf2cca5f78dccb18c.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/4e/01/4e010fd3dd27162a2a7d679899e85008fccef54c7d443debf2cca5f78dccb18c.bin",
       "ArchiveRelativePath": "4e/01/4e010fd3dd27162a2a7d679899e85008fccef54c7d443debf2cca5f78dccb18c.bin",
       "SizeBytes": 80918,
@@ -355,10 +477,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "ContentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "AAPL.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "4f/53/4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/4f/53/4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945.bin",
       "ArchiveRelativePath": "4f/53/4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945.bin",
       "SizeBytes": 2,
@@ -368,10 +494,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40",
       "ContentHash": "53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0000021344",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "53/d3/53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/53/d3/53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40.bin",
       "ArchiveRelativePath": "53/d3/53d363a9aa3071406cda9857654358f4dca42e174a1defb8cc1ce9ad2a4c9e40.bin",
       "SizeBytes": 5028478,
@@ -381,10 +511,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:5456782cdfab788ee98d20599ff537eef1f4c83d77ffc410c1e84b3e63f861a9",
       "ContentHash": "5456782cdfab788ee98d20599ff537eef1f4c83d77ffc410c1e84b3e63f861a9",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "STAF.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "54/56/5456782cdfab788ee98d20599ff537eef1f4c83d77ffc410c1e84b3e63f861a9.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/54/56/5456782cdfab788ee98d20599ff537eef1f4c83d77ffc410c1e84b3e63f861a9.bin",
       "ArchiveRelativePath": "54/56/5456782cdfab788ee98d20599ff537eef1f4c83d77ffc410c1e84b3e63f861a9.bin",
       "SizeBytes": 105,
@@ -394,10 +528,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:54ec3fbf36dc203dd00a0333396b3df2b6695ecdf6cbb19b6ec41b053d86b517",
       "ContentHash": "54ec3fbf36dc203dd00a0333396b3df2b6695ecdf6cbb19b6ec41b053d86b517",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0000104169",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "54/ec/54ec3fbf36dc203dd00a0333396b3df2b6695ecdf6cbb19b6ec41b053d86b517.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/54/ec/54ec3fbf36dc203dd00a0333396b3df2b6695ecdf6cbb19b6ec41b053d86b517.bin",
       "ArchiveRelativePath": "54/ec/54ec3fbf36dc203dd00a0333396b3df2b6695ecdf6cbb19b6ec41b053d86b517.bin",
       "SizeBytes": 3770257,
@@ -407,10 +545,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:5517bec232b3456b3cb6a893efc71eeb3f3494973779b3d4e13639bb0065b25d",
       "ContentHash": "5517bec232b3456b3cb6a893efc71eeb3f3494973779b3d4e13639bb0065b25d",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "CELU.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "55/17/5517bec232b3456b3cb6a893efc71eeb3f3494973779b3d4e13639bb0065b25d.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/55/17/5517bec232b3456b3cb6a893efc71eeb3f3494973779b3d4e13639bb0065b25d.bin",
       "ArchiveRelativePath": "55/17/5517bec232b3456b3cb6a893efc71eeb3f3494973779b3d4e13639bb0065b25d.bin",
       "SizeBytes": 53,
@@ -420,10 +562,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:570f0ec780ac5c86c920060d9d07f6b41a250b3ee273b3d8eb11c4b8189a0ddb",
       "ContentHash": "570f0ec780ac5c86c920060d9d07f6b41a250b3ee273b3d8eb11c4b8189a0ddb",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "HYMC.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "57/0f/570f0ec780ac5c86c920060d9d07f6b41a250b3ee273b3d8eb11c4b8189a0ddb.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/57/0f/570f0ec780ac5c86c920060d9d07f6b41a250b3ee273b3d8eb11c4b8189a0ddb.bin",
       "ArchiveRelativePath": "57/0f/570f0ec780ac5c86c920060d9d07f6b41a250b3ee273b3d8eb11c4b8189a0ddb.bin",
       "SizeBytes": 53,
@@ -433,10 +579,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:5d3902011cbcb6d3333256bc33138109163c2a87e6b97306da9a9ee7419503ef",
       "ContentHash": "5d3902011cbcb6d3333256bc33138109163c2a87e6b97306da9a9ee7419503ef",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "UPXI.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "5d/39/5d3902011cbcb6d3333256bc33138109163c2a87e6b97306da9a9ee7419503ef.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/5d/39/5d3902011cbcb6d3333256bc33138109163c2a87e6b97306da9a9ee7419503ef.bin",
       "ArchiveRelativePath": "5d/39/5d3902011cbcb6d3333256bc33138109163c2a87e6b97306da9a9ee7419503ef.bin",
       "SizeBytes": 53,
@@ -446,10 +596,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:606ad7056b611e91cfab9f7568b747404405772add188600efa5ccda5824f3d8",
       "ContentHash": "606ad7056b611e91cfab9f7568b747404405772add188600efa5ccda5824f3d8",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0000080424",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "60/6a/606ad7056b611e91cfab9f7568b747404405772add188600efa5ccda5824f3d8.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/60/6a/606ad7056b611e91cfab9f7568b747404405772add188600efa5ccda5824f3d8.bin",
       "ArchiveRelativePath": "60/6a/606ad7056b611e91cfab9f7568b747404405772add188600efa5ccda5824f3d8.bin",
       "SizeBytes": 3911151,
@@ -459,10 +613,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:626806275c359cc70dc7bdc9021375b4109556abeefca6190d2b468c4c487fc0",
       "ContentHash": "626806275c359cc70dc7bdc9021375b4109556abeefca6190d2b468c4c487fc0",
       "Source": "eodhd-eod",
       "PayloadType": "MarketPrices",
+      "PayloadKind": "MarketPrices",
       "Subject": "GPP.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "62/68/626806275c359cc70dc7bdc9021375b4109556abeefca6190d2b468c4c487fc0.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/62/68/626806275c359cc70dc7bdc9021375b4109556abeefca6190d2b468c4c487fc0.bin",
       "ArchiveRelativePath": "62/68/626806275c359cc70dc7bdc9021375b4109556abeefca6190d2b468c4c487fc0.bin",
       "SizeBytes": 67667,
@@ -472,10 +630,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:634e9a18037483e1b7068acc46c4e43d6df20d17bb4e0e83377da46955b12dd6",
       "ContentHash": "634e9a18037483e1b7068acc46c4e43d6df20d17bb4e0e83377da46955b12dd6",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "PLUR.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "63/4e/634e9a18037483e1b7068acc46c4e43d6df20d17bb4e0e83377da46955b12dd6.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/63/4e/634e9a18037483e1b7068acc46c4e43d6df20d17bb4e0e83377da46955b12dd6.bin",
       "ArchiveRelativePath": "63/4e/634e9a18037483e1b7068acc46c4e43d6df20d17bb4e0e83377da46955b12dd6.bin",
       "SizeBytes": 52,
@@ -485,10 +647,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:65b2072e4145b64df3592d1c22acd06e8695af6e891831c12887274751e35f60",
       "ContentHash": "65b2072e4145b64df3592d1c22acd06e8695af6e891831c12887274751e35f60",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "JEF.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "65/b2/65b2072e4145b64df3592d1c22acd06e8695af6e891831c12887274751e35f60.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/65/b2/65b2072e4145b64df3592d1c22acd06e8695af6e891831c12887274751e35f60.bin",
       "ArchiveRelativePath": "65/b2/65b2072e4145b64df3592d1c22acd06e8695af6e891831c12887274751e35f60.bin",
       "SizeBytes": 58,
@@ -498,10 +664,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:6641c40203c2aa7fbddea7758f2380585d1544839ead0417bdb1b09924935513",
       "ContentHash": "6641c40203c2aa7fbddea7758f2380585d1544839ead0417bdb1b09924935513",
       "Source": "eodhd-eod",
       "PayloadType": "MarketPrices",
+      "PayloadKind": "MarketPrices",
       "Subject": "LGIQ.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "66/41/6641c40203c2aa7fbddea7758f2380585d1544839ead0417bdb1b09924935513.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/66/41/6641c40203c2aa7fbddea7758f2380585d1544839ead0417bdb1b09924935513.bin",
       "ArchiveRelativePath": "66/41/6641c40203c2aa7fbddea7758f2380585d1544839ead0417bdb1b09924935513.bin",
       "SizeBytes": 104779,
@@ -511,10 +681,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:66e39d259b4f054f9396c971999b0a263b92fc830df2b1c3d4d5e54839151e3e",
       "ContentHash": "66e39d259b4f054f9396c971999b0a263b92fc830df2b1c3d4d5e54839151e3e",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "GOOGL.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "66/e3/66e39d259b4f054f9396c971999b0a263b92fc830df2b1c3d4d5e54839151e3e.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/66/e3/66e39d259b4f054f9396c971999b0a263b92fc830df2b1c3d4d5e54839151e3e.bin",
       "ArchiveRelativePath": "66/e3/66e39d259b4f054f9396c971999b0a263b92fc830df2b1c3d4d5e54839151e3e.bin",
       "SizeBytes": 53,
@@ -524,10 +698,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:6bb4ee9cfda598971e85736ab683f04a80c9cc1cf7dcc7fa46a5924cb63a04fc",
       "ContentHash": "6bb4ee9cfda598971e85736ab683f04a80c9cc1cf7dcc7fa46a5924cb63a04fc",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "TSLA.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "6b/b4/6bb4ee9cfda598971e85736ab683f04a80c9cc1cf7dcc7fa46a5924cb63a04fc.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/6b/b4/6bb4ee9cfda598971e85736ab683f04a80c9cc1cf7dcc7fa46a5924cb63a04fc.bin",
       "ArchiveRelativePath": "6b/b4/6bb4ee9cfda598971e85736ab683f04a80c9cc1cf7dcc7fa46a5924cb63a04fc.bin",
       "SizeBytes": 52,
@@ -537,10 +715,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:6c9dff59732b7c597542b2d5eadaae0313ca0de03defdba2c00203e693632d76",
       "ContentHash": "6c9dff59732b7c597542b2d5eadaae0313ca0de03defdba2c00203e693632d76",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0000731766",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "6c/9d/6c9dff59732b7c597542b2d5eadaae0313ca0de03defdba2c00203e693632d76.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/6c/9d/6c9dff59732b7c597542b2d5eadaae0313ca0de03defdba2c00203e693632d76.bin",
       "ArchiveRelativePath": "6c/9d/6c9dff59732b7c597542b2d5eadaae0313ca0de03defdba2c00203e693632d76.bin",
       "SizeBytes": 4384010,
@@ -550,10 +732,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:6cc5344fdb63d387e3b8dcde5930eda4ed04c528fbec5bfd1af2caf50bee4a7d",
       "ContentHash": "6cc5344fdb63d387e3b8dcde5930eda4ed04c528fbec5bfd1af2caf50bee4a7d",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "BSAI.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "6c/c5/6cc5344fdb63d387e3b8dcde5930eda4ed04c528fbec5bfd1af2caf50bee4a7d.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/6c/c5/6cc5344fdb63d387e3b8dcde5930eda4ed04c528fbec5bfd1af2caf50bee4a7d.bin",
       "ArchiveRelativePath": "6c/c5/6cc5344fdb63d387e3b8dcde5930eda4ed04c528fbec5bfd1af2caf50bee4a7d.bin",
       "SizeBytes": 55,
@@ -563,10 +749,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:6d3c18170963aab334c176d8bbfee4927b93d28429a0d150479d907469578a2f",
       "ContentHash": "6d3c18170963aab334c176d8bbfee4927b93d28429a0d150479d907469578a2f",
       "Source": "eodhd-eod",
       "PayloadType": "MarketPrices",
+      "PayloadKind": "MarketPrices",
       "Subject": "WIRE.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "6d/3c/6d3c18170963aab334c176d8bbfee4927b93d28429a0d150479d907469578a2f.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/6d/3c/6d3c18170963aab334c176d8bbfee4927b93d28429a0d150479d907469578a2f.bin",
       "ArchiveRelativePath": "6d/3c/6d3c18170963aab334c176d8bbfee4927b93d28429a0d150479d907469578a2f.bin",
       "SizeBytes": 84953,
@@ -576,10 +766,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:6ece4a54e42d924e1dcf4ae9bcc7a62760b09d8d3b00b75f0183ca971359ca00",
       "ContentHash": "6ece4a54e42d924e1dcf4ae9bcc7a62760b09d8d3b00b75f0183ca971359ca00",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "FCCN.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "6e/ce/6ece4a54e42d924e1dcf4ae9bcc7a62760b09d8d3b00b75f0183ca971359ca00.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/6e/ce/6ece4a54e42d924e1dcf4ae9bcc7a62760b09d8d3b00b75f0183ca971359ca00.bin",
       "ArchiveRelativePath": "6e/ce/6ece4a54e42d924e1dcf4ae9bcc7a62760b09d8d3b00b75f0183ca971359ca00.bin",
       "SizeBytes": 53,
@@ -589,10 +783,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:7141c0c988fa1d30f779687b4c78ab561e19aa5990a58ad86a66467d0a783980",
       "ContentHash": "7141c0c988fa1d30f779687b4c78ab561e19aa5990a58ad86a66467d0a783980",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0000200406",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "71/41/7141c0c988fa1d30f779687b4c78ab561e19aa5990a58ad86a66467d0a783980.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/71/41/7141c0c988fa1d30f779687b4c78ab561e19aa5990a58ad86a66467d0a783980.bin",
       "ArchiveRelativePath": "71/41/7141c0c988fa1d30f779687b4c78ab561e19aa5990a58ad86a66467d0a783980.bin",
       "SizeBytes": 4168526,
@@ -602,10 +800,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43",
       "ContentHash": "73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0000320193",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "73/a8/73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/73/a8/73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43.bin",
       "ArchiveRelativePath": "73/a8/73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43.bin",
       "SizeBytes": 3789099,
@@ -615,10 +817,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:742259affb3f63fb95a4fdca8452e5e68c77171b859a8de115780dd599d61eec",
       "ContentHash": "742259affb3f63fb95a4fdca8452e5e68c77171b859a8de115780dd599d61eec",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "BGDE.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "74/22/742259affb3f63fb95a4fdca8452e5e68c77171b859a8de115780dd599d61eec.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/74/22/742259affb3f63fb95a4fdca8452e5e68c77171b859a8de115780dd599d61eec.bin",
       "ArchiveRelativePath": "74/22/742259affb3f63fb95a4fdca8452e5e68c77171b859a8de115780dd599d61eec.bin",
       "SizeBytes": 104,
@@ -628,10 +834,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:7518e76d6dac2d016e1a3d1dec1cc55ff9ea3bdd58a151b16fcaa067a6c9d94e",
       "ContentHash": "7518e76d6dac2d016e1a3d1dec1cc55ff9ea3bdd58a151b16fcaa067a6c9d94e",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0001326801",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "75/18/7518e76d6dac2d016e1a3d1dec1cc55ff9ea3bdd58a151b16fcaa067a6c9d94e.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/75/18/7518e76d6dac2d016e1a3d1dec1cc55ff9ea3bdd58a151b16fcaa067a6c9d94e.bin",
       "ArchiveRelativePath": "75/18/7518e76d6dac2d016e1a3d1dec1cc55ff9ea3bdd58a151b16fcaa067a6c9d94e.bin",
       "SizeBytes": 2746680,
@@ -641,10 +851,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:7549fb68446eee40e1f50a166fa06b2d2ee6349e07c8553a4828757e032d3cd4",
       "ContentHash": "7549fb68446eee40e1f50a166fa06b2d2ee6349e07c8553a4828757e032d3cd4",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0001018724",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "75/49/7549fb68446eee40e1f50a166fa06b2d2ee6349e07c8553a4828757e032d3cd4.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/75/49/7549fb68446eee40e1f50a166fa06b2d2ee6349e07c8553a4828757e032d3cd4.bin",
       "ArchiveRelativePath": "75/49/7549fb68446eee40e1f50a166fa06b2d2ee6349e07c8553a4828757e032d3cd4.bin",
       "SizeBytes": 4478611,
@@ -654,10 +868,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:75ea79d538cb195cb19491e50303878e46a174e94fb252d054f4b52f65a66680",
       "ContentHash": "75ea79d538cb195cb19491e50303878e46a174e94fb252d054f4b52f65a66680",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "VTVT.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "75/ea/75ea79d538cb195cb19491e50303878e46a174e94fb252d054f4b52f65a66680.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/75/ea/75ea79d538cb195cb19491e50303878e46a174e94fb252d054f4b52f65a66680.bin",
       "ArchiveRelativePath": "75/ea/75ea79d538cb195cb19491e50303878e46a174e94fb252d054f4b52f65a66680.bin",
       "SizeBytes": 53,
@@ -667,10 +885,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:7694c322779ef273d15b3791729e5f2d261ce6ed1839be8ff014a33f537375be",
       "ContentHash": "7694c322779ef273d15b3791729e5f2d261ce6ed1839be8ff014a33f537375be",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0000077476",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "76/94/7694c322779ef273d15b3791729e5f2d261ce6ed1839be8ff014a33f537375be.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/76/94/7694c322779ef273d15b3791729e5f2d261ce6ed1839be8ff014a33f537375be.bin",
       "ArchiveRelativePath": "76/94/7694c322779ef273d15b3791729e5f2d261ce6ed1839be8ff014a33f537375be.bin",
       "SizeBytes": 4932092,
@@ -680,10 +902,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:78082e9cbae91bfa8c1480d214bd20c8d35fcbbcc72d71eaf01739c48b1e9511",
       "ContentHash": "78082e9cbae91bfa8c1480d214bd20c8d35fcbbcc72d71eaf01739c48b1e9511",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0001141391",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "78/08/78082e9cbae91bfa8c1480d214bd20c8d35fcbbcc72d71eaf01739c48b1e9511.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/78/08/78082e9cbae91bfa8c1480d214bd20c8d35fcbbcc72d71eaf01739c48b1e9511.bin",
       "ArchiveRelativePath": "78/08/78082e9cbae91bfa8c1480d214bd20c8d35fcbbcc72d71eaf01739c48b1e9511.bin",
       "SizeBytes": 4133615,
@@ -693,10 +919,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:795c0d042fb2dab085fbea04e50d8d2eb08ad7b84a0c897030ae2bd8c5bb58b2",
       "ContentHash": "795c0d042fb2dab085fbea04e50d8d2eb08ad7b84a0c897030ae2bd8c5bb58b2",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "BOLT.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "79/5c/795c0d042fb2dab085fbea04e50d8d2eb08ad7b84a0c897030ae2bd8c5bb58b2.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/79/5c/795c0d042fb2dab085fbea04e50d8d2eb08ad7b84a0c897030ae2bd8c5bb58b2.bin",
       "ArchiveRelativePath": "79/5c/795c0d042fb2dab085fbea04e50d8d2eb08ad7b84a0c897030ae2bd8c5bb58b2.bin",
       "SizeBytes": 53,
@@ -706,10 +936,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:7a073b8e44d7c0a744d509dbc4f341c591199a01674fd28a12af43d5629650f7",
       "ContentHash": "7a073b8e44d7c0a744d509dbc4f341c591199a01674fd28a12af43d5629650f7",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "CVNA.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "7a/07/7a073b8e44d7c0a744d509dbc4f341c591199a01674fd28a12af43d5629650f7.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/7a/07/7a073b8e44d7c0a744d509dbc4f341c591199a01674fd28a12af43d5629650f7.bin",
       "ArchiveRelativePath": "7a/07/7a073b8e44d7c0a744d509dbc4f341c591199a01674fd28a12af43d5629650f7.bin",
       "SizeBytes": 52,
@@ -719,10 +953,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:7a7cfd956435d87745511ccb8b8a0d19241faa2112130dfc4a35a4277bf63268",
       "ContentHash": "7a7cfd956435d87745511ccb8b8a0d19241faa2112130dfc4a35a4277bf63268",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "CLRD.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "7a/7c/7a7cfd956435d87745511ccb8b8a0d19241faa2112130dfc4a35a4277bf63268.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/7a/7c/7a7cfd956435d87745511ccb8b8a0d19241faa2112130dfc4a35a4277bf63268.bin",
       "ArchiveRelativePath": "7a/7c/7a7cfd956435d87745511ccb8b8a0d19241faa2112130dfc4a35a4277bf63268.bin",
       "SizeBytes": 58,
@@ -732,10 +970,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:7ad57c12666ce7c15802b02c7eb6375f6ba6d703198e89ad605cc8532b8ff5b5",
       "ContentHash": "7ad57c12666ce7c15802b02c7eb6375f6ba6d703198e89ad605cc8532b8ff5b5",
       "Source": "eodhd-eod",
       "PayloadType": "MarketPrices",
+      "PayloadKind": "MarketPrices",
       "Subject": "AAPL.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "7a/d5/7ad57c12666ce7c15802b02c7eb6375f6ba6d703198e89ad605cc8532b8ff5b5.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/7a/d5/7ad57c12666ce7c15802b02c7eb6375f6ba6d703198e89ad605cc8532b8ff5b5.bin",
       "ArchiveRelativePath": "7a/d5/7ad57c12666ce7c15802b02c7eb6375f6ba6d703198e89ad605cc8532b8ff5b5.bin",
       "SizeBytes": 30228,
@@ -745,10 +987,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:7c9f641ff6e03b70760dc976f6788a99fe5be7e12d4c13c0ab70309c78d9a044",
       "ContentHash": "7c9f641ff6e03b70760dc976f6788a99fe5be7e12d4c13c0ab70309c78d9a044",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "FTK.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "7c/9f/7c9f641ff6e03b70760dc976f6788a99fe5be7e12d4c13c0ab70309c78d9a044.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/7c/9f/7c9f641ff6e03b70760dc976f6788a99fe5be7e12d4c13c0ab70309c78d9a044.bin",
       "ArchiveRelativePath": "7c/9f/7c9f641ff6e03b70760dc976f6788a99fe5be7e12d4c13c0ab70309c78d9a044.bin",
       "SizeBytes": 52,
@@ -758,10 +1004,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:7eccb2622964515d0782b5f2959e3ef0744692a943ea4271ff23833889894d1b",
       "ContentHash": "7eccb2622964515d0782b5f2959e3ef0744692a943ea4271ff23833889894d1b",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "SSKN.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "7e/cc/7eccb2622964515d0782b5f2959e3ef0744692a943ea4271ff23833889894d1b.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/7e/cc/7eccb2622964515d0782b5f2959e3ef0744692a943ea4271ff23833889894d1b.bin",
       "ArchiveRelativePath": "7e/cc/7eccb2622964515d0782b5f2959e3ef0744692a943ea4271ff23833889894d1b.bin",
       "SizeBytes": 53,
@@ -771,10 +1021,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:863c7b57f9c1ddea7d986cb7008ee66a2733f1a9acd9d4c84f66c50949b49c2e",
       "ContentHash": "863c7b57f9c1ddea7d986cb7008ee66a2733f1a9acd9d4c84f66c50949b49c2e",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "NVDA.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "86/3c/863c7b57f9c1ddea7d986cb7008ee66a2733f1a9acd9d4c84f66c50949b49c2e.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/86/3c/863c7b57f9c1ddea7d986cb7008ee66a2733f1a9acd9d4c84f66c50949b49c2e.bin",
       "ArchiveRelativePath": "86/3c/863c7b57f9c1ddea7d986cb7008ee66a2733f1a9acd9d4c84f66c50949b49c2e.bin",
       "SizeBytes": 53,
@@ -784,10 +1038,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:865aa74ce5938962d1955a7f54022e1951060bc5f190022f4de8318dad9d90cb",
       "ContentHash": "865aa74ce5938962d1955a7f54022e1951060bc5f190022f4de8318dad9d90cb",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "SNDA.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "86/5a/865aa74ce5938962d1955a7f54022e1951060bc5f190022f4de8318dad9d90cb.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/86/5a/865aa74ce5938962d1955a7f54022e1951060bc5f190022f4de8318dad9d90cb.bin",
       "ArchiveRelativePath": "86/5a/865aa74ce5938962d1955a7f54022e1951060bc5f190022f4de8318dad9d90cb.bin",
       "SizeBytes": 56,
@@ -797,10 +1055,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:875f7bb9a6cbb4f3204d9e11100e00441733ad9ba3e66b388aafe31545c41c73",
       "ContentHash": "875f7bb9a6cbb4f3204d9e11100e00441733ad9ba3e66b388aafe31545c41c73",
       "Source": "sec-edgar",
       "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
       "Subject": "0000892482",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "87/5f/875f7bb9a6cbb4f3204d9e11100e00441733ad9ba3e66b388aafe31545c41c73.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/87/5f/875f7bb9a6cbb4f3204d9e11100e00441733ad9ba3e66b388aafe31545c41c73.bin",
       "ArchiveRelativePath": "87/5f/875f7bb9a6cbb4f3204d9e11100e00441733ad9ba3e66b388aafe31545c41c73.bin",
       "SizeBytes": 50951,
@@ -810,10 +1072,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:880f7154c359d9b781b6f207d5f67389b922d460ce2af8e05bd9d6ca69dbfded",
       "ContentHash": "880f7154c359d9b781b6f207d5f67389b922d460ce2af8e05bd9d6ca69dbfded",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "SIRI.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "88/0f/880f7154c359d9b781b6f207d5f67389b922d460ce2af8e05bd9d6ca69dbfded.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/88/0f/880f7154c359d9b781b6f207d5f67389b922d460ce2af8e05bd9d6ca69dbfded.bin",
       "ArchiveRelativePath": "88/0f/880f7154c359d9b781b6f207d5f67389b922d460ce2af8e05bd9d6ca69dbfded.bin",
       "SizeBytes": 53,
@@ -823,10 +1089,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:906e1576088351ea9ab4f8008641c5d184699dfb2c711e830c9d3a59f6c0ead9",
       "ContentHash": "906e1576088351ea9ab4f8008641c5d184699dfb2c711e830c9d3a59f6c0ead9",
       "Source": "eodhd-eod",
       "PayloadType": "MarketPrices",
+      "PayloadKind": "MarketPrices",
       "Subject": "QUMU.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "90/6e/906e1576088351ea9ab4f8008641c5d184699dfb2c711e830c9d3a59f6c0ead9.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/90/6e/906e1576088351ea9ab4f8008641c5d184699dfb2c711e830c9d3a59f6c0ead9.bin",
       "ArchiveRelativePath": "90/6e/906e1576088351ea9ab4f8008641c5d184699dfb2c711e830c9d3a59f6c0ead9.bin",
       "SizeBytes": 40250,
@@ -836,10 +1106,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:923871b18d3d52c03ad41705566a5e794b782ec9d8fe552b59978bca0841b16c",
       "ContentHash": "923871b18d3d52c03ad41705566a5e794b782ec9d8fe552b59978bca0841b16c",
       "Source": "eodhd-eod",
       "PayloadType": "MarketPrices",
+      "PayloadKind": "MarketPrices",
       "Subject": "SDC.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "92/38/923871b18d3d52c03ad41705566a5e794b782ec9d8fe552b59978bca0841b16c.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/92/38/923871b18d3d52c03ad41705566a5e794b782ec9d8fe552b59978bca0841b16c.bin",
       "ArchiveRelativePath": "92/38/923871b18d3d52c03ad41705566a5e794b782ec9d8fe552b59978bca0841b16c.bin",
       "SizeBytes": 63769,
@@ -849,10 +1123,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:94148f6094a051a3316a6afed7172686dad6a19e65c1f09a07474b623a35de66",
       "ContentHash": "94148f6094a051a3316a6afed7172686dad6a19e65c1f09a07474b623a35de66",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "POWL.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "94/14/94148f6094a051a3316a6afed7172686dad6a19e65c1f09a07474b623a35de66.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/94/14/94148f6094a051a3316a6afed7172686dad6a19e65c1f09a07474b623a35de66.bin",
       "ArchiveRelativePath": "94/14/94148f6094a051a3316a6afed7172686dad6a19e65c1f09a07474b623a35de66.bin",
       "SizeBytes": 62,
@@ -862,10 +1140,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:96943afbe3719bb5160f733778b5276e23ab71e476aabffffce29120415c5415",
       "ContentHash": "96943afbe3719bb5160f733778b5276e23ab71e476aabffffce29120415c5415",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "CYRN.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "96/94/96943afbe3719bb5160f733778b5276e23ab71e476aabffffce29120415c5415.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/96/94/96943afbe3719bb5160f733778b5276e23ab71e476aabffffce29120415c5415.bin",
       "ArchiveRelativePath": "96/94/96943afbe3719bb5160f733778b5276e23ab71e476aabffffce29120415c5415.bin",
       "SizeBytes": 53,
@@ -875,10 +1157,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:9735681b8699a389a7efb7ad471de08d617c252514d863d3b3462ad690fae4a5",
       "ContentHash": "9735681b8699a389a7efb7ad471de08d617c252514d863d3b3462ad690fae4a5",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "NTRB.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "97/35/9735681b8699a389a7efb7ad471de08d617c252514d863d3b3462ad690fae4a5.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/97/35/9735681b8699a389a7efb7ad471de08d617c252514d863d3b3462ad690fae4a5.bin",
       "ArchiveRelativePath": "97/35/9735681b8699a389a7efb7ad471de08d617c252514d863d3b3462ad690fae4a5.bin",
       "SizeBytes": 58,
@@ -888,10 +1174,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:98ba81aea71bef8e58870346348067c459196a33e3bdcf7711eebf896bb3efe5",
       "ContentHash": "98ba81aea71bef8e58870346348067c459196a33e3bdcf7711eebf896bb3efe5",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "EAF.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "98/ba/98ba81aea71bef8e58870346348067c459196a33e3bdcf7711eebf896bb3efe5.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/98/ba/98ba81aea71bef8e58870346348067c459196a33e3bdcf7711eebf896bb3efe5.bin",
       "ArchiveRelativePath": "98/ba/98ba81aea71bef8e58870346348067c459196a33e3bdcf7711eebf896bb3efe5.bin",
       "SizeBytes": 53,
@@ -901,10 +1191,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:9b4f3cd3ae79927e6743e331d86d1597c946c2ae06db9d115f66f0677b4d7fed",
       "ContentHash": "9b4f3cd3ae79927e6743e331d86d1597c946c2ae06db9d115f66f0677b4d7fed",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "AXDX.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "9b/4f/9b4f3cd3ae79927e6743e331d86d1597c946c2ae06db9d115f66f0677b4d7fed.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/9b/4f/9b4f3cd3ae79927e6743e331d86d1597c946c2ae06db9d115f66f0677b4d7fed.bin",
       "ArchiveRelativePath": "9b/4f/9b4f3cd3ae79927e6743e331d86d1597c946c2ae06db9d115f66f0677b4d7fed.bin",
       "SizeBytes": 53,
@@ -914,10 +1208,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:9d90dd8120fe466d89a2bda47704f4683495eaba03acc1d76f4d2c8021b0767f",
       "ContentHash": "9d90dd8120fe466d89a2bda47704f4683495eaba03acc1d76f4d2c8021b0767f",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "BIOR.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "9d/90/9d90dd8120fe466d89a2bda47704f4683495eaba03acc1d76f4d2c8021b0767f.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/9d/90/9d90dd8120fe466d89a2bda47704f4683495eaba03acc1d76f4d2c8021b0767f.bin",
       "ArchiveRelativePath": "9d/90/9d90dd8120fe466d89a2bda47704f4683495eaba03acc1d76f4d2c8021b0767f.bin",
       "SizeBytes": 105,
@@ -927,10 +1225,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:a017f26ee88cb4a639d1c1ddb06d53b4afe22f0ac89cabec7cd67c88919fe1c5",
       "ContentHash": "a017f26ee88cb4a639d1c1ddb06d53b4afe22f0ac89cabec7cd67c88919fe1c5",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0001652044",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "a0/17/a017f26ee88cb4a639d1c1ddb06d53b4afe22f0ac89cabec7cd67c88919fe1c5.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/a0/17/a017f26ee88cb4a639d1c1ddb06d53b4afe22f0ac89cabec7cd67c88919fe1c5.bin",
       "ArchiveRelativePath": "a0/17/a017f26ee88cb4a639d1c1ddb06d53b4afe22f0ac89cabec7cd67c88919fe1c5.bin",
       "SizeBytes": 3164517,
@@ -940,10 +1242,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:a2b139e5e2c068b1c031c5ed0ca233550fdd9787f73f4b1fa63ada98771ac711",
       "ContentHash": "a2b139e5e2c068b1c031c5ed0ca233550fdd9787f73f4b1fa63ada98771ac711",
       "Source": "eodhd-eod",
       "PayloadType": "MarketPrices",
+      "PayloadKind": "MarketPrices",
       "Subject": "VLDR.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "a2/b1/a2b139e5e2c068b1c031c5ed0ca233550fdd9787f73f4b1fa63ada98771ac711.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/a2/b1/a2b139e5e2c068b1c031c5ed0ca233550fdd9787f73f4b1fa63ada98771ac711.bin",
       "ArchiveRelativePath": "a2/b1/a2b139e5e2c068b1c031c5ed0ca233550fdd9787f73f4b1fa63ada98771ac711.bin",
       "SizeBytes": 40824,
@@ -953,10 +1259,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
       "ContentHash": "a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458",
       "Source": "eodhd-eod",
       "PayloadType": "MarketPrices",
+      "PayloadKind": "MarketPrices",
       "Subject": "SHPW.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "a4/52/a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/a4/52/a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458.bin",
       "ArchiveRelativePath": "a4/52/a4527d807a7006e0f9c989fe7383bb466b2fa73c26b85a03b48e865446095458.bin",
       "SizeBytes": 108642,
@@ -966,10 +1276,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:acb89ce3195b7cfa6a1acfea0c3df892807c0468de550be120bbb7852a1a8faa",
       "ContentHash": "acb89ce3195b7cfa6a1acfea0c3df892807c0468de550be120bbb7852a1a8faa",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "HOFV.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "ac/b8/acb89ce3195b7cfa6a1acfea0c3df892807c0468de550be120bbb7852a1a8faa.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/ac/b8/acb89ce3195b7cfa6a1acfea0c3df892807c0468de550be120bbb7852a1a8faa.bin",
       "ArchiveRelativePath": "ac/b8/acb89ce3195b7cfa6a1acfea0c3df892807c0468de550be120bbb7852a1a8faa.bin",
       "SizeBytes": 53,
@@ -979,10 +1293,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:ae79be18dc5534772905b3d184472916a45d0446b090b0f29af64237086dd679",
       "ContentHash": "ae79be18dc5534772905b3d184472916a45d0446b090b0f29af64237086dd679",
       "Source": "eodhd-eod",
       "PayloadType": "MarketPrices",
+      "PayloadKind": "MarketPrices",
       "Subject": "CCF.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "ae/79/ae79be18dc5534772905b3d184472916a45d0446b090b0f29af64237086dd679.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/ae/79/ae79be18dc5534772905b3d184472916a45d0446b090b0f29af64237086dd679.bin",
       "ArchiveRelativePath": "ae/79/ae79be18dc5534772905b3d184472916a45d0446b090b0f29af64237086dd679.bin",
       "SizeBytes": 63822,
@@ -992,10 +1310,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:afe07b7db5335b7cbc691c4a1c2294d84d5b0d75f4ac280d360a1a70d1a26142",
       "ContentHash": "afe07b7db5335b7cbc691c4a1c2294d84d5b0d75f4ac280d360a1a70d1a26142",
       "Source": "sec-edgar",
       "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
       "Subject": "0001784851",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "af/e0/afe07b7db5335b7cbc691c4a1c2294d84d5b0d75f4ac280d360a1a70d1a26142.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/af/e0/afe07b7db5335b7cbc691c4a1c2294d84d5b0d75f4ac280d360a1a70d1a26142.bin",
       "ArchiveRelativePath": "af/e0/afe07b7db5335b7cbc691c4a1c2294d84d5b0d75f4ac280d360a1a70d1a26142.bin",
       "SizeBytes": 39345,
@@ -1005,10 +1327,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:b18fcdbf371f13859429a52d8ae7f6cb8510905a2e27a01f0299d6299d892daa",
       "ContentHash": "b18fcdbf371f13859429a52d8ae7f6cb8510905a2e27a01f0299d6299d892daa",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "TRLEF.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "b1/8f/b18fcdbf371f13859429a52d8ae7f6cb8510905a2e27a01f0299d6299d892daa.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/b1/8f/b18fcdbf371f13859429a52d8ae7f6cb8510905a2e27a01f0299d6299d892daa.bin",
       "ArchiveRelativePath": "b1/8f/b18fcdbf371f13859429a52d8ae7f6cb8510905a2e27a01f0299d6299d892daa.bin",
       "SizeBytes": 103,
@@ -1018,10 +1344,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:b543f950ac2a1479bf5b11b3dfa6dca87aa6d13dbf760a59173fde627aa9b366",
       "ContentHash": "b543f950ac2a1479bf5b11b3dfa6dca87aa6d13dbf760a59173fde627aa9b366",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0000019617",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "b5/43/b543f950ac2a1479bf5b11b3dfa6dca87aa6d13dbf760a59173fde627aa9b366.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/b5/43/b543f950ac2a1479bf5b11b3dfa6dca87aa6d13dbf760a59173fde627aa9b366.bin",
       "ArchiveRelativePath": "b5/43/b543f950ac2a1479bf5b11b3dfa6dca87aa6d13dbf760a59173fde627aa9b366.bin",
       "SizeBytes": 7943288,
@@ -1031,10 +1361,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:ba0e1765137e9831ba5e28b52d2a828983c58605c59160e366d2fbe88a1a4eb1",
       "ContentHash": "ba0e1765137e9831ba5e28b52d2a828983c58605c59160e366d2fbe88a1a4eb1",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "GRNQ.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "ba/0e/ba0e1765137e9831ba5e28b52d2a828983c58605c59160e366d2fbe88a1a4eb1.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/ba/0e/ba0e1765137e9831ba5e28b52d2a828983c58605c59160e366d2fbe88a1a4eb1.bin",
       "ArchiveRelativePath": "ba/0e/ba0e1765137e9831ba5e28b52d2a828983c58605c59160e366d2fbe88a1a4eb1.bin",
       "SizeBytes": 105,
@@ -1044,10 +1378,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:bbf163c5ef38fa466186477f22ac68d1f894d4846c212987bdba9b7132da33f6",
       "ContentHash": "bbf163c5ef38fa466186477f22ac68d1f894d4846c212987bdba9b7132da33f6",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "POST.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "bb/f1/bbf163c5ef38fa466186477f22ac68d1f894d4846c212987bdba9b7132da33f6.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/bb/f1/bbf163c5ef38fa466186477f22ac68d1f894d4846c212987bdba9b7132da33f6.bin",
       "ArchiveRelativePath": "bb/f1/bbf163c5ef38fa466186477f22ac68d1f894d4846c212987bdba9b7132da33f6.bin",
       "SizeBytes": 58,
@@ -1057,10 +1395,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:c09b160603412cb45acf1bb9bf3732e531dedfb548afa0e275fd8aefd7ab397e",
       "ContentHash": "c09b160603412cb45acf1bb9bf3732e531dedfb548afa0e275fd8aefd7ab397e",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0000093410",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "c0/9b/c09b160603412cb45acf1bb9bf3732e531dedfb548afa0e275fd8aefd7ab397e.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/c0/9b/c09b160603412cb45acf1bb9bf3732e531dedfb548afa0e275fd8aefd7ab397e.bin",
       "ArchiveRelativePath": "c0/9b/c09b160603412cb45acf1bb9bf3732e531dedfb548afa0e275fd8aefd7ab397e.bin",
       "SizeBytes": 4810683,
@@ -1070,10 +1412,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:c0df037c123e30b1824bd800509d10da009b7f69331ec3eb95c1aa7593d5dda5",
       "ContentHash": "c0df037c123e30b1824bd800509d10da009b7f69331ec3eb95c1aa7593d5dda5",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "VCNX.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "c0/df/c0df037c123e30b1824bd800509d10da009b7f69331ec3eb95c1aa7593d5dda5.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/c0/df/c0df037c123e30b1824bd800509d10da009b7f69331ec3eb95c1aa7593d5dda5.bin",
       "ArchiveRelativePath": "c0/df/c0df037c123e30b1824bd800509d10da009b7f69331ec3eb95c1aa7593d5dda5.bin",
       "SizeBytes": 105,
@@ -1083,10 +1429,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:c4660c185ae41563f40ceb29329542fedc88e41cd746e32adbcfc4e12251b446",
       "ContentHash": "c4660c185ae41563f40ceb29329542fedc88e41cd746e32adbcfc4e12251b446",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "DPLS.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "c4/66/c4660c185ae41563f40ceb29329542fedc88e41cd746e32adbcfc4e12251b446.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/c4/66/c4660c185ae41563f40ceb29329542fedc88e41cd746e32adbcfc4e12251b446.bin",
       "ArchiveRelativePath": "c4/66/c4660c185ae41563f40ceb29329542fedc88e41cd746e32adbcfc4e12251b446.bin",
       "SizeBytes": 54,
@@ -1096,10 +1446,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:c4c76ee86cb00eb599a8dd6571f0a2665c0b33189f561aa27778c3c4957f81db",
       "ContentHash": "c4c76ee86cb00eb599a8dd6571f0a2665c0b33189f561aa27778c3c4957f81db",
       "Source": "eodhd-eod",
       "PayloadType": "MarketPrices",
+      "PayloadKind": "MarketPrices",
       "Subject": "ONEM.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "c4/c7/c4c76ee86cb00eb599a8dd6571f0a2665c0b33189f561aa27778c3c4957f81db.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/c4/c7/c4c76ee86cb00eb599a8dd6571f0a2665c0b33189f561aa27778c3c4957f81db.bin",
       "ArchiveRelativePath": "c4/c7/c4c76ee86cb00eb599a8dd6571f0a2665c0b33189f561aa27778c3c4957f81db.bin",
       "SizeBytes": 42815,
@@ -1109,10 +1463,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:c52838806c8e3cd76be79f27f07b9749f9a0e611d2a98ba6ec41d9c9e0a98343",
       "ContentHash": "c52838806c8e3cd76be79f27f07b9749f9a0e611d2a98ba6ec41d9c9e0a98343",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "WMT.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "c5/28/c52838806c8e3cd76be79f27f07b9749f9a0e611d2a98ba6ec41d9c9e0a98343.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/c5/28/c52838806c8e3cd76be79f27f07b9749f9a0e611d2a98ba6ec41d9c9e0a98343.bin",
       "ArchiveRelativePath": "c5/28/c52838806c8e3cd76be79f27f07b9749f9a0e611d2a98ba6ec41d9c9e0a98343.bin",
       "SizeBytes": 52,
@@ -1122,10 +1480,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:c8f0028da1d3ea0bc06fedd0ae829fa9eb34377d42702cbd32f5a93aaaaa9332",
       "ContentHash": "c8f0028da1d3ea0bc06fedd0ae829fa9eb34377d42702cbd32f5a93aaaaa9332",
       "Source": "sec-edgar",
       "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
       "Subject": "0001784851",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "c8/f0/c8f0028da1d3ea0bc06fedd0ae829fa9eb34377d42702cbd32f5a93aaaaa9332.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/c8/f0/c8f0028da1d3ea0bc06fedd0ae829fa9eb34377d42702cbd32f5a93aaaaa9332.bin",
       "ArchiveRelativePath": "c8/f0/c8f0028da1d3ea0bc06fedd0ae829fa9eb34377d42702cbd32f5a93aaaaa9332.bin",
       "SizeBytes": 33526,
@@ -1135,10 +1497,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:d0c2b9288d027a6d735039a6fe874a348b65a7fdbc6c133130666c777c885204",
       "ContentHash": "d0c2b9288d027a6d735039a6fe874a348b65a7fdbc6c133130666c777c885204",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0001318605",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "d0/c2/d0c2b9288d027a6d735039a6fe874a348b65a7fdbc6c133130666c777c885204.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/d0/c2/d0c2b9288d027a6d735039a6fe874a348b65a7fdbc6c133130666c777c885204.bin",
       "ArchiveRelativePath": "d0/c2/d0c2b9288d027a6d735039a6fe874a348b65a7fdbc6c133130666c777c885204.bin",
       "SizeBytes": 3641344,
@@ -1148,10 +1514,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:d14361fa48ee506c8847f558cc1ab2136b86bbed9f3b5a20e88fe72f72d2a756",
       "ContentHash": "d14361fa48ee506c8847f558cc1ab2136b86bbed9f3b5a20e88fe72f72d2a756",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "AMST.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "d1/43/d14361fa48ee506c8847f558cc1ab2136b86bbed9f3b5a20e88fe72f72d2a756.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/d1/43/d14361fa48ee506c8847f558cc1ab2136b86bbed9f3b5a20e88fe72f72d2a756.bin",
       "ArchiveRelativePath": "d1/43/d14361fa48ee506c8847f558cc1ab2136b86bbed9f3b5a20e88fe72f72d2a756.bin",
       "SizeBytes": 53,
@@ -1161,10 +1531,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:d1704f649f910bcb80bdda9d4cca1449f9b57ebd2c313933cc566e9cd702b14b",
       "ContentHash": "d1704f649f910bcb80bdda9d4cca1449f9b57ebd2c313933cc566e9cd702b14b",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "SUIC.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "d1/70/d1704f649f910bcb80bdda9d4cca1449f9b57ebd2c313933cc566e9cd702b14b.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/d1/70/d1704f649f910bcb80bdda9d4cca1449f9b57ebd2c313933cc566e9cd702b14b.bin",
       "ArchiveRelativePath": "d1/70/d1704f649f910bcb80bdda9d4cca1449f9b57ebd2c313933cc566e9cd702b14b.bin",
       "SizeBytes": 53,
@@ -1174,10 +1548,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:d1ff9dde9891c8f616576b1d19d0c89d66d065db9174e01a0dcf30feb38cdafb",
       "ContentHash": "d1ff9dde9891c8f616576b1d19d0c89d66d065db9174e01a0dcf30feb38cdafb",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "CHR.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "d1/ff/d1ff9dde9891c8f616576b1d19d0c89d66d065db9174e01a0dcf30feb38cdafb.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/d1/ff/d1ff9dde9891c8f616576b1d19d0c89d66d065db9174e01a0dcf30feb38cdafb.bin",
       "ArchiveRelativePath": "d1/ff/d1ff9dde9891c8f616576b1d19d0c89d66d065db9174e01a0dcf30feb38cdafb.bin",
       "SizeBytes": 156,
@@ -1187,10 +1565,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:d4abcdc12eea9eddbbf0b68a9e51df1353f780856d8d99d6c9c128228e664500",
       "ContentHash": "d4abcdc12eea9eddbbf0b68a9e51df1353f780856d8d99d6c9c128228e664500",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "SEEL.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "d4/ab/d4abcdc12eea9eddbbf0b68a9e51df1353f780856d8d99d6c9c128228e664500.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/d4/ab/d4abcdc12eea9eddbbf0b68a9e51df1353f780856d8d99d6c9c128228e664500.bin",
       "ArchiveRelativePath": "d4/ab/d4abcdc12eea9eddbbf0b68a9e51df1353f780856d8d99d6c9c128228e664500.bin",
       "SizeBytes": 156,
@@ -1200,10 +1582,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:d8ba68a2acaa8d15a5ced7df86fd97328e7621d60cefb83d7933e838e468e1f8",
       "ContentHash": "d8ba68a2acaa8d15a5ced7df86fd97328e7621d60cefb83d7933e838e468e1f8",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "NCPL.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "d8/ba/d8ba68a2acaa8d15a5ced7df86fd97328e7621d60cefb83d7933e838e468e1f8.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/d8/ba/d8ba68a2acaa8d15a5ced7df86fd97328e7621d60cefb83d7933e838e468e1f8.bin",
       "ArchiveRelativePath": "d8/ba/d8ba68a2acaa8d15a5ced7df86fd97328e7621d60cefb83d7933e838e468e1f8.bin",
       "SizeBytes": 53,
@@ -1213,10 +1599,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:dc39320e53d68ee4c9968720156f635f4838dc089037df05881e3e9b66896c1b",
       "ContentHash": "dc39320e53d68ee4c9968720156f635f4838dc089037df05881e3e9b66896c1b",
       "Source": "sec-edgar",
       "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
       "Subject": "0000892482",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "dc/39/dc39320e53d68ee4c9968720156f635f4838dc089037df05881e3e9b66896c1b.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/dc/39/dc39320e53d68ee4c9968720156f635f4838dc089037df05881e3e9b66896c1b.bin",
       "ArchiveRelativePath": "dc/39/dc39320e53d68ee4c9968720156f635f4838dc089037df05881e3e9b66896c1b.bin",
       "SizeBytes": 57757,
@@ -1226,10 +1616,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:ddb90b74c56c625e1ea1327ef617111805336ba16dd3ea9d342e16d132d3e03a",
       "ContentHash": "ddb90b74c56c625e1ea1327ef617111805336ba16dd3ea9d342e16d132d3e03a",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "AIM.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "dd/b9/ddb90b74c56c625e1ea1327ef617111805336ba16dd3ea9d342e16d132d3e03a.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/dd/b9/ddb90b74c56c625e1ea1327ef617111805336ba16dd3ea9d342e16d132d3e03a.bin",
       "ArchiveRelativePath": "dd/b9/ddb90b74c56c625e1ea1327ef617111805336ba16dd3ea9d342e16d132d3e03a.bin",
       "SizeBytes": 111,
@@ -1239,10 +1633,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:de2e92301923703e6aee247c42c0cf2f1b741118ebca221fbaa5dc0e47644bd7",
       "ContentHash": "de2e92301923703e6aee247c42c0cf2f1b741118ebca221fbaa5dc0e47644bd7",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0000310158",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "de/2e/de2e92301923703e6aee247c42c0cf2f1b741118ebca221fbaa5dc0e47644bd7.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/de/2e/de2e92301923703e6aee247c42c0cf2f1b741118ebca221fbaa5dc0e47644bd7.bin",
       "ArchiveRelativePath": "de/2e/de2e92301923703e6aee247c42c0cf2f1b741118ebca221fbaa5dc0e47644bd7.bin",
       "SizeBytes": 4487341,
@@ -1252,10 +1650,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:de3d78c2ba9a010735afcbf43de17d701db8b84bc551b676c5923145d7af5443",
       "ContentHash": "de3d78c2ba9a010735afcbf43de17d701db8b84bc551b676c5923145d7af5443",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "FUBO.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "de/3d/de3d78c2ba9a010735afcbf43de17d701db8b84bc551b676c5923145d7af5443.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/de/3d/de3d78c2ba9a010735afcbf43de17d701db8b84bc551b676c5923145d7af5443.bin",
       "ArchiveRelativePath": "de/3d/de3d78c2ba9a010735afcbf43de17d701db8b84bc551b676c5923145d7af5443.bin",
       "SizeBytes": 53,
@@ -1265,10 +1667,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:de7779d4ed9fed9049466f508facd2daa7f30c6c4e7d8bda96a466d35b052c04",
       "ContentHash": "de7779d4ed9fed9049466f508facd2daa7f30c6c4e7d8bda96a466d35b052c04",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "MDP.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "de/77/de7779d4ed9fed9049466f508facd2daa7f30c6c4e7d8bda96a466d35b052c04.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/de/77/de7779d4ed9fed9049466f508facd2daa7f30c6c4e7d8bda96a466d35b052c04.bin",
       "ArchiveRelativePath": "de/77/de7779d4ed9fed9049466f508facd2daa7f30c6c4e7d8bda96a466d35b052c04.bin",
       "SizeBytes": 52,
@@ -1278,10 +1684,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:df3caf7c5667296569fc3074ce2ff13629c9a555184a06c5ea9925b43e63971d",
       "ContentHash": "df3caf7c5667296569fc3074ce2ff13629c9a555184a06c5ea9925b43e63971d",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0001403161",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "df/3c/df3caf7c5667296569fc3074ce2ff13629c9a555184a06c5ea9925b43e63971d.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/df/3c/df3caf7c5667296569fc3074ce2ff13629c9a555184a06c5ea9925b43e63971d.bin",
       "ArchiveRelativePath": "df/3c/df3caf7c5667296569fc3074ce2ff13629c9a555184a06c5ea9925b43e63971d.bin",
       "SizeBytes": 3564517,
@@ -1291,10 +1701,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:dfdb188c7a68ac81225e67d1f4156208d074211e438cf4acee9413b3988bc387",
       "ContentHash": "dfdb188c7a68ac81225e67d1f4156208d074211e438cf4acee9413b3988bc387",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "AMZN.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "df/db/dfdb188c7a68ac81225e67d1f4156208d074211e438cf4acee9413b3988bc387.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/df/db/dfdb188c7a68ac81225e67d1f4156208d074211e438cf4acee9413b3988bc387.bin",
       "ArchiveRelativePath": "df/db/dfdb188c7a68ac81225e67d1f4156208d074211e438cf4acee9413b3988bc387.bin",
       "SizeBytes": 53,
@@ -1304,10 +1718,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:e1c05662498f9c04a4bf5b763dd7cc869d2d23c52805e8dfe1ad2fa10bba9d9f",
       "ContentHash": "e1c05662498f9c04a4bf5b763dd7cc869d2d23c52805e8dfe1ad2fa10bba9d9f",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "BRDS.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "e1/c0/e1c05662498f9c04a4bf5b763dd7cc869d2d23c52805e8dfe1ad2fa10bba9d9f.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/e1/c0/e1c05662498f9c04a4bf5b763dd7cc869d2d23c52805e8dfe1ad2fa10bba9d9f.bin",
       "ArchiveRelativePath": "e1/c0/e1c05662498f9c04a4bf5b763dd7cc869d2d23c52805e8dfe1ad2fa10bba9d9f.bin",
       "SizeBytes": 53,
@@ -1317,10 +1735,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:e26c39e0b4125072a58fd7f3b1659ed9c9f9d2a7e833b28bde989250f18a9966",
       "ContentHash": "e26c39e0b4125072a58fd7f3b1659ed9c9f9d2a7e833b28bde989250f18a9966",
       "Source": "eodhd-eod",
       "PayloadType": null,
+      "PayloadKind": null,
       "Subject": null,
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "e2/6c/e26c39e0b4125072a58fd7f3b1659ed9c9f9d2a7e833b28bde989250f18a9966.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/e2/6c/e26c39e0b4125072a58fd7f3b1659ed9c9f9d2a7e833b28bde989250f18a9966.bin",
       "ArchiveRelativePath": "e2/6c/e26c39e0b4125072a58fd7f3b1659ed9c9f9d2a7e833b28bde989250f18a9966.bin",
       "SizeBytes": 30353,
@@ -1330,10 +1752,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:e3526ba552476aa390ba2e54cb35dad33aa9e24edd03b2266629ccc017243e92",
       "ContentHash": "e3526ba552476aa390ba2e54cb35dad33aa9e24edd03b2266629ccc017243e92",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "QPRC.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "e3/52/e3526ba552476aa390ba2e54cb35dad33aa9e24edd03b2266629ccc017243e92.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/e3/52/e3526ba552476aa390ba2e54cb35dad33aa9e24edd03b2266629ccc017243e92.bin",
       "ArchiveRelativePath": "e3/52/e3526ba552476aa390ba2e54cb35dad33aa9e24edd03b2266629ccc017243e92.bin",
       "SizeBytes": 54,
@@ -1343,10 +1769,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:e3903d441fb3d280270a0aedab85efc2b7f7543f72e8d1597c7486d41f678208",
       "ContentHash": "e3903d441fb3d280270a0aedab85efc2b7f7543f72e8d1597c7486d41f678208",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "SHPW.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "e3/90/e3903d441fb3d280270a0aedab85efc2b7f7543f72e8d1597c7486d41f678208.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/e3/90/e3903d441fb3d280270a0aedab85efc2b7f7543f72e8d1597c7486d41f678208.bin",
       "ArchiveRelativePath": "e3/90/e3903d441fb3d280270a0aedab85efc2b7f7543f72e8d1597c7486d41f678208.bin",
       "SizeBytes": 52,
@@ -1356,10 +1786,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:e62dcdd23b6e7061a0839a797b063024d05429c74cf9f3186070a09b45f9a4c7",
       "ContentHash": "e62dcdd23b6e7061a0839a797b063024d05429c74cf9f3186070a09b45f9a4c7",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "COCP.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "e6/2d/e62dcdd23b6e7061a0839a797b063024d05429c74cf9f3186070a09b45f9a4c7.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/e6/2d/e62dcdd23b6e7061a0839a797b063024d05429c74cf9f3186070a09b45f9a4c7.bin",
       "ArchiveRelativePath": "e6/2d/e62dcdd23b6e7061a0839a797b063024d05429c74cf9f3186070a09b45f9a4c7.bin",
       "SizeBytes": 53,
@@ -1369,10 +1803,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:e64d0b3741ded3488c1df92ac8157ee18eb9d2590144a79a9939413f44b744f6",
       "ContentHash": "e64d0b3741ded3488c1df92ac8157ee18eb9d2590144a79a9939413f44b744f6",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "DCOY.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "e6/4d/e64d0b3741ded3488c1df92ac8157ee18eb9d2590144a79a9939413f44b744f6.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/e6/4d/e64d0b3741ded3488c1df92ac8157ee18eb9d2590144a79a9939413f44b744f6.bin",
       "ArchiveRelativePath": "e6/4d/e64d0b3741ded3488c1df92ac8157ee18eb9d2590144a79a9939413f44b744f6.bin",
       "SizeBytes": 208,
@@ -1382,10 +1820,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:e8985c3515938260038266ae18df6b657a5cca900ef0093a1c10faca32584776",
       "ContentHash": "e8985c3515938260038266ae18df6b657a5cca900ef0093a1c10faca32584776",
       "Source": "sec-edgar",
       "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
       "Subject": "0000892482",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "e8/98/e8985c3515938260038266ae18df6b657a5cca900ef0093a1c10faca32584776.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/e8/98/e8985c3515938260038266ae18df6b657a5cca900ef0093a1c10faca32584776.bin",
       "ArchiveRelativePath": "e8/98/e8985c3515938260038266ae18df6b657a5cca900ef0093a1c10faca32584776.bin",
       "SizeBytes": 67739,
@@ -1395,10 +1837,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:e916545f88e8315903c49015cb8ce146b7a8da201b56cddeb694666c7e3b7824",
       "ContentHash": "e916545f88e8315903c49015cb8ce146b7a8da201b56cddeb694666c7e3b7824",
       "Source": "sec-edgar",
       "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
       "Subject": "0000892482",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "e9/16/e916545f88e8315903c49015cb8ce146b7a8da201b56cddeb694666c7e3b7824.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/e9/16/e916545f88e8315903c49015cb8ce146b7a8da201b56cddeb694666c7e3b7824.bin",
       "ArchiveRelativePath": "e9/16/e916545f88e8315903c49015cb8ce146b7a8da201b56cddeb694666c7e3b7824.bin",
       "SizeBytes": 49810,
@@ -1408,10 +1854,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:ea290f274f1a88a6081d8b02f3c3f8d2b3370a241288d2c7daf5afa39c1c176b",
       "ContentHash": "ea290f274f1a88a6081d8b02f3c3f8d2b3370a241288d2c7daf5afa39c1c176b",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "SLG.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "ea/29/ea290f274f1a88a6081d8b02f3c3f8d2b3370a241288d2c7daf5afa39c1c176b.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/ea/29/ea290f274f1a88a6081d8b02f3c3f8d2b3370a241288d2c7daf5afa39c1c176b.bin",
       "ArchiveRelativePath": "ea/29/ea290f274f1a88a6081d8b02f3c3f8d2b3370a241288d2c7daf5afa39c1c176b.bin",
       "SizeBytes": 55,
@@ -1421,10 +1871,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:eb3d234d443f4da38884e8393525b477421293d7fb50e14b80eda7b70592e3b2",
       "ContentHash": "eb3d234d443f4da38884e8393525b477421293d7fb50e14b80eda7b70592e3b2",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "ZWS.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "eb/3d/eb3d234d443f4da38884e8393525b477421293d7fb50e14b80eda7b70592e3b2.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/eb/3d/eb3d234d443f4da38884e8393525b477421293d7fb50e14b80eda7b70592e3b2.bin",
       "ArchiveRelativePath": "eb/3d/eb3d234d443f4da38884e8393525b477421293d7fb50e14b80eda7b70592e3b2.bin",
       "SizeBytes": 52,
@@ -1434,10 +1888,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:ecec377cb0715c9a4654c895159256d7f3972526267b4910858be90a5067e80e",
       "ContentHash": "ecec377cb0715c9a4654c895159256d7f3972526267b4910858be90a5067e80e",
       "Source": "sec-edgar",
       "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
       "Subject": "0001784851",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "ec/ec/ecec377cb0715c9a4654c895159256d7f3972526267b4910858be90a5067e80e.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/ec/ec/ecec377cb0715c9a4654c895159256d7f3972526267b4910858be90a5067e80e.bin",
       "ArchiveRelativePath": "ec/ec/ecec377cb0715c9a4654c895159256d7f3972526267b4910858be90a5067e80e.bin",
       "SizeBytes": 31101,
@@ -1447,10 +1905,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:f82a23c8fb2927a987371760479fce7020ea2e1295a4b7215309f9b34bc7346d",
       "ContentHash": "f82a23c8fb2927a987371760479fce7020ea2e1295a4b7215309f9b34bc7346d",
       "Source": "eodhd-eod",
       "PayloadType": "MarketPrices",
+      "PayloadKind": "MarketPrices",
       "Subject": "NGM.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "f8/2a/f82a23c8fb2927a987371760479fce7020ea2e1295a4b7215309f9b34bc7346d.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/f8/2a/f82a23c8fb2927a987371760479fce7020ea2e1295a4b7215309f9b34bc7346d.bin",
       "ArchiveRelativePath": "f8/2a/f82a23c8fb2927a987371760479fce7020ea2e1295a4b7215309f9b34bc7346d.bin",
       "SizeBytes": 72300,
@@ -1460,10 +1922,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:f83445959c0a608d79df926a66990229bcd9a4c328770559c3b3277cd56c97bc",
       "ContentHash": "f83445959c0a608d79df926a66990229bcd9a4c328770559c3b3277cd56c97bc",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "DVLT.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "f8/34/f83445959c0a608d79df926a66990229bcd9a4c328770559c3b3277cd56c97bc.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/f8/34/f83445959c0a608d79df926a66990229bcd9a4c328770559c3b3277cd56c97bc.bin",
       "ArchiveRelativePath": "f8/34/f83445959c0a608d79df926a66990229bcd9a4c328770559c3b3277cd56c97bc.bin",
       "SizeBytes": 107,
@@ -1473,10 +1939,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:f8aae2965b20ad0df44bdf7ccbedf797d275b6b8dc030154a7a311361bb7246f",
       "ContentHash": "f8aae2965b20ad0df44bdf7ccbedf797d275b6b8dc030154a7a311361bb7246f",
       "Source": "sec-edgar",
       "PayloadType": "FinancialStatements",
+      "PayloadKind": "FinancialStatements",
       "Subject": "0000789019",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "f8/aa/f8aae2965b20ad0df44bdf7ccbedf797d275b6b8dc030154a7a311361bb7246f.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/f8/aa/f8aae2965b20ad0df44bdf7ccbedf797d275b6b8dc030154a7a311361bb7246f.bin",
       "ArchiveRelativePath": "f8/aa/f8aae2965b20ad0df44bdf7ccbedf797d275b6b8dc030154a7a311361bb7246f.bin",
       "SizeBytes": 4881196,
@@ -1486,10 +1956,14 @@
       "AcquiredAtStage": "DOM-3E"
     },
     {
+      "LogicalIdentity": "sha256:f98b3d42ae3dda14f25b9e3790757b446cf3b2a3413ca6e550ad2541c6868f6b",
       "ContentHash": "f98b3d42ae3dda14f25b9e3790757b446cf3b2a3413ca6e550ad2541c6868f6b",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "CHPT.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "f9/8b/f98b3d42ae3dda14f25b9e3790757b446cf3b2a3413ca6e550ad2541c6868f6b.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/f9/8b/f98b3d42ae3dda14f25b9e3790757b446cf3b2a3413ca6e550ad2541c6868f6b.bin",
       "ArchiveRelativePath": "f9/8b/f98b3d42ae3dda14f25b9e3790757b446cf3b2a3413ca6e550ad2541c6868f6b.bin",
       "SizeBytes": 53,
@@ -1499,10 +1973,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:f9dc60dec83c4e5f591faabe424e5eba905ffbdb4d08c37004c119eb2106509e",
       "ContentHash": "f9dc60dec83c4e5f591faabe424e5eba905ffbdb4d08c37004c119eb2106509e",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "MRSN.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "f9/dc/f9dc60dec83c4e5f591faabe424e5eba905ffbdb4d08c37004c119eb2106509e.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/f9/dc/f9dc60dec83c4e5f591faabe424e5eba905ffbdb4d08c37004c119eb2106509e.bin",
       "ArchiveRelativePath": "f9/dc/f9dc60dec83c4e5f591faabe424e5eba905ffbdb4d08c37004c119eb2106509e.bin",
       "SizeBytes": 53,
@@ -1512,10 +1990,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:faed79d2bca9b6225b2c29c2ba1a854fce8886ab318ee9789c09bff51d358e6c",
       "ContentHash": "faed79d2bca9b6225b2c29c2ba1a854fce8886ab318ee9789c09bff51d358e6c",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "MSTR.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "fa/ed/faed79d2bca9b6225b2c29c2ba1a854fce8886ab318ee9789c09bff51d358e6c.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/fa/ed/faed79d2bca9b6225b2c29c2ba1a854fce8886ab318ee9789c09bff51d358e6c.bin",
       "ArchiveRelativePath": "fa/ed/faed79d2bca9b6225b2c29c2ba1a854fce8886ab318ee9789c09bff51d358e6c.bin",
       "SizeBytes": 53,
@@ -1525,10 +2007,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:ff236ec010eac10e533d12fdffabb227622dd3a126dc2120916bc26b38c11377",
       "ContentHash": "ff236ec010eac10e533d12fdffabb227622dd3a126dc2120916bc26b38c11377",
       "Source": "eodhd-splits",
       "PayloadType": "CorporateActions",
+      "PayloadKind": "CorporateActions",
       "Subject": "HIPO.US",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "ff/23/ff236ec010eac10e533d12fdffabb227622dd3a126dc2120916bc26b38c11377.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/ff/23/ff236ec010eac10e533d12fdffabb227622dd3a126dc2120916bc26b38c11377.bin",
       "ArchiveRelativePath": "ff/23/ff236ec010eac10e533d12fdffabb227622dd3a126dc2120916bc26b38c11377.bin",
       "SizeBytes": 53,
@@ -1538,10 +2024,14 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:ff9f56bc8604a785c817d8e4abfeb89d3ed4518ae7522091b1d9e3b238ffa2cc",
       "ContentHash": "ff9f56bc8604a785c817d8e4abfeb89d3ed4518ae7522091b1d9e3b238ffa2cc",
       "Source": "sec-edgar",
       "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
       "Subject": "0001784851",
+      "StorageClass": "TrackedRepository",
+      "RelativeObjectPath": "ff/9f/ff9f56bc8604a785c817d8e4abfeb89d3ed4518ae7522091b1d9e3b238ffa2cc.bin",
       "DurableRelativePath": "src/AI.Investment.Api/archive/ff/9f/ff9f56bc8604a785c817d8e4abfeb89d3ed4518ae7522091b1d9e3b238ffa2cc.bin",
       "ArchiveRelativePath": "ff/9f/ff9f56bc8604a785c817d8e4abfeb89d3ed4518ae7522091b1d9e3b238ffa2cc.bin",
       "SizeBytes": 32173,

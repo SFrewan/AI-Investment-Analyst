@@ -1,0 +1,3798 @@
+{
+  "Schema": "eodhd-bulk-recovery-candidates@1",
+  "Stage": "DOM-3F",
+  "Status": "PLANNED - NOT AUTHORISED",
+  "Authorisation": "This declaration authorises nothing. DOM-3F made no provider call and this file is a measured plan, not a budget. A future stage must authorise the requests explicitly, and must re-verify this digest before sending any of them.",
+  "StartingCommit": "7b4e619d8a9e7c79ffd3bf979fc31e9c7b21a945",
+  "DerivedFrom": [
+    "declarations/raw-evidence-loss-ledger.json",
+    "declarations/raw-evidence-recovery-dom3e.json"
+  ],
+  "BoundLossLedgerDigest": "5db337b413fba750082d156f1bc450c8a4ef5cdc928cb308a5bbc03b8ac5f278",
+  "BoundRecoveryDeclarationDigest": "077476edf1376c796253034eb9d3c43e678f71ef315b083f509a582877062a7d",
+  "EodhdBulkRecoveryCandidateCount": 377,
+  "EodhdReconstructibleCount": 377,
+  "EodhdUnreconstructibleCount": 0,
+  "DistinctSymbols": 356,
+  "DistinctRequests": 377,
+  "ReconstructibilityBasis": "Every EODHD price request is fully determined by the symbol and the window, and the loss ledger preserves both for all 382 MarketPrices entries. Nothing is inferred from a current ticker, a current date or a provider default; an entry missing either would be recorded as unreconstructible and excluded, and none is.",
+  "EstimatedBytes": 23289060,
+  "EstimatedBytesBasis": "377 candidates at the mean size of the 13 EODHD MarketPrices documents currently held (61,780 bytes; smallest 2,424, largest 108,642). An estimate for capacity planning, not a prediction of any individual response.",
+  "StorageClass": "ExternalDurable",
+  "StorageClassReason": "New provider bytes default to the external store. At roughly 22 MB the EODHD set would not strain a repository, but the storage class is decided by what the evidence is rather than by how big this particular batch happens to be.",
+  "ExpectedOutcomeNote": "DOM-3E recovered 5 of 6 EODHD targets exactly. That is a canary, not a rate: 43 targets is not a sample frame, and whether a series comes back byte-identical depends on whether the vendor has since restated it.",
+  "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \"eodhd-bulk-recovery-candidates@1\", the candidate count in decimal, then one line per candidate ordered by ExpectedSha256 ascending of ExpectedSha256, Source, Category, Subject, WindowFromUtc and WindowToUtc separated by tabs. Lines joined with \"\\n\", no trailing newline.",
+  "EodhdBulkCandidateManifestDigest": "916785cbf3084e2936cf8b1f2ff12b25839c487bbe6b4c9ed4898c5d2a6857b0",
+  "Candidates": [
+    {
+      "ExpectedSha256": "00424f343d155f4c1233e19b1456b014fdc7b01be03c5dc924ed3f258e8475dc",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SOHON.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "00a4b2a0ec9be72ed44d5afc93a7aaca5b9d76d6fe332956382d2ff1695b0011",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GEN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "016f5bb450860e1207d484c4747f44a0ee281fd3ea39ad13e81537d2184aff77",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "IEX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "03d46fd1de2bd3ca5e2db3bd6168c9f5ade822859d1b7e729b4b1c812312e791",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "KFY.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "03f6c04119e644de32d6a3caee8e40a7236c29dd468a3cc876b7084ce0eefdf3",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SPG.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "0402049651cfed959c5a8c9172d179f10605ddbeaaa1d75ce006435e13a996e1",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SLG.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "045a6d927cbc61a52f78f4a3f3a9646551bcb450d0c54de65d7bc32d8a49473b",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SNPO.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "04893174e162d093ad0b4fa6074f1a01e3ab99bea692cd256016c99093837130",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "DOC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "04e2f4572d3f97339eada2e41750adccdeb85004b5b064bfd6c599801c935fba",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "UNH.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "07fb18fc913e8b2e01f546718de546452aa4b7eeba1aab3a143c32a92b6b6d57",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "APPS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "0963a3751187ba24b3405f44cf64364f30a13095e855dca95c7445e2d64a5a08",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CRAI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "0a45f0a2f49cea134cd1345c9d898f9f4de6c14316cca14a4ad07f2deeb04b64",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PG.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "0ab3629a6c302e759b8940451a3ea8d31e02539e2d12f2fcf489c57cf571cadc",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "STON.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "0b9abc98371d597f8dabded4a0ca5eaff3d17e191dc289725cb9846d565d98d5",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CDAK.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "0d9b1df44ba8d53b4d099f3038c9bd7072f656c1ab0ae17af8a39fe555960ed5",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PKG.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "0e0d61b80c992610f93c82df9a934602df0776e3e0e1ca52d60e9af6168ed82b",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TSLA.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "0e8f14e638b652973a3c603c5b201811c4ae90689980dcba2622c2ffad829063",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MRK.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "0f8f68c5e13dc86fed522e6a2d295752ce6ae06f19f58198841a776f7b672bf3",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SNDA.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "10e897a9038cf0a20f28807ccabb48a16f297a8abef5a970f7a3200d5d6d84c8",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CDP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "111e77d45673245a18a8ca1a395e921d0a524d29ad61cfdd03c3cd620fdb3873",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RDGL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "11a45bb97df0c3265de0be83512c21835692491358982f600d2834bf31d8fcc9",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "DDD.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "11f0f1f07360b74a81f639a0b4f2643915a2d239f725bb211f17c303dfc80e97",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TALK.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "12c74d56b1575b8555243342da8432c8a740004020af1de01a11014ff36ad9af",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "NXST.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "13774e11e331034b594130ec743e4634e9d22fcb3230a5a06c29c6cf09a06abb",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "OXBR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "137ff69e24425b3b4451003cacd12b60491cee6599aa6c8d7ccae15c195946fa",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RTLR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "13bd7b4fcf22d0299bcde8684e9c7f341f7de1919af3c4570ae6944b2333da80",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MHK.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "13c005e9b5a17886cd6fcff0b9b19c3f10d299915f913ee7e3d3ea41c5a40548",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "NCPL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "13e2c5c537e5bb449253dc9fd46ff91f8e7a5344c16b15ea3e5e44fa6bd23787",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "HOFV.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "14254b5f998d7dad259a236c10e88fb761fcea20d4b3b9f48bcc36ad47538003",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AOUT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "146843cc4d4ebc83c40f56504be527301cf026d4d40ff8c436e91c48cc280849",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ALL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "14d030e27e7db121bb168de0dbf4c0606a462b6610105ac9b4fd0329597f831c",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CELU.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "153997910da7518718242952429d451e09d6001f5b02fb8d06a7ab0d6a10207f",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CNC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "15ae6da14f80ea75952d8b07217039cc68b4fb821c12bc66318ba6f42ee83e73",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PDEX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "15f6276ac0b4758a96a203f2a671cb3cd924c765e29230e7e25e6aaae238a500",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "UNVR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "16b6563ddeba3c1c12aae345a1f9fea1043b7e8c57418617c23f6a255e4f4f89",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AKR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "16bb7e08472f29cfbdc410ca792b3a4e251f0ddb21f0c5f93442c8ca651c0083",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "HQI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "16d9432c01b7f54b0d957959c4eacfee11e89ef5262785a92170eef07d546850",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RIOT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "171b3931fc48a82570eae8b281f5b86d68b4e95243438502444ff22722f2ee33",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RDNW.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "177b21d1d40e804bc4fce9113898f3f409822841b51f4a3d47f932fea7b09d66",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PSTL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "189c1cd9d8c7ad608666ae90ef1e7b87302db384ccc1b357d001093d69fc9024",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AXS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "19d20e9bdf17ed1ed7fc0ff387aa824c729ca6461c4d96077f8040ad0956f8da",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "G.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "1ad48a633b09f9d8421a430e0766bebe9a7ee2d8c6ea6947eb4c27b0d21f66d9",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "OMCC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "1bfe153f7ae9cdec5ab43ec158c71574ff37585885822e92cfcfbb0ea087ab56",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "NPK.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "1c63027bc48b2594caaa796f413fa4f0a8ed0aa2083eeef7b35f824d8dd0b007",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "LNBY.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "1ca17931f56499cc874aeb6e5cd8572232b5f249b96f22a8bf8695bdc5bd404a",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TTMI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "1cba6b5412ca11c5fdcf6cb53597574a9ec1e5fd01467c97bfc96626643d792e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "EXPO.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "1d0673f5f50a654f9f494d8417a4bf0661dba55026ab97ed58f4cec67f548ca9",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "LULU.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "1d62ecc573c152285fd0d830a043e24d6f02ce4e8e5d3ca366f22b479f2a9371",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "UUU.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "1e75a0c9222c23278b4200081b964ffa4386ce8df796efd4b1f42828f3310e89",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ALEC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "1f0ea61fe8999229874964552143e778e7d0fa5abed64f18330914882a250826",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CHNG.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "1f5c4004f9327fe414546553a6715f4de8ca29cd4c8a2942388587108dccdb18",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BLKB.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "205055f43e6a61534438d3cdde63f82f3a6ed1b2fc656de36dffb24f02345652",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "DYNR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2086a8840127b3a6255729c86ae619d85da05d69b599681d3195b436d0133bba",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "FUBO.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "231b607f52730caabf784b3e651924d6ad885dbdc4e27fb49ee4e0b3f8361fb4",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RVNC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "240e0aed6288cffb25ffb7db6d29d232d9cdc2ed7c1d6a75d006d32f3a08f301",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CBT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "24b9b64b3d7e658af8101df497d9b656ab0f2ff3da4577e9314c3d9241bf6bcd",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AIM.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "25049f991cb3cdb3e903f9348080e0cbf6c8167e54d187964bced64e593f506c",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "STAF.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "260132e9034be7ce1005f3df4cdafc9817e0403a1df82d0ef4872143ae7933af",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "OPNT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2654aec77b53e75f3d49fc672b6305b0e97f5068fb53fd1c7541232083ab0d10",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TAIT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "28eb944be6bbcb2fecebf7d557afa7291f0bcecdde9baa6709d47618e33ea965",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SDRL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2a09b769f05943b79b79595c2f471f5bbba1030c93f69370b1a012adbafd55cd",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "XENT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2a4e46e3708606b7112d458e5f1b2f4301630018fea6b381615ea8162d915b3e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "IRBT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2abd6a79ae168b0c738f6cd8fae8fca40d26521017488001347cb30e97d4cb28",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BDC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2b0424b78dae66c33c25359c27d15eb15d2f59bc229bbc67a4f6739c11a2ac86",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ETN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2b0cd21c6ee11db14df62fbb49ff1292d5d977121e3d1128bd1a5a6333afe0c1",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "DE.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2bdf5bfc1ec60674bf21fada1ba0ed61020259b3e8f6ba3c6773e3f2ca905d30",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MRCY.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2e324d9ba1a4931003b15883f55aa6e6362144de960c805fd0d8c6a6d77a7d17",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BRN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2e62f958947e89591af3b6192f1b7436da8cc1a708674522fe860eede06b89ea",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MSFT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2e69eab3fa30bea662926cc27da4b95f746fe67383fa692bd027338ebcc21ebc",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GRTS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2f805857a27c17b072695265518649a87f918f84716738ddfaabe880460a5272",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "WAB.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2f96b031a2c4db77156c0a57bf7627ae6180af2befbcba5b6072667962cc6dc7",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CHS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2fb57840ac09450ec3c2949f4ac36be20535520a5de4ad36f34b07b9adaffd8e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PG.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "2fd568f717d400346884afee6c4b19b2bc2915204a27385412cd5b3db23cbe9d",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MCD.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "3122c3bddc45a3771b4ef1aad69908b24effee753b131acb7dbbf0d8949e6673",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MA.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "313ac0b0e26ebe5458fcbced455ae4f0d7e8b5748170d0fb60d99e58ed47d7b5",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "NVEE.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "31964ebecdabbf2f48cf4a3e331503c56795145e8356e70fb255c3eb9b1d9ac5",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PATH.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "31e353c4caaa0dd1c5f392aef9a5de411b2fa0cea766ba1e23a79edb6c77303a",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TTGT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "3250a46a70e1f334701fc79633e88443d61a598246db9bc84fb93b08f836c9a0",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "FUN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "33935cf58d705b7fb8de73514c22e52bacf8f4bfec5b2ad6213323f092b02b7e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CFLT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "33bcc94d6f6f77fff3b366305e6a2c20957794baa7c7672bc3c8d2baaff02b14",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CACI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "34be456e451a5befa8666ef02d88f507c7a03e994526fe3af9b7c9b7e267082a",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ALPN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "354110ccf0e5c9ce433810ac24b6d97a96dbe4c6748d240fd9b84a815fc78df1",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CVX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "35ab65b7245b38c366ca86e827d683ab45f155c09c143cc9af7afff27cf3541e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CVNA.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "3858480841dc125c1fbe558271904838da3c3366bb336c5d22231986b74bf942",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "EXP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "38678cc526d2acd38b0a0d1df3a27820543e92be1785a6fbffea7cccabd51758",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ELMD.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "387182b435151d5aff7ca0c7ebe1e2652957b7254b269c1f5a412bdb94487625",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RVLP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "393c51e5ab1da3286877824cd0ba3acf9e68ab217b7f212ea78ed6dacaf4561d",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "3b1a896f8b9a6eaf4094b67922d35dced94ffa9a63ea589fff77550a69ccffc7",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "DM.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "3b7b6a2a629eaa4449fb70efa8e708363a5398031a45255fd9260c879a17304f",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "JPM.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "3bc8b21a90efef6e0256aa78145f16094f26798a502e9c2acb180ff81d855c54",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SVMB.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "3c70cdc127591857c278ef6af1fe9685de4b9bdd02e57c8821a876f434e4af24",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "POWL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "3c922195bd1a7227f74f7a95f090944e7b6f504e52fa7c122148f194659a782f",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "NOBH.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "3d70fe582d0a875d731de7e38877f9874b77f5150aac093fa56cebdbc551b4c9",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CMTL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "3d9c01284e6e2f5f5cbcebf2d9f4b9519ec3b2b8e84f891bbbc9d1f37ea86bde",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "DUOL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "3ff66c286f50d3d421356b88d88b9b040396cdc2625203cb4db615fcf26bd878",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "QPRC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "4102998e9b0302a8275729d62d9cd84356d4db1793d4d8adc6624d29ef700cef",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ANIP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "41c952fab5225a979f637949e1cf0feb31e28d1f639d8d302acf93f918ce718e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PLX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "42d99bf475bf98cbbad04c0cdc052e2350cc5a266cf2533ccd782d8a5aee6cff",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "FND.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "44ab88d113e7bf09136d1089770d347dae76bf7b2398a243ac5205225d6ef5cb",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ADP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "44d47e6022e1d7fba19684d74ca01ae033c17e2f30f22c6bafe6751b5890e8ed",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GDDY.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "451be9088204b8ea86a24fa1b09e3dd2f9dc73107cf3e2aaf33e0efb9632a677",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SSKN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "4597f6ae8bb7b5d645325652fd3c7dd58ea05513f75891d32c179240f863513b",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CSPR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "45cb22146a2868ca42277e5bd07e9761b8a79221b8d042fb5e80b50e815a6359",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SLS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "466a6168f8adecc3e29007f2c85b6af75ca7d604d4f3b1650c6838aa46f5ed13",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "META.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "47c6e2b75b88fdd78984b234704a0a2fcfa84c5ca726345d134f5197bde662e8",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "KO.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "480ffaaf4643ba1271e3f46926426cbd3cd594d8c2c0ac05c65535760669f0aa",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "HYFM.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "481c315ec504e36babfd5d5ec282d4625dfb9df78e24f3a22e08654e6bea0ee0",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "UTGN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "4ac47601f780c0d83e0630e8fdf55ab5db34e54a06de80f22ac4e62b7378fe20",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "UFCS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "4bf1fc07d35e3aba9c45a7e47a88ceb2f6b5c082002155d0087b756ed25856b6",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SUIC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "4c194d40f2b0132fb4a1f74528ad527c006dd0d0718b2829bcbdac3a788e8677",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "NXTP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "4c9a1e0fc5132782a18333333249e80ea95051a0e8b1f6d845509842c898b056",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MRSN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "4e4b8dd5acbacee0469016d9eaf44fd467a658bb98aeb081f692b5bce05fc341",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PLUR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "5127a524e2fb1050494d668bb3ec8850bef3c74e40584f93abf9a213f23eb831",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AMZN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "515ecc0738c0e533dbb46bdb2750d44aab2a4cd4b26af91ee8bc9527b9661668",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SAIL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "533a6f1c16c501e7acdb479711f7958f380ef52e306d8b7488cee5b659e42acf",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SEI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "538358a93a93d19da38c2896465f18879519db01a11dcf67843102a1ad7fa11e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CRMZ.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "539d9c63dd3862c544ef394eed700577d7b2656bccf2ca77aecbc809abccf314",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BOSC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "557bb8b963a9b61db5150975ca72bb329ff12c53a2e08268da88c3c26968978c",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ARL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "55f1295aac368f89c536a5d89cb37a27c57c5affdb0793d233cea7dc6887a786",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "OMCL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "568e086804c0e6d34aec3a639ae14663b69e202afcd835a8831cc71afb3f2ad2",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CROX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "576e08e759f7db15fbe20ce66b41b10eb2b2749d16b87f0b39f797f9833e2419",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "DV.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "58657dfd8fe6d392d696c68b7eb5c7932c43bf1bb77f4cddf262a13f68d4a892",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TPTS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "5af7241eecf3f29d642a8c94a0e19664c14ff2a55628cd7f6227b2f3dc17a45d",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "IINX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "5c6a5c8feeb0292259343887975bb32a2e3a50a7c217135324ca472af89d4ba7",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "UTI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "5e60227c0e2d52c99342a5e2be012c56d2f57b6280bef135d9a8c55a15db6912",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "HURN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "5e92f0ad811f8b47b26f188ad20c503b0d806b807e992c1e5753e2b0af7151d5",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SAMG.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "5f7fde2b4e440827eebde2dda4afed37b2e69377e7a0a837390ea4e53a86bd5d",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GTN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "5fb834844cad9eb22b8d6e8fa48542e83f4d56d747f840ae229b8d3fc073bec3",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "LSF.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "610d20db794dd70fdf5bbdcd2f587b017b17939d95b191220ccc6ad24ac77929",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "APLE.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6186ed83862b0e12d0fa8542052333d754082e37f80eaff543f3832ad6e63186",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "IPAR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "61e1f022f8690e734c1c154e8ef7c3fd467b8e6369109c76dd23b7566c7ae09b",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "STC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "65216983e9ff5586bd2c83819fe3ad0cf5f34a943958f172f9a18fd4bc15a061",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CHTR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6602c83d9fb619ea1d8aa2bc3d7dc33c4809c3ccdda70334834e8201e8fb22b4",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CFFI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "66181625ac98324fa5e1bd1dde34849e0c086af3af4e8d69090197540c14ddef",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "LNN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "66916be7dcaf5039a82de3b2f338241716a03ea943dfa06d6407dc299c10325f",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GH.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "66a539940ebafdadcf864e85286c8de73ed92666d829e87be7f43cff1a2ec13d",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SENS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "66bd8c4679ac6c6a6c4fb7052aa0f46334d78db41076e28c2e66e41ba51da07a",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "NTRB.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "670d8e914a2a0ea72cafdac42440d5e64589fac39d0a41a0a0859024cd89b20c",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CHPT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "682b10d968ce113a986c2d3a1cd149417e07178b6413684642ed84f21c81552f",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "UFAB.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6894a3eb91e644519333668bc6fd5987334211104180b260acb2db159d825a9f",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "OIS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "68af0c4cfe3abae14f25c4cafc625cc30ec0712f74ceb5611bdc8b6941dc97aa",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TILE.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "69d3d9d8cd08fdd920cde69877f6ccf599ef24174745d50a2dbf10b8ec803e69",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ENJY.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6a0e1ac42f1ff461bd172211e9d09af74e83580ab5fbe24847e6ed5e7a3a8c2a",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AVEO.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6a745e899155e761b96364966ee4edc2dd50cec9c063bd359c303e637f9cccae",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "V.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6ac6404e6fbcf032b24685e17f678dc37a940097ee28bda0fd2e56052cd9fd47",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ZS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6ad9452cb22d62bb04c9af356a96711b99ab021f4e4cecce76276d8b7ae384f9",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PGC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6c4df82a775748d177dc98bd44f768f08e3496b22f38f38a57acee899cee11db",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "QUOT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6cc838c4f6e0ac08d47cce33e4d0c4f526506a4d135f9d4ced75cd26a45e7535",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MCY.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6d34d0510675e3fe61576a4073d316fabea8adaf3b50acd692d6e16b24e5c3a1",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6d623fa413aeb3bc6684df47dc78e2cc88c052a6e6785f3f9faeb3904e3ff645",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MSFT.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6d6ef612d1ff6c44c8da7b49b478eb09c0f804715eeb58275f3625965e108182",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "EVK.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6d9146e8aa063de10edb3cb2aabfb1d166c8d370c819277c23e4e1e626512fc7",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CLRD.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6dfd216f6d484f63d099c5a7cbf7304b2cf769aa41515f350b8a9fd9902302e5",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "NOG.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "6e9744f1c87c11b86d6bb3522efdcab29baf34aa17a2633337dc208585f0c73e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GOOGL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "701d2de638688bd9d5d0a4a1570e0131c5046d660c7430cc08200a2b39f4d4c3",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "UNH.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "706799585d89cd535d13e448272a707b6603411ac0139bc4e78285755ca176ab",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BEEM.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "70ea53c2c30221775f1dd8afc23cad57b4a87dc85f9814c0c456d1725778e485",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GOOGL.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "72cf783f5627adb4db4afa63ea0e40c862f378f52e18104bbb14270d3cda6bb0",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "KO.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "72ee461756a8d695decb5ede7813bbbe5665920c5948b481c4a1d2ac2f5e6487",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "NMM.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "740b933839d161ab6ebb493ff497ccf3cd81cfff1529ee7948f2963f516bf1c5",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SCHW.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "746f360a9f51cc2fab0755867842af2979bb2fe9ce0b1bb0fbbfc05e6adfc0ad",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "XOM.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "75ba0cf405ac1e972582fe71bf84297fc1fa86e50d7d0c7f140e065033d8d03c",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ISPC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "7712a29dbe1dc23244a458f0746083a389687b3a82ea185f2ff25cdce2c5a655",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "HWM.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "77788d4ef30ed22e9943ff5129addef5a39b4ba2d3d3383cf7a295c78ab029b1",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "FSS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "777f74bcd14de836a240818d0cd0cf4eb71e0a38329bc5995e334cf1e706998a",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "FICO.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "77e7cb405ff064eb3a630ea934489ddbcf5308368ca1c451b2f3aed22f73e9df",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CWT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "7948c88e75779b94a1de5b9c5330c3bedfd944066cb55c20fcb28f7d45904085",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PLMR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "7acc7b87e077033bfcc41bd0ecee6374c64649294e65172ac71fa27b7087d9d4",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "NVDA.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "7b12e5797d206362e83b378771dc0a4be16676d0e88f61e1f02010d0a391faae",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SIEB.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "7b9ab96eab6894f6224d543ed8b5a801c433f869f33f8984fb013a8377fe7ff5",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ZYME.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "7d92e6e7ea531819be692084c7a3e3e40bbda2993decb6ce4e503966d4544225",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "UHT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "7e6713c284101977336aa08b4e05afe67f6daa002bc9a9e6c92b9c9c0ffdfcfc",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "LHDX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "7f6b9edbfc015a19dedd31fb8e2fd4d1bdabd18bcf5db72240f2af368db40756",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SAH.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "7ffd0ca78ec3e38ef9813dbcda45ac76e59f0607560384712c6d234db574a5af",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "JNJ.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "80255bf71d468f09ed78c079c7afbc96628146f4094f6fcc4a9ce9bbecb06034",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CLH.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "822db01e777460f6195693097f49283c0108e773bf4618c2e54cdc202da7b680",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BGDE.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "82cefa32e5fd82f5d82842fb5c56406bd55e872bd1a28329f8b68616e9b80292",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GCO.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "82ea6c28017c7cd0cd635de29c6450e1c5421f99f0a213d2026087344b6a3529",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "LGMK.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "835a90ac8082b4eb89392fa7dee39034f801e0e8efee026672400ab39ababd96",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PBPB.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "83c21a410774d2120909899823cd7e8fc286a42304a0998bedef2dea87555151",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "XOM.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "83d161a40cf96c24c77bf4ebadd1b81b5479baa97668ddedc29c3b41002d39c5",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MYO.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "84f7d6f3bcce5c1510c55e77b041223f5f81dd82f0b5c1b651c6e6e4e735afcb",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "FTK.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "8561bf2e880abab04272c511fe1dd5727ce6469aa10935b72722059908a85c75",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PEP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "8586f076fd387e873c22a45ca1817c5b1521b08bab176652bcea3f7eaf989bde",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "META.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "85f438fba26c56906d4939d71885f6d377a88365459bb7f84f0c1afb42d66a96",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "DAL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "8652bf3297c1e6182c273ccba9a4e9b79fd1a0d2f0c1f202abd885dd72d535b4",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TSLA.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "8711ee104299065f38619dec246f57315b39df92cdaca5893f1ee77ebf2b8909",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "POWI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "87c45ba4dd0a45ef0652887158e517bc122011463649c3f4cb984e44df7ff14b",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CURV.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "87ee93d5d7821957b58e059bc314eda92813b807cf36463385a46694e239fa9c",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "WNC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "87faf8c6db9f17433e7d940efbb5ea93d1f905517cc0cfaa142a7facc8392309",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "QSR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "8809a1a6ebd038304c6989deab1b81aa75f3a9ad56f51df9e38207fb1a28ab6b",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "NES.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "89eaaf0647e2b96df74f0bfbf5494b6ae416e9c96e8e8f0ea0fc0cbe54e56484",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "HROW.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "8a16e831e74dd77589173138aebc286bd3c7021dd9a0a649cf09475761e9ea74",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AWI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "8b0876b5d0813a6acee43bcab8579695ba0dff09e6f941a373f069cc3fae361e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AAWW.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "8b09038bfd7110e9788ba6878cb3490854ec39acf3515f66e63c478e6b620dd8",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BLD.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "8e62297812ba5217a1ca1b4f1d3df537f8ff7c435e7de468574ca78dbf052c43",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "LMAT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "8eecc2f24ca7a00496dbee3a7f788fc8244980491a5d2e13817bfd3b95fe78f2",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PDCO.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "8f1463325ce7831a52ae3eaab2af4d119484689902e642546ce77ce5071d049a",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "OMTK.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "8f8e40c49fc293dadcf9cc18c9bf5c4e26d9c3ee7269c81cdd8e32ffdfdcc9cd",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RHP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "8feb39ac3f034ab07e46088c3be5ca2f9e79fb4af9b5b51b61445e77eb80a3d7",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "POOL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "8feee41f33e7def758ce5ecfd95ffa530525c5ed283cc2d2f48219d3209999d1",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "URI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "902038ee2aa1ffda938f25041ff02e0306fb1151e9364ad8e6c461e74df10e7f",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PEP.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "920414cd64cd9e891be86bce07819bb97cd7d1a6b3d4445930369e3b0e43b88e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "KMT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "92805fbb02cf6e24c49f6e87e61af3f63f6ec0518365cdaf142007147f914e8c",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PM.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "929a092d5b5137dda5e74f7e57d1e9a669b386a6bbbd21e4b3aab966561694f8",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AMRX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "93435b81c30c0e322e507017c9f8f78eef234c4e04b5d0c1fa811e55a2d89bfa",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "VRME.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "937a7cc0c20133bd1a903cc4a3dde6bdf5d481e3ef5c3496796ef1da838b5500",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CAH.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "943ae4db43b4a2f77eb0b433f024c882856b7d4c7b3227e0819851134e5d9251",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MANT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "944092c24e4ad91ed3a2ed1f6982f35a18fc55d6d89aee91b40f980e41e194dc",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "JPM.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "94d6926742205799973c6810876a3a46c22c0cfbd1d6d84261985c471683a0d4",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "IVDN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "9617a07f913845bd86609158cc4f46a2ccc8f409bec850b45c2c82248b5e9d79",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "KE.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "968974c1a89ff183c5c744a5e81a80a17e3baeed51959bfcc7d67401e628e29c",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "NVDA.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "979b081b1226ccd68d07dccae6166966bad3c9c1321775d1206f944894874293",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AMP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "98b46a81f42eff0f07e47b89ea3d52bfaa2af5e629faaf72ede2e1fb4144b18d",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "EAF.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "98c79d6cda173574ea74c7e43b6c17b63ee47a2c18a66d6c33b0c6b46fbe59fb",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "IDN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "9b9209abbf417d4d86138df111e3d0b824695d0a04940919bfa612ecf8042dd9",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "COCP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "9c03cd866ea029c760c573f5e5c02ed2835add5056814fc5656dbd648c5c8a69",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AIV.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "9c2fc4bb984651a433a600dc87d2bce2ce5042b7238aebf512aa0c4a910c4de9",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AAPL.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "9cc1b98fececdaa6ae0b5f599df42f77d228ec42829b6965f5c609945ed1a3a3",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RTL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "9d128b6929f4022f33b91960002333ad27dfea7533560636d4327af9cb9cbe0d",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BSAI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "9d22507f52a2a91f6fb9ed94239daf6c77b10d6ed32aca02321700dcec936115",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TREX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "9e3a71d16729d273df48d4ea9f08acce833818d8e1981133198dc40db0dd3f55",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AMZN.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "9e60f1ef84f615d61a0c824660e6d008ffed82d48bc6c07235a14dc9a1c189c1",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "WMT.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "9ee1e57a8b7a68addc84d75032fef7cf55c2b91df1e637982dada364dc5af25d",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "HVBC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "9f5fd58d3b03f910e98ec42829477006ebaf903d8325c0a091708eda17638d40",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BOLT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "9fa4fa257cf2bc1a4aa1d33c0aacb18fdde5a68b79062e4c4a2eb579283b4471",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PTC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a046ff6a921ba2f57f35d7f4b956cb263ee64a9ad9b01266516301ac5ed2ec40",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "HXL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a0b04b2addfb907f45df7ff5d4e7931c7782fe25c90453508a9dd66510865e24",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "LEGH.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a0c57afd575699e234c8945dde0e717f2ea92211edf48ad13c696af6d13bd9ae",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RBNC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a1257a4d810ca2f57e55009392b8d595c3a83b8edabf6b11a7e8615ce99861e6",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CDLX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a12eea8506518968c3e12ff4c8204b38bcd4d36f4fedbac3f50b0e56982bbe90",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ZWS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a19274630d9feff3d90248b949545881b4ac58dbc40febd3feb28da6d4169b4e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "LFVN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a2b2d9f79157a83a77270d8b4e6744988c2b02518f905ae3cfafe8341096dd7b",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SEEL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a2b3dd7fdf2cb552c1a77ef668d8b5be3e9b1a2e2f4c2b6be910be09f7bff44e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "VTVT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a2d4108100d45cc7b1d1c71023aaf00081f3a3f0017082c85ddec28985eaa72e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "WST.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a2fe8f60c095e394f6fb37d2ca7e56c9f9b1ba2ac9b8928398c3f554b9293cc9",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "VORB.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a4fed6fad2b1aa4d471b8edd6f88b6b1e66cae8882bd29c5451d27873a8ca5ea",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "HYPR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a50668807e7e9167c5db0f03a1b01665f861d35fa7530d25979862a4c8e075fb",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "DCOY.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a713006cf523ac5d6646a56ff733ced7d5b9eb51e02d2b272e9bdfe2ff2a4a8b",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CLEV.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a7423e6803f4d3fe3c01c17892031f65ee6d486d1db404704703422cbc126817",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "UAL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a8c44cfb1632b13488f3c7ce58f1b038ef7dbba2b54ed1e17c8a68ea25394436",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CODI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a8cc264bea86f214dc89d20452b4db9245d91d2667f3d1ea71d237e793bc36a8",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MSTR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a9538628e1976e0c7569565b3eb3fe3d45fa702ab5a6582da01b80f8cc12e1c2",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "HD.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a9b18b34d7b8d1b83fa2ee16144e77742db7a29782c0cd8d766c955f811e8009",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CAPC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "a9b1f57ec7ae2682cccb7dfb100a40cc10bef0e15e7fc59d8b0b514e0279bffe",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BOC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "aa0eb1e5b2b72a1dbe2bdd7ec7b61be13a4c7feb3fd4768b86281a8826ebf23e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SIRI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "abda73c6f585c01d63ad4b433ab3e184ef0b27a44ce3b95725da521ef5ee03f5",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GRNQ.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ac2a601a772cf24c46f2106a5b57be8bfb0fd845290d5a815fd02efe0d1b8955",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "VERI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ad6fc6c3425efe048a20c7037d0c470619bd87816134f2793b4d5e4907ffb17a",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "NTRS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ae2ef4f08a565191abe54adcf913b928f60ac4ad1810b145fd460e7b9bfdee06",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "OMP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "aef2a4e15bada76cd6c392da90effe14956e37b2fcea8ef23ad9524ea6c03f2c",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GLPI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "af08b11d77dcebce009022c7369f135ca862132a556bfdcfc2d7a232bd97383f",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GLXZ.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "afa65c9c72b50b8fe6543258801c55dc0f6f09b8b6344a52eec1fde48c13bc28",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CONE.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "afe8daa0936bbe1d89fc3eae65b3493ec0b82a4ed33d51faa2aa0ba22664911e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "DHIL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b17f7a351f7e43bfab75688b04585878c9a83b62cce24c40590c66719f4673f9",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "DMRC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b2f00b2a0d2d71ea5e08f8a2c7c4c2e27b8ada37ccd833b3bef49f66eb1c238d",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "FHB.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b3ae83efd58397e59d804535cb40b595fc66fc15445d433f8719d11f2946a97c",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "OTLC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b3c7cd21f07d6fe5526e680792ea925067319c25b3a0ed0ee4a799eb9373d40d",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CMT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b447a6cabe6b6b4f3b5f59aa7745fbce0bfea7f2f995a08d3c1dfa3c5ea931d0",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GPC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b4f594193c07796577e9740d0c66457c6e2f15a6476e17f8bcf0bbfe3b723a70",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CNDT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b5587c6f839ca52808efd11b81aa84e76723cb20d51ff634fed0eb15b79bdaa9",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "WMT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b5ee4f4b32d0bc02e5c64a4d3700d823b5cefe6310f7e9695e9f87721b894d89",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MDP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b5fa150cbebf644609ce02e43938f16c4c9d05eae0fa575515abcdbd53a23fa0",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CDZI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b6570354526fa899c61792763807c88875c7ad3fd35ad9720b51abd9068a4b36",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "KN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b65920051079d307275b6d02d00d14dbd22a7d7b1952af9bffcfb2cf22d8ae66",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CVX.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b69333e7335f642698e3894d8421f593701097c1df947e9c3a8f84edfba36bd5",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AAME.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b6af1dcd3bc8fe62db830384939f2db2d52b6137e725fe4a2fb7b4db8065c1f8",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "POST.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b792dd485dc60164a2019c6b956e2f6ada2c90bd77644484aec0e9eb3dd15c29",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b8070426c01db2b2da851299fa74bb576ca901f1d13f159ec74ea025ebfc1890",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BRDS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "b983473ec1d53d421e82bc217dc27295d7655d154228caa84bb81e8ba91a17ac",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MDB.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "bb1e830b77859f1f553e359eae52b2577c093c66828b55bbd11df1c86a1f4d39",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AAPL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "bb2f0705f27e3962393b6780f4c605f9ce12420c75d7c71a7d36bdb63b096812",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AZEK.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "bb8d1d9397ff9e20d9639c23f4fc077510712dc05c75ed020165d9233156e4ce",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SBBP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "bbb962faca1f1629ab5cf32d2640b125338ad214fe19c8ea54a0a7afdbe5462b",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AXIL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "bbe5629d279617940b71cdb68ff2409a2d5016b1f112fa3b22bdf42e179d8016",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AXDX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "bda0e0c9ba80dd044d557515f201a5b0a2f8dc5eae6ec5e68060b5bc6051e6c4",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TMX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "bddbfe0bac4f5dc2901d7f094ab835e6f4238353f6c271fdb5a980955fbf8199",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CHUY.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "be12aa35e12dcc69bbdf3fc4fe7c1e1ca06b2cbf6fe313024ca1a3929f559b51",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CHR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "be378327181d1845e7b859d252477aca5bb45a2c650ec9b79f9fefe14b491bc4",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GANX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "be831076d996afb2e05681b53b032e646e253184da970be20f68c39b6aa83652",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "WCN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "bed0385d60b5342ade9f92498f9c2570828f91db4d77c27113dc00d17b172b26",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "FCCN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "bed7cd39069b7bf4a72caef5e7baa3afa76817a381b02811b3d8326cb89380ba",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MA.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "bedd87c191e32cde9bc7a1583793a86aeb1851cce0c072ca3de2011c7c818331",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RRR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "bf2f7c00fec7af70c541000c04edab29034bedfdca175b01f2ad9f71be25820e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "COOK.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "c0556e4d859addca6791662fe1c1b3b52fe182589ed9c4f74d0547d610dd3e32",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "UPXI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "c0a38b4ff14ce515457b6f0df824986dce7f35e8a77ad36efaabb95f95f52afc",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "DVLT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "c15d5d63347e8ec9e3d85be35bf07118b9c289915e26ddb2a1f911399c8a9e7b",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PAYX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "c206e1f7df736ea8cb9c0fc014cbe28e047c2271f1656b0ccc482bc97526d308",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RYZ.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "c2e0038c7212fe79e52b23e8b0aeb706646aa163b706657d8a5e0f6677bf1ca8",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ITOX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "c38395147448916186b57900da54897d9b4150438b474c4fe3e99d07ad7082f6",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "VSAT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "c3c8879eb2d5794706908035053160c25a563949f0f6c409825d552addbe4bce",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MRK.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "c4248650aa3bff79277a35181f92dcab4957a8c69ca9de738d30171207ed647a",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PETV.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "c4a3d52d1526de545cb581db0476a86f786c4650a042e3deca9b299d727f7268",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MSI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "c58d1687f99a98aa566091cf953933d2dea220d1e660a65d522914f3f3cbc006",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "VATE.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "c863f097735efeeca656f48b798a0e79321520f8abfaa96a4f6316b7697493b8",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TRLEF.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ca57eaac96d93128865d5da60cf8611ebfe3d1c4a85cbe04483ebd40986de03b",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TWI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ca8977c1f1bfe32e62c799010f89ea4a6419d1f01af5a95ab6ed486c8686b63f",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MAMA.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "caf9ab706a2d1a22aafd8d1e556a1ce139c6ad6d284cdc2b6d94b66c6431cede",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "VNDA.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "cb018f9851381e6973c081fea5423eb73173f2183b52cddafacc8b0e76810235",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "HIPO.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "cc03b2dfd6d54d4d10a76e97d897c7f417024af448d4817aee5fea17a4c077f3",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "FBRT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "cc08f4de911a62437595d2a0c4a66a8b5b10e11610a098ab7cdc1249e45fbeba",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AMST.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ccad9d4ffd63cbe88b21046e7bb03eb4271082e9ea3b6af554cfcc5f85c5fdcd",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AVDL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ce02f488180f701c5267421df56d4df34d6b87b18a1134e37cd5cc8b58702e94",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MIC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "cececc91148af29156d970b3796add04aa0588c2c2f64e9db737129f6f44be93",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "JEF.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "cedb3394a01c348dd73a4f7ca46a7729fbea304cc6ab74793b2e57370e32e66e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TBCH.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "cff1c42f5c7d2576bbd3f99c5b8a18a89c9e5bdc4eedd7eafcf067b0eca39bb5",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "JRVR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "cff44d5d00da8feaf1e6c8d3a9df7b7f7f7dae1c2b07db2c274b3fea2179ad28",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RBCN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "d167344058e828b40a4acdfe59e0602fe9f4493d25daa3ebee4fd3fe379dc94a",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ASUR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "d19c97a864db5673822553c6ab42eee26262412aa5dbced328301c3f3e8d7d9b",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BBBY.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "d1fbaa655530f5d51776273bb3d6e3cb5e61c7d38c4672e1ff6ce45877f6f7fb",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AIMD.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "d2012af170a3f402571722b8bc6f8986c33b0646e9e1764bf36f686676eeda09",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "KSPN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "d3961f4e2ac8a411d2394b7efca0068879bc5792a37b61ce10268115ca966c62",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MYFW.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "d3e5e37f3b37be5e6dbf6a9269e073e2fa844a4ad5b529d886ce0cd06f070148",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ONT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "d6379310fe86cf919737d7504345631d0ad2da6ae26d2a951b2f73dc225bd3b9",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BIOR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "d6bedbae48f80b90cd0720278cd990385a033c4fb628e03b025481044a6edaf6",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SIRE.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "d807aea0224b62574a22d772c8cce4c9eab009749fae29cd2ab20cba2d781025",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MAR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "d8bf8ade2209c2a97ea178d537f9d054cb1d25dab04a0e0237783f55d4b6e6b3",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "VSTO.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "d9099f78455278b10145c5598fadb141be881dc06d683f9715b37d970d0612d8",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RYN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "da003cfd5fc7aab41889f4330fd43410b9a8566fb1bfdd14b8a4e2b75b92db54",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MSGM.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "da8cd1e4c444c255faed31cb70ca9d044487bded0811947ccdcb9096e5c71bf8",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "db56b458f81860e14721f999a7b7d5dbaeaed0658c80e7e98d2f590d7480e97e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ENVA.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "db5e25a05858a0738373a834c2d5f06935a489425fbe9d31f0195ada63505940",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AIMC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ddaa0bad5c592615a5dac22b28ce879fd206434220ce1fcd368fd4277d2d6ad6",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BYFC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ddac3779559f3dece3a9eb9a015325e3953fc0ce6f133c582f3ad5ff2db7f401",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "LSCC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "dec9d94746de36a7d04b6d5651ee0d62252dc0bcf39528c61c60a0fdcb0b4ae5",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TYL.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e066dadb03128d22675f7bbb462861d1311950de65a2973416cd132fd712d4ea",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "EFOI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e0b2ab230e46c618dfe5a3c32773374c16eebf0254980123a21cdbfdb7495914",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "BKD.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e0c5d3fc06816554a2c1df69ed8b541734ea23846b81976cd793173af608c0e2",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CYRN.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e0e132c12231e6391be3c594bc2ec1bbe0eccf1c94dd3e614a16576ea311bddb",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "JNJ.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e0ee9e0599cdf50774dbbda65678946738b9baf35e33b5927272cafe68be2c6e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CRI.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e1402ab19d3259d59227d9e5d220577acc105c47eee997e23039496db7de1fd2",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CLSDQ.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e1e91a5f9de4fcc484aea41697e38743e9d5813d3427ef865cca3b61d9996715",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "NEOG.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e24680490812aff3510c6912544647b56af913a21c85021396c147a9929c84a4",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SEB.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e30b68181928b17288e6b4fde069925521e6a3859046d66c8f5f53e80728fe39",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "TTC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e316262de66777c2c7991da0b55ac5c76da36cfb6b4479db1f1efc8aa0817ce8",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AAPL.US",
+      "WindowFromUtc": "2024-09-02",
+      "WindowToUtc": "2024-09-30",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": true
+    },
+    {
+      "ExpectedSha256": "e31cfabb2666f029885d5482a1b86c6c40a009aafdbf56eb33b3155f54f024bd",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ASTH.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e5195be09e600108bbf60387976b1b5063433d8cc476bbe58f1574f69eae8a95",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GOOD.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e701d2ca97a4ae387841a76a68fa4e214ba975b4f6e860630e430a11b761b6eb",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GAIA.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e7dda56c755fc65f4c0e9df9a116fe31b45f610bdb499ea8a6cff2abdce8042b",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MO.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e7eb1f420fa5a36e96c14b7d14da97a63ab99ea102b9523dfb9e32d82e99b436",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AE.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e800d460f27e456daf94a3992c1c2e4f5364df5f0bfdc1ff330b07629aabcf52",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "SOND.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e80925b25bb15fdcd3db3910960f0af87957a7793f0ee6d843a7d520e8a549b9",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ONC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e8573ba64073d2b9d2d16da79614de5f7e56e3049534d19ef2fa5365e28a8de4",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "XMTR.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e906bb970a5517134fc4b58f2b81d9fc62cc04bcdac55c0168482d300ce43643",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ADBE.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "e9d1a32eedcadc690c4b509798c1371351673b55c38dbbee03dd2648c4ac2af1",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "JCTC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ebe3892b1b459f97abd2c27e842381f2ebb67100042c1d582a3bc92ee1eb6d62",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ADM.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ec1f8110a970a928978a5241da176befae7fa5d63ca81927e1f7b46212f1a612",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "LHCG.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ed61b9fdddc0ef792b3ef1805665d43547d157deac49e6b76bad357ab3603fb1",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "IDT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ed7046d1350b67c6d2c7610c53384cad4e5ea71c1278671707ee771d3f35a5db",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ARCT.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ed8d4b4b1356a46e8ca03464629fa6d89271198f43c2c56b3a4d314035d8d852",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "HYMC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "edd1306e3aa7e5a630aa53449afd5c35c81bdbe2be9bcd43268d92ca802ff885",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "VCNX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ee7d207899e873c6c6233faf17c0fe309dfd6e5cdbeb8cd32872a747a19f2936",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "XPO.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "efce6159b9155e23bf570a984896b1e87bb93abc3ca7346c532aff320cea4f55",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "HD.US",
+      "WindowFromUtc": "2024-08-31",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f017cda5ce37bf36b97b5bdce66c4e6fb6ddc189f1e19971eda7f9c61790196a",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CMP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f101e32b78f6a078549e05f224e5ac7e6cb15df8f512b49c97225562bc5e1ee7",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "EQH.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f15391fa495441a6c17c3f8d03ef3a0aa4af413755571c49fbb065c9ab5396fc",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CSGP.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f24f93bd1d116083ebff08e3102a3ec29e4125a32fbdf323e30769ace245aa87",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "APTS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f28ab6403d42dcbdfa46752414fadfa25edc8816ae5ed615a6d3fee5bf8a9ecd",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "LVS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f2dc8e0eaae3da1eae50e823f299e468a2d0f2ac15d08074d4c1c2563496305a",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "INTC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f321976859233a74a2a3aa87860761690c90075b58a8ac391e475a42257d0577",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "DPLS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f5e1a0fe8b32a62fed68947b47d678b8bd505abb9c2041c6c272af2e7f98f3f1",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RVMD.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f5feb8e8ff9033bbb5890f7eb4b59973ae37b74e20049c8e0e527da0f97abd60",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MTZ.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f6bb8d58369432f0b21d434d0ac891c868b08c710181d108ea98a9ac7fe79aca",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CFMS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f7045b854d55699d37e99c1b9fa7bb5d83e34a4ec0a0f21b97b371540d5709c9",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "CHH.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f75ffdedb47033cb27beff3abdce8bcabbb98b72b5bd46a08791a36e9c45d5eb",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "V.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f81ec413e4218fcc7a7360c561f66fc00e5bad355c0a89be73c9952494a64975",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "AEIS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f8eb9d9e098453289fd5c962b96cc397b62344ea015d7d22ee0c6845b3fae39b",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "ROAD.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "f922402d8ef2b65dd2b0624769f852c9dfa8f91f2a166f306ef4cdb688e5e028",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "FLNG.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "fa2b920a08cd64dfb6def8f8387e1a17fe4425e9398b496498be1724af5a0baa",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PHM.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "fbc7481252f84168c45ec3a151ad87bf495b43d745c5fa4991bd07f385d8583e",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "LMB.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "fcda63a78757990b72126169328793b5b9c4370e2f79b00fd277b1bedbb7fd36",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "MGM.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "fd899483ba8bdf9722b497f3b73cbd326f996ed00226c2d7eeb9546c8023cae8",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PAYC.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "fdd57c5f22c3fca6d3e94b2cb4025c85f89f509429d7aa44633794871428db16",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "PINS.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "fe1e007f2b28b1f149d945672e0c7a5e19936d029735eeaba0abaecbbd804e23",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "FELE.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ff0b2e7c6a2d97914bf1ced6cb5c72b6c5436f30ca3e9f8b8a3824ad29988742",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "INCY.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ff18b41b6985d7fa30da7cf7a1c490c4286950283aebb39f1ea4485ea5774900",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "RPAY.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    },
+    {
+      "ExpectedSha256": "ff567bc1e9723e0809d24ddd2da1642a4fc3e61bb7642a4181523bdb79a8c7d7",
+      "Source": "eodhd-eod",
+      "Category": "MarketPrices",
+      "Subject": "GBX.US",
+      "WindowFromUtc": "2021-09-01",
+      "WindowToUtc": "2026-08-31",
+      "Reconstructible": true,
+      "QuarantinedAtLanding": false
+    }
+  ]
+}

@@ -46,6 +46,8 @@ public sealed class FileSystemRawResponseArchive : IRawResponseArchive
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.General);
 
     private readonly string _rootPath;
+    private readonly ExternalRawEvidenceStore? _external;
+    private readonly RawEvidenceStorageClass _defaultStorageClass;
 
     /// <summary>
     /// Resolves the root and refuses it if it cannot hold evidence durably.
@@ -64,11 +66,41 @@ public sealed class FileSystemRawResponseArchive : IRawResponseArchive
     /// </remarks>
     /// <exception cref="VolatileEvidenceRootException">The root is disposable and was not declared so.</exception>
     public FileSystemRawResponseArchive(IOptions<RawArchiveOptions> options)
+        : this(options, external: null, evidence: null)
+    {
+    }
+
+    /// <summary>
+    /// The composed form: the tracked archive, plus the external store new evidence defaults to.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>DOM-3F routes writes; it moves nothing.</strong> The 118 objects already committed
+    /// keep the addresses they have and are still read from here. What changes is where the next
+    /// object goes: bulk provider responses default to
+    /// <see cref="RawEvidenceStorageClass.ExternalDurable"/>, because DOM-3E measured what the
+    /// alternative costs - 19 SEC documents, 78 MB, and 401 more still missing.
+    /// </para>
+    /// <para>
+    /// <strong>A synthetic fixture is never routed.</strong> Its whole purpose is a throwaway
+    /// directory of its own, and sending its bytes to the operator's evidence store would be the
+    /// exact mistake <c>TestArchiveRoot</c> exists to prevent, in the other direction.
+    /// </para>
+    /// </remarks>
+    public FileSystemRawResponseArchive(
+        IOptions<RawArchiveOptions> options,
+        ExternalRawEvidenceStore? external,
+        IOptions<RawEvidenceOptions>? evidence)
     {
         ArgumentNullException.ThrowIfNull(options);
 
         _rootPath = RawArchiveRoot.Resolve(options.Value.RootPath);
         IsSyntheticFixtureArchive = options.Value.SyntheticFixtureArchive;
+        _external = external;
+
+        _defaultStorageClass = IsSyntheticFixtureArchive || evidence is null
+            ? RawEvidenceStorageClass.TrackedRepository
+            : evidence.Value.DefaultStorageClass;
 
         if (!IsSyntheticFixtureArchive && DurableEvidenceRoot.Refuse(_rootPath) is { } refusal)
         {
@@ -124,6 +156,25 @@ public sealed class FileSystemRawResponseArchive : IRawResponseArchive
         ArgumentException.ThrowIfNullOrWhiteSpace(mediaType);
 
         var hash = ContentHash.Compute(payload.Span);
+
+        if (_defaultStorageClass == RawEvidenceStorageClass.ExternalDurable)
+        {
+            // Bulk provider bytes go outside the repository, and if they cannot they are not written
+            // anywhere else instead. The store raises RawEvidenceStoreUnavailableException, which the
+            // caller is meant to hit during preflight rather than after spending a request.
+            if (_external is null)
+            {
+                throw new RawEvidenceStoreUnavailableException(
+                    "New raw evidence defaults to external durable storage and no external store is composed. "
+                    + "Nothing is written to the repository archive instead: a silent fallback is how bulk payloads "
+                    + "end up committed, and how they once ended up in build output.");
+            }
+
+            await _external.WriteAsync(payload, sourceId.Value, mediaType, cancellationToken).ConfigureAwait(false);
+
+            return hash;
+        }
+
         var payloadPath = PathFor(hash, PayloadExtension);
 
         if (File.Exists(payloadPath))
@@ -189,19 +240,36 @@ public sealed class FileSystemRawResponseArchive : IRawResponseArchive
 
         var path = PathFor(hash, PayloadExtension);
 
-        if (!File.Exists(path))
+        if (File.Exists(path))
         {
-            return null;
+            return await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
         }
 
-        return await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
+        // Then the external store, if one is composed and configured. One address abstraction, two
+        // storage classes: a caller asking for a hash does not need to know which answered.
+        if (_external is { IsConfigured: true })
+        {
+            var address = RawEvidenceAddress.External(hash);
+
+            if (_external.Exists(address))
+            {
+                return await _external.ReadAsync(address, cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        return null;
     }
 
     public Task<bool> ExistsAsync(ContentHash hash, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(hash);
 
-        return Task.FromResult(File.Exists(PathFor(hash, PayloadExtension)));
+        if (File.Exists(PathFor(hash, PayloadExtension)))
+        {
+            return Task.FromResult(true);
+        }
+
+        return Task.FromResult(_external is { IsConfigured: true } && _external.Exists(RawEvidenceAddress.External(hash)));
     }
 
     public async Task<ArchivedPayload?> DescribeAsync(
