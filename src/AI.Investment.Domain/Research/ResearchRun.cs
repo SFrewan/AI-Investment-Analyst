@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using AI.Investment.Domain.Analytics;
 using AI.Investment.Domain.Exceptions;
 
 namespace AI.Investment.Domain.Research;
@@ -77,7 +78,7 @@ public sealed record ResearchDefinition(
         {
             $"definition={DefinitionId}",
             $"definition-version={DefinitionVersion}",
-            $"cutoff={Cutoff.Canonical()}",
+            $"cutoff={Cutoff.ToString()}",
             $"universe={UniverseScope}",
             $"selector-version={SelectorVersion}",
             $"result-version={ResultVersion}",

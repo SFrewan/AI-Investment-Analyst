@@ -1,3 +1,4 @@
+using AI.Investment.Domain.Analytics;
 using AI.Investment.Domain.Research;
 using Xunit;
 

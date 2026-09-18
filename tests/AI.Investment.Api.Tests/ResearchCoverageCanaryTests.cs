@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using AI.Investment.Domain.Analytics;
 using AI.Investment.Domain.Research;
 using AI.Investment.Infrastructure.Actions;
 using AI.Investment.Infrastructure.Persistence;

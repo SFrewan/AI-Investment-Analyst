@@ -1,4 +1,5 @@
 using System.Globalization;
+using AI.Investment.Domain.Analytics;
 
 namespace AI.Investment.Domain.Research;
 
@@ -173,12 +174,12 @@ public static class PointInTimeSelector
         {
             if (restrictToUniverse
                 && !(windows.TryGetValue(candidate.SubjectKey, out var subjectWindows)
-                    && subjectWindows.Any(window => window.Covers(cutoff.InstantUtc))))
+                    && subjectWindows.Any(window => window.Covers(cutoff.AsOfUtc))))
             {
                 judged.Add(new ResearchSelection(
                     candidate,
                     PointInTimeDecision.ExcludedOutOfUniverseAtCutoff,
-                    $"'{candidate.SubjectKey}' was not a universe member at {cutoff.Canonical()}."));
+                    $"'{candidate.SubjectKey}' was not a universe member at {cutoff.ToString()}."));
 
                 continue;
             }
@@ -204,7 +205,7 @@ public static class PointInTimeSelector
                 judged.Add(new ResearchSelection(
                     candidate,
                     PointInTimeDecision.ExcludedAfterCutoff,
-                    $"Published {Instant(candidate.PublishedAtUtc)}, after the cutoff {cutoff.Canonical()}. "
+                    $"Published {Instant(candidate.PublishedAtUtc)}, after the cutoff {cutoff.ToString()}. "
                       + $"The period it describes ({Instant(candidate.PeriodUtc)}) is not a reason to include it."));
 
                 continue;
