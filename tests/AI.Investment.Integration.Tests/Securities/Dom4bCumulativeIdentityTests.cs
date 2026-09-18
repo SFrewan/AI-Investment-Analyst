@@ -256,7 +256,7 @@ public sealed class Dom4bCumulativeIdentityTests : IAsyncLifetime
 
             // Only the issuer-evidenced stages carry a dated issuer statement. DOM-3A's members have
             // an issuer-stated identity but no interval for it, and none is invented here.
-            var issuerStated = symbol.Stage == "DOM-3A"
+            IssuerStatedIdentifier? issuerStated = symbol.Stage == "DOM-3A"
                 ? null
                 : new IssuerStatedIdentifier(
                     SecurityIdentifierKind.Ticker,
@@ -267,7 +267,10 @@ public sealed class Dom4bCumulativeIdentityTests : IAsyncLifetime
                     symbol.Title,
                     symbol.Member);
 
-            results.Add(await materializer.MaterializeAsync(plan, symbol.IssuerName, issuerStated));
+            results.Add(await materializer.MaterializeAsync(
+                plan,
+                symbol.IssuerName,
+                issuerStated is null ? [] : [issuerStated]));
         }
 
         return results;

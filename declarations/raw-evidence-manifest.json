@@ -22,8 +22,8 @@
   "GitSizePolicy": "Storage class is chosen by what the evidence IS, not by a byte threshold. A threshold would have to\nbe guessed, would be argued with, and would put two documents from one acquisition in two places.\n\nTrackedRepository is for small sealed reference evidence that the system reads out of a fresh\ncheckout: the 74 archived split documents corporate-action@2 depends on, filing documents the\nsix-member replay reads, and the handful of payloads already committed. These are bounded sets,\nnamed in declarations, and reviewable.\n\nExternalDurable is the default for everything a provider returns from here on, and it is the default\nprecisely because nobody chose it the first time. DOM-3E committed 19 SEC companyfacts documents and\n78 MB with them; the 401 still missing would add between 0.03 and 2.97 GB depending on which issuers\nthey belong to, and 762 CompanyProfile documents have never been measured at all. A repository is a\npoor place to learn that.\n\nAn unconfigured external root is a refusal, never a fallback to the repository and never to build\noutput. Acquisition fails before the provider is dispatched, because bytes that cannot be retained\nshould not be fetched.",
   "AddressingRule": "<durable-root>/<first two hex of sha256>/<next two hex>/<sha256>.bin for the payload and .json for its sidecar. Identity is the hash, never the filename or the directory; two-level fan-out keeps directories small. Bytes are immutable and are never overwritten: a different payload has a different address by construction.",
   "ExternalAddressingRule": "<external-root>/sha256/<first two hex>/<next two hex>/<sha256>.raw. Identity is the hash; the sha256/ prefix leaves room for another algorithm without moving anything, and the full hash is in the filename so an object found alone still states what it claims to be. No source, subject or date appears in the path - that belongs in this manifest, which is versioned and reviewable, rather than in a directory tree, which is neither.",
-  "ObjectCount": 706,
-  "TotalBytes": 235891423,
+  "ObjectCount": 718,
+  "TotalBytes": 236314232,
   "BoundSplitArchiveManifest": "declarations/split-archive-manifest-2021-2026.json",
   "BoundSplitArchiveManifestDigest": "712772ee90422e0b3ca12dcda430a7c29b54030a1f955bcb236d062d57b4b95f",
   "BoundLossLedger": "declarations/raw-evidence-loss-ledger.json",
@@ -33,13 +33,13 @@
   "BytePreservation": "src/AI.Investment.Api/archive/** is marked -text in .gitattributes, so Git performs no line-ending conversion on these bytes in either direction.",
   "TrackedRepositoryObjectCount": 118,
   "TrackedRepositoryManifestDigestV1": "2f56f98dd5af6f964675d5894fc14543a13ad8742aaa84315ee2459ffd41591b",
-  "ExternalDurableObjectCount": 588,
+  "ExternalDurableObjectCount": 600,
   "BoundDom3gRecoveryDeclaration": "declarations/raw-evidence-recovery-dom3g-eodhd.json",
   "BoundDom3gRecoveryDeclarationDigest": "cff501092c0eb7ce1b8a1eff102e268f02493ec1403e23fdec9942989b0a939b",
   "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \"raw-evidence-manifest@2\", the object count in decimal, then one line per object ordered by Sha256 ascending of RelativeObjectPath, SizeBytes and Sha256 separated by tabs. Lines joined with \"\\n\", no trailing newline. The path is relative to the object's storage-class root, so no machine path takes part.",
   "BoundDom3hRecoveryDeclaration": "declarations/raw-evidence-recovery-dom3h-sec-companyprofile.json",
   "BoundDom3hRecoveryDeclarationDigest": "1cb5a6ba19aee64c6c852eeb101c6d32a5d5e9fd6d02f4d69d0e85119efa7800",
-  "MasterRawEvidenceManifestDigest": "f71ce15b8f01f07e76742b555584dc3cdc45250a9a9d2f3a8d56800e92280dd0",
+  "MasterRawEvidenceManifestDigest": "79d8a4b97c5e0ec95cd4fc252d52f4fd8b9b6fd04cb5477b4b11c7cb45daa16b",
   "Objects": [
     {
       "LogicalIdentity": "sha256:00424f343d155f4c1233e19b1456b014fdc7b01be03c5dc924ed3f258e8475dc",
@@ -448,6 +448,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:0a639adb0e558209953547b9a708cd65048594f05d6880a9616ff341c06343fd",
+      "ContentHash": "0a639adb0e558209953547b9a708cd65048594f05d6880a9616ff341c06343fd",
+      "Source": "sec-edgar",
+      "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
+      "Subject": "0001218683|0001213900-26-047100|0a639adb0e558209953547b9a708cd65048594f05d6880a9616ff341c06343fd.raw",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/0a/63/0a639adb0e558209953547b9a708cd65048594f05d6880a9616ff341c06343fd.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 54292,
+      "Sha256": "0a639adb0e558209953547b9a708cd65048594f05d6880a9616ff341c06343fd",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-4C"
     },
     {
       "LogicalIdentity": "sha256:0ab3629a6c302e759b8940451a3ea8d31e02539e2d12f2fcf489c57cf571cadc",
@@ -1281,6 +1298,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-4A"
+    },
+    {
+      "LogicalIdentity": "sha256:1b3adc8f8cc9878af991a2d0738f5350c6fd05a3e1ed39bd0a405bb831fb9918",
+      "ContentHash": "1b3adc8f8cc9878af991a2d0738f5350c6fd05a3e1ed39bd0a405bb831fb9918",
+      "Source": "sec-edgar",
+      "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
+      "Subject": "0001682149|0001104659-25-012422|1b3adc8f8cc9878af991a2d0738f5350c6fd05a3e1ed39bd0a405bb831fb9918.raw",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/1b/3a/1b3adc8f8cc9878af991a2d0738f5350c6fd05a3e1ed39bd0a405bb831fb9918.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 27867,
+      "Sha256": "1b3adc8f8cc9878af991a2d0738f5350c6fd05a3e1ed39bd0a405bb831fb9918",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-4C"
     },
     {
       "LogicalIdentity": "sha256:1be14d21b7f89b2b671a8200c7f2bcc01055b391ba40dd2f3a247c19740e0233",
@@ -2762,6 +2796,23 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:3ab76b064124ea3e991a7745eca1a753a594a155a0d7485d178479eaa0b6fd21",
+      "ContentHash": "3ab76b064124ea3e991a7745eca1a753a594a155a0d7485d178479eaa0b6fd21",
+      "Source": "sec-edgar",
+      "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
+      "Subject": "0001682149|0001104659-25-019129|3ab76b064124ea3e991a7745eca1a753a594a155a0d7485d178479eaa0b6fd21.raw",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/3a/b7/3ab76b064124ea3e991a7745eca1a753a594a155a0d7485d178479eaa0b6fd21.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 40121,
+      "Sha256": "3ab76b064124ea3e991a7745eca1a753a594a155a0d7485d178479eaa0b6fd21",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-4C"
+    },
+    {
       "LogicalIdentity": "sha256:3b1a896f8b9a6eaf4094b67922d35dced94ffa9a63ea589fff77550a69ccffc7",
       "ContentHash": "3b1a896f8b9a6eaf4094b67922d35dced94ffa9a63ea589fff77550a69ccffc7",
       "Source": "eodhd-eod",
@@ -3884,6 +3935,23 @@
       "AcquiredAtStage": "DOM-4B"
     },
     {
+      "LogicalIdentity": "sha256:52cb1cde8bc0891b079b5e0d56aa19df781ac8a34de1d55c37145f33eaa7f325",
+      "ContentHash": "52cb1cde8bc0891b079b5e0d56aa19df781ac8a34de1d55c37145f33eaa7f325",
+      "Source": "sec-edgar",
+      "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
+      "Subject": "0001566826|0001213900-22-008532|52cb1cde8bc0891b079b5e0d56aa19df781ac8a34de1d55c37145f33eaa7f325.raw",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/52/cb/52cb1cde8bc0891b079b5e0d56aa19df781ac8a34de1d55c37145f33eaa7f325.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 34548,
+      "Sha256": "52cb1cde8bc0891b079b5e0d56aa19df781ac8a34de1d55c37145f33eaa7f325",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-4C"
+    },
+    {
       "LogicalIdentity": "sha256:532460aa40b19daed114f789694f5f7985a88548df1e1acd3a59599d93e030ad",
       "ContentHash": "532460aa40b19daed114f789694f5f7985a88548df1e1acd3a59599d93e030ad",
       "Source": "sec-edgar",
@@ -4751,6 +4819,23 @@
       "AcquiredAtStage": "DOM-4A"
     },
     {
+      "LogicalIdentity": "sha256:6627137f0649dc28aa1f3ff7c48cd2c791d05a4419597b2182d4d1526fa07f65",
+      "ContentHash": "6627137f0649dc28aa1f3ff7c48cd2c791d05a4419597b2182d4d1526fa07f65",
+      "Source": "sec-edgar",
+      "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
+      "Subject": "0001043000|0001628280-21-022877|6627137f0649dc28aa1f3ff7c48cd2c791d05a4419597b2182d4d1526fa07f65.raw",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/66/27/6627137f0649dc28aa1f3ff7c48cd2c791d05a4419597b2182d4d1526fa07f65.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 28811,
+      "Sha256": "6627137f0649dc28aa1f3ff7c48cd2c791d05a4419597b2182d4d1526fa07f65",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-4C"
+    },
+    {
       "LogicalIdentity": "sha256:6641c40203c2aa7fbddea7758f2380585d1544839ead0417bdb1b09924935513",
       "ContentHash": "6641c40203c2aa7fbddea7758f2380585d1544839ead0417bdb1b09924935513",
       "Source": "eodhd-eod",
@@ -5431,6 +5516,23 @@
       "AcquiredAtStage": "DOM-4B"
     },
     {
+      "LogicalIdentity": "sha256:73108bf52103c45ad6fe850d6a7ebb64befb9a4e227ecae835d9d1f40562115c",
+      "ContentHash": "73108bf52103c45ad6fe850d6a7ebb64befb9a4e227ecae835d9d1f40562115c",
+      "Source": "sec-edgar",
+      "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
+      "Subject": "0001682149|0001104659-25-012760|73108bf52103c45ad6fe850d6a7ebb64befb9a4e227ecae835d9d1f40562115c.raw",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/73/10/73108bf52103c45ad6fe850d6a7ebb64befb9a4e227ecae835d9d1f40562115c.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 32403,
+      "Sha256": "73108bf52103c45ad6fe850d6a7ebb64befb9a4e227ecae835d9d1f40562115c",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-4C"
+    },
+    {
       "LogicalIdentity": "sha256:73383d0fbd59bad3627af721f05288f0eeebdc546248da7293363c0aa3d2a3be",
       "ContentHash": "73383d0fbd59bad3627af721f05288f0eeebdc546248da7293363c0aa3d2a3be",
       "Source": "sec-edgar",
@@ -5939,6 +6041,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-4B"
+    },
+    {
+      "LogicalIdentity": "sha256:7b1921f4d8fd3d308ef99cd8ecd63e8110e735d721fe490b9d805c08ae00ec2c",
+      "ContentHash": "7b1921f4d8fd3d308ef99cd8ecd63e8110e735d721fe490b9d805c08ae00ec2c",
+      "Source": "sec-edgar",
+      "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
+      "Subject": "0001566826|0001213900-22-010402|7b1921f4d8fd3d308ef99cd8ecd63e8110e735d721fe490b9d805c08ae00ec2c.raw",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/7b/19/7b1921f4d8fd3d308ef99cd8ecd63e8110e735d721fe490b9d805c08ae00ec2c.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 39233,
+      "Sha256": "7b1921f4d8fd3d308ef99cd8ecd63e8110e735d721fe490b9d805c08ae00ec2c",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-4C"
     },
     {
       "LogicalIdentity": "sha256:7c9f641ff6e03b70760dc976f6788a99fe5be7e12d4c13c0ab70309c78d9a044",
@@ -7675,6 +7794,23 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:a46efb4707e5d1e4aa94bd628a30e595737fc7106f32042a6541ff4fba3affb1",
+      "ContentHash": "a46efb4707e5d1e4aa94bd628a30e595737fc7106f32042a6541ff4fba3affb1",
+      "Source": "sec-edgar",
+      "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
+      "Subject": "0001682149|0001104659-25-014230|a46efb4707e5d1e4aa94bd628a30e595737fc7106f32042a6541ff4fba3affb1.raw",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/a4/6e/a46efb4707e5d1e4aa94bd628a30e595737fc7106f32042a6541ff4fba3affb1.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 37190,
+      "Sha256": "a46efb4707e5d1e4aa94bd628a30e595737fc7106f32042a6541ff4fba3affb1",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-4C"
+    },
+    {
       "LogicalIdentity": "sha256:a4fed6fad2b1aa4d471b8edd6f88b6b1e66cae8882bd29c5451d27873a8ca5ea",
       "ContentHash": "a4fed6fad2b1aa4d471b8edd6f88b6b1e66cae8882bd29c5451d27873a8ca5ea",
       "Source": "eodhd-eod",
@@ -8270,6 +8406,23 @@
       "AcquiredAtStage": null
     },
     {
+      "LogicalIdentity": "sha256:b19bd2ca3ea82bc214add07558dad20569720ca36bf7b69b29e10e7020214cdd",
+      "ContentHash": "b19bd2ca3ea82bc214add07558dad20569720ca36bf7b69b29e10e7020214cdd",
+      "Source": "sec-edgar",
+      "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
+      "Subject": "0001043000|0001193125-21-311423|b19bd2ca3ea82bc214add07558dad20569720ca36bf7b69b29e10e7020214cdd.raw",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/b1/9b/b19bd2ca3ea82bc214add07558dad20569720ca36bf7b69b29e10e7020214cdd.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 25730,
+      "Sha256": "b19bd2ca3ea82bc214add07558dad20569720ca36bf7b69b29e10e7020214cdd",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-4C"
+    },
+    {
       "LogicalIdentity": "sha256:b259c449bec053949e9d01a456c1a314d99408385cc974c5b9edf1491fc8dd00",
       "ContentHash": "b259c449bec053949e9d01a456c1a314d99408385cc974c5b9edf1491fc8dd00",
       "Source": "eodhd-eod",
@@ -8608,6 +8761,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-3G"
+    },
+    {
+      "LogicalIdentity": "sha256:b9a309d4b1baf8e16f04ada08ef5e2d99ab0efb2ea72622b243aed9bde6d5421",
+      "ContentHash": "b9a309d4b1baf8e16f04ada08ef5e2d99ab0efb2ea72622b243aed9bde6d5421",
+      "Source": "sec-edgar",
+      "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
+      "Subject": "0001566826|0001213900-22-009064|b9a309d4b1baf8e16f04ada08ef5e2d99ab0efb2ea72622b243aed9bde6d5421.raw",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/b9/a3/b9a309d4b1baf8e16f04ada08ef5e2d99ab0efb2ea72622b243aed9bde6d5421.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 27657,
+      "Sha256": "b9a309d4b1baf8e16f04ada08ef5e2d99ab0efb2ea72622b243aed9bde6d5421",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-4C"
     },
     {
       "LogicalIdentity": "sha256:ba0e1765137e9831ba5e28b52d2a828983c58605c59160e366d2fbe88a1a4eb1",
@@ -9647,6 +9817,23 @@
       "AcquiredAtStage": "DOM-3G"
     },
     {
+      "LogicalIdentity": "sha256:ce25066bfc811230e302f0614b108b7bd2e95eb0413089a4aa4a1640c5a73a11",
+      "ContentHash": "ce25066bfc811230e302f0614b108b7bd2e95eb0413089a4aa4a1640c5a73a11",
+      "Source": "sec-edgar",
+      "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
+      "Subject": "0001043000|0001193125-21-325138|ce25066bfc811230e302f0614b108b7bd2e95eb0413089a4aa4a1640c5a73a11.raw",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/ce/25/ce25066bfc811230e302f0614b108b7bd2e95eb0413089a4aa4a1640c5a73a11.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 29669,
+      "Sha256": "ce25066bfc811230e302f0614b108b7bd2e95eb0413089a4aa4a1640c5a73a11",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-4C"
+    },
+    {
       "LogicalIdentity": "sha256:cececc91148af29156d970b3796add04aa0588c2c2f64e9db737129f6f44be93",
       "ContentHash": "cececc91148af29156d970b3796add04aa0588c2c2f64e9db737129f6f44be93",
       "Source": "eodhd-eod",
@@ -10291,6 +10478,23 @@
       "ReferencedByIngestionRun": false,
       "InSplitArchiveManifest": false,
       "AcquiredAtStage": "DOM-4B"
+    },
+    {
+      "LogicalIdentity": "sha256:dcbcdd3d626f7b58b3331c508e8e30cf277e248095d8227c9487404b757f59c1",
+      "ContentHash": "dcbcdd3d626f7b58b3331c508e8e30cf277e248095d8227c9487404b757f59c1",
+      "Source": "sec-edgar",
+      "PayloadType": "RegulatoryFilingDocuments",
+      "PayloadKind": "RegulatoryFilingDocuments",
+      "Subject": "0001043000|0001193125-21-320302|dcbcdd3d626f7b58b3331c508e8e30cf277e248095d8227c9487404b757f59c1.raw",
+      "StorageClass": "ExternalDurable",
+      "RelativeObjectPath": "sha256/dc/bc/dcbcdd3d626f7b58b3331c508e8e30cf277e248095d8227c9487404b757f59c1.raw",
+      "DurableRelativePath": null,
+      "ArchiveRelativePath": null,
+      "SizeBytes": 45288,
+      "Sha256": "dcbcdd3d626f7b58b3331c508e8e30cf277e248095d8227c9487404b757f59c1",
+      "ReferencedByIngestionRun": false,
+      "InSplitArchiveManifest": false,
+      "AcquiredAtStage": "DOM-4C"
     },
     {
       "LogicalIdentity": "sha256:ddaa0bad5c592615a5dac22b28ce879fd206434220ce1fcd368fd4277d2d6ad6",
@@ -12053,5 +12257,7 @@
   "BoundDom4aIdentityEvidenceDigest": "b9cbb10ea9af2396a90198b203e517e907b06c036889f61cb8d8bbed1b78dbe1",
   "Dom4aNote": "DOM-4A objects are identity evidence, not loss recovery. The raw-evidence recovery campaign is paused and no recovery declaration was touched by this stage, even where a returned submissions document happens to carry a CIK that also appears in the loss ledger: such a document is held evidence and closes nothing.",
   "BoundDom4bIdentityEvidence": "declarations/security-identity-evidence-dom4b.json",
-  "BoundDom4bIdentityEvidenceDigest": "a6b6fdbce9c6525fc3cdd43195dcb5732abb0f668c697dc750520ba0eb664bb3"
+  "BoundDom4bIdentityEvidenceDigest": "a6b6fdbce9c6525fc3cdd43195dcb5732abb0f668c697dc750520ba0eb664bb3",
+  "BoundDom4cContinuityEvidence": "declarations/security-identity-continuity-evidence-dom4c.json",
+  "BoundDom4cContinuityEvidenceDigest": "651aa177740a60772272a813ee8f8672844b58f8a4f4b3afda3513e2325b6e48"
 }

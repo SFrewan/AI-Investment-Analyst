@@ -1,0 +1,367 @@
+{
+  "Schema": "security-identity-continuity-evidence-dom4c@1",
+  "Stage": "DOM-4C",
+  "StartingCommit": "0f66f5a84b87fe012dc66f1defbcadcebb7592fb",
+  "Purpose": "Whether issuer evidence proves that the security trading under an old symbol is the same instrument that trades under the new one, for the five renames DOM-4B surfaced.",
+  "ContinuityStandard": "A rename is not continuity. Same CIK is not continuity, and neither is the same issuer, the same exchange, an unbroken price series, a vendor series under one key, a current ticker, or two filings that merely show different symbols. What is required is an issuer statement, in a document it filed, that names BOTH identifiers, describes a change from one to the other, and describes the same registered class.",
+  "AcceptanceRule": "Deterministic and quotable. The two identifiers are given in advance, not discovered: the old one is what the DOM-4B anchors state, the new one is the vendor key. A document is accepted only where a bounded window of its text contains both as standalone tokens together with one of a fixed list of change phrases, and the exact matched sentence is recorded so a reader can check it. No language model reads the filing, no similarity is scored, and an ambiguous window refuses.",
+  "ClassConsistencyRule": "Continuity must concern the same instrument. Where the accepted document carries cover-page facts, its Security12bTitle and registered class must match what the anchors stated. Common Stock to Warrants, Class A to Class B or Common to Preferred is ClassMismatch and is never accepted as continuity.",
+  "SurvivorKeyWarning": "Proving continuity would establish that two identifiers denote one Security. It would NOT make the later symbol valid on the event date. The vendor key is a survivor key carried backwards over the series by the feed, and issuer ticker history is not rewritten to match it: the two remain separate identifier claims with separate sources and separate intervals.",
+  "TransitionDateRule": "Taken only from the accepted sentence itself, never from the filing date: an 8-K filed on the 23rd routinely announces a change effective on the 30th. Where the sentence carries several dates, the one nearest a transition marker wins. A first draft of the marker list lacked \u0022began on\u0022 and took LogicMark\u0027s press-release date, one day before the symbol actually changed - the list was extended and the dates re-derived from the stored quotes with no new request.",
+  "IntervalRule": "The old identifier runs from the earliest anchor that states it to the day before the stated transition; the new one begins on the transition date. The boundary is exclusive on the old side, so the two never both resolve at the same instant. The new identifier is closed at the latest date an issuer document is held stating it, which for a change announced before it took effect is the transition date itself - an open end would be a claim the evidence does not make.",
+  "BoundTargetDeclaration": "declarations/security-identity-continuity-dom4c.json",
+  "BoundTargetDigest": "f530a37178655aa337b5382056925b3978cdc80d5d8747a5740099a57c0c89ec",
+  "DOM4CIdentityBaselineDigest": "beacb840b75ea726ae43aa3030c4dc17846c3a5f2e5836669a9912706d46ec63",
+  "ExecutionManifestDigest": "4d10d12d02986daec5f61fa06692d18729b8de70c6065d077b232c0f976e7612",
+  "MaximumAuthorisedDispatches": 15,
+  "HardSafetyCeiling": 40,
+  "ActualDispatches": 12,
+  "RetryCount": 0,
+  "SuccessfulResponses": 12,
+  "FailedResponses": 0,
+  "EvidenceDocumentsAcquired": 12,
+  "StoragePreflightPassed": true,
+  "RenameCaseCount": 5,
+  "RenameCandidateCount": 10,
+  "ContinuityProvenCount": 2,
+  "ContinuityExplicitButClassMismatchCount": 0,
+  "ContinuityAmbiguousCount": 0,
+  "NoContinuityStatementCount": 2,
+  "NoRelevantFilingCount": 1,
+  "RequestFailedCount": 0,
+  "InsufficientTemporalEvidenceCount": 0,
+  "OtherExplicitRefusalCount": 0,
+  "ProvenCandidateCount": 6,
+  "ClsdqNote": "CLSDQ.US is not a rename at all, and the absence is the finding. Clearside Biomedical has reported no former name to the SEC, so no name-change boundary exists and no window could be derived; nothing was requested. The Q suffix is a market convention for a company in bankruptcy proceedings, applied by the feed rather than stated by the issuer, and there is no issuer statement to find because the issuer never made one.",
+  "RecoveryCampaignStatus": "PAUSED",
+  "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \u0022dom4c-continuity-evidence@1\u0022, the case count in decimal, then one line per case ordered by VendorSymbol ascending of VendorSymbol, OldIdentifier, NewIdentifier, Outcome and StatedTransitionDate separated by tabs. Lines joined with \u0022\\n\u0022, no trailing newline.",
+  "DOM4CContinuityEvidenceDigest": "651aa177740a60772272a813ee8f8672844b58f8a4f4b3afda3513e2325b6e48",
+  "Claims": [
+    {
+      "CaseIdentity": "sec-edgar|SecurityContinuity|0001218683|MIGI-\u003EBGDE",
+      "VendorSymbol": "BGDE.US",
+      "Cik": "0001218683",
+      "IssuerNameAtSeal": "Mawson Infrastructure Group\u00A0Inc.",
+      "OldIdentifier": "MIGI",
+      "NewIdentifier": "BGDE",
+      "IdentifierKind": "Ticker",
+      "Outcome": "ContinuityProven",
+      "UnresolvedSplitCandidateCount": 2,
+      "SplitEventDates": [
+        "2023-02-09",
+        "2025-11-21"
+      ],
+      "ContinuityEvidence": {
+        "Accession": "0001213900-26-047100",
+        "FilingDate": "2026-04-23",
+        "SourceDocumentSha256": "0a639adb0e558209953547b9a708cd65048594f05d6880a9616ff341c06343fd",
+        "MatchedPhrase": "change",
+        "Quote": "ecific reference in such filing. Item 8.01 Other Events. New Nasdaq Ticker Symbol In connection with the Name Change, at the market open on April 30, 2026, the Company\u0027s common stock, par value $0.001 per share (\u0022Common Stock\u0022), is expected to commence trading on The Nasdaq Capital Market under the new trading symbol \u0022BGDE\u0022 and will cease trading under the trading symbol \u0022MIGI\u0022 (the \u0022Symbol Change\u0022). There will be no change in the CUSIP number for the Company\u0027s Common Stock in connection with the Name Change or Symbol Change. New Corporate Website In connection with the Name Change, the Company will launch a new corporate website: w",
+        "Source": "sec-edgar",
+        "SourceAuthority": "issuer-filing"
+      },
+      "StatedTransitionDate": "2026-04-30",
+      "Security12bTitleAtAnchors": "Common Stock, $0.001 par value",
+      "OldIdentifierValidFrom": "2023-02-09",
+      "OldIdentifierValidTo": "2026-04-29",
+      "NewIdentifierValidFrom": "2026-04-30",
+      "NewIdentifierValidTo": "2026-04-30",
+      "NewSymbolFirstObservedDate": null,
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "IssuerNameChangeBoundary": "2026-04-23",
+      "Documents": [
+        {
+          "Form": "8-K",
+          "FilingDate": "2026-04-23",
+          "Accession": "0001213900-26-047100",
+          "Sha256": "0a639adb0e558209953547b9a708cd65048594f05d6880a9616ff341c06343fd",
+          "ByteLength": 54292,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/0a/63/0a639adb0e558209953547b9a708cd65048594f05d6880a9616ff341c06343fd.raw",
+          "CoverPageTradingSymbols": [
+            "MIGI"
+          ],
+          "ContinuityStatementCount": 1
+        }
+      ],
+      "Notes": []
+    },
+    {
+      "CaseIdentity": "sec-edgar|SecurityContinuity|0001539029|CLSD-\u003ECLSDQ",
+      "VendorSymbol": "CLSDQ.US",
+      "Cik": "0001539029",
+      "IssuerNameAtSeal": "Clearside Biomedical, Inc.",
+      "OldIdentifier": "CLSD",
+      "NewIdentifier": "CLSDQ",
+      "IdentifierKind": "Ticker",
+      "Outcome": "NoRelevantFiling",
+      "UnresolvedSplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2025-09-15"
+      ],
+      "ContinuityEvidence": null,
+      "StatedTransitionDate": null,
+      "Security12bTitleAtAnchors": "Common Stock, par value $0.001 per share",
+      "OldIdentifierValidFrom": null,
+      "OldIdentifierValidTo": null,
+      "NewIdentifierValidFrom": null,
+      "NewIdentifierValidTo": null,
+      "NewSymbolFirstObservedDate": null,
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-07-22",
+      "IssuerNameChangeBoundary": null,
+      "Documents": [],
+      "Notes": [
+        "the issuer reports no former name to the SEC, so no name-change boundary exists and no window could be derived; nothing was requested"
+      ]
+    },
+    {
+      "CaseIdentity": "sec-edgar|SecurityContinuity|0001682149|WISA-\u003EDVLT",
+      "VendorSymbol": "DVLT.US",
+      "Cik": "0001682149",
+      "IssuerNameAtSeal": "SUMMIT WIRELESS TECHNOLOGIES,\u00A0INC.",
+      "OldIdentifier": "WISA",
+      "NewIdentifier": "DVLT",
+      "IdentifierKind": "Ticker",
+      "Outcome": "NoContinuityStatement",
+      "UnresolvedSplitCandidateCount": 2,
+      "SplitEventDates": [
+        "2023-01-27",
+        "2024-04-15"
+      ],
+      "ContinuityEvidence": null,
+      "StatedTransitionDate": null,
+      "Security12bTitleAtAnchors": "Common Stock, par value $0.0001 per share",
+      "OldIdentifierValidFrom": null,
+      "OldIdentifierValidTo": null,
+      "NewIdentifierValidFrom": null,
+      "NewIdentifierValidTo": null,
+      "NewSymbolFirstObservedDate": "2025-02-14",
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "IssuerNameChangeBoundary": "2025-02-13",
+      "Documents": [
+        {
+          "Form": "8-K",
+          "FilingDate": "2025-02-13",
+          "Accession": "0001104659-25-012422",
+          "Sha256": "1b3adc8f8cc9878af991a2d0738f5350c6fd05a3e1ed39bd0a405bb831fb9918",
+          "ByteLength": 27867,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/1b/3a/1b3adc8f8cc9878af991a2d0738f5350c6fd05a3e1ed39bd0a405bb831fb9918.raw",
+          "CoverPageTradingSymbols": [
+            "WISA"
+          ],
+          "ContinuityStatementCount": 0
+        },
+        {
+          "Form": "8-K",
+          "FilingDate": "2025-02-13",
+          "Accession": "0001104659-25-012760",
+          "Sha256": "73108bf52103c45ad6fe850d6a7ebb64befb9a4e227ecae835d9d1f40562115c",
+          "ByteLength": 32403,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/73/10/73108bf52103c45ad6fe850d6a7ebb64befb9a4e227ecae835d9d1f40562115c.raw",
+          "CoverPageTradingSymbols": [
+            "WISA"
+          ],
+          "ContinuityStatementCount": 0
+        },
+        {
+          "Form": "8-K",
+          "FilingDate": "2025-02-14",
+          "Accession": "0001104659-25-014230",
+          "Sha256": "a46efb4707e5d1e4aa94bd628a30e595737fc7106f32042a6541ff4fba3affb1",
+          "ByteLength": 37190,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/a4/6e/a46efb4707e5d1e4aa94bd628a30e595737fc7106f32042a6541ff4fba3affb1.raw",
+          "CoverPageTradingSymbols": [
+            "DVLT"
+          ],
+          "ContinuityStatementCount": 0
+        },
+        {
+          "Form": "8-K",
+          "FilingDate": "2025-02-28",
+          "Accession": "0001104659-25-019129",
+          "Sha256": "3ab76b064124ea3e991a7745eca1a753a594a155a0d7485d178479eaa0b6fd21",
+          "ByteLength": 40121,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/3a/b7/3ab76b064124ea3e991a7745eca1a753a594a155a0d7485d178479eaa0b6fd21.raw",
+          "CoverPageTradingSymbols": [
+            "DVLT"
+          ],
+          "ContinuityStatementCount": 0
+        }
+      ],
+      "Notes": [
+        "the filings in the derived window name neither \u0027WISA\u0027 and \u0027DVLT\u0027 together with a change described between them; nothing links the two identifiers and nothing is inferred from the fact that both exist"
+      ]
+    },
+    {
+      "CaseIdentity": "sec-edgar|SecurityContinuity|0001566826|NXTD-\u003ELGMK",
+      "VendorSymbol": "LGMK.US",
+      "Cik": "0001566826",
+      "IssuerNameAtSeal": "Nxt-ID, Inc.",
+      "OldIdentifier": "NXTD",
+      "NewIdentifier": "LGMK",
+      "IdentifierKind": "Ticker",
+      "Outcome": "ContinuityProven",
+      "UnresolvedSplitCandidateCount": 4,
+      "SplitEventDates": [
+        "2021-10-18",
+        "2023-04-24",
+        "2024-11-19",
+        "2025-10-28"
+      ],
+      "ContinuityEvidence": {
+        "Accession": "0001213900-22-010402",
+        "FilingDate": "2022-03-02",
+        "SourceDocumentSha256": "7b1921f4d8fd3d308ef99cd8ecd63e8110e735d721fe490b9d805c08ae00ec2c",
+        "MatchedPhrase": "change",
+        "Quote": "to the Certificate of Amendment, a copy of which is attached to this Current Report on Form 8-K as Exhibit 3.1 and is incorporated herein by reference. On March 1, 2022, the Company issued a press release announcing the Name Change and that its ticker symbol on the Nasdaq Stock Market LLC would change from \u0022NXTD\u0022 to \u0022LGMK.\u0022 Trading under the new ticker symbol began on March 2, 2022. The press release is attached as Exhibit 99.1 to this Current Report on Form 8-K and is incorporated herein by reference. The information in such exhibit shall not be deemed filed for purposes of Section 18 of the Securities Act of 1934, as amended, or",
+        "Source": "sec-edgar",
+        "SourceAuthority": "issuer-filing"
+      },
+      "StatedTransitionDate": "2022-03-02",
+      "Security12bTitleAtAnchors": "Common Stock, par value $0.0001 per share",
+      "OldIdentifierValidFrom": "2021-09-16",
+      "OldIdentifierValidTo": "2022-03-01",
+      "NewIdentifierValidFrom": "2022-03-02",
+      "NewIdentifierValidTo": "2022-03-02",
+      "NewSymbolFirstObservedDate": "2022-03-02",
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "IssuerNameChangeBoundary": "2022-02-24",
+      "Documents": [
+        {
+          "Form": "8-K",
+          "FilingDate": "2022-02-24",
+          "Accession": "0001213900-22-009064",
+          "Sha256": "b9a309d4b1baf8e16f04ada08ef5e2d99ab0efb2ea72622b243aed9bde6d5421",
+          "ByteLength": 27657,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/b9/a3/b9a309d4b1baf8e16f04ada08ef5e2d99ab0efb2ea72622b243aed9bde6d5421.raw",
+          "CoverPageTradingSymbols": [
+            "NXTD"
+          ],
+          "ContinuityStatementCount": 0
+        },
+        {
+          "Form": "8-K",
+          "FilingDate": "2022-02-22",
+          "Accession": "0001213900-22-008532",
+          "Sha256": "52cb1cde8bc0891b079b5e0d56aa19df781ac8a34de1d55c37145f33eaa7f325",
+          "ByteLength": 34548,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/52/cb/52cb1cde8bc0891b079b5e0d56aa19df781ac8a34de1d55c37145f33eaa7f325.raw",
+          "CoverPageTradingSymbols": [
+            "NXTD"
+          ],
+          "ContinuityStatementCount": 0
+        },
+        {
+          "Form": "8-K",
+          "FilingDate": "2022-03-02",
+          "Accession": "0001213900-22-010402",
+          "Sha256": "7b1921f4d8fd3d308ef99cd8ecd63e8110e735d721fe490b9d805c08ae00ec2c",
+          "ByteLength": 39233,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/7b/19/7b1921f4d8fd3d308ef99cd8ecd63e8110e735d721fe490b9d805c08ae00ec2c.raw",
+          "CoverPageTradingSymbols": [
+            "LGMK"
+          ],
+          "ContinuityStatementCount": 1
+        }
+      ],
+      "Notes": []
+    },
+    {
+      "CaseIdentity": "sec-edgar|SecurityContinuity|0001043000|CSU-\u003ESNDA",
+      "VendorSymbol": "SNDA.US",
+      "Cik": "0001043000",
+      "IssuerNameAtSeal": "Capital Senior Living Corporation",
+      "OldIdentifier": "CSU",
+      "NewIdentifier": "SNDA",
+      "IdentifierKind": "Ticker",
+      "Outcome": "NoContinuityStatement",
+      "UnresolvedSplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2021-09-09"
+      ],
+      "ContinuityEvidence": null,
+      "StatedTransitionDate": null,
+      "Security12bTitleAtAnchors": "Common Stock, par value $0.01 per share",
+      "OldIdentifierValidFrom": null,
+      "OldIdentifierValidTo": null,
+      "NewIdentifierValidFrom": null,
+      "NewIdentifierValidTo": null,
+      "NewSymbolFirstObservedDate": null,
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "IssuerNameChangeBoundary": "2021-11-12",
+      "Documents": [
+        {
+          "Form": "8-K",
+          "FilingDate": "2021-11-10",
+          "Accession": "0001193125-21-325138",
+          "Sha256": "ce25066bfc811230e302f0614b108b7bd2e95eb0413089a4aa4a1640c5a73a11",
+          "ByteLength": 29669,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/ce/25/ce25066bfc811230e302f0614b108b7bd2e95eb0413089a4aa4a1640c5a73a11.raw",
+          "CoverPageTradingSymbols": [
+            "CSU"
+          ],
+          "ContinuityStatementCount": 0
+        },
+        {
+          "Form": "8-K",
+          "FilingDate": "2021-11-10",
+          "Accession": "0001628280-21-022877",
+          "Sha256": "6627137f0649dc28aa1f3ff7c48cd2c791d05a4419597b2182d4d1526fa07f65",
+          "ByteLength": 28811,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/66/27/6627137f0649dc28aa1f3ff7c48cd2c791d05a4419597b2182d4d1526fa07f65.raw",
+          "CoverPageTradingSymbols": [],
+          "ContinuityStatementCount": 0
+        },
+        {
+          "Form": "8-K",
+          "FilingDate": "2021-11-04",
+          "Accession": "0001193125-21-320302",
+          "Sha256": "dcbcdd3d626f7b58b3331c508e8e30cf277e248095d8227c9487404b757f59c1",
+          "ByteLength": 45288,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/dc/bc/dcbcdd3d626f7b58b3331c508e8e30cf277e248095d8227c9487404b757f59c1.raw",
+          "CoverPageTradingSymbols": [
+            "CSU"
+          ],
+          "ContinuityStatementCount": 0
+        },
+        {
+          "Form": "8-K",
+          "FilingDate": "2021-10-28",
+          "Accession": "0001193125-21-311423",
+          "Sha256": "b19bd2ca3ea82bc214add07558dad20569720ca36bf7b69b29e10e7020214cdd",
+          "ByteLength": 25730,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/b1/9b/b19bd2ca3ea82bc214add07558dad20569720ca36bf7b69b29e10e7020214cdd.raw",
+          "CoverPageTradingSymbols": [
+            "CSU"
+          ],
+          "ContinuityStatementCount": 0
+        }
+      ],
+      "Notes": [
+        "the filings in the derived window name neither \u0027CSU\u0027 and \u0027SNDA\u0027 together with a change described between them; nothing links the two identifiers and nothing is inferred from the fact that both exist"
+      ]
+    }
+  ],
+  "ManifestObjectsAdded": 12,
+  "MasterRawEvidenceManifestDigestBefore": "f71ce15b8f01f07e76742b555584dc3cdc45250a9a9d2f3a8d56800e92280dd0",
+  "MasterRawEvidenceManifestDigestAfter": "79d8a4b97c5e0ec95cd4fc252d52f4fd8b9b6fd04cb5477b4b11c7cb45daa16b",
+  "IncidentallyHeldLostOriginalCount": 0,
+  "IncidentallyHeldNote": "None. All twelve DOM-4C documents are filing documents, and the loss ledger carries no RegulatoryFilingDocuments entries at all - the category never existed in the lost population. DOM-4A and DOM-4B between them hold 26 uncredited CompanyProfile originals; DOM-4C adds none and adjudicates none.",
+  "MaterializationTarget": "ai_investment_tests only, through SecurityMasterMaterializer and the ActionGateway seam. Production holds 0 companies and 0 securities."
+}

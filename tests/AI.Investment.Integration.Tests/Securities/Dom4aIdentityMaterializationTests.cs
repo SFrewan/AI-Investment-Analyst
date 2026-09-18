@@ -223,7 +223,7 @@ public sealed class Dom4aIdentityMaterializationTests : IAsyncLifetime
                 symbol.Title,
                 symbol.Member);
 
-            results.Add(await materializer.MaterializeAsync(plan, symbol.IssuerName, issuerStated));
+            results.Add(await materializer.MaterializeAsync(plan, symbol.IssuerName, [issuerStated]));
         }
 
         return results;

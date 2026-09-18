@@ -450,9 +450,14 @@ public sealed class SecurityIdentityExpansionDom4bTests
             }
         }
 
+        // Pinned to the value DOM-4B recorded, NOT the manifest's live digest. This assertion has
+        // now been written and broken five stages running - DOM-3I, DOM-3J, DOM-4A, DOM-4B and here -
+        // because "my after-digest is the manifest" is only true until the next stage acquires
+        // anything. The chain is the invariant: DOM-4C asserts its own before against this after, and
+        // its own after against the live manifest, and hands the same duty to its successor.
         Assert.Equal(
-            Read(EvidencePath).GetProperty("MasterRawEvidenceManifestDigestAfter").GetString(),
-            manifest.GetProperty("MasterRawEvidenceManifestDigest").GetString());
+            "f71ce15b8f01f07e76742b555584dc3cdc45250a9a9d2f3a8d56800e92280dd0",
+            Read(EvidencePath).GetProperty("MasterRawEvidenceManifestDigestAfter").GetString());
 
         // The chain from DOM-4A holds.
         Assert.Equal(

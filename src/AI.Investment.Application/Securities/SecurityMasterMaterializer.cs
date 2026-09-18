@@ -127,25 +127,29 @@ public sealed class SecurityMasterMaterializer
     /// <param name="symbol">The symbol and the evidence category the declaration puts it in.</param>
     /// <param name="issuerName">The issuer name to record if a Company must be created.</param>
     /// <param name="issuerStated">
-    /// An optional issuer statement about the security, asserted alongside the vendor assertion when
-    /// one has been evidenced. Null is the ordinary case and asserts nothing extra.
+    /// The issuer statements about this security, asserted alongside the vendor assertion. Empty or
+    /// null is the ordinary case and asserts nothing extra; one is a symbol the issuer stated over a
+    /// dated interval; two is a rename, where the issuer stated one symbol up to a date and another
+    /// from it. They are separate immutable assertions on one Security and are never merged.
     /// </param>
     /// <param name="cancellationToken">Cancellation.</param>
     public async Task<MaterializationResult> MaterializeAsync(
         SymbolMaterialization symbol,
         string issuerName,
-        IssuerStatedIdentifier? issuerStated = null,
+        IReadOnlyCollection<IssuerStatedIdentifier>? issuerStated = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(symbol);
 
-        if (issuerStated is not null && issuerStated.ValidTo < issuerStated.ValidFrom)
+        var statements = issuerStated ?? [];
+
+        if (Refuse(statements) is { } refusal)
         {
             return new MaterializationResult(
                 symbol.VendorSymbol,
                 MaterializationOutcome.NotMaterialisable,
                 null,
-                "The issuer-stated interval ends before it begins, so it evidences nothing.");
+                refusal);
         }
 
         if (symbol.Category is not (IdentityEvidenceCategory.SufficientForSecurityAndIdentifier
@@ -207,7 +211,7 @@ public sealed class SecurityMasterMaterializer
                 symbol.VendorSymbol,
                 symbol.Cik,
                 (wantsIdentifier ? "Company,Security,SecurityIdentifier" : "Company,Security")
-                    + (issuerStated is null ? string.Empty : ",SecurityIdentifier(issuer-stated)")),
+                    + string.Concat(Enumerable.Repeat(",SecurityIdentifier(issuer-stated)", statements.Count))),
             ActionEconomics.NoFinancialEffect(),
             ProposedBy.Service(nameof(SecurityMasterMaterializer)),
 
@@ -245,17 +249,17 @@ public sealed class SecurityMasterMaterializer
                             assertionSource));
                     }
 
-                    if (issuerStated is not null)
+                    foreach (var statement in statements)
                     {
-                        // A second, separate claim by a different party. Its interval is the two
-                        // dates the issuer actually stated it on, and it is not widened to meet the
-                        // vendor interval or the acquisition window.
+                        // Separate claims by a different party. Each interval is the dates the issuer
+                        // actually stated it over, and none is widened to meet the vendor interval,
+                        // the acquisition window, or the neighbouring assertion.
                         security.AssertIdentifier(SecurityIdentifier.Assert(
-                            issuerStated.Kind,
-                            issuerStated.Value,
-                            issuerStated.ValidFrom,
-                            issuerStated.ValidTo,
-                            issuerStated.Source));
+                            statement.Kind,
+                            statement.Value,
+                            statement.ValidFrom,
+                            statement.ValidTo,
+                            statement.Source));
                     }
 
                     _securities.Add(security);
@@ -288,10 +292,76 @@ public sealed class SecurityMasterMaterializer
                   + $"over {symbol.SeriesFirstBarDate:yyyy-MM-dd}..{symbol.SeriesLastBarDate:yyyy-MM-dd}."
                 : "Security created. No vendor series exists under this key, so no identifier "
                   + "assertion could be bounded and none was invented.")
-            + (issuerStated is null
-                ? string.Empty
-                : $" The issuer also stated '{issuerStated.Value}' for {issuerStated.Security12bTitle} "
-                  + $"from {issuerStated.Source} over {issuerStated.ValidFrom:yyyy-MM-dd}.."
-                  + $"{issuerStated.ValidTo:yyyy-MM-dd}, asserted separately."));
+            + string.Concat(statements.Select(statement =>
+                $" The issuer also stated '{statement.Value}' for {statement.Security12bTitle} "
+                + $"from {statement.Source} over {statement.ValidFrom:yyyy-MM-dd}.."
+                + $"{statement.ValidTo:yyyy-MM-dd}, asserted separately.")));
+    }
+    /// <summary>
+    /// Why a set of issuer statements cannot be asserted, or null when it can.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>Two statements about one security are a rename, and a rename has a boundary.</strong>
+    /// The old symbol runs to the day before the new one begins, so two assertions of the same kind
+    /// from the same source must not cover a common date. An overlap would let one instant resolve to
+    /// two identifiers, which is the ambiguity the point-in-time model exists to refuse - and it is
+    /// also the shape a caller would produce by widening an interval to be safe.
+    /// </para>
+    /// <para>
+    /// Nothing here merges, trims or reorders anything. A conflicting set is refused whole, because
+    /// silently repairing evidence is worse than declining to persist it.
+    /// </para>
+    /// </remarks>
+    private static string? Refuse(IReadOnlyCollection<IssuerStatedIdentifier> statements)
+    {
+        foreach (var statement in statements)
+        {
+            if (statement.ValidTo < statement.ValidFrom)
+            {
+                return $"The issuer-stated interval for '{statement.Value}' ends before it begins, so it evidences nothing.";
+            }
+
+            if (string.IsNullOrWhiteSpace(statement.Value))
+            {
+                return "An issuer-stated identifier carries no value.";
+            }
+
+            if (statement.Kind == SecurityIdentifierKind.Unknown)
+            {
+                return $"The issuer-stated identifier '{statement.Value}' names no identifier system.";
+            }
+        }
+
+        var ordered = statements.ToList();
+
+        for (var left = 0; left < ordered.Count; left++)
+        {
+            for (var right = left + 1; right < ordered.Count; right++)
+            {
+                var first = ordered[left];
+                var second = ordered[right];
+
+                if (first.Kind != second.Kind || first.Source != second.Source)
+                {
+                    continue;
+                }
+
+                if (string.Equals(first.Value, second.Value, StringComparison.Ordinal))
+                {
+                    return $"'{first.Value}' is asserted twice from {first.Source}; one claim is one row.";
+                }
+
+                if (first.ValidFrom <= second.ValidTo && second.ValidFrom <= first.ValidTo)
+                {
+                    return $"'{first.Value}' and '{second.Value}' both claim {first.Kind} from {first.Source} over "
+                        + $"overlapping dates ({first.ValidFrom:yyyy-MM-dd}..{first.ValidTo:yyyy-MM-dd} and "
+                        + $"{second.ValidFrom:yyyy-MM-dd}..{second.ValidTo:yyyy-MM-dd}). Refused rather than merged: "
+                        + "one instant may not resolve to two identifiers.";
+                }
+            }
+        }
+
+        return null;
     }
 }

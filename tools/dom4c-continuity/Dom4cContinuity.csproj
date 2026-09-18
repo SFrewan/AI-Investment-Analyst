@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DOM-4C: continuity evidence for five historical renames.
+
+    DOM-4B proved that BGDE, CLSDQ, DVLT, LGMK and SNDA are vendor keys the issuer never used at the
+    split event - the issuers said MIGI, CLSD, WISA, NXTD and CSU. That is a rename, and a rename is
+    NOT evidence that the two symbols denote one security. This stage asks whether the issuer said so
+    itself, and refuses where it did not.
+
+    THE WINDOW IS DERIVED, NOT SCANNED. The submissions index the issuer files records formerNames
+    with the date each ceased; the most recent boundary is when the current name took effect. The
+    search is that boundary plus or minus 21 days and nothing else, so no filing history is trawled.
+    A case with no recorded former name gets no request at all - and CLSDQ is exactly that case,
+    because a Q suffix is a market convention rather than anything the issuer ever said.
+
+    ACCEPTANCE IS DETERMINISTIC AND QUOTABLE. Both identifiers are supplied in advance, so the only
+    judgement left is whether the issuer described a change between them. A window of text must name
+    both as standalone tokens and contain one of a fixed list of change phrases, and the sentence that
+    matched is recorded verbatim. No language model reads the filing and nothing is scored.
+
+    A CLASS MISMATCH IS A REFUSAL. Continuity that concerns warrants says nothing about common stock.
+
+    Deliberately NOT in AI-Investment-Analyst.sln, following tools\dom3e-recovery through
+    tools\dom4b-identity.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>AI.Investment.Tools.Dom4cContinuity</RootNamespace>
+    <AssemblyName>dom4c-continuity</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Relaxed for this tool only; the repository-wide settings are untouched. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AI.Investment.Infrastructure\AI.Investment.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
