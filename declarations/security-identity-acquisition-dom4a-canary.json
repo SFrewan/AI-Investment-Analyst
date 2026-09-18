@@ -1,0 +1,340 @@
+{
+  "Schema": "security-identity-acquisition-canary@1",
+  "Stage": "DOM-4A",
+  "Status": "SEALED CANARY TARGET SET",
+  "StartingCommit": "b7ff3baf6b73f6368d17f6b9256f5133d1940258",
+  "Purpose": "Determine whether a bounded, deterministic acquisition of issuer-stated filing evidence can establish INSTRUMENT-level Security identity for historical vendor symbols, and whether that identity can be bounded tightly enough to cover a split event date. Twelve symbols, not seventy-six.",
+  "IdentityStandard": "A Security identity is an instrument identity. A CIK identifies a Company and never a Security, because one issuer may register several classes. A vendor symbol, a current ticker, a price series, a split event, a Form 25 and the mere existence of a filing are each insufficient alone. The only evidence accepted here is an issuer statement, in a document it filed, naming a class of security and the trading symbol under which that class is registered.",
+  "BoundIdentityDeclaration": "declarations/security-identity-sample400-2021-2026-v2.json",
+  "BoundIdentityDeclarationDigest": "86c610e2de640f8f759f3cc5cb78489027c9f5605ee404b0ed18e9a84eb9fd28",
+  "BoundMasterManifestDigest": "c353cd130aeb30a22325efb5bd700deedd12cae7b28e51675b3f8b8ff3c9e565",
+  "IdentityGapBaselineDigest": "291b56304f624baab7b516f757f85df893572606bf2e2c1243a95c7283a58171",
+  "BaselineCandidates": 95,
+  "BaselineResolved": 19,
+  "BaselineUnresolved": 76,
+  "BaselineAmbiguous": 0,
+  "BaselineUnresolvedSymbols": 58,
+  "HeldOnlyPassResult": "One symbol, SHPW.US, already has instrument identity in hand: five held 8-K documents carry inline-XBRL 12(b) facts stating \"Common stock, par value $0.0001\" trading as SHPW on NASDAQ, distinguished by XBRL context member from \"Warrants to purchase Common Stock\" trading as SHPWW. But every one of those documents is dated between 2024-03-28 and 2024-07-02, and the split event is 2023-06-23. Instrument identity is proven; historical validity at the event date is not. ZERO split candidates are resolvable from held evidence alone.",
+  "EvidenceSource": "sec-edgar",
+  "EvidenceContract": "Inline-XBRL cover-page facts on a periodic or current report: dei:Security12bTitle, dei:TradingSymbol and dei:SecurityExchangeName, each read under its own XBRL context. Where the context carries an explicit member (us-gaap:CommonStockMember, us-gaap:WarrantMember and so on) that member names which registered class the fact describes, so two classes in one document are two distinct instrument statements and are never merged.",
+  "WhyXbrlAndNotText": "Machine-readable tags make instrument identity a deterministic read of named facts. Scraping the rendered cover table would be a fuzzy match on layout, which DOM-4A forbids.",
+  "DocumentSelectionRule": "For each symbol, from its 8-K, 10-K and 10-Q pointers with isInlineXBRL true and a primaryDocument containing no path separator (a separator marks an EDGAR viewer rendering, not the stored document): the BEFORE anchor is the pointer with the latest filingDate on or before the symbol's earliest split event date; the AFTER anchor is the pointer with the earliest filingDate on or after the symbol's latest split event date. Ties break on accessionNumber ascending. Where an anchor does not exist, only the one that does is requested and the gap is recorded rather than filled with a nearer document.",
+  "ValidityRule": "Two anchors stating the same class and symbol yield ValidFrom = the before-anchor filing date and ValidTo = the after-anchor filing date. Both endpoints are dated issuer statements, so the interval is evidenced at both ends rather than extrapolated from one. A single anchor yields a point observation and no interval. The acquisition window is never used as validity.",
+  "SelectionRule": "Eligibility first: a symbol is eligible only if a CIK is already held for it, because constructing a request for a symbol without one would require inventing a ticker-to-CIK mapping. Then all eligible members of unresolved category A are taken, and the remainder is filled from category B in ascending order of SHA-256 over the canonical unresolved identity \"sec-edgar|SecurityIdentity|<cik>|<vendor symbol>\", to twelve. Category A is taken whole because it has exactly one member and is a different failure mode; taking it is coverage of the reason space, not preference for an easy case - it is in fact the hardest case, the one where identity is already proven and only the date is missing.",
+  "IneligibleSymbols": [
+    "AMZN.US",
+    "GOOGL.US",
+    "NVDA.US",
+    "TSLA.US"
+  ],
+  "IneligibleReason": "Outside the sealed 400 universe, so no CIK is held. No authorised request can be constructed for them without inventing an identifier mapping, which DOM-4A forbids.",
+  "SelectedSymbols": 12,
+  "SelectedSplitCandidates": 17,
+  "MaximumDispatches": 35,
+  "MaxRetries": 0,
+  "StorageClass": "ExternalDurable",
+  "ByteCeiling": 134217728,
+  "ForbiddenEndpoints": [
+    "api/xbrl/frames",
+    "api/xbrl/companyfacts",
+    "eodhd",
+    "any search or full-text endpoint",
+    "any ticker-to-CIK lookup"
+  ],
+  "NoCorporateActionLanding": "DOM-4A lands no CorporateAction and creates no corporate-action@2, whatever it proves.",
+  "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \"dom4a-security-identity-canary@1\", the target count in decimal, then one line per target ordered by VendorSymbol ascending of VendorSymbol, Cik, SplitCandidateCount, MaxDispatchesForSymbol and SelectionHash separated by tabs. Lines joined with \"\\n\", no trailing newline.",
+  "DOM4ACanaryManifestDigest": "1ca2e731a7ae11206a1c046abbc67e5997d568ee28271468b4cfa9a15d6fd55d",
+  "PointerSourceCorrection": "A first draft of this declaration marked SHPW.US as having filing pointers held. It does not. Five of its filing DOCUMENTS are held, which is a different thing from its filing POINTERS, and the pointers it does have live in production observations that this stage's tool deliberately cannot read. The rule is now uniform and checkable: pointers are held only where a submissions document for that CIK sits in the external durable store. The correction was made before any socket was opened and raised the sealed budget from 34 to 35.",
+  "Targets": [
+    {
+      "UnresolvedIdentity": "sec-edgar|SecurityIdentity|0000946644|AIM.US",
+      "VendorSymbol": "AIM.US",
+      "Cik": "0000946644",
+      "IssuerNameAtSeal": "AIM IMMUNOTECH INC.",
+      "SplitCandidateCount": 2,
+      "SplitEventDates": [
+        "2025-06-12",
+        "2026-02-10"
+      ],
+      "EarliestEventDate": "2025-06-12",
+      "LatestEventDate": "2026-02-10",
+      "UnresolvedReason": "B. Issuer/Company evidence exists but instrument Security identity absent",
+      "IdentityClassInDeclaration": "issuer-identity-only",
+      "ExistingEvidence": "held submissions",
+      "FilingPointersHeld": "yes",
+      "PointerSource": "held - a submissions document for this CIK is already in the external durable store, so its filing pointers need no request",
+      "AuthorisedRequests": "sec-edgar RegulatoryFilingDocuments x2",
+      "MaxDispatchesForSymbol": 2,
+      "ClaimUnderTest": "Did the issuer state, in a dated filing it signed, that this vendor symbol is the trading symbol of a specific class of its registered securities - and does that statement bracket the split event date?",
+      "SelectionHash": "2a30820ed942518594c9522f054f72f00aa8d1abdab729527cdf21ef0fe05aeb"
+    },
+    {
+      "UnresolvedIdentity": "sec-edgar|SecurityIdentity|0001014763|AIMD.US",
+      "VendorSymbol": "AIMD.US",
+      "Cik": "0001014763",
+      "IssuerNameAtSeal": "AINOS, INC",
+      "SplitCandidateCount": 3,
+      "SplitEventDates": [
+        "2022-08-09",
+        "2023-12-14",
+        "2025-06-30"
+      ],
+      "EarliestEventDate": "2022-08-09",
+      "LatestEventDate": "2025-06-30",
+      "UnresolvedReason": "B. Issuer/Company evidence exists but instrument Security identity absent",
+      "IdentityClassInDeclaration": "issuer-identity-only",
+      "ExistingEvidence": "issuer identity (CIK) only; no instrument-level evidence held",
+      "FilingPointersHeld": "no",
+      "PointerSource": "none held; one submissions request is authorised to obtain the pointers, and for nothing else",
+      "AuthorisedRequests": [
+        "sec-edgar CompanyProfile x1 (pointers only)",
+        "sec-edgar RegulatoryFilingDocuments x2"
+      ],
+      "MaxDispatchesForSymbol": 3,
+      "ClaimUnderTest": "Did the issuer state, in a dated filing it signed, that this vendor symbol is the trading symbol of a specific class of its registered securities - and does that statement bracket the split event date?",
+      "SelectionHash": "0e4d068ee58da01511bbbab48212192b09c5eae3af8d426381b24081520ae049"
+    },
+    {
+      "UnresolvedIdentity": "sec-edgar|SecurityIdentity|0001001171|BYFC.US",
+      "VendorSymbol": "BYFC.US",
+      "Cik": "0001001171",
+      "IssuerNameAtSeal": "BROADWAY FINANCIAL CORPORATION",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2023-11-01"
+      ],
+      "EarliestEventDate": "2023-11-01",
+      "LatestEventDate": "2023-11-01",
+      "UnresolvedReason": "B. Issuer/Company evidence exists but instrument Security identity absent",
+      "IdentityClassInDeclaration": "issuer-identity-only",
+      "ExistingEvidence": "issuer identity (CIK) only; no instrument-level evidence held",
+      "FilingPointersHeld": "no",
+      "PointerSource": "none held; one submissions request is authorised to obtain the pointers, and for nothing else",
+      "AuthorisedRequests": [
+        "sec-edgar CompanyProfile x1 (pointers only)",
+        "sec-edgar RegulatoryFilingDocuments x2"
+      ],
+      "MaxDispatchesForSymbol": 3,
+      "ClaimUnderTest": "Did the issuer state, in a dated filing it signed, that this vendor symbol is the trading symbol of a specific class of its registered securities - and does that statement bracket the split event date?",
+      "SelectionHash": "33284208fd6a023e6a21eff6202d870316dbe6d996b9af2e58ac35891afbd44f"
+    },
+    {
+      "UnresolvedIdentity": "sec-edgar|SecurityIdentity|0000928054|FTK.US",
+      "VendorSymbol": "FTK.US",
+      "Cik": "0000928054",
+      "IssuerNameAtSeal": "Flotek Industries, Inc.",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2023-09-26"
+      ],
+      "EarliestEventDate": "2023-09-26",
+      "LatestEventDate": "2023-09-26",
+      "UnresolvedReason": "B. Issuer/Company evidence exists but instrument Security identity absent",
+      "IdentityClassInDeclaration": "issuer-identity-only",
+      "ExistingEvidence": "issuer identity (CIK) only; no instrument-level evidence held",
+      "FilingPointersHeld": "no",
+      "PointerSource": "none held; one submissions request is authorised to obtain the pointers, and for nothing else",
+      "AuthorisedRequests": [
+        "sec-edgar CompanyProfile x1 (pointers only)",
+        "sec-edgar RegulatoryFilingDocuments x2"
+      ],
+      "MaxDispatchesForSymbol": 3,
+      "ClaimUnderTest": "Did the issuer state, in a dated filing it signed, that this vendor symbol is the trading symbol of a specific class of its registered securities - and does that statement bracket the split event date?",
+      "SelectionHash": "3f1859fc7afd481c5fea334bfbe155660ac1b532d5f5a126e07387bcb02d4dbf"
+    },
+    {
+      "UnresolvedIdentity": "sec-edgar|SecurityIdentity|0001484769|FUBO.US",
+      "VendorSymbol": "FUBO.US",
+      "Cik": "0001484769",
+      "IssuerNameAtSeal": "fuboTV Inc. /FL",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2026-03-24"
+      ],
+      "EarliestEventDate": "2026-03-24",
+      "LatestEventDate": "2026-03-24",
+      "UnresolvedReason": "B. Issuer/Company evidence exists but instrument Security identity absent",
+      "IdentityClassInDeclaration": "issuer-identity-only",
+      "ExistingEvidence": "issuer identity (CIK) only; no instrument-level evidence held",
+      "FilingPointersHeld": "no",
+      "PointerSource": "none held; one submissions request is authorised to obtain the pointers, and for nothing else",
+      "AuthorisedRequests": [
+        "sec-edgar CompanyProfile x1 (pointers only)",
+        "sec-edgar RegulatoryFilingDocuments x2"
+      ],
+      "MaxDispatchesForSymbol": 3,
+      "ClaimUnderTest": "Did the issuer state, in a dated filing it signed, that this vendor symbol is the trading symbol of a specific class of its registered securities - and does that statement bracket the split event date?",
+      "SelectionHash": "12241dbe2ce7ab274fb3102a6c996baa5112078b8793391b48463919f9f9c479"
+    },
+    {
+      "UnresolvedIdentity": "sec-edgar|SecurityIdentity|0001558569|ISPC.US",
+      "VendorSymbol": "ISPC.US",
+      "Cik": "0001558569",
+      "IssuerNameAtSeal": "iSPECIMEN INC.",
+      "SplitCandidateCount": 2,
+      "SplitEventDates": [
+        "2024-09-16",
+        "2026-04-28"
+      ],
+      "EarliestEventDate": "2024-09-16",
+      "LatestEventDate": "2026-04-28",
+      "UnresolvedReason": "B. Issuer/Company evidence exists but instrument Security identity absent",
+      "IdentityClassInDeclaration": "issuer-identity-only",
+      "ExistingEvidence": "issuer identity (CIK) only; no instrument-level evidence held",
+      "FilingPointersHeld": "no",
+      "PointerSource": "none held; one submissions request is authorised to obtain the pointers, and for nothing else",
+      "AuthorisedRequests": [
+        "sec-edgar CompanyProfile x1 (pointers only)",
+        "sec-edgar RegulatoryFilingDocuments x2"
+      ],
+      "MaxDispatchesForSymbol": 3,
+      "ClaimUnderTest": "Did the issuer state, in a dated filing it signed, that this vendor symbol is the trading symbol of a specific class of its registered securities - and does that statement bracket the split event date?",
+      "SelectionHash": "0c88b7d6143e1c7f16dd11fbe0635e9ce6ecf2c7c8593971b08fa07fb9ba62f7"
+    },
+    {
+      "UnresolvedIdentity": "sec-edgar|SecurityIdentity|0001414767|NCPL.US",
+      "VendorSymbol": "NCPL.US",
+      "Cik": "0001414767",
+      "IssuerNameAtSeal": "Netcapital     Inc.",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2024-08-02"
+      ],
+      "EarliestEventDate": "2024-08-02",
+      "LatestEventDate": "2024-08-02",
+      "UnresolvedReason": "B. Issuer/Company evidence exists but instrument Security identity absent",
+      "IdentityClassInDeclaration": "issuer-identity-only",
+      "ExistingEvidence": "issuer identity (CIK) only; no instrument-level evidence held",
+      "FilingPointersHeld": "no",
+      "PointerSource": "none held; one submissions request is authorised to obtain the pointers, and for nothing else",
+      "AuthorisedRequests": [
+        "sec-edgar CompanyProfile x1 (pointers only)",
+        "sec-edgar RegulatoryFilingDocuments x2"
+      ],
+      "MaxDispatchesForSymbol": 3,
+      "ClaimUnderTest": "Did the issuer state, in a dated filing it signed, that this vendor symbol is the trading symbol of a specific class of its registered securities - and does that statement bracket the split event date?",
+      "SelectionHash": "1dcd4aa7491d8998ad12cc5246a1f9005a2686254cb462ee78488525bdfd72bc"
+    },
+    {
+      "UnresolvedIdentity": "sec-edgar|SecurityIdentity|0001676047|NTRB.US",
+      "VendorSymbol": "NTRB.US",
+      "Cik": "0001676047",
+      "IssuerNameAtSeal": "NutriBand Inc.",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2022-08-12"
+      ],
+      "EarliestEventDate": "2022-08-12",
+      "LatestEventDate": "2022-08-12",
+      "UnresolvedReason": "B. Issuer/Company evidence exists but instrument Security identity absent",
+      "IdentityClassInDeclaration": "issuer-identity-only",
+      "ExistingEvidence": "issuer identity (CIK) only; no instrument-level evidence held",
+      "FilingPointersHeld": "no",
+      "PointerSource": "none held; one submissions request is authorised to obtain the pointers, and for nothing else",
+      "AuthorisedRequests": [
+        "sec-edgar CompanyProfile x1 (pointers only)",
+        "sec-edgar RegulatoryFilingDocuments x2"
+      ],
+      "MaxDispatchesForSymbol": 3,
+      "ClaimUnderTest": "Did the issuer state, in a dated filing it signed, that this vendor symbol is the trading symbol of a specific class of its registered securities - and does that statement bracket the split event date?",
+      "SelectionHash": "26c97e00c9484bfab943d79b2788bd8dc1db76c9a7e9687882f8edc822b748f4"
+    },
+    {
+      "UnresolvedIdentity": "sec-edgar|SecurityIdentity|0001784851|SHPW.US",
+      "VendorSymbol": "SHPW.US",
+      "Cik": "0001784851",
+      "IssuerNameAtSeal": "Shapeways Holdings, Inc.",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2023-06-23"
+      ],
+      "EarliestEventDate": "2023-06-23",
+      "LatestEventDate": "2023-06-23",
+      "UnresolvedReason": "A. Security identity stated but no resolvable historical identifier interval",
+      "IdentityClassInDeclaration": "issuer-stated-security-identity",
+      "ExistingEvidence": "held filing-documents",
+      "FilingPointersHeld": "no",
+      "PointerSource": "none held; one submissions request is authorised to obtain the pointers, and for nothing else",
+      "AuthorisedRequests": [
+        "sec-edgar CompanyProfile x1 (pointers only)",
+        "sec-edgar RegulatoryFilingDocuments x2"
+      ],
+      "MaxDispatchesForSymbol": 3,
+      "ClaimUnderTest": "Did the issuer state, in a dated filing it signed, that this vendor symbol is the trading symbol of a specific class of its registered securities - and does that statement bracket the split event date?",
+      "SelectionHash": "956e7b68482f24977fb9a8ac34e4967651528926678a519fd74419bbca6681e0"
+    },
+    {
+      "UnresolvedIdentity": "sec-edgar|SecurityIdentity|0000908937|SIRI.US",
+      "VendorSymbol": "SIRI.US",
+      "Cik": "0000908937",
+      "IssuerNameAtSeal": "SIRIUS XM HOLDINGS INC.",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2024-09-10"
+      ],
+      "EarliestEventDate": "2024-09-10",
+      "LatestEventDate": "2024-09-10",
+      "UnresolvedReason": "B. Issuer/Company evidence exists but instrument Security identity absent",
+      "IdentityClassInDeclaration": "issuer-identity-only",
+      "ExistingEvidence": "issuer identity (CIK) only; no instrument-level evidence held",
+      "FilingPointersHeld": "no",
+      "PointerSource": "none held; one submissions request is authorised to obtain the pointers, and for nothing else",
+      "AuthorisedRequests": [
+        "sec-edgar CompanyProfile x1 (pointers only)",
+        "sec-edgar RegulatoryFilingDocuments x2"
+      ],
+      "MaxDispatchesForSymbol": 3,
+      "ClaimUnderTest": "Did the issuer state, in a dated filing it signed, that this vendor symbol is the trading symbol of a specific class of its registered securities - and does that statement bracket the split event date?",
+      "SelectionHash": "0d62f219669396b6ed6fa88805394d8f3452590d8e8f48e6d3621fc756ed83cd"
+    },
+    {
+      "UnresolvedIdentity": "sec-edgar|SecurityIdentity|0001775194|UPXI.US",
+      "VendorSymbol": "UPXI.US",
+      "Cik": "0001775194",
+      "IssuerNameAtSeal": "UPEXI, INC.",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2024-10-03"
+      ],
+      "EarliestEventDate": "2024-10-03",
+      "LatestEventDate": "2024-10-03",
+      "UnresolvedReason": "B. Issuer/Company evidence exists but instrument Security identity absent",
+      "IdentityClassInDeclaration": "issuer-identity-only",
+      "ExistingEvidence": "issuer identity (CIK) only; no instrument-level evidence held",
+      "FilingPointersHeld": "no",
+      "PointerSource": "none held; one submissions request is authorised to obtain the pointers, and for nothing else",
+      "AuthorisedRequests": [
+        "sec-edgar CompanyProfile x1 (pointers only)",
+        "sec-edgar RegulatoryFilingDocuments x2"
+      ],
+      "MaxDispatchesForSymbol": 3,
+      "ClaimUnderTest": "Did the issuer state, in a dated filing it signed, that this vendor symbol is the trading symbol of a specific class of its registered securities - and does that statement bracket the split event date?",
+      "SelectionHash": "1b52354a55c423cd10a91c392c7b07148b0d9bf48c493a240bee1aed2004bd55"
+    },
+    {
+      "UnresolvedIdentity": "sec-edgar|SecurityIdentity|0001205922|VCNX.US",
+      "VendorSymbol": "VCNX.US",
+      "Cik": "0001205922",
+      "IssuerNameAtSeal": "Vaccinex, Inc.",
+      "SplitCandidateCount": 2,
+      "SplitEventDates": [
+        "2023-09-26",
+        "2024-02-20"
+      ],
+      "EarliestEventDate": "2023-09-26",
+      "LatestEventDate": "2024-02-20",
+      "UnresolvedReason": "B. Issuer/Company evidence exists but instrument Security identity absent",
+      "IdentityClassInDeclaration": "issuer-identity-only",
+      "ExistingEvidence": "issuer identity (CIK) only; no instrument-level evidence held",
+      "FilingPointersHeld": "no",
+      "PointerSource": "none held; one submissions request is authorised to obtain the pointers, and for nothing else",
+      "AuthorisedRequests": [
+        "sec-edgar CompanyProfile x1 (pointers only)",
+        "sec-edgar RegulatoryFilingDocuments x2"
+      ],
+      "MaxDispatchesForSymbol": 3,
+      "ClaimUnderTest": "Did the issuer state, in a dated filing it signed, that this vendor symbol is the trading symbol of a specific class of its registered securities - and does that statement bracket the split event date?",
+      "SelectionHash": "34354c02d65a867bc6e8b1d7e77ec577cd902124fea4fd26d25e6592c20c918e"
+    }
+  ]
+}

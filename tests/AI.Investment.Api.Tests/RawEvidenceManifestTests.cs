@@ -390,7 +390,37 @@ public sealed class RawEvidenceManifestTests
             }
         }
 
+        // DOM-4A held six lost originals WITHOUT recovering them, and the distinction is the point.
+        // It asked eleven issuers for their filing indexes to obtain pointers for identity work; six
+        // of those documents came back byte-identical to a lost CompanyProfile original. The bytes are
+        // held and the match is exact, so the overlap is real - but the recovery campaign is paused,
+        // those CIKs were chosen for identity reasons rather than by any recovery rule, and DOM-4A has
+        // no mandate to move a category remainder. Crediting them here would have inflated the
+        // recovered total by six on the strength of a coincidence nobody authorised. So they are
+        // listed in the identity evidence as incidentally held, they close nothing, and this rule
+        // accepts an overlap that a declaration explains rather than only one a recovery claims.
+        var incidentalPath = Path.Combine(
+            DurableSplitArchive.Anchor(),
+            "declarations",
+            "security-identity-evidence-dom4a.json");
+
+        var incidentallyHeld = new HashSet<string>(StringComparer.Ordinal);
+
+        if (File.Exists(incidentalPath))
+        {
+            var evidence = JsonDocument.Parse(File.ReadAllBytes(incidentalPath)).RootElement;
+
+            if (evidence.TryGetProperty("IncidentallyHeldLostOriginals", out var incidental))
+            {
+                foreach (var entry in incidental.EnumerateArray())
+                {
+                    incidentallyHeld.Add(entry.GetProperty("Sha256").GetString()!);
+                }
+            }
+        }
+
         var unexplained = held.Intersect(lost, StringComparer.Ordinal)
+            .Where(hash => !incidentallyHeld.Contains(hash))
             .Where(hash => !recovered.Contains(hash))
             .ToList();
 
@@ -401,6 +431,10 @@ public sealed class RawEvidenceManifestTests
 
         // And the converse: every recorded exact recovery really is held now.
         Assert.All(recovered, hash => Assert.Contains(hash, held));
+
+        // The incidental six are held and are NOT recovered. If a later stage decides to credit them
+        // it must say so in a recovery declaration, and this assertion is what will notice.
+        Assert.All(incidentallyHeld, hash => Assert.DoesNotContain(hash, recovered));
     }
 
     /// <summary>The exact-recovery rule is stated, because a future stage will act on it.</summary>

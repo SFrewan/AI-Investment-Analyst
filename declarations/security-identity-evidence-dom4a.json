@@ -1,0 +1,903 @@
+{
+  "Schema": "security-identity-evidence-dom4a@1",
+  "Stage": "DOM-4A",
+  "StartingCommit": "b7ff3baf6b73f6368d17f6b9256f5133d1940258",
+  "Purpose": "Issuer-stated instrument identity for twelve historical vendor symbols, normalised into explicit evidence claims. A claim is evidence; whether it materialises a Security is deterministic logic over claims and is decided separately.",
+  "IdentityStandard": "A Security identity is an instrument identity. A CIK identifies a Company and never a Security, because one issuer may register several classes. A vendor symbol, a current ticker, a price series, a split event, a Form 25 and the mere existence of a filing are each insufficient alone. The only evidence accepted here is an issuer statement, in a document it filed, naming a class of security and the trading symbol under which that class is registered.",
+  "NoInferenceRule": "No claim here rests on a score, a threshold, a fuzzy name match or a nearest symbol. A symbol is accepted only where exactly one registered class in the evidence carries it as its dei:TradingSymbol, and refused where two do. AI decided nothing.",
+  "BoundCanaryDeclaration": "declarations/security-identity-acquisition-dom4a-canary.json",
+  "BoundCanaryDigest": "1ca2e731a7ae11206a1c046abbc67e5997d568ee28271468b4cfa9a15d6fd55d",
+  "ExecutionManifestDigest": "200e75a989b6480af693254b7b856fe6246706a4cd6ef14669c1c3c595781eab",
+  "IdentityGapBaselineDigest": "291b56304f624baab7b516f757f85df893572606bf2e2c1243a95c7283a58171",
+  "MaximumDispatches": 35,
+  "ActualDispatches": 32,
+  "RetryCount": 0,
+  "StoragePreflightPassed": true,
+  "SelectedSymbols": 12,
+  "SelectedSplitCandidates": 17,
+  "IdentityProvenSymbols": 11,
+  "IdentityProvenSplitCandidates": 14,
+  "IssuerOnlySymbols": 0,
+  "AmbiguousInstrumentSymbols": 0,
+  "InsufficientValiditySymbols": 1,
+  "NoEvidenceSymbols": 0,
+  "RequestFailedSymbols": 0,
+  "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \"dom4a-identity-evidence@1\", the claim count in decimal, then one line per claim ordered by VendorSymbol ascending of VendorSymbol, Cik, Outcome, IssuerStatedValidFrom and IssuerStatedValidTo separated by tabs. Lines joined with \"\\n\", no trailing newline.",
+  "DOM4AIdentityEvidenceDigest": "b9cbb10ea9af2396a90198b203e517e907b06c036889f61cb8d8bbed1b78dbe1",
+  "EvidenceDocumentsAcquired": 32,
+  "SubmissionsDocumentsAcquired": 11,
+  "FilingDocumentsAcquired": 21,
+  "ManifestObjectsAdded": 32,
+  "MasterRawEvidenceManifestDigestBefore": "c353cd130aeb30a22325efb5bd700deedd12cae7b28e51675b3f8b8ff3c9e565",
+  "MasterRawEvidenceManifestDigestAfter": "6d4a593a5483fa03c1c0732ef20e10a73f66c5602ef80436f5f6351a13d71e55",
+  "RecoveryCampaignStatus": "PAUSED",
+  "RecoveryCampaignNote": "DOM-4A requested eleven submissions documents to obtain filing pointers. Those are identity evidence and nothing else. No recovery declaration was read for a target, none was written, and no returned document was credited against the 1,291 still-missing originals - which stand unchanged at 755 CompanyProfile, 379 FinancialStatements, 155 EODHD MarketPrices and 2 MarketWideDisclosure.",
+  "MaterializationTarget": "ai_investment_tests, through SecurityMasterMaterializer and the ActionGateway seam. Production was never a target and holds 0 companies and 0 securities.",
+  "IncidentallyHeldLostOriginalCount": 6,
+  "IncidentallyHeldLostOriginals": [
+    {
+      "Sha256": "34bb8c29a53bf780c45bfd88d54d0e618406003de566a4943eafb6fa3e71b623",
+      "PayloadKind": "CompanyProfile",
+      "Cik": "0001414767",
+      "LedgerCategory": "sec-edgar/CompanyProfile",
+      "SizeBytes": 61626,
+      "RelativeObjectPath": "sha256/34/bb/34bb8c29a53bf780c45bfd88d54d0e618406003de566a4943eafb6fa3e71b623.raw"
+    },
+    {
+      "Sha256": "383857c901ce338aa96cce3443c5dff7389703f99cb6299b0b40e86cef3b2345",
+      "PayloadKind": "CompanyProfile",
+      "Cik": "0001484769",
+      "LedgerCategory": "sec-edgar/CompanyProfile",
+      "SizeBytes": 113719,
+      "RelativeObjectPath": "sha256/38/38/383857c901ce338aa96cce3443c5dff7389703f99cb6299b0b40e86cef3b2345.raw"
+    },
+    {
+      "Sha256": "657551f020f775ffba34ba3c133e42842fe69278b73b7cf019aa93b45fd1d992",
+      "PayloadKind": "CompanyProfile",
+      "Cik": "0001014763",
+      "LedgerCategory": "sec-edgar/CompanyProfile",
+      "SizeBytes": 164562,
+      "RelativeObjectPath": "sha256/65/75/657551f020f775ffba34ba3c133e42842fe69278b73b7cf019aa93b45fd1d992.raw"
+    },
+    {
+      "Sha256": "67b78ae9eba5cfcd9c377a6370a14ad9863eba4b288cf151dbc2c52c0c8e6afd",
+      "PayloadKind": "CompanyProfile",
+      "Cik": "0001205922",
+      "LedgerCategory": "sec-edgar/CompanyProfile",
+      "SizeBytes": 79964,
+      "RelativeObjectPath": "sha256/67/b7/67b78ae9eba5cfcd9c377a6370a14ad9863eba4b288cf151dbc2c52c0c8e6afd.raw"
+    },
+    {
+      "Sha256": "70d240bafea2cd8f450ed689f29619cf70c2d58296157e84844ff7f6b271c795",
+      "PayloadKind": "CompanyProfile",
+      "Cik": "0001001171",
+      "LedgerCategory": "sec-edgar/CompanyProfile",
+      "SizeBytes": 166762,
+      "RelativeObjectPath": "sha256/70/d2/70d240bafea2cd8f450ed689f29619cf70c2d58296157e84844ff7f6b271c795.raw"
+    },
+    {
+      "Sha256": "f3d8182d38dfc63251d5e127f353a2f0ee21dba0af9807029a4fc5ed636b1bf2",
+      "PayloadKind": "CompanyProfile",
+      "Cik": "0001784851",
+      "LedgerCategory": "sec-edgar/CompanyProfile",
+      "SizeBytes": 46376,
+      "RelativeObjectPath": "sha256/f3/d8/f3d8182d38dfc63251d5e127f353a2f0ee21dba0af9807029a4fc5ed636b1bf2.raw"
+    }
+  ],
+  "IncidentallyHeldNote": "Six of the eleven submissions documents DOM-4A fetched for filing pointers are byte-for-byte identical to lost CompanyProfile originals. The bytes are held and the match is exact - that is a fact and it is recorded here rather than left for someone to notice. It is deliberately NOT credited. The recovery campaign is paused, these CIKs were chosen for identity reasons and not by any recovery selection rule, and DOM-4A has no mandate to move a category remainder. So no recovery declaration was written or altered, and CompanyProfile still reads 755 still missing. A later stage may adjudicate these six; until one does, the ledger entries stay open and the held bytes stay evidence rather than a closure.",
+  "IncidentalRateNote": "Six of eleven is not comparable with DOM-3H's seven of twenty-four. DOM-3H drew its CIKs by a hash of the loss identity, which is unbiased with respect to recovery; these eleven were chosen because their symbols carry unresolved split candidates, which is a different population entirely. The number is worth reporting and is not worth extrapolating.",
+  "Claims": [
+    {
+      "VendorSymbol": "AIM.US",
+      "Cik": "0000946644",
+      "IssuerNameAtSeal": "AIM IMMUNOTECH INC.",
+      "IdentityClassBefore": "issuer-identity-only",
+      "SplitCandidateCount": 2,
+      "SplitEventDates": [
+        "2025-06-12",
+        "2026-02-10"
+      ],
+      "Outcome": "IdentityProven",
+      "InstrumentIdentity": {
+        "Security12bTitle": "Common Stock, par value $0.001 per share",
+        "XbrlClassMember": "",
+        "TradingSymbol": "AIM",
+        "IdentifierKind": "Ticker",
+        "SourceAuthority": "issuer-filing-cover-page",
+        "Source": "sec-edgar"
+      },
+      "IssuerStatedValidFrom": "2025-06-12",
+      "IssuerStatedValidTo": "2026-03-06",
+      "ValidityBasis": "the issuer stated this class and symbol on both the before and after anchor dates; the interval is its two endpoints and is not extrapolated beyond them",
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "EligibleCoverPagePointers": 113,
+      "PointerOrigin": "held submissions document; no request was spent",
+      "BeforeAnchor": "0001641172-25-014899 8-K 2025-06-12",
+      "AfterAnchor": "0001493152-26-009190 8-K 2026-03-06",
+      "EvidenceDocuments": [
+        {
+          "Anchor": "before",
+          "Form": "8-K",
+          "FilingDate": "2025-06-12",
+          "Accession": "0001641172-25-014899",
+          "SourceDocumentSha256": "bd92f28321b21fb28028629e6f9fe3f21cd6c04b483c021f9667c5d2d72ecf91",
+          "ByteLength": 45303,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/bd/92/bd92f28321b21fb28028629e6f9fe3f21cd6c04b483c021f9667c5d2d72ecf91.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "AsOf2025-05-29",
+              "XbrlMember": "",
+              "Security12bTitle": "Common Stock, par value $0.001 per share",
+              "TradingSymbol": "AIM",
+              "SecurityExchangeName": "NYSE American"
+            }
+          ]
+        },
+        {
+          "Anchor": "after",
+          "Form": "8-K",
+          "FilingDate": "2026-03-06",
+          "Accession": "0001493152-26-009190",
+          "SourceDocumentSha256": "37fa9aac6293df774a29b7e2adc79b03b0f71767a2d273da6461479106e27ace",
+          "ByteLength": 51055,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/37/fa/37fa9aac6293df774a29b7e2adc79b03b0f71767a2d273da6461479106e27ace.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "AsOf2026-03-04",
+              "XbrlMember": "",
+              "Security12bTitle": "Common Stock, par value $0.001 per share",
+              "TradingSymbol": "AIM",
+              "SecurityExchangeName": "NYSE American"
+            }
+          ]
+        }
+      ],
+      "Notes": []
+    },
+    {
+      "VendorSymbol": "AIMD.US",
+      "Cik": "0001014763",
+      "IssuerNameAtSeal": "AINOS, INC",
+      "IdentityClassBefore": "issuer-identity-only",
+      "SplitCandidateCount": 3,
+      "SplitEventDates": [
+        "2022-08-09",
+        "2023-12-14",
+        "2025-06-30"
+      ],
+      "Outcome": "InsufficientHistoricalValidity",
+      "InstrumentIdentity": {
+        "Security12bTitle": "Common Stock, par value $0.01 per share",
+        "XbrlClassMember": "AIMD:CommonStockParValue0.01PerShareMember",
+        "TradingSymbol": "AIMD",
+        "IdentifierKind": "Ticker",
+        "SourceAuthority": "issuer-filing-cover-page",
+        "Source": "sec-edgar"
+      },
+      "IssuerStatedValidFrom": null,
+      "IssuerStatedValidTo": null,
+      "ValidityBasis": "no interval is evidenced",
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "EligibleCoverPagePointers": 92,
+      "PointerOrigin": "one submissions request, spent on pointers and nothing else",
+      "BeforeAnchor": "0001654954-22-008767 8-K 2022-06-24",
+      "AfterAnchor": "0001641172-25-017366 8-K 2025-07-01",
+      "EvidenceDocuments": [
+        {
+          "Anchor": "before",
+          "Form": "8-K",
+          "FilingDate": "2022-06-24",
+          "Accession": "0001654954-22-008767",
+          "SourceDocumentSha256": "27762efc0daf004db33d8da85340786f285e51506aa9a0c8c27e4f2d1f79d757",
+          "ByteLength": 24910,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/27/76/27762efc0daf004db33d8da85340786f285e51506aa9a0c8c27e4f2d1f79d757.raw",
+          "ClassesStated": []
+        },
+        {
+          "Anchor": "after",
+          "Form": "8-K",
+          "FilingDate": "2025-07-01",
+          "Accession": "0001641172-25-017366",
+          "SourceDocumentSha256": "321a89a4f2110a35ddb8ba784dc107d04c2ba61900255ac7a26e013a01b05422",
+          "ByteLength": 43747,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/32/1a/321a89a4f2110a35ddb8ba784dc107d04c2ba61900255ac7a26e013a01b05422.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "From2025-06-302025-06-30_custom_CommonStockParValue0.01PerShareMember",
+              "XbrlMember": "AIMD:CommonStockParValue0.01PerShareMember",
+              "Security12bTitle": "Common Stock, par value $0.01 per share",
+              "TradingSymbol": "AIMD",
+              "SecurityExchangeName": "The Nasdaq Stock Market LLC"
+            },
+            {
+              "XbrlContext": "From2025-06-302025-06-30_custom_WarrantsToPurchaseCommonStockMember",
+              "XbrlMember": "AIMD:WarrantsToPurchaseCommonStockMember",
+              "Security12bTitle": "Warrants to purchase Common Stock",
+              "TradingSymbol": "AIMDW",
+              "SecurityExchangeName": "The Nasdaq Stock Market LLC"
+            }
+          ]
+        }
+      ],
+      "Notes": [
+        "the instrument is identified, but only one side of the split event is evidenced, so no interval brackets the event and none is invented"
+      ]
+    },
+    {
+      "VendorSymbol": "BYFC.US",
+      "Cik": "0001001171",
+      "IssuerNameAtSeal": "BROADWAY FINANCIAL CORPORATION",
+      "IdentityClassBefore": "issuer-identity-only",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2023-11-01"
+      ],
+      "Outcome": "IdentityProven",
+      "InstrumentIdentity": {
+        "Security12bTitle": "Class A Common Stock, par value $0.01 per share (including attached preferred stock purchase rights)",
+        "XbrlClassMember": "",
+        "TradingSymbol": "BYFC",
+        "IdentifierKind": "Ticker",
+        "SourceAuthority": "issuer-filing-cover-page",
+        "Source": "sec-edgar"
+      },
+      "IssuerStatedValidFrom": "2023-11-01",
+      "IssuerStatedValidTo": "2023-11-01",
+      "ValidityBasis": "the issuer stated this class and symbol on both the before and after anchor dates; the interval is its two endpoints and is not extrapolated beyond them",
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "EligibleCoverPagePointers": 80,
+      "PointerOrigin": "one submissions request, spent on pointers and nothing else",
+      "BeforeAnchor": "0001140361-23-050802 8-K 2023-11-01",
+      "AfterAnchor": "0001140361-23-050802 8-K 2023-11-01",
+      "EvidenceDocuments": [
+        {
+          "Anchor": "before",
+          "Form": "8-K",
+          "FilingDate": "2023-11-01",
+          "Accession": "0001140361-23-050802",
+          "SourceDocumentSha256": "ef6dc6153cd4eb9da20141774469fde317e91db53c2a872db9e9fbb0fc139aa3",
+          "ByteLength": 35665,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/ef/6d/ef6dc6153cd4eb9da20141774469fde317e91db53c2a872db9e9fbb0fc139aa3.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "c20231101to20231101",
+              "XbrlMember": "",
+              "Security12bTitle": "Class A Common Stock, par value $0.01 per share (including attached preferred stock purchase rights)",
+              "TradingSymbol": "BYFC",
+              "SecurityExchangeName": "NASDAQ"
+            }
+          ]
+        }
+      ],
+      "Notes": []
+    },
+    {
+      "VendorSymbol": "FTK.US",
+      "Cik": "0000928054",
+      "IssuerNameAtSeal": "Flotek Industries, Inc.",
+      "IdentityClassBefore": "issuer-identity-only",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2023-09-26"
+      ],
+      "Outcome": "IdentityProven",
+      "InstrumentIdentity": {
+        "Security12bTitle": "Common Stock, $0.0001 par value",
+        "XbrlClassMember": "",
+        "TradingSymbol": "FTK",
+        "IdentifierKind": "Ticker",
+        "SourceAuthority": "issuer-filing-cover-page",
+        "Source": "sec-edgar"
+      },
+      "IssuerStatedValidFrom": "2023-09-25",
+      "IssuerStatedValidTo": "2023-10-06",
+      "ValidityBasis": "the issuer stated this class and symbol on both the before and after anchor dates; the interval is its two endpoints and is not extrapolated beyond them",
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "EligibleCoverPagePointers": 122,
+      "PointerOrigin": "one submissions request, spent on pointers and nothing else",
+      "BeforeAnchor": "0000928054-23-000188 8-K 2023-09-25",
+      "AfterAnchor": "0000928054-23-000192 8-K 2023-10-06",
+      "EvidenceDocuments": [
+        {
+          "Anchor": "before",
+          "Form": "8-K",
+          "FilingDate": "2023-09-25",
+          "Accession": "0000928054-23-000188",
+          "SourceDocumentSha256": "3280db522a5e6124e004659d36c0e77214b00eda67b518190ab391a835dcdf4c",
+          "ByteLength": 33167,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/32/80/3280db522a5e6124e004659d36c0e77214b00eda67b518190ab391a835dcdf4c.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "c-1",
+              "XbrlMember": "",
+              "Security12bTitle": "Common Stock, $0.0001 par value",
+              "TradingSymbol": "FTK",
+              "SecurityExchangeName": "NYSE"
+            }
+          ]
+        },
+        {
+          "Anchor": "after",
+          "Form": "8-K",
+          "FilingDate": "2023-10-06",
+          "Accession": "0000928054-23-000192",
+          "SourceDocumentSha256": "0d043d5d62838f7562fb02c382867113a0764640169e5c4ddbe64ea302dec1a5",
+          "ByteLength": 32050,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/0d/04/0d043d5d62838f7562fb02c382867113a0764640169e5c4ddbe64ea302dec1a5.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "c-1",
+              "XbrlMember": "",
+              "Security12bTitle": "Common Stock, $0.0001 par value",
+              "TradingSymbol": "FTK",
+              "SecurityExchangeName": "NYSE"
+            }
+          ]
+        }
+      ],
+      "Notes": []
+    },
+    {
+      "VendorSymbol": "FUBO.US",
+      "Cik": "0001484769",
+      "IssuerNameAtSeal": "fuboTV Inc. /FL",
+      "IdentityClassBefore": "issuer-identity-only",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2026-03-24"
+      ],
+      "Outcome": "IdentityProven",
+      "InstrumentIdentity": {
+        "Security12bTitle": "Class A Common Stock, par value $0.0001 per share",
+        "XbrlClassMember": "",
+        "TradingSymbol": "FUBO",
+        "IdentifierKind": "Ticker",
+        "SourceAuthority": "issuer-filing-cover-page",
+        "Source": "sec-edgar"
+      },
+      "IssuerStatedValidFrom": "2026-03-23",
+      "IssuerStatedValidTo": "2026-04-06",
+      "ValidityBasis": "the issuer stated this class and symbol on both the before and after anchor dates; the interval is its two endpoints and is not extrapolated beyond them",
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "EligibleCoverPagePointers": 83,
+      "PointerOrigin": "one submissions request, spent on pointers and nothing else",
+      "BeforeAnchor": "0001493152-26-012169 8-K 2026-03-23",
+      "AfterAnchor": "0001493152-26-015252 8-K 2026-04-06",
+      "EvidenceDocuments": [
+        {
+          "Anchor": "before",
+          "Form": "8-K",
+          "FilingDate": "2026-03-23",
+          "Accession": "0001493152-26-012169",
+          "SourceDocumentSha256": "2b335df48f59d150d2f90726eb02d19950e8a7d64b27985fc8068ad81cce2d24",
+          "ByteLength": 35909,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/2b/33/2b335df48f59d150d2f90726eb02d19950e8a7d64b27985fc8068ad81cce2d24.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "AsOf2026-03-23",
+              "XbrlMember": "",
+              "Security12bTitle": "Class A Common Stock, par value $0.0001 per share",
+              "TradingSymbol": "FUBO",
+              "SecurityExchangeName": "New York Stock Exchange"
+            }
+          ]
+        },
+        {
+          "Anchor": "after",
+          "Form": "8-K",
+          "FilingDate": "2026-04-06",
+          "Accession": "0001493152-26-015252",
+          "SourceDocumentSha256": "5a230c556bf2e69c766bc2fd0428fdfdc878141151ca71b417b86e5bef87a41e",
+          "ByteLength": 39619,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/5a/23/5a230c556bf2e69c766bc2fd0428fdfdc878141151ca71b417b86e5bef87a41e.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "AsOf2026-04-06",
+              "XbrlMember": "",
+              "Security12bTitle": "Class A Common Stock, par value $0.0001 per share",
+              "TradingSymbol": "FUBO",
+              "SecurityExchangeName": "New York Stock Exchange"
+            }
+          ]
+        }
+      ],
+      "Notes": []
+    },
+    {
+      "VendorSymbol": "ISPC.US",
+      "Cik": "0001558569",
+      "IssuerNameAtSeal": "iSPECIMEN INC.",
+      "IdentityClassBefore": "issuer-identity-only",
+      "SplitCandidateCount": 2,
+      "SplitEventDates": [
+        "2024-09-16",
+        "2026-04-28"
+      ],
+      "Outcome": "IdentityProven",
+      "InstrumentIdentity": {
+        "Security12bTitle": "Common Stock, par value $0.0001 per share",
+        "XbrlClassMember": "",
+        "TradingSymbol": "ISPC",
+        "IdentifierKind": "Ticker",
+        "SourceAuthority": "issuer-filing-cover-page",
+        "Source": "sec-edgar"
+      },
+      "IssuerStatedValidFrom": "2024-09-11",
+      "IssuerStatedValidTo": "2026-05-01",
+      "ValidityBasis": "the issuer stated this class and symbol on both the before and after anchor dates; the interval is its two endpoints and is not extrapolated beyond them",
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "EligibleCoverPagePointers": 106,
+      "PointerOrigin": "one submissions request, spent on pointers and nothing else",
+      "BeforeAnchor": "0001104659-24-098955 8-K 2024-09-11",
+      "AfterAnchor": "0001213900-26-051013 8-K 2026-05-01",
+      "EvidenceDocuments": [
+        {
+          "Anchor": "before",
+          "Form": "8-K",
+          "FilingDate": "2024-09-11",
+          "Accession": "0001104659-24-098955",
+          "SourceDocumentSha256": "bb2981e37149b1f8adbb08c7ad487058d6783bd7e459e5bae4a0c4e49bb24f7e",
+          "ByteLength": 34604,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/bb/29/bb2981e37149b1f8adbb08c7ad487058d6783bd7e459e5bae4a0c4e49bb24f7e.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "AsOf2024-09-11",
+              "XbrlMember": "",
+              "Security12bTitle": "Common Stock, par value $0.0001 per share",
+              "TradingSymbol": "ISPC",
+              "SecurityExchangeName": "Nasdaq"
+            }
+          ]
+        },
+        {
+          "Anchor": "after",
+          "Form": "8-K",
+          "FilingDate": "2026-05-01",
+          "Accession": "0001213900-26-051013",
+          "SourceDocumentSha256": "2dadea22843b253981fff03da5bea9f4462c2845a48451e0c1e049de2fd16abc",
+          "ByteLength": 30927,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/2d/ad/2dadea22843b253981fff03da5bea9f4462c2845a48451e0c1e049de2fd16abc.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "AsOf2026-04-29",
+              "XbrlMember": "",
+              "Security12bTitle": "Common Stock, par value $0.0001 per share",
+              "TradingSymbol": "ISPC",
+              "SecurityExchangeName": "Nasdaq"
+            }
+          ]
+        }
+      ],
+      "Notes": []
+    },
+    {
+      "VendorSymbol": "NCPL.US",
+      "Cik": "0001414767",
+      "IssuerNameAtSeal": "Netcapital     Inc.",
+      "IdentityClassBefore": "issuer-identity-only",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2024-08-02"
+      ],
+      "Outcome": "IdentityProven",
+      "InstrumentIdentity": {
+        "Security12bTitle": "Common Stock, $0.001 par value per share",
+        "XbrlClassMember": "NCPL:CommonStockParValue0.001PerShareMember",
+        "TradingSymbol": "NCPL",
+        "IdentifierKind": "Ticker",
+        "SourceAuthority": "issuer-filing-cover-page",
+        "Source": "sec-edgar"
+      },
+      "IssuerStatedValidFrom": "2024-08-02",
+      "IssuerStatedValidTo": "2024-08-02",
+      "ValidityBasis": "the issuer stated this class and symbol on both the before and after anchor dates; the interval is its two endpoints and is not extrapolated beyond them",
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "EligibleCoverPagePointers": 106,
+      "PointerOrigin": "one submissions request, spent on pointers and nothing else",
+      "BeforeAnchor": "0001493152-24-030079 8-K 2024-08-02",
+      "AfterAnchor": "0001493152-24-030079 8-K 2024-08-02",
+      "EvidenceDocuments": [
+        {
+          "Anchor": "before",
+          "Form": "8-K",
+          "FilingDate": "2024-08-02",
+          "Accession": "0001493152-24-030079",
+          "SourceDocumentSha256": "9948fce5e6a9aa0433ba0b5d77fd389d986b63f4ab9d0761621c8e2ba748bd87",
+          "ByteLength": 49565,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/99/48/9948fce5e6a9aa0433ba0b5d77fd389d986b63f4ab9d0761621c8e2ba748bd87.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "From2024-07-292024-07-29_custom_CommonStockParValue0.001PerShareMember",
+              "XbrlMember": "NCPL:CommonStockParValue0.001PerShareMember",
+              "Security12bTitle": "Common Stock, $0.001 par value per share",
+              "TradingSymbol": "NCPL",
+              "SecurityExchangeName": "Nasdaq"
+            },
+            {
+              "XbrlContext": "From2024-07-292024-07-29_us-gaap_WarrantMember",
+              "XbrlMember": "us-gaap:WarrantMember",
+              "Security12bTitle": "Warrants exercisable for one share of Common Stock",
+              "TradingSymbol": "NCPLW",
+              "SecurityExchangeName": "Nasdaq"
+            }
+          ]
+        }
+      ],
+      "Notes": []
+    },
+    {
+      "VendorSymbol": "NTRB.US",
+      "Cik": "0001676047",
+      "IssuerNameAtSeal": "NutriBand Inc.",
+      "IdentityClassBefore": "issuer-identity-only",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2022-08-12"
+      ],
+      "Outcome": "IdentityProven",
+      "InstrumentIdentity": {
+        "Security12bTitle": "Common Stock",
+        "XbrlClassMember": "us-gaap:CommonStockMember",
+        "TradingSymbol": "NTRB",
+        "IdentifierKind": "Ticker",
+        "SourceAuthority": "issuer-filing-cover-page",
+        "Source": "sec-edgar"
+      },
+      "IssuerStatedValidFrom": "2022-08-10",
+      "IssuerStatedValidTo": "2022-08-19",
+      "ValidityBasis": "the issuer stated this class and symbol on both the before and after anchor dates; the interval is its two endpoints and is not extrapolated beyond them",
+      "VendorSeriesFirstBarDate": "2021-09-07",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "EligibleCoverPagePointers": 63,
+      "PointerOrigin": "one submissions request, spent on pointers and nothing else",
+      "BeforeAnchor": "0001213900-22-046093 8-K 2022-08-10",
+      "AfterAnchor": "0001213900-22-049711 8-K 2022-08-19",
+      "EvidenceDocuments": [
+        {
+          "Anchor": "before",
+          "Form": "8-K",
+          "FilingDate": "2022-08-10",
+          "Accession": "0001213900-22-046093",
+          "SourceDocumentSha256": "4a3aa3973d7ebf8e0068db918ffee93ea7bf5b8a1e2ae50c9fc21599fe0f5c7a",
+          "ByteLength": 31264,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/4a/3a/4a3aa3973d7ebf8e0068db918ffee93ea7bf5b8a1e2ae50c9fc21599fe0f5c7a.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "From2022-08-042022-08-04_custom_WarrantsMember",
+              "XbrlMember": "NTRB:WarrantsMember",
+              "Security12bTitle": "Warrants",
+              "TradingSymbol": "NTRBW",
+              "SecurityExchangeName": "Nasdaq"
+            },
+            {
+              "XbrlContext": "From2022-08-042022-08-04_us-gaap_CommonStockMember",
+              "XbrlMember": "us-gaap:CommonStockMember",
+              "Security12bTitle": "Common Stock",
+              "TradingSymbol": "NTRB",
+              "SecurityExchangeName": "Nasdaq"
+            }
+          ]
+        },
+        {
+          "Anchor": "after",
+          "Form": "8-K",
+          "FilingDate": "2022-08-19",
+          "Accession": "0001213900-22-049711",
+          "SourceDocumentSha256": "46630d56da487e8822527223b4350865cfae01f6dbcc35c9776ff80e74f9505a",
+          "ByteLength": 33499,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/46/63/46630d56da487e8822527223b4350865cfae01f6dbcc35c9776ff80e74f9505a.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "From2022-08-162022-08-16_custom_WarrantsMember",
+              "XbrlMember": "NTRB:WarrantsMember",
+              "Security12bTitle": "Warrants",
+              "TradingSymbol": "NTRBW",
+              "SecurityExchangeName": "Nasdaq"
+            },
+            {
+              "XbrlContext": "From2022-08-162022-08-16_us-gaap_CommonStockMember",
+              "XbrlMember": "us-gaap:CommonStockMember",
+              "Security12bTitle": "Common Stock",
+              "TradingSymbol": "NTRB",
+              "SecurityExchangeName": "Nasdaq"
+            }
+          ]
+        }
+      ],
+      "Notes": []
+    },
+    {
+      "VendorSymbol": "SHPW.US",
+      "Cik": "0001784851",
+      "IssuerNameAtSeal": "Shapeways Holdings, Inc.",
+      "IdentityClassBefore": "(outside the sealed 400)",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2023-06-23"
+      ],
+      "Outcome": "IdentityProven",
+      "InstrumentIdentity": {
+        "Security12bTitle": "Common stock, par value $0.0001",
+        "XbrlClassMember": "us-gaap:CommonStockMember",
+        "TradingSymbol": "SHPW",
+        "IdentifierKind": "Ticker",
+        "SourceAuthority": "issuer-filing-cover-page",
+        "Source": "sec-edgar"
+      },
+      "IssuerStatedValidFrom": "2023-06-22",
+      "IssuerStatedValidTo": "2023-06-30",
+      "ValidityBasis": "the issuer stated this class and symbol on both the before and after anchor dates; the interval is its two endpoints and is not extrapolated beyond them",
+      "VendorSeriesFirstBarDate": "",
+      "VendorSeriesLastBarDate": "",
+      "EligibleCoverPagePointers": 43,
+      "PointerOrigin": "one submissions request, spent on pointers and nothing else",
+      "BeforeAnchor": "0001628280-23-023129 8-K 2023-06-22",
+      "AfterAnchor": "0001628280-23-024040 8-K 2023-06-30",
+      "EvidenceDocuments": [
+        {
+          "Anchor": "before",
+          "Form": "8-K",
+          "FilingDate": "2023-06-22",
+          "Accession": "0001628280-23-023129",
+          "SourceDocumentSha256": "79ca2fafc29583b53c10c11926ee0e1211e63624ef46dd07966629dd38512ee9",
+          "ByteLength": 38235,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/79/ca/79ca2fafc29583b53c10c11926ee0e1211e63624ef46dd07966629dd38512ee9.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "i7f220720eaa24d888a7b5fb34a75c582_D20230622-20230622",
+              "XbrlMember": "us-gaap:CommonStockMember",
+              "Security12bTitle": "Common stock, par value $0.0001",
+              "TradingSymbol": "SHPW",
+              "SecurityExchangeName": "New York Stock Exchange"
+            },
+            {
+              "XbrlContext": "iab95ffabbe0f477db8443c21f7059ad1_D20230622-20230622",
+              "XbrlMember": "us-gaap:WarrantMember",
+              "Security12bTitle": "Warrants, each warrant exercisable for one share of Common Stock for $11.50 per share",
+              "TradingSymbol": "SHPW WS",
+              "SecurityExchangeName": "New York Stock Exchange"
+            }
+          ]
+        },
+        {
+          "Anchor": "after",
+          "Form": "8-K",
+          "FilingDate": "2023-06-30",
+          "Accession": "0001628280-23-024040",
+          "SourceDocumentSha256": "686cc1bf74e31a8eaa09cf48ed3c273f217c8827965648451cface1ffbaa97a3",
+          "ByteLength": 28827,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/68/6c/686cc1bf74e31a8eaa09cf48ed3c273f217c8827965648451cface1ffbaa97a3.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "i0706a12f3e514d818f1de733162ebf97_D20230626-20230626",
+              "XbrlMember": "us-gaap:WarrantMember",
+              "Security12bTitle": "Warrants to purchase Common Stock",
+              "TradingSymbol": "SHPW WS",
+              "SecurityExchangeName": "New York Stock Exchange"
+            },
+            {
+              "XbrlContext": "i81e047bb1be5410baae6c7cdebc13c33_D20230626-20230626",
+              "XbrlMember": "us-gaap:CommonStockMember",
+              "Security12bTitle": "Common stock, par value $0.0001",
+              "TradingSymbol": "SHPW",
+              "SecurityExchangeName": "New York Stock Exchange"
+            }
+          ]
+        }
+      ],
+      "Notes": []
+    },
+    {
+      "VendorSymbol": "SIRI.US",
+      "Cik": "0000908937",
+      "IssuerNameAtSeal": "SIRIUS XM HOLDINGS INC.",
+      "IdentityClassBefore": "issuer-identity-only",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2024-09-10"
+      ],
+      "Outcome": "IdentityProven",
+      "InstrumentIdentity": {
+        "Security12bTitle": "Common Stock, par value $0.001 per share",
+        "XbrlClassMember": "",
+        "TradingSymbol": "SIRI",
+        "IdentifierKind": "Ticker",
+        "SourceAuthority": "issuer-filing-cover-page",
+        "Source": "sec-edgar"
+      },
+      "IssuerStatedValidFrom": "2024-09-10",
+      "IssuerStatedValidTo": "2024-09-10",
+      "ValidityBasis": "the issuer stated this class and symbol on both the before and after anchor dates; the interval is its two endpoints and is not extrapolated beyond them",
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "EligibleCoverPagePointers": 131,
+      "PointerOrigin": "one submissions request, spent on pointers and nothing else",
+      "BeforeAnchor": "0001104659-24-098372 8-K 2024-09-10",
+      "AfterAnchor": "0001104659-24-098372 8-K 2024-09-10",
+      "EvidenceDocuments": [
+        {
+          "Anchor": "before",
+          "Form": "8-K",
+          "FilingDate": "2024-09-10",
+          "Accession": "0001104659-24-098372",
+          "SourceDocumentSha256": "7d5bdf6fe2cda9c974eb5e0976d962e137acc9cde586686c6b853e9f55d2574d",
+          "ByteLength": 34972,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/7d/5b/7d5bdf6fe2cda9c974eb5e0976d962e137acc9cde586686c6b853e9f55d2574d.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "AsOf2024-09-09",
+              "XbrlMember": "",
+              "Security12bTitle": "Common Stock, par value $0.001 per share",
+              "TradingSymbol": "SIRI",
+              "SecurityExchangeName": "The Nasdaq Stock Market LLC"
+            }
+          ]
+        }
+      ],
+      "Notes": []
+    },
+    {
+      "VendorSymbol": "UPXI.US",
+      "Cik": "0001775194",
+      "IssuerNameAtSeal": "UPEXI, INC.",
+      "IdentityClassBefore": "issuer-identity-only",
+      "SplitCandidateCount": 1,
+      "SplitEventDates": [
+        "2024-10-03"
+      ],
+      "Outcome": "IdentityProven",
+      "InstrumentIdentity": {
+        "Security12bTitle": "Common Stock, par value $0.001",
+        "XbrlClassMember": "",
+        "TradingSymbol": "UPXI",
+        "IdentifierKind": "Ticker",
+        "SourceAuthority": "issuer-filing-cover-page",
+        "Source": "sec-edgar"
+      },
+      "IssuerStatedValidFrom": "2024-10-02",
+      "IssuerStatedValidTo": "2024-10-23",
+      "ValidityBasis": "the issuer stated this class and symbol on both the before and after anchor dates; the interval is its two endpoints and is not extrapolated beyond them",
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "EligibleCoverPagePointers": 177,
+      "PointerOrigin": "one submissions request, spent on pointers and nothing else",
+      "BeforeAnchor": "0001477932-24-006162 8-K 2024-10-02",
+      "AfterAnchor": "0001477932-24-006646 8-K 2024-10-23",
+      "EvidenceDocuments": [
+        {
+          "Anchor": "before",
+          "Form": "8-K",
+          "FilingDate": "2024-10-02",
+          "Accession": "0001477932-24-006162",
+          "SourceDocumentSha256": "98b64e9f7424bcfd56ea21b67898e88883d7fb219ea77416d16e4ddfac702c36",
+          "ByteLength": 26156,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/98/b6/98b64e9f7424bcfd56ea21b67898e88883d7fb219ea77416d16e4ddfac702c36.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "From2024-10-01to2024-10-01",
+              "XbrlMember": "",
+              "Security12bTitle": "Common Stock, par value $0.001",
+              "TradingSymbol": "UPXI",
+              "SecurityExchangeName": "NASDAQ"
+            }
+          ]
+        },
+        {
+          "Anchor": "after",
+          "Form": "8-K",
+          "FilingDate": "2024-10-23",
+          "Accession": "0001477932-24-006646",
+          "SourceDocumentSha256": "661dcf94f4c3bed824306fae4d574b28ef4eed2e99488773d1fc0caaeaaf5c29",
+          "ByteLength": 27072,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/66/1d/661dcf94f4c3bed824306fae4d574b28ef4eed2e99488773d1fc0caaeaaf5c29.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "From2024-10-21to2024-10-21",
+              "XbrlMember": "",
+              "Security12bTitle": "Common Stock, par value $0.001",
+              "TradingSymbol": "UPXI",
+              "SecurityExchangeName": "NASDAQ"
+            }
+          ]
+        }
+      ],
+      "Notes": []
+    },
+    {
+      "VendorSymbol": "VCNX.US",
+      "Cik": "0001205922",
+      "IssuerNameAtSeal": "Vaccinex, Inc.",
+      "IdentityClassBefore": "issuer-identity-only",
+      "SplitCandidateCount": 2,
+      "SplitEventDates": [
+        "2023-09-26",
+        "2024-02-20"
+      ],
+      "Outcome": "IdentityProven",
+      "InstrumentIdentity": {
+        "Security12bTitle": "Common Stock, par value $0.0001 per share",
+        "XbrlClassMember": "",
+        "TradingSymbol": "VCNX",
+        "IdentifierKind": "Ticker",
+        "SourceAuthority": "issuer-filing-cover-page",
+        "Source": "sec-edgar"
+      },
+      "IssuerStatedValidFrom": "2023-09-26",
+      "IssuerStatedValidTo": "2024-02-21",
+      "ValidityBasis": "the issuer stated this class and symbol on both the before and after anchor dates; the interval is its two endpoints and is not extrapolated beyond them",
+      "VendorSeriesFirstBarDate": "2021-09-01",
+      "VendorSeriesLastBarDate": "2026-08-31",
+      "EligibleCoverPagePointers": 65,
+      "PointerOrigin": "one submissions request, spent on pointers and nothing else",
+      "BeforeAnchor": "0001193125-23-241942 8-K 2023-09-26",
+      "AfterAnchor": "0001193125-24-040885 8-K 2024-02-21",
+      "EvidenceDocuments": [
+        {
+          "Anchor": "before",
+          "Form": "8-K",
+          "FilingDate": "2023-09-26",
+          "Accession": "0001193125-23-241942",
+          "SourceDocumentSha256": "dde7c4f4b13d1f30b073708369a5ddeadbd60674218ad7112c666fe2290348d2",
+          "ByteLength": 25851,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/dd/e7/dde7c4f4b13d1f30b073708369a5ddeadbd60674218ad7112c666fe2290348d2.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "duration_2023-09-26_to_2023-09-26",
+              "XbrlMember": "",
+              "Security12bTitle": "Common Stock, par value $0.0001 per share",
+              "TradingSymbol": "VCNX",
+              "SecurityExchangeName": "NASDAQ"
+            }
+          ]
+        },
+        {
+          "Anchor": "after",
+          "Form": "8-K",
+          "FilingDate": "2024-02-21",
+          "Accession": "0001193125-24-040885",
+          "SourceDocumentSha256": "e5da51f20828538ef9a92e34ac3e6acb3c3b04bbfd959cbc54a40cc496259f66",
+          "ByteLength": 25129,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/e5/da/e5da51f20828538ef9a92e34ac3e6acb3c3b04bbfd959cbc54a40cc496259f66.raw",
+          "ClassesStated": [
+            {
+              "XbrlContext": "duration_2024-02-21_to_2024-02-21",
+              "XbrlMember": "",
+              "Security12bTitle": "Common Stock, par value $0.0001 per share",
+              "TradingSymbol": "VCNX",
+              "SecurityExchangeName": "NASDAQ"
+            }
+          ]
+        }
+      ],
+      "Notes": []
+    }
+  ]
+}

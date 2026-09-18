@@ -36,6 +36,34 @@ public sealed record MaterializationResult(
     SecurityId? SecurityId,
     string Detail);
 
+/// <summary>
+/// An identifier an issuer stated about its own security, over an interval its own filings date.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <strong>This is a different claim from the vendor-symbol assertion, by a different party.</strong>
+/// A vendor assertion says a feed carried a series under a key, and its interval is the extent of
+/// that series. This says the issuer told the regulator, on a document it signed and dated, that a
+/// named class of its registered securities trades under this symbol. Both are evidence and neither
+/// substitutes for the other, which is why they are asserted separately and carry different sources.
+/// </para>
+/// <para>
+/// <strong>Both endpoints must be dated statements.</strong> The identity declaration refused to
+/// persist any Ticker assertion because ticker validity was "NOT EVIDENCED for any member" - no held
+/// source dated a symbol. The refusal was about the evidence, not about the kind, so an interval
+/// whose two ends are both issuer statements is exactly what it was waiting for. <see cref="ValidTo"/>
+/// is the later statement's date and never an open end: nothing evidences the symbol after it.
+/// </para>
+/// </remarks>
+public sealed record IssuerStatedIdentifier(
+    SecurityIdentifierKind Kind,
+    string Value,
+    DateOnly ValidFrom,
+    DateOnly ValidTo,
+    SourceId Source,
+    string Security12bTitle,
+    string XbrlClassMember);
+
 /// <summary>Audit parameters. No credential, no payload.</summary>
 internal sealed record MaterializationParameters(string VendorSymbol, string Cik, string Rows)
     : IActionParameters
@@ -96,12 +124,29 @@ public sealed class SecurityMasterMaterializer
     }
 
     /// <summary>Materialises one symbol's identity, or reports why it did not.</summary>
+    /// <param name="symbol">The symbol and the evidence category the declaration puts it in.</param>
+    /// <param name="issuerName">The issuer name to record if a Company must be created.</param>
+    /// <param name="issuerStated">
+    /// An optional issuer statement about the security, asserted alongside the vendor assertion when
+    /// one has been evidenced. Null is the ordinary case and asserts nothing extra.
+    /// </param>
+    /// <param name="cancellationToken">Cancellation.</param>
     public async Task<MaterializationResult> MaterializeAsync(
         SymbolMaterialization symbol,
         string issuerName,
+        IssuerStatedIdentifier? issuerStated = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(symbol);
+
+        if (issuerStated is not null && issuerStated.ValidTo < issuerStated.ValidFrom)
+        {
+            return new MaterializationResult(
+                symbol.VendorSymbol,
+                MaterializationOutcome.NotMaterialisable,
+                null,
+                "The issuer-stated interval ends before it begins, so it evidences nothing.");
+        }
 
         if (symbol.Category is not (IdentityEvidenceCategory.SufficientForSecurityAndIdentifier
             or IdentityEvidenceCategory.SecurityOnlyIntervalMissing))
@@ -161,7 +206,8 @@ public sealed class SecurityMasterMaterializer
             new MaterializationParameters(
                 symbol.VendorSymbol,
                 symbol.Cik,
-                wantsIdentifier ? "Company,Security,SecurityIdentifier" : "Company,Security"),
+                (wantsIdentifier ? "Company,Security,SecurityIdentifier" : "Company,Security")
+                    + (issuerStated is null ? string.Empty : ",SecurityIdentifier(issuer-stated)")),
             ActionEconomics.NoFinancialEffect(),
             ProposedBy.Service(nameof(SecurityMasterMaterializer)),
 
@@ -199,6 +245,19 @@ public sealed class SecurityMasterMaterializer
                             assertionSource));
                     }
 
+                    if (issuerStated is not null)
+                    {
+                        // A second, separate claim by a different party. Its interval is the two
+                        // dates the issuer actually stated it on, and it is not widened to meet the
+                        // vendor interval or the acquisition window.
+                        security.AssertIdentifier(SecurityIdentifier.Assert(
+                            issuerStated.Kind,
+                            issuerStated.Value,
+                            issuerStated.ValidFrom,
+                            issuerStated.ValidTo,
+                            issuerStated.Source));
+                    }
+
                     _securities.Add(security);
 
                     await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
@@ -224,10 +283,15 @@ public sealed class SecurityMasterMaterializer
             symbol.VendorSymbol,
             MaterializationOutcome.Created,
             created,
-            wantsIdentifier
+            (wantsIdentifier
                 ? $"Security created and '{symbol.VendorSymbol}' asserted from {assertionSource} "
                   + $"over {symbol.SeriesFirstBarDate:yyyy-MM-dd}..{symbol.SeriesLastBarDate:yyyy-MM-dd}."
                 : "Security created. No vendor series exists under this key, so no identifier "
-                  + "assertion could be bounded and none was invented.");
+                  + "assertion could be bounded and none was invented.")
+            + (issuerStated is null
+                ? string.Empty
+                : $" The issuer also stated '{issuerStated.Value}' for {issuerStated.Security12bTitle} "
+                  + $"from {issuerStated.Source} over {issuerStated.ValidFrom:yyyy-MM-dd}.."
+                  + $"{issuerStated.ValidTo:yyyy-MM-dd}, asserted separately."));
     }
 }

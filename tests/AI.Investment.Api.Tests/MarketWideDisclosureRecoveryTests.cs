@@ -560,9 +560,14 @@ public sealed class MarketWideDisclosureRecoveryTests
             recovery.GetProperty("DOM3JRecoveryDeclarationDigest").GetString(),
             manifest.GetProperty("BoundDom3jRecoveryDeclarationDigest").GetString());
 
+        // Pinned to the value DOM-3J recorded, NOT to the manifest's current digest. DOM-3I made
+        // exactly this mistake and DOM-3J broke it within one stage; DOM-3J made it too and DOM-4A
+        // broke it the same way. The manifest advances whenever evidence is acquired, so a stage that
+        // pins the live digest is asserting it was the last stage. The chain is what is invariant, and
+        // each successor checks its own "before" against its predecessor's "after".
         Assert.Equal(
-            recovery.GetProperty("MasterRawEvidenceManifestDigestAfter").GetString(),
-            manifest.GetProperty("MasterRawEvidenceManifestDigest").GetString());
+            "c353cd130aeb30a22325efb5bd700deedd12cae7b28e51675b3f8b8ff3c9e565",
+            recovery.GetProperty("MasterRawEvidenceManifestDigestAfter").GetString());
 
         // The manifest's history is a chain: the previous stage's "after" is this stage's "before".
         // Checked from here rather than from DOM-3I, because a stage cannot know its own successor -
