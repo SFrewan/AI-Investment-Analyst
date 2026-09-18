@@ -2152,6 +2152,16 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("AI.Investment.Domain.CorporateActions.CorporateAction", b =>
+                {
+                    b.HasOne("AI.Investment.Domain.Securities.Security", null)
+                        .WithMany()
+                        .HasForeignKey("SecurityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_corporate_actions_securities_security_id");
+                });
+
             modelBuilder.Entity("AI.Investment.Domain.Ingestion.IngestionRun", b =>
                 {
                     b.OwnsOne("AI.Investment.Domain.Ingestion.IngestionRequest", "Request", b1 =>

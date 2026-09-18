@@ -26,10 +26,33 @@ namespace AI.Investment.Infrastructure.Persistence.Configurations;
 /// what makes re-ingestion safe - while a second vendor lands beside it.
 /// </para>
 /// <para>
-/// <strong>No foreign key to <c>securities</c>.</strong> Deliberate, and the same choice
-/// <c>listing_events</c> and <c>determinations</c> make. Evidence about a security may legitimately
-/// arrive before the reference row does, and a foreign key would turn an ordering detail of
-/// acquisition into a refusal to record evidence the platform already holds.
+/// <strong>A foreign key to <c>securities</c>, on delete restrict.</strong> DOM-1 declined one on
+/// the grounds that evidence about a security may legitimately arrive before the reference row, and
+/// that <c>listing_events</c> and <c>determinations</c> had made the same choice. DOM-5B measured
+/// all three claims and none of them held.
+/// </para>
+/// <para>
+/// The ordering claim is contradicted by the only code that writes here.
+/// <c>CorporateActionLandingService</c> resolves identity <em>first</em> and refuses
+/// <c>IdentityUnresolved</c> - "a corporate action is never attached to a symbol, and no security is
+/// created here" - so the SecurityId on every landed row already came out of <c>securities</c>. The
+/// ordering an FK would have forbidden is an ordering the landing path forbids anyway.
+/// </para>
+/// <para>
+/// The precedent was half wrong and half inapplicable. <c>listing_events</c> does declare a foreign
+/// key, <c>FK_listing_events_listings_security_id_venue_id</c>, through the listing that owns it.
+/// <c>determinations</c> declines foreign keys for a reason specific to determinations: their inputs
+/// are named by content hash, never by row reference, because "a foreign key is a query" and a hash
+/// is not. A <c>SecurityId</c> is a surrogate row reference - it <em>is</em> a query - so the rule
+/// that protects a determination's inputs says nothing about this column.
+/// </para>
+/// <para>
+/// <strong>Restrict, and never cascade.</strong> A corporate action is immutable historical evidence
+/// and must not disappear because a reference row was removed; the guard below already refuses to
+/// delete one through the model, and cascade would delete it around the model. Restrict is also what
+/// every other foreign key in this schema uses, the single exception being the identifiers a Security
+/// owns. So a Security that any corporate action cites can no longer be deleted at all, which is the
+/// intended meaning: the evidence outranks the reference row.
 /// </para>
 /// <para>
 /// <strong>The split ratio is two <c>numeric</c> columns, never one.</strong> Storing the quotient is
@@ -168,5 +191,17 @@ public sealed class CorporateActionConfiguration : IEntityTypeConfiguration<Corp
         // Reaching every claim read out of one archived document.
         builder.HasIndex(a => a.EvidenceContentHash)
             .HasDatabaseName("ix_corporate_actions_evidence_content_hash");
+
+        // ---- referential integrity --------------------------------------------------------
+
+        // No navigation on either side. A corporate action names the security it is about; it does
+        // not hold one, and a Security does not carry a collection of the events that restated its
+        // price series. The reference is the FK column and nothing more, which is also why appending
+        // an action never needs the Security to be loaded.
+        builder.HasOne<Security>()
+            .WithMany()
+            .HasForeignKey(a => a.SecurityId)
+            .HasConstraintName("FK_corporate_actions_securities_security_id")
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

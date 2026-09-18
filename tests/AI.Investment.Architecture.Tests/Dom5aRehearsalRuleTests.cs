@@ -18,7 +18,7 @@ namespace AI.Investment.Architecture.Tests;
 /// </para>
 /// <para>
 /// <strong>And a sealed manifest is only a seal if it can say no.</strong> The deployment DOM-5A
-/// rehearsed is described by <c>declarations/production-deployment-dom5b.json</c>. The rules that
+/// rehearsed is described by <c>declarations/production-deployment-dom5c.json</c>. The rules that
 /// matter are the ones that make it stop: a pre-state that differs, an input declaration that has
 /// moved, a coverage flag that someone would like to be true.
 /// </para>
@@ -33,9 +33,9 @@ public sealed class Dom5aRehearsalRuleTests
 
     private const string Target = "tests/AI.Investment.Api.Tests/Gate6ShadowTarget.cs";
 
-    private const string Manifest = "declarations/production-deployment-dom5b.json";
+    private const string Manifest = "declarations/production-deployment-dom5c.json";
 
-    private const string Runbook = "docs/Runbooks/DOM-5B-PRODUCTION-BACKFILL.md";
+    private const string Runbook = "docs/Runbooks/DOM-5C-PRODUCTION-BACKFILL.md";
 
     private static string Source(string relative)
     {
@@ -315,7 +315,7 @@ public sealed class Dom5aRehearsalRuleTests
             "Production pre-state schema fingerprint is not",
             "Production migration count is not 13",
             "Production table count is not 32",
-            "Production census digest is not",
+            "Production canonical census digest is not",
             "Any bound input declaration's file digest differs from BoundInputs",
         })
         {
@@ -329,7 +329,27 @@ public sealed class Dom5aRehearsalRuleTests
         var runbook = Source(Runbook);
 
         Assert.Contains("DELETE FROM corporate_actions", runbook, StringComparison.Ordinal);
-        Assert.Contains("RENAME TO", runbook, StringComparison.Ordinal);
+
+        // DOM-5B moved the rename-rather-than-drop procedure into its own restore runbook, so the rule
+        // follows it rather than being deleted: the backfill runbook must name where the procedure is,
+        // and the procedure must still be there. The requirement is unchanged and the indirection is
+        // now checked as well.
+        var restore = Manifest_.GetRollbackRunbook(manifest);
+
+        Assert.Contains(restore, runbook, StringComparison.Ordinal);
+        Assert.Contains("RENAME TO", Source(restore), StringComparison.Ordinal);
+        Assert.Contains("Rename, never drop", Source(restore), StringComparison.Ordinal);
+    }
+
+    /// <summary>Reads the rollback runbook's path out of the manifest, rather than assuming it.</summary>
+    private static class Manifest_
+    {
+        internal static string GetRollbackRunbook(string manifest)
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(manifest);
+
+            return document.RootElement.GetProperty("Rollback").GetProperty("Runbook").GetString()!;
+        }
     }
 
     /// <summary>A deployment that changes no coverage cannot report coverage as complete.</summary>

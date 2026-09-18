@@ -86,4 +86,31 @@ internal sealed record Gate6ShadowScope(
         Gate6ShadowTarget.Dom5aGateVariable,
         Gate6ShadowTarget.Dom5aConnectionStringVariable,
         "dom-5a-gate6-rehearsal-comparison.md");
+
+    /// <summary>
+    /// DOM-5B: the same 68 again, on a clone that also carries the referential-integrity migration.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>The constraint is the only difference, which is the whole point.</strong> DOM-5B added
+    /// a foreign key from <c>corporate_actions.security_id</c> to <c>securities.id</c>. A constraint
+    /// that changed what the landing produced would be a constraint that had been mis-specified, so
+    /// the rehearsal is run again and the three content digests are required to be the ones DOM-5A
+    /// sealed - not similar, identical.
+    /// </para>
+    /// <para>
+    /// It also proves the ordering works. The identity prerequisites are materialised before any
+    /// action is landed, so every one of the 68 finds its <c>securities</c> row already present; if
+    /// the deployment sequence had them the other way round, this run would fail at the first insert
+    /// rather than at some later audit.
+    /// </para>
+    /// </remarks>
+    internal static Gate6ShadowScope Dom5b { get; } = new(
+        "DOM-5B",
+        IncludeDom4f: true,
+        ExpectedLandings: 68,
+        ExpectedDeterminations: 55,
+        Gate6ShadowTarget.Dom5bGateVariable,
+        Gate6ShadowTarget.Dom5bConnectionStringVariable,
+        "dom-5b-gate6-rehearsal-comparison.md");
 }

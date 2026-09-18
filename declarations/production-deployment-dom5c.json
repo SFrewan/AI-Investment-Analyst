@@ -1,0 +1,303 @@
+{
+  "Schema": "production-deployment@2",
+  "Stage": "DOM-5B",
+  "DeployingStage": "DOM-5C",
+  "Purpose": "Exactly what the DOM-5C production deployment would do, sealed so the deployment is mechanically refusable: if production's pre-state, the input declarations, the migration graph, the identity set, the 68-action set or Gate 6's canonical result differ from what is stated here, DOM-5C must STOP.",
+  "SealedAtCommit": "812879f18166921036b31649e13537bf38146e00",
+  "Supersedes": "production-deployment-dom5b@1, sealed by DOM-5A at the same commit and renamed here. Three things changed: the deployment now applies two migrations rather than one, because DOM-5B added the referential-integrity constraint; the post-state fingerprint and migration count move accordingly; and a verified production backup now exists rather than being a prerequisite nobody had met.",
+  "RehearsalOnly": true,
+  "RehearsalNote": "DOM-5B wrote nothing to production. The only production operation performed was a read-only pg_dump through scripts/backup-production.ps1. Every number below was measured on disposable clones created as CREATE DATABASE ... TEMPLATE ai_investment, and every content digest was reproduced by two independent clones.",
+
+  "Gate6Mode": "CurrentLegacy",
+  "Gate6ModeNote": "The deployment adds reference data, a constraint and corporate actions. It changes no Gate 6 code path, no configuration and no split source. Gate 6 continues to read the splits the observation store holds, and its canonical result is required to be bit-identical before and after.",
+  "ProviderCalls": 0,
+  "ProviderCallsNote": "All evidence is already held. A deployment that needed a provider would be acquiring, not deploying.",
+
+  "Migrations": [
+    {
+      "Order": 1,
+      "MigrationId": "20260916194446_DOM1CorporateActions",
+      "AppliesTable": "corporate_actions",
+      "PortableSchemaDeltaLines": 28,
+      "PortableSchemaDeltaRemovedLines": 0,
+      "SchemaDeltaOutsideCorporateActions": 0,
+      "CreatesIndexes": [
+        "PK_corporate_actions",
+        "ux_corporate_actions_fingerprint",
+        "ix_corporate_actions_security_effective",
+        "ix_corporate_actions_evidence_content_hash",
+        "ix_corporate_actions_published_at_utc",
+        "ix_corporate_actions_supersedes"
+      ],
+      "CreatesForeignKeys": [],
+      "DownDrops": "corporate_actions"
+    },
+    {
+      "Order": 2,
+      "MigrationId": "20260918135130_DOM5BCorporateActionSecurityFk",
+      "AppliesTable": "corporate_actions",
+      "PortableSchemaDeltaLines": 1,
+      "PortableSchemaDeltaRemovedLines": 0,
+      "SchemaDeltaOutsideCorporateActions": 0,
+      "CreatesIndexes": [],
+      "CreatesForeignKeys": ["FK_corporate_actions_securities_security_id"],
+      "DownDrops": "FK_corporate_actions_securities_security_id",
+      "AdditiveNote": "A separate migration rather than an edit to DOM1CorporateActions. That migration is committed and has been applied to disposable databases; editing it would make one migration id mean two different things depending on when a database was built."
+    }
+  ],
+  "MigrationGraphNote": "Exactly these two, in this order, on top of the 13 production already has. A deployment that finds a different set pending must STOP: the manifest describes a schema transition, not a direction of travel.",
+  "MigrationGuardedPath": "DesignTimeTargetPolicy via AIINV_DESIGNTIME_DB, with AIINV_ALLOW_PRODUCTION_MIGRATIONS carrying the exact acknowledgement token because ai_investment is a protected database. Both halves are required: an ambient connection string that happens to name production is refused whether or not the acknowledgement is set, because nobody chose it when they typed the command.",
+
+  "ReferentialIntegrity": {
+    "Decision": "REQUIRED",
+    "ConstraintName": "FK_corporate_actions_securities_security_id",
+    "Relationship": "corporate_actions.security_id -> securities.id",
+    "DeleteRule": "RESTRICT",
+    "UpdateRule": "NO ACTION",
+    "Navigations": "none in either direction",
+    "IndexAdded": false,
+    "IndexNote": "ix_corporate_actions_security_effective already leads with security_id, so the constraint's lookups are served.",
+    "DecisionBasis": "DOM-1 declined a foreign key on three grounds and DOM-5B measured all three. (1) 'Evidence may arrive before the reference row': contradicted by the only code that writes here - CorporateActionLandingService resolves identity first and refuses IdentityUnresolved, and CorporateActionTranslation.TranslateV2 has no caller under src/ at all. (2) 'listing_events makes the same choice': it does not, it declares FK_listing_events_listings_security_id_venue_id. (3) 'determinations makes the same choice': it does, but for a reason that does not transfer - a determination names its inputs by content hash rather than row reference, because 'a foreign key is a query', and a SecurityId is precisely a row reference.",
+    "DeleteRuleBasis": "RESTRICT matches every other foreign key in this schema except security_identifiers -> securities, which cascades because identifiers are a collection the Security aggregate owns. Cascade would delete immutable evidence around the append-only guard as a side effect of removing a reference row; SET NULL is impossible on a NOT NULL column and would mean an action about nothing.",
+    "ProvenBy": [
+      "An append through EfCorporateActionStore naming a security that does not exist is refused with SQLSTATE 23503 on FK_corporate_actions_securities_security_id, inside an open authorisation window, and the table is unchanged afterwards.",
+      "A raw 'delete from securities' for a security an action names is refused with SQLSTATE 23503 on the same constraint, and the actions, securities and identifiers are all unchanged.",
+      "Through EF the same delete is refused earlier still, by AppDbContext.GuardWrites, on SecurityIdentifier:Deleted - the identifiers a Security owns are append-only and their cascade is what the guard sees.",
+      "A security no action names is still deletable, so the refusal is the constraint rather than a blanket prohibition."
+    ]
+  },
+
+  "SchemaFingerprintRule": "SHA-256, lower-case hex, over UTF-8 bytes of the newline-joined, ordinally sorted lines produced by: one C| line per column (table, column, data type, max length, precision, scale, nullability, default), one K| line per table constraint (table, type, name, ordered columns), one I| line per index (table, name, definition), and one T| line per base table - all from information_schema and pg_indexes in the public schema. System-generated NOT NULL check constraints are excluded, because their names embed the table OID and are therefore not portable between databases. No trailing newline.",
+
+  "CensusDigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of the newline-joined, ordinally sorted lines 'table=count', one per base table in the public schema. No trailing newline. This is the tool-independent census; the canonical census digest below is produced by tools/replay-six --census, which refuses any target other than production or a generated rehearsal database.",
+
+  "ExpectedProductionPreState": {
+    "Migrations": 13,
+    "LastMigrationId": "20260911153604_G2SecurityIdentifierPersistence",
+    "Tables": 32,
+    "CorporateActionsTablePresent": false,
+    "Companies": 0,
+    "Securities": 0,
+    "SecurityIdentifiers": 0,
+    "Venues": 0,
+    "Listings": 0,
+    "Universes": 0,
+    "UniverseMemberships": 0,
+    "Determinations": 0,
+    "Observations": 1081212,
+    "SchemaFingerprint": "64e64999960ae176f82380a56ce600058223255da72df8684f9cdcdbcae712ac",
+    "SchemaFingerprintLines": 524,
+    "CanonicalCensusDigest": "ab915267a8dce11a83c026ad4a62bce43e6cd6b797515245434da61c45973637",
+    "TableCensusDigest": "90394753061d5922908a88f71d2d8365c4756289564973e57a26b4b7ef4bd9af",
+    "Gate6InputsDigest": "e014674e343a65fd0cb5f559dcef96b21b7b82b161485074e73a76827319d62f",
+    "Gate6ResultDigest": "71073b63927d90bd94e993a9934fbea6ccedf36fcf1e81edbc2e356c5f7d2711",
+    "Gate6Counts": "400/350/108/109/102/5/0"
+  },
+
+  "ExpectedProductionPostState": {
+    "Migrations": 15,
+    "LastMigrationId": "20260918135130_DOM5BCorporateActionSecurityFk",
+    "Tables": 33,
+    "CorporateActionsTablePresent": true,
+    "CorporateActionForeignKeys": 1,
+    "Companies": 55,
+    "Securities": 55,
+    "SecurityIdentifiers": 94,
+    "Venues": 0,
+    "Listings": 0,
+    "Universes": 0,
+    "UniverseMemberships": 0,
+    "Determinations": 0,
+    "Observations": 1081212,
+    "CorporateActions": 68,
+    "DanglingCorporateActionSecurityIds": 0,
+    "SchemaFingerprint": "3ce506ae786cc62fc4822ba15dc590a52254ad9b98044b15a8c43fc5c91047db",
+    "SchemaFingerprintLines": 553,
+    "Gate6InputsDigest": "e014674e343a65fd0cb5f559dcef96b21b7b82b161485074e73a76827319d62f",
+    "Gate6ResultDigest": "71073b63927d90bd94e993a9934fbea6ccedf36fcf1e81edbc2e356c5f7d2711",
+    "Gate6Counts": "400/350/108/109/102/5/0",
+    "Gate6Note": "Gate 6 is expected to be BIT-IDENTICAL after the deployment. It reads the observation store's splits and nothing the deployment writes; if its digest moves, the deployment did something it was not authorised to do.",
+    "DeterminedBy": "Measured on two independent production-shaped clones, ai_investment_dom5b_a_tests and ai_investment_dom5b_b_tests, which produced the same fingerprint and byte-identical content."
+  },
+
+  "BackupRequirement": {
+    "Required": true,
+    "RequiredBefore": "before the first migration is applied",
+    "GuardedPath": "scripts/backup-production.ps1, which loads ProductionBackupPolicy out of the built assembly so the script and its tests cannot disagree about what is allowed",
+    "TargetVariable": "AIINV_PRODUCTION_BACKUP_DB",
+    "AcknowledgementVariable": "AIINV_ALLOW_PRODUCTION_BACKUP",
+    "DestinationVariable": "AIINV_PRODUCTION_BACKUP_DIR",
+    "MustBeRestoreVerified": true,
+    "RestoreRunbook": "docs/Runbooks/DOM-5B-PRODUCTION-RESTORE.md",
+    "VerifiedBackup": {
+      "FileName": "ai_investment-backup-20260918T142412Z.dump",
+      "Database": "ai_investment",
+      "Format": "custom",
+      "SizeBytes": 47181087,
+      "Sha256": "89603c253f1d6083518187245b0910cdfd2650ea098013beb87257830d441565",
+      "TakenAtUtc": "2026-09-18T14:24:13Z",
+      "PgDumpVersion": "pg_dump (PostgreSQL) 16.15",
+      "ServerVersion": "PostgreSQL 16.15",
+      "ReadOnlySession": true,
+      "RestoreVerified": true,
+      "RestoreEvidence": "Restored into ai_investment_dom5b_restorecheck_tests, pg_restore exit 0 in 41.5s. The restored copy reproduced production's portable schema fingerprint 64e64999... over 524 lines with zero differing lines, the per-table census across all 32 tables with digest 90394753..., observations 1081212, corporate_actions absent, and Gate 6's canonical result digest 71073b63... at 108/109/102. The SHA-256 was verified with sha256sum, a different implementation from the Get-FileHash that recorded it. The restore target was dropped afterwards.",
+      "DirectoryNote": "The backup lives outside the repository and is not in version control. Its directory is the operator's AIINV_PRODUCTION_BACKUP_DIR and is deliberately not recorded here: a manifest that named a machine path would be wrong on every other machine."
+    },
+    "StalenessNote": "This backup is verified as of the instant it was taken. DOM-5C must take and verify its OWN backup immediately before writing: production is expected to be unchanged, but 'expected to be' is what a pre-state check is for, and a backup older than the last write is not a rollback."
+  },
+
+  "PrerequisiteDependencyGraph": {
+    "Required": [
+      "companies",
+      "securities",
+      "security_identifiers",
+      "corporate_actions"
+    ],
+    "NotRequired": [
+      "venues",
+      "listings",
+      "listing_events",
+      "universes",
+      "universe_memberships",
+      "determinations"
+    ],
+    "EnforcedByForeignKey": [
+      "securities.company_id -> companies.id",
+      "security_identifiers.security_id -> securities.id",
+      "corporate_actions.security_id -> securities.id"
+    ],
+    "NotEnforcedByForeignKey": [],
+    "DerivationNote": "Derived from the live foreign-key graph of the production schema and from the landing path's own code, not from what a test database happens to contain. Venues and listings are reachable only through listings.security_id and listings.venue_id, which nothing in this deployment writes; universes and memberships likewise. Determinations are excluded because no code path under src/ calls SplitAdjustmentDetermination.From at all - split plans are computed on demand from the actions, so persisting them would write rows the application never writes.",
+    "ChangedSinceV1": "corporate_actions.security_id moved from NotEnforcedByForeignKey to EnforcedByForeignKey. Under v1 the ordering below was an architectural requirement that only tests checked; it is now enforced by the database, and a deployment that landed actions before materialising identity would fail at the first insert rather than at a later audit."
+  },
+
+  "IdentityBackfill": {
+    "Source": "The cumulative evidence of DOM-3A, DOM-4A, DOM-4B, DOM-4C and DOM-4F, materialised through SecurityMasterMaterializer and the ActionGateway. No network, no inference.",
+    "Companies": 55,
+    "Securities": 55,
+    "SecurityIdentifiers": 94,
+    "IssuerStatedIdentifiers": 42,
+    "VendorIdentifiers": 52,
+    "IssuerIdentifierSource": "sec-edgar",
+    "VendorIdentifierSource": "eodhd-eod",
+    "CompanyContentDigest": "51747e059f9ee324a2a0a8378918e08295824f65205217465b673e3aa6df45cd",
+    "CompanyContentDigestRule": "SHA-256 over UTF-8 bytes of the literal \"dom5a-company-content@1\", the row count in decimal, then one line per company of cik and name separated by '|', ordered by cik. Lines joined with \"\\n\", no trailing newline.",
+    "IdentityContentDigest": "3bb5ccb155fdc1cd301d96945a1e846f8ef71e6f81cb1671e45a8f7f8bed464f",
+    "IdentityContentDigestRule": "SHA-256 over UTF-8 bytes of the literal \"dom5a-identity-content@1\", the row count in decimal, then one line per identifier of cik, kind, source id, value, valid-from and valid-to separated by '|', ordered by cik then kind then source then value then valid-from. Lines joined with \"\\n\", no trailing newline. Surrogate ids are deliberately excluded, because they are assigned at materialisation and differ between deployments.",
+    "Idempotent": true,
+    "IdempotencyEvidence": "A second materialisation pass over the same evidence creates 0 companies, 0 securities and 0 identifiers, and the three counts are unchanged.",
+    "OrderingNote": "Materialised BEFORE any corporate action is landed. Since DOM-5B this ordering is enforced by the foreign key rather than merely intended."
+  },
+
+  "CorporateActionBackfill": {
+    "Count": 68,
+    "CountDerivation": "The 65 entries of corporate-action-landing-dom4d.json plus the 3 of corporate-action-landing-dom4g.json, read from the declarations rather than typed. A deployment that lands 67 or 69 has not landed this set.",
+    "DistinctSecurities": 55,
+    "ReverseSplits": 56,
+    "ForwardSplits": 12,
+    "Seam": "CorporateActionCandidateV2 -> CorporateActionV2Rule.Validate -> CorporateActionTranslation.TranslateV2 -> ActionProposal -> ActionGateway (PolicyEngine, kill switch, idempotency, audit, authorisation) -> EfCorporateActionStore.AppendAsync",
+    "SeamNote": "No raw SQL insert, no DbSet.Add, no bypass. The same path DOM-2 built and DOM-4D, DOM-4G, DOM-5A and DOM-5B all use.",
+    "EvidenceContract": "corporate-action@2",
+    "ContentDigest": "d307015207104916eb582125a024c0c32ec68e744065c5156a16856c34f5303e",
+    "ContentDigestRule": "SHA-256 over UTF-8 bytes of the literal \"dom5a-corporate-action-content@1\", the row count in decimal, then one line per action of source record id, type, effective date, split new shares, split old shares, source id and evidence content hash separated by '|', ordered by source record id. Lines joined with \"\\n\", no trailing newline.",
+    "DeduplicationFingerprintsPinned": false,
+    "DeduplicationFingerprintNote": "CorporateAction.ComputeFingerprint includes the SecurityId, which is a surrogate assigned when identity is materialised. The 68 fingerprints are therefore NOT stable between deployments and are deliberately not pinned - measured directly, two independent rehearsals produced different fingerprints for the same action. The unique index on the fingerprint protects against duplication within one database, which is what it is for; cross-deployment identity is carried by ContentDigest instead.",
+    "Idempotent": true,
+    "IdempotencyEvidence": "Landing the same 68 a second time returns Duplicate for every one and the row count does not move.",
+    "ReferentialIntegrityEvidence": "All 68 resolve: 'select count(*) from corporate_actions ca where not exists (select 1 from securities s where s.id = ca.security_id)' returns 0, and since DOM-5B the database would have refused any row for which it did not."
+  },
+
+  "SplitAdjustmentState": {
+    "PersistInProduction": false,
+    "LogicalPlans": 55,
+    "LogicalFactors": 68,
+    "Reason": "No production code path produces a split Determination. SplitAdjustmentDetermination.From has no caller under src/; every caller is a test. Plans are recomputed from the actions at a stated instant, so a deployment that wrote determination rows would be inventing production state the application never writes and could never reproduce.",
+    "CompositionNote": "55 plans rather than 68 because a plan is one per Security: AIMD's two actions compose into one plan with two factors."
+  },
+
+  "BoundInputs": {
+    "Dom4dLandingDeclaration": "declarations/corporate-action-landing-dom4d.json",
+    "Dom4dLandingDeclarationFileDigest": "3c5f7caf0ca10f061f9ab0fee93a4e440bcb92837028870b7699b794830acaae",
+    "Dom4dLandingDeclarationDigest": "55df903e6582ffad1b2148b27149010c42cdaa1d51fcf9dbca40a9204e631104",
+    "Dom4gLandingDeclaration": "declarations/corporate-action-landing-dom4g.json",
+    "Dom4gLandingDeclarationFileDigest": "163b5b061d7090ce9b998fd585be5b99f18817b76b7a46380c86df343d29f17c",
+    "Dom4gLandingDeclarationDigest": "c639bb6842474ba1ee71ea7cd6eeb5f60fb2fe3d3fccb9e2904c1a15a1a9317c",
+    "Dom4gIncrementalCandidateSetDigest": "d0d825eb1d0aaab1929a5632902c075fa6017fc95db9aeebc6e40690291d5725",
+    "Dom4fIdentityEvidence": "declarations/security-identity-evidence-dom4f.json",
+    "Dom4fIdentityEvidenceFileDigest": "a2640a7de4833288e001536af2a36589850748749a7b7bf8f309aa94e0907dc1",
+    "SplitCandidateCorpus": "declarations/split-candidate-corpus-2021-2026.json",
+    "SplitCandidateCorpusFileDigest": "cdb8696ac87686367912ef6cda5faaa4100f4380169f0dd55fc99299450544ea",
+    "SplitArchiveManifest": "declarations/split-archive-manifest-2021-2026.json",
+    "SplitArchiveManifestFileDigest": "e848d9d90af8d47cccd215b79533f2811b58bde5f6b3a54f2acedca7ea3a5184",
+    "SplitArchiveManifestDigest": "712772ee90422e0b3ca12dcda430a7c29b54030a1f955bcb236d062d57b4b95f",
+    "RawEvidenceManifest": "declarations/raw-evidence-manifest.json",
+    "RawEvidenceManifestFileDigest": "57676ad30572715ddb096487b45fc79a9b8ede7aebf19e2ef426f48afd489292",
+    "MasterRawEvidenceManifestDigest": "e7e1a1440c3aca6516c1aa2fe45ef2a7be5bc928ff5ef6ad737536d472cec4ad"
+  },
+
+  "Coverage": {
+    "GlobalKnownSplitCoverage": "68/95",
+    "Gate6RelevantKnownSplitCoverage": "68/91",
+    "RemainingSealedUniverseUnresolved": 23,
+    "GlobalIdentityComplete": false,
+    "Gate6RelevantIdentityComplete": false,
+    "CorporateActionCoverageComplete": false,
+    "NewOnlyBitIdentical": false,
+    "CoverageNote": "DOM-4G measured all 23 remaining events as behaviourally neutral under the current Gate 6, one at a time, and DOM-5B reproduced that on a clone carrying the foreign key. Neutral is not resolved, not retired and not permanently irrelevant: it holds for this sealed dataset, this evaluation window and this rule version only. This deployment does not change any of these four flags, and adding a referential-integrity constraint does not resolve an identity."
+  },
+
+  "StopConditions": [
+    "Production pre-state schema fingerprint is not 64e64999960ae176f82380a56ce600058223255da72df8684f9cdcdbcae712ac.",
+    "Production migration count is not 13, or the last migration is not 20260911153604_G2SecurityIdentifierPersistence.",
+    "The pending migration set is not exactly 20260916194446_DOM1CorporateActions then 20260918135130_DOM5BCorporateActionSecurityFk.",
+    "Production table count is not 32, or corporate_actions already exists.",
+    "Production companies, securities or security_identifiers is not 0.",
+    "Production canonical census digest is not ab915267a8dce11a83c026ad4a62bce43e6cd6b797515245434da61c45973637.",
+    "Production Gate 6 result digest is not 71073b63927d90bd94e993a9934fbea6ccedf36fcf1e81edbc2e356c5f7d2711 before the deployment.",
+    "A backup taken after the last production write does not exist, or its SHA-256 does not match its sidecar, or it has not been test-restored and compared.",
+    "Any bound input declaration's file digest differs from BoundInputs.",
+    "This manifest's own content digest differs from the one the deployment was authorised against.",
+    "The identity backfill does not produce CompanyContentDigest and IdentityContentDigest exactly.",
+    "The corporate-action backfill does not produce ContentDigest exactly, or lands a number other than 68.",
+    "Any landed action's security_id has no securities row, or the foreign key is absent after the migrations.",
+    "Any row is created in venues, listings, listing_events, universes, universe_memberships or determinations.",
+    "Gate 6's result digest moves at any point during or after the deployment.",
+    "Any coverage flag in this manifest has been changed to true."
+  ],
+
+  "Rollback": {
+    "Authoritative": "restore-from-backup",
+    "AuthoritativeReason": "corporate_actions, companies, securities and security_identifiers are append-only evidence in this architecture. A partial rollback that deleted rows would rewrite immutable history and would leave no record that it had happened. Restoring a known-good snapshot removes the deployment without pretending it never occurred in any log outside the database.",
+    "Runbook": "docs/Runbooks/DOM-5B-PRODUCTION-RESTORE.md",
+    "RestoreProcedureVerified": true,
+    "RestoreProcedureEvidence": "Performed end to end on the real production backup: pg_restore exit 0 in 41.5s into a disposable database, which then reproduced production's schema fingerprint, per-table census and Gate 6 canonical result exactly.",
+    "MigrationDownAvailable": true,
+    "MigrationDownSufficient": false,
+    "MigrationDownNote": "Reversing both migrations drops the foreign key and then corporate_actions, which is clean for the schema and destroys the 68 rows with it. It does nothing about the 55 companies, 55 securities and 94 identifiers the identity backfill wrote, so it is a schema rollback and not a deployment rollback. Use it only when the failure happened before any identity row was written.",
+    "PartialDeletionRefused": "DELETE FROM corporate_actions plus companion statements is not a rollback. Since DOM-5B the database would also refuse half of it: deleting a securities row that any action names fails with 23503 on FK_corporate_actions_securities_security_id."
+  },
+
+  "PostDeploymentChecks": [
+    "Migration count is 15 and the last migration is 20260918135130_DOM5BCorporateActionSecurityFk.",
+    "Table count is 33 and corporate_actions exists with all six indexes.",
+    "corporate_actions carries exactly one foreign key, to securities.id, with delete rule RESTRICT.",
+    "Schema fingerprint is 3ce506ae786cc62fc4822ba15dc590a52254ad9b98044b15a8c43fc5c91047db over 553 lines.",
+    "Companies 55, securities 55, security_identifiers 94, corporate_actions 68.",
+    "Venues, listings, listing_events, universes, universe_memberships and determinations are all 0.",
+    "CompanyContentDigest, IdentityContentDigest and CorporateActionContentDigest all match.",
+    "No landed action's security_id is dangling.",
+    "Gate 6 re-evaluated read-only still returns 400/350/108/109/102/5/0 and result digest 71073b63927d90bd94e993a9934fbea6ccedf36fcf1e81edbc2e356c5f7d2711.",
+    "A second identity materialisation pass creates nothing, and a second landing run reports 68 duplicates.",
+    "An append naming a security that does not exist is refused with SQLSTATE 23503."
+  ],
+
+  "AbortConditions": [
+    "Gate 6's result digest differs at any check.",
+    "Any dangling corporate_actions.security_id after the backfill, or the foreign key is missing.",
+    "A row appears in a table the dependency graph marks NotRequired.",
+    "The landed count is anything other than 68, or a second run accepts anything.",
+    "Any content digest differs from the sealed value.",
+    "A migration reports a delta touching a table other than corporate_actions.",
+    "The verified backup cannot be located or its digest no longer matches."
+  ]
+}

@@ -75,6 +75,21 @@ internal static class Gate6ShadowTarget
     /// <summary>DOM-5A's fresh disposable production-shaped clone's connection string.</summary>
     internal const string Dom5aConnectionStringVariable = "AIINV_GATE6_REHEARSAL_DOM5A_DB";
 
+    /// <summary>
+    /// DOM-5B's gate. The same rehearsal, on a clone that also carries the referential-integrity
+    /// migration.
+    /// </summary>
+    /// <remarks>
+    /// Separate from DOM-5A's for the reason every stage's is separate - each asserts the count it
+    /// landed - and for one more: DOM-5A's clone has no foreign key on <c>corporate_actions</c> and
+    /// DOM-5B's does, so a run that reached the wrong one would be measuring the wrong schema while
+    /// reporting the right numbers.
+    /// </remarks>
+    internal const string Dom5bGateVariable = "AIINV_GATE6_REHEARSAL_DOM5B";
+
+    /// <summary>DOM-5B's fresh disposable production-shaped clone's connection string.</summary>
+    internal const string Dom5bConnectionStringVariable = "AIINV_GATE6_REHEARSAL_DOM5B_DB";
+
     /// <summary>The suffix a database must carry before anything here writes to it.</summary>
     internal const string RequiredSuffix = "_tests";
 

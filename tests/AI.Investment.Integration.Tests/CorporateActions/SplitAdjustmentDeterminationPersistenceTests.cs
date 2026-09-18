@@ -31,7 +31,21 @@ public sealed class SplitAdjustmentDeterminationPersistenceTests : IAsyncLifetim
 
     public SplitAdjustmentDeterminationPersistenceTests(PostgresFixture fixture) => _fixture = fixture;
 
-    public Task InitializeAsync() => _fixture.ResetAsync();
+    /// <summary>Resets, then creates the security every synthetic action here names.</summary>
+    /// <remarks>
+    /// DOM-5B gave <c>corporate_actions.security_id</c> a foreign key. The actions stay synthetic -
+    /// this is a test about the determination, not the evidence - but the security they name is now
+    /// a row. See <see cref="ReferencedSecurities"/>.
+    /// </remarks>
+    public async Task InitializeAsync()
+    {
+        await _fixture.ResetAsync();
+
+        if (_fixture.Available)
+        {
+            await ReferencedSecurities.EnsureAsync(_fixture, Now, Security);
+        }
+    }
 
     public Task DisposeAsync() => Task.CompletedTask;
 

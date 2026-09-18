@@ -43,7 +43,20 @@ public sealed class CorporateActionPersistenceTests : IAsyncLifetime
 
     public CorporateActionPersistenceTests(PostgresFixture fixture) => _fixture = fixture;
 
-    public Task InitializeAsync() => _fixture.ResetAsync();
+    /// <summary>Resets, then creates the two securities every action here names.</summary>
+    /// <remarks>
+    /// DOM-5B gave <c>corporate_actions.security_id</c> a foreign key, so the ids below have to
+    /// denote rows. See <see cref="ReferencedSecurities"/>: nothing these tests assert changed.
+    /// </remarks>
+    public async Task InitializeAsync()
+    {
+        await _fixture.ResetAsync();
+
+        if (_fixture.Available)
+        {
+            await ReferencedSecurities.EnsureAsync(_fixture, Now, Security, OtherSecurity);
+        }
+    }
 
     public Task DisposeAsync() => Task.CompletedTask;
 
@@ -99,8 +112,26 @@ public sealed class CorporateActionPersistenceTests : IAsyncLifetime
 
         var entity = context.Model.FindEntityType(typeof(CorporateAction))!;
 
-        // No foreign key to securities, deliberately: evidence may arrive before the reference row.
-        Assert.Empty(entity.GetForeignKeys());
+        // Exactly one foreign key, and it is the one DOM-5B added. This assertion used to be
+        // Assert.Empty, on DOM-1's reasoning that evidence may arrive before the reference row.
+        // DOM-5B measured that: CorporateActionLandingService resolves identity first and refuses
+        // IdentityUnresolved, so the ordering the missing constraint protected cannot occur, and all
+        // that was left was the ability to store a reference to nothing. Inverted rather than
+        // deleted, and strictly tighter than before - the delete behaviour is now asserted too.
+        var securityFk = Assert.Single(entity.GetForeignKeys());
+
+        Assert.Equal("securities", securityFk.PrincipalEntityType.GetTableName());
+        Assert.Equal(["security_id"], securityFk.Properties.Select(p => p.GetColumnName()));
+        Assert.Equal(["id"], securityFk.PrincipalKey.Properties.Select(p => p.GetColumnName()));
+
+        // Restrict, never cascade: a corporate action is immutable evidence and must not be deleted
+        // as a side effect of removing the row it refers to.
+        Assert.Equal(DeleteBehavior.Restrict, securityFk.DeleteBehavior);
+        Assert.NotEqual(DeleteBehavior.Cascade, securityFk.DeleteBehavior);
+
+        // No navigation in either direction. The reference is the column and nothing more.
+        Assert.Null(securityFk.DependentToPrincipal);
+        Assert.Null(securityFk.PrincipalToDependent);
 
         var columns = entity.GetProperties().Select(p => p.GetColumnName()).ToList();
 

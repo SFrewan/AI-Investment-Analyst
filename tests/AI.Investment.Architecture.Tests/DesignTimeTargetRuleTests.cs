@@ -85,6 +85,15 @@ public sealed class DesignTimeTargetRuleTests
             typeof(DesignTimeTargetPolicy).FullName,
             typeof(DesignTimeTargetDecision).FullName,
             typeof(DesignTimeTargetInterceptor).FullName,
+
+            // DOM-5B, and the deliberate act this allow-list was written to require. The guarded
+            // backup path borrows exactly two things: ReadDatabaseName, which is a parser, and
+            // ProtectedDatabases, which it shares rather than copies so that a database becoming
+            // protected also becomes the only one backup-able, and neither list can drift from the
+            // other. It borrows no part of the migration decision - it has its own token, its own
+            // variables and its own exit codes - and the rule below keeps it away from the runtime.
+            typeof(ProductionBackupPolicy).FullName,
+            typeof(ProductionBackupDecision).FullName,
         };
 
         var dependents = Types.InAssembly(InfrastructureAssembly)
@@ -99,6 +108,52 @@ public sealed class DesignTimeTargetRuleTests
             dependents.Count == 0,
             "Only the EF design-time surface may depend on DesignTimeTargetPolicy. Unexpected: "
             + string.Join(", ", dependents));
+    }
+
+    /// <summary>
+    /// The backup policy borrows from the targeting policy without becoming part of the runtime.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The condition under which DOM-5B's entry in the allow-list above is safe, asserted rather than
+    /// assumed. The hazard the design-time guard exists to prevent is a runtime path acquiring it and
+    /// turning a migration guard into an outage; adding a second permitted dependent is only harmless
+    /// while that second dependent stays as far from the composition root as the first.
+    /// </para>
+    /// <para>
+    /// Nothing in <c>src/</c> calls the backup policy at all - its one caller is
+    /// <c>scripts/backup-production.ps1</c>, which loads the built assembly. If that ever changes, this
+    /// fails before the allow-list entry becomes a way in.
+    /// </para>
+    /// </remarks>
+    [Fact]
+    public void The_backup_policy_is_not_reachable_from_the_runtime()
+    {
+        var dependents = Types.InAssembly(InfrastructureAssembly)
+            .That()
+            .HaveDependencyOn(typeof(ProductionBackupPolicy).FullName)
+            .GetTypes()
+            .Select(type => type.FullName)
+            .Where(name => name != typeof(ProductionBackupPolicy).FullName)
+            .ToList();
+
+        Assert.True(
+            dependents.Count == 0,
+            "Nothing in the Infrastructure assembly may depend on ProductionBackupPolicy: its only "
+            + "caller is the backup script, which loads the built assembly. Unexpected: "
+            + string.Join(", ", dependents));
+
+        Assert.DoesNotContain(typeof(DependencyInjection).FullName, dependents);
+
+        // It also takes none of the migration decision with it. Its opt-in is its own, so an operator
+        // holding one token never silently holds the other.
+        Assert.NotEqual(
+            DesignTimeTargetPolicy.AcknowledgementToken,
+            ProductionBackupPolicy.AcknowledgementToken);
+
+        Assert.NotEqual(
+            DesignTimeTargetPolicy.AcknowledgementEnvironmentVariable,
+            ProductionBackupPolicy.AcknowledgementEnvironmentVariable);
     }
 
     /// <summary>
