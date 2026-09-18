@@ -1,0 +1,283 @@
+{
+  "Schema": "production-deployment-receipt@1",
+  "Stage": "DOM-5C",
+  "Purpose": "What the DOM-5C production deployment actually did, recorded by the run that did it. The sealed manifest production-deployment-dom5c.json says what was authorised; this says what happened, measured against it.",
+  "Result": "SUCCEEDED",
+  "RollbackPerformed": false,
+  "ProviderCalls": 0,
+
+  "DeploymentWindowUtc": {
+    "BackupTakenAt": "2026-09-18T16:02:51Z",
+    "FirstMigrationApplied": "2026-09-18T16:08Z",
+    "SecondMigrationApplied": "2026-09-18T16:10Z",
+    "BackfillCompleted": "2026-09-18T16:13Z",
+    "FinalGate6VerificationAt": "2026-09-18T16:15:11Z"
+  },
+
+  "SourceControl": {
+    "StartingHead": "5aeb4de1ad1087e50ef2ad28e93146b25b7140bd",
+    "Branch": "master",
+    "AheadOfOriginAtStart": 3,
+    "OriginMaster": "d6773f53208a09e4ec10385f89ab7dcd09cd2833",
+    "WorktreeCleanAtStart": true,
+    "Pushed": false
+  },
+
+  "DeploymentManifest": {
+    "Path": "declarations/production-deployment-dom5c.json",
+    "Sha256": "9b3ce63b157cd7de09ece8f6b93e59c24ea97343a89ac3493b541d080d082213",
+    "VerifiedAgainstDom5b": true,
+    "VerificationNote": "Recomputed from the working-tree file and from the committed blob; both equal the digest DOM-5B pinned, and the two are identical to each other."
+  },
+
+  "Quiescence": {
+    "Established": true,
+    "Method": "Observed and preserved rather than imposed: nothing was running to stop. Proven three ways - zero client sessions on ai_investment (only PostgreSQL's own background workers, datname null); no application host process, no Windows service and no scheduled task referencing the repository; and production's own appsettings.json defines Safety.Capabilities as empty and no KillSwitchEngaged, so ConfiguredPolicyContextProvider resolves Unknown, which PolicyEngine treats exactly as Engaged and denies. A host started against production without deliberate extra configuration therefore cannot execute any action - it fails closed twice over.",
+    "SessionCensusBeforeBackup": "0 client sessions on ai_investment",
+    "SessionCensusAfterDeployment": "0 client sessions on ai_investment",
+    "ReleaseRequired": false,
+    "ReleaseNote": "No service was stopped and no configuration was changed, so there is nothing to re-enable. Engaging the explicit AIINV_KILL_SWITCH stop control at machine scope was attempted and refused by the execution environment as an unauthorised persistent change; it was not worked around. It would have been redundant against an accidentally-started host, which already fails closed."
+  },
+
+  "PreState": {
+    "Migrations": 13,
+    "LastMigrationId": "20260911153604_G2SecurityIdentifierPersistence",
+    "Tables": 32,
+    "CorporateActionsTablePresent": false,
+    "Companies": 0,
+    "Securities": 0,
+    "SecurityIdentifiers": 0,
+    "Listings": 0,
+    "Venues": 0,
+    "ListingEvents": 0,
+    "Universes": 0,
+    "UniverseMemberships": 0,
+    "Determinations": 0,
+    "Observations": 1081212,
+    "ForeignKeys": 7,
+    "SchemaFingerprint": "64e64999960ae176f82380a56ce600058223255da72df8684f9cdcdbcae712ac",
+    "SchemaFingerprintLines": 524,
+    "CanonicalCensusDigest": "ab915267a8dce11a83c026ad4a62bce43e6cd6b797515245434da61c45973637",
+    "TableCensusDigest": "90394753061d5922908a88f71d2d8365c4756289564973e57a26b4b7ef4bd9af",
+    "Gate6InputsDigest": "e014674e343a65fd0cb5f559dcef96b21b7b82b161485074e73a76827319d62f",
+    "Gate6ResultDigest": "71073b63927d90bd94e993a9934fbea6ccedf36fcf1e81edbc2e356c5f7d2711",
+    "Gate6Counts": "400/350/108/109/102/5/0",
+    "MatchedSealedManifest": true,
+    "MismatchCount": 0
+  },
+
+  "Backup": {
+    "FileName": "ai_investment-backup-20260918T160251Z.dump",
+    "Database": "ai_investment",
+    "Format": "custom",
+    "SizeBytes": 47181087,
+    "Sha256": "214e4319d2056646896e5c496e889ada44208d84b9c72816966081ac8a9cf33a",
+    "TakenAtUtc": "2026-09-18T16:02:51Z",
+    "DurationSeconds": 11.7,
+    "PgDumpVersion": "pg_dump (PostgreSQL) 16.15",
+    "ServerVersion": "PostgreSQL 16.15",
+    "ReadOnlySession": true,
+    "TakenBy": "scripts/backup-production.ps1",
+    "Fresh": true,
+    "FreshnessNote": "Taken for this deployment and not reused from DOM-5B. Identical in size to DOM-5B's backup because production was unchanged between them, but a different SHA-256: pg_dump's custom format embeds the dump instant, so two dumps of identical data are never byte-identical.",
+    "DigestVerifiedIndependently": true,
+    "DigestVerificationNote": "Recomputed with sha256sum, a different implementation from the Get-FileHash that wrote the sidecar.",
+    "DirectoryNote": "The operator's AIINV_PRODUCTION_BACKUP_DIR, outside the repository and not in version control. Deliberately not recorded here: a machine path would be wrong on every other machine."
+  },
+
+  "BackupRestoreVerification": {
+    "Verified": true,
+    "RestoredInto": "ai_investment_dom5c_restorecheck_tests",
+    "PgRestoreExitCode": 0,
+    "DurationSeconds": 24.3,
+    "SchemaFingerprint": "64e64999960ae176f82380a56ce600058223255da72df8684f9cdcdbcae712ac",
+    "SchemaFingerprintLines": 524,
+    "SchemaDifferingLines": 0,
+    "TableCensusDigest": "90394753061d5922908a88f71d2d8365c4756289564973e57a26b4b7ef4bd9af",
+    "TablesCompared": 32,
+    "Observations": 1081212,
+    "CorporateActionsPresent": false,
+    "IdentityRows": 0,
+    "Gate6InputsDigest": "e014674e343a65fd0cb5f559dcef96b21b7b82b161485074e73a76827319d62f",
+    "Gate6ResultDigest": "71073b63927d90bd94e993a9934fbea6ccedf36fcf1e81edbc2e356c5f7d2711",
+    "Gate6Counts": "108/109/102",
+    "DroppedAfterVerification": true,
+    "PerformedBeforeFirstProductionWrite": true
+  },
+
+  "Migrations": {
+    "GuardedPath": "DesignTimeTargetPolicy via AIINV_DESIGNTIME_DB with AIINV_ALLOW_PRODUCTION_MIGRATIONS carrying the exact acknowledgement token. No generic unguarded 'dotnet ef database update' was run against production.",
+    "PendingBefore": 2,
+    "Applied": [
+      {
+        "Order": 1,
+        "MigrationId": "20260916194446_DOM1CorporateActions",
+        "ExitCode": 0,
+        "MigrationsAfter": 14,
+        "TablesAfter": 33,
+        "PortableSchemaLinesAdded": 28,
+        "PortableSchemaLinesRemoved": 0,
+        "LinesOutsideCorporateActions": 0,
+        "ForeignKeysAfter": 7
+      },
+      {
+        "Order": 2,
+        "MigrationId": "20260918135130_DOM5BCorporateActionSecurityFk",
+        "ExitCode": 0,
+        "MigrationsAfter": 15,
+        "TablesAfter": 33,
+        "PortableSchemaLinesAdded": 1,
+        "PortableSchemaLinesRemoved": 0,
+        "LinesOutsideCorporateActions": 0,
+        "ForeignKeysAfter": 8
+      }
+    ],
+    "MigrationsBefore": 13,
+    "MigrationsAfter": 15,
+    "TablesBefore": 32,
+    "TablesAfter": 33,
+    "CumulativePortableLinesAdded": 29,
+    "CumulativePortableLinesRemoved": 0,
+    "CumulativeLinesOutsideCorporateActions": 0,
+    "UnrelatedSchemaMutation": false
+  },
+
+  "IdentityBackfill": {
+    "InputSource": "Dom4dLandingSet.CumulativeIdentity(includeDom4f: true), derived from the sealed evidence of DOM-3A, DOM-4A, DOM-4B, DOM-4C and DOM-4F at run time",
+    "InputPlans": 55,
+    "InputDeclarationDigests": {
+      "Dom4fIdentityEvidenceFileDigest": "a2640a7de4833288e001536af2a36589850748749a7b7bf8f309aa94e0907dc1",
+      "SplitCandidateCorpusFileDigest": "cdb8696ac87686367912ef6cda5faaa4100f4380169f0dd55fc99299450544ea"
+    },
+    "Materializer": "SecurityMasterMaterializer through the ActionGateway",
+    "Companies": 55,
+    "Securities": 55,
+    "SecurityIdentifiers": 94,
+    "IssuerStatedIdentifiers": 42,
+    "VendorIdentifiers": 52,
+    "CreatedFirstPass": 55,
+    "CreatedSecondPass": 0,
+    "Idempotent": true,
+    "CompanyContentDigest": "51747e059f9ee324a2a0a8378918e08295824f65205217465b673e3aa6df45cd",
+    "IdentityContentDigest": "3bb5ccb155fdc1cd301d96945a1e846f8ef71e6f81cb1671e45a8f7f8bed464f",
+    "MatchedSealedDigests": true,
+    "CreateOnly": true,
+    "CreateOnlyEvidence": "Pre-state was 0 companies, 0 securities and 0 identifiers, asserted by the deployment before it wrote. Afterwards: 0 companies have updated_at_utc different from created_at_utc, so no company row was updated after insert; 55 rows carry 55 distinct CIKs and 55 securities span 55 distinct company ids, so nothing was merged or replaced; 0 duplicate (kind, value) identifier pairs and 0 overlapping same-kind same-source intervals. No update and no delete was issued against any identity table."
+  },
+
+  "CorporateActionBackfill": {
+    "InputSource": "The 65 entries of corporate-action-landing-dom4d.json plus the 3 of corporate-action-landing-dom4g.json, re-derived at run time and resolved against the materialised identity as at each event's own publication instant",
+    "InputDeclarationDigests": {
+      "Dom4dLandingDeclarationFileDigest": "3c5f7caf0ca10f061f9ab0fee93a4e440bcb92837028870b7699b794830acaae",
+      "Dom4gLandingDeclarationFileDigest": "163b5b061d7090ce9b998fd585be5b99f18817b76b7a46380c86df343d29f17c"
+    },
+    "Seam": "CorporateActionCandidateV2 -> CorporateActionV2Rule.Validate -> CorporateActionTranslation.TranslateV2 -> ActionProposal -> ActionGateway (PolicyEngine, kill switch, idempotency, audit, authorisation) -> EfCorporateActionStore.AppendAsync",
+    "EvidenceContract": "corporate-action@2",
+    "RawSqlInsertsUsed": false,
+    "Count": 68,
+    "LandedFirstPass": 68,
+    "LandedSecondPass": 0,
+    "Idempotent": true,
+    "DistinctSecurities": 55,
+    "ReverseSplits": 56,
+    "ForwardSplits": 12,
+    "ContentDigest": "d307015207104916eb582125a024c0c32ec68e744065c5156a16856c34f5303e",
+    "MatchedSealedDigest": true,
+    "GatewayExecutions": 68,
+    "UnresolvedAdmitted": 0
+  },
+
+  "ReferentialIntegrity": {
+    "ConstraintName": "FK_corporate_actions_securities_security_id",
+    "Present": true,
+    "ForeignKeyCount": 1,
+    "DeleteRule": "RESTRICT",
+    "DanglingCorporateActionSecurityIds": 0,
+    "OrphanSecurityIdentifiers": 0,
+    "OrphanSecurities": 0,
+    "ActionSecuritiesWithoutIdentifier": 0,
+    "CorporateActionIndexes": 6,
+    "VerificationMethod": "read-only. The destructive injection proof was performed in DOM-5B's rehearsal and was deliberately not repeated against production."
+  },
+
+  "Determinations": {
+    "Before": 0,
+    "After": 0,
+    "Changed": false,
+    "Note": "No split Determination was persisted. SplitAdjustmentDetermination.From has no caller under src/; plans are recomputed from the actions on demand, so writing determination rows would invent production state the application never writes."
+  },
+
+  "Observations": {
+    "Before": 1081212,
+    "After": 1081212,
+    "Changed": false
+  },
+
+  "Gate6": {
+    "Mode": "CurrentLegacy",
+    "ModeChanged": false,
+    "InputsDigestBefore": "e014674e343a65fd0cb5f559dcef96b21b7b82b161485074e73a76827319d62f",
+    "InputsDigestAfter": "e014674e343a65fd0cb5f559dcef96b21b7b82b161485074e73a76827319d62f",
+    "ResultDigestBefore": "71073b63927d90bd94e993a9934fbea6ccedf36fcf1e81edbc2e356c5f7d2711",
+    "ResultDigestAfter": "71073b63927d90bd94e993a9934fbea6ccedf36fcf1e81edbc2e356c5f7d2711",
+    "CountsBefore": "400/350/108/109/102/5/0",
+    "CountsAfter": "400/350/108/109/102/5/0",
+    "BitIdentical": true,
+    "CutoverPerformed": false
+  },
+
+  "PostState": {
+    "Migrations": 15,
+    "LastMigrationId": "20260918135130_DOM5BCorporateActionSecurityFk",
+    "Tables": 33,
+    "CorporateActionsTablePresent": true,
+    "Companies": 55,
+    "Securities": 55,
+    "SecurityIdentifiers": 94,
+    "CorporateActions": 68,
+    "Listings": 0,
+    "Venues": 0,
+    "ListingEvents": 0,
+    "Universes": 0,
+    "UniverseMemberships": 0,
+    "Determinations": 0,
+    "Observations": 1081212,
+    "ForeignKeys": 8,
+    "SchemaFingerprint": "3ce506ae786cc62fc4822ba15dc590a52254ad9b98044b15a8c43fc5c91047db",
+    "SchemaFingerprintLines": 553,
+    "CanonicalCensusDigest": "c88ddebc055b5aa4718028d57a60608129569e7730201307b4da8c4a94013cae",
+    "TableCensusDigest": "05014e2dfc0b529defae16b264cc26cd791f78f725ccb735528f64f50588a0ae",
+    "MatchedSealedManifest": true,
+    "MismatchCount": 0,
+    "SchemaFingerprintMatchedRehearsal": true,
+    "CensusDigestNote": "The canonical census digest legitimately moved from ab915267... to c88ddebc..., because production now holds schema and rows it did not before. c88ddebc... is the new baseline a later stage must expect; ab915267... describes the pre-deployment database and is retained above."
+  },
+
+  "ChangedTables": {
+    "Note": "Every table whose row count moved, and nothing else did. The three seam tables are the audit trail of the deployment itself: 123 executions is exactly 55 identity materialisations plus 68 landings.",
+    "__EFMigrationsHistory": "13 -> 15",
+    "companies": "0 -> 55",
+    "securities": "0 -> 55",
+    "security_identifiers": "0 -> 94",
+    "corporate_actions": "absent -> 68",
+    "action_executions": "3759 -> 3882",
+    "audit_records": "7604 -> 7856",
+    "processed_actions": "3760 -> 3883",
+    "observations": "1081212 -> 1081212 (unchanged)"
+  },
+
+  "CompletenessDebt": {
+    "Note": "Deployment success is not evidence completeness. These are unchanged by this deployment and remain open.",
+    "GlobalKnownSplitCoverage": "68/95",
+    "Gate6RelevantKnownSplitCoverage": "68/91",
+    "RemainingSealedUniverseUnresolved": 23,
+    "GlobalIdentityComplete": false,
+    "Gate6RelevantIdentityComplete": false,
+    "CorporateActionCoverageComplete": false,
+    "NewOnlyBitIdentical": false
+  },
+
+  "OpenFindings": {
+    "ReferenceModelLifecycleMedium": "Security and Company are not members of AppDbContext.GuardWrites' append-only set. DOM-5C proved create-only behaviour for this deployment specifically and did not change the policy, which remains a question for a later reference-model stage. It is not closed."
+  }
+}
