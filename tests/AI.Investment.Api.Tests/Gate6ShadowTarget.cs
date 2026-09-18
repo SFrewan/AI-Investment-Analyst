@@ -32,28 +32,47 @@ internal static class Gate6ShadowTarget
     /// <summary>The disposable shadow database's connection string.</summary>
     internal const string ConnectionStringVariable = "AIINV_GATE6_SHADOW_DB";
 
+    /// <summary>
+    /// DOM-4E's own gate. Separate from DOM-3C's on purpose.
+    /// </summary>
+    /// <remarks>
+    /// The two comparisons land different numbers of CorporateActions into their targets - 19 and 65 -
+    /// and each asserts the count it landed. Sharing one variable would point both at one database
+    /// and make each stage's assertion depend on which ran first, so DOM-4E takes its own pair and
+    /// the two shadows never meet.
+    /// </remarks>
+    internal const string Dom4eGateVariable = "AIINV_GATE6_SHADOW_DOM4E";
+
+    /// <summary>DOM-4E's fresh disposable shadow database's connection string.</summary>
+    internal const string Dom4eConnectionStringVariable = "AIINV_GATE6_SHADOW_DOM4E_DB";
+
     /// <summary>The suffix a database must carry before anything here writes to it.</summary>
     internal const string RequiredSuffix = "_tests";
 
     /// <summary>Whether the operator asked for the shadow comparison.</summary>
-    internal static bool IsGateOpen(Func<string, string?> read)
+    /// <param name="read">Reads an environment variable.</param>
+    /// <param name="gateVariable">Which stage's gate to read. DOM-3C's when omitted.</param>
+    internal static bool IsGateOpen(Func<string, string?> read, string? gateVariable = null)
     {
         ArgumentNullException.ThrowIfNull(read);
 
-        return string.Equals(read(GateVariable), "1", StringComparison.Ordinal);
+        return string.Equals(read(gateVariable ?? GateVariable), "1", StringComparison.Ordinal);
     }
 
     /// <summary>The shadow database's name, or a refusal.</summary>
-    internal static string RequireDisposableTarget(Func<string, string?> read)
+    /// <param name="read">Reads an environment variable.</param>
+    /// <param name="connectionStringVariable">Which stage's target to read. DOM-3C's when omitted.</param>
+    internal static string RequireDisposableTarget(Func<string, string?> read, string? connectionStringVariable = null)
     {
         ArgumentNullException.ThrowIfNull(read);
 
-        var connectionString = read(ConnectionStringVariable);
+        var variable = connectionStringVariable ?? ConnectionStringVariable;
+        var connectionString = read(variable);
 
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             throw new Gate6ShadowTargetRefusedException(
-                $"No {ConnectionStringVariable}. The shadow comparison writes - it materialises securities and "
+                $"No {variable}. The shadow comparison writes - it materialises securities and "
                 + "appends CorporateActions - so it will not fall back to any configured target.");
         }
 
@@ -62,7 +81,7 @@ internal static class Gate6ShadowTarget
         if (database.Length == 0)
         {
             throw new Gate6ShadowTargetRefusedException(
-                $"{ConnectionStringVariable} does not name exactly one database. A target whose identity cannot be "
+                $"{variable} does not name exactly one database. A target whose identity cannot be "
                 + "stated is refused.");
         }
 
