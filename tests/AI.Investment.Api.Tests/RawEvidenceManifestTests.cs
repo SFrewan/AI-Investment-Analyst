@@ -399,15 +399,21 @@ public sealed class RawEvidenceManifestTests
         // recovered total by six on the strength of a coincidence nobody authorised. So they are
         // listed in the identity evidence as incidentally held, they close nothing, and this rule
         // accepts an overlap that a declaration explains rather than only one a recovery claims.
-        var incidentalPath = Path.Combine(
-            DurableSplitArchive.Anchor(),
-            "declarations",
-            "security-identity-evidence-dom4a.json");
-
         var incidentallyHeld = new HashSet<string>(StringComparer.Ordinal);
 
-        if (File.Exists(incidentalPath))
+        foreach (var relative in new[]
         {
+            "security-identity-evidence-dom4a.json",
+            "security-identity-evidence-dom4b.json",
+        })
+        {
+            var incidentalPath = Path.Combine(DurableSplitArchive.Anchor(), "declarations", relative);
+
+            if (!File.Exists(incidentalPath))
+            {
+                continue;
+            }
+
             var evidence = JsonDocument.Parse(File.ReadAllBytes(incidentalPath)).RootElement;
 
             if (evidence.TryGetProperty("IncidentallyHeldLostOriginals", out var incidental))

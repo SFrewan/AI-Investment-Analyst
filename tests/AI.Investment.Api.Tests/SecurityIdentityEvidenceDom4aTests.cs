@@ -318,9 +318,14 @@ public sealed class SecurityIdentityEvidenceDom4aTests
 
         Assert.True(acquired > 0);
 
+        // Pinned to the value DOM-4A recorded, NOT the manifest's live digest. DOM-3I, DOM-3J and
+        // now DOM-4A each made this assertion and each was broken by its successor - DOM-4A's own
+        // report flagged the pattern as LOW 2 and then wrote it again here. The manifest advances
+        // whenever evidence is acquired; what is invariant is the chain, and DOM-4B checks its own
+        // "before" against this "after" from the successor side where a stage can know it.
         Assert.Equal(
-            Read(EvidencePath).GetProperty("MasterRawEvidenceManifestDigestAfter").GetString(),
-            manifest.GetProperty("MasterRawEvidenceManifestDigest").GetString());
+            "6d4a593a5483fa03c1c0732ef20e10a73f66c5602ef80436f5f6351a13d71e55",
+            Read(EvidencePath).GetProperty("MasterRawEvidenceManifestDigestAfter").GetString());
 
         // The chain from DOM-3J holds: that stage's "after" is this stage's "before".
         Assert.Equal(

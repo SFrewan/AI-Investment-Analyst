@@ -1,0 +1,680 @@
+{
+  "Schema": "split-candidate-corpus@1",
+  "Stage": "DOM-4B",
+  "Purpose": "The 95 historical split candidates, sealed so an identity test can be run against the whole corpus without reaching into the production evidence database. It is a transcription of what production holds, not a second source of truth: every row is one eodhd-splits observation, and the count and the per-symbol totals are the ones DOM-3A, DOM-3B and DOM-4A all worked from.",
+  "Origin": "ai_investment.observations where source_id = 'eodhd-splits' and attribute = 'security.split-ratio', read read-only. Ninety-five rows across seventy-three distinct vendor symbols.",
+  "NotAnAuthority": "This file authorises nothing and creates no corporate action. It carries the vendor ratio only so a reader can see which event a row is; the exact halves live in the corporate-action@2 evidence and are not restated here.",
+  "CandidateCount": 95,
+  "DistinctVendorSymbols": 73,
+  "EarliestEventDate": "2021-09-09",
+  "LatestEventDate": "2026-08-06",
+  "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \"split-candidate-corpus@1\", the candidate count in decimal, then one line per candidate ordered by VendorSymbol then EventDate ascending of VendorSymbol, EventDate and VendorRatio separated by tabs. Lines joined with \"\\n\", no trailing newline.",
+  "SplitCandidateCorpusDigest": "c607c6ce005f54285b2691397d6e7d63943183fd46d07498d99886d49e1ab75e",
+  "Candidates": [
+    {
+      "VendorSymbol": "AIM.US",
+      "EventDate": "2025-06-12",
+      "VendorRatio": "0.01",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "AIM.US",
+      "EventDate": "2026-02-10",
+      "VendorRatio": "1.031",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "AIMD.US",
+      "EventDate": "2022-08-09",
+      "VendorRatio": "0.0666666666666666666666666667",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "AIMD.US",
+      "EventDate": "2023-12-14",
+      "VendorRatio": "0.2",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "AIMD.US",
+      "EventDate": "2025-06-30",
+      "VendorRatio": "0.2",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "AMST.US",
+      "EventDate": "2023-02-22",
+      "VendorRatio": "0.0833333333333333333333333333",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "AMZN.US",
+      "EventDate": "2022-06-06",
+      "VendorRatio": "20",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "AXDX.US",
+      "EventDate": "2023-07-12",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "AXIL.US",
+      "EventDate": "2024-01-16",
+      "VendorRatio": "0.05",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "BGDE.US",
+      "EventDate": "2023-02-09",
+      "VendorRatio": "0.1666666666666666666666666667",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "BGDE.US",
+      "EventDate": "2025-11-21",
+      "VendorRatio": "0.05",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "BIOR.US",
+      "EventDate": "2023-01-03",
+      "VendorRatio": "0.04",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "BIOR.US",
+      "EventDate": "2024-10-18",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "BOLT.US",
+      "EventDate": "2025-06-09",
+      "VendorRatio": "0.05",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "BRDS.US",
+      "EventDate": "2023-05-19",
+      "VendorRatio": "0.04",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "BSAI.US",
+      "EventDate": "2025-03-10",
+      "VendorRatio": "0.001",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "BYFC.US",
+      "EventDate": "2023-11-01",
+      "VendorRatio": "0.125",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "CDLX.US",
+      "EventDate": "2026-06-08",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "CELU.US",
+      "EventDate": "2024-02-29",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "CFMS.US",
+      "EventDate": "2022-11-10",
+      "VendorRatio": "0.04",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "CHPT.US",
+      "EventDate": "2025-07-28",
+      "VendorRatio": "0.05",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "CHR.US",
+      "EventDate": "2023-11-27",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "CHR.US",
+      "EventDate": "2025-12-23",
+      "VendorRatio": "0.02",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "CHR.US",
+      "EventDate": "2026-04-07",
+      "VendorRatio": "0.3333333333333333333333333333",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "CLRD.US",
+      "EventDate": "2021-09-21",
+      "VendorRatio": "1.749",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "CLSDQ.US",
+      "EventDate": "2025-09-15",
+      "VendorRatio": "0.0666666666666666666666666667",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "COCP.US",
+      "EventDate": "2022-10-11",
+      "VendorRatio": "0.0833333333333333333333333333",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "COOK.US",
+      "EventDate": "2026-03-18",
+      "VendorRatio": "0.02",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "CVNA.US",
+      "EventDate": "2026-05-08",
+      "VendorRatio": "5",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "CYRN.US",
+      "EventDate": "2022-02-09",
+      "VendorRatio": "0.05",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "DCOY.US",
+      "EventDate": "2022-10-17",
+      "VendorRatio": "0.04",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "DCOY.US",
+      "EventDate": "2024-06-17",
+      "VendorRatio": "0.125",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "DCOY.US",
+      "EventDate": "2025-08-18",
+      "VendorRatio": "0.0666666666666666666666666667",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "DCOY.US",
+      "EventDate": "2026-03-09",
+      "VendorRatio": "0.0833333333333333333333333333",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "DM.US",
+      "EventDate": "2024-06-11",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "DPLS.US",
+      "EventDate": "2025-10-13",
+      "VendorRatio": "0.005",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "DVLT.US",
+      "EventDate": "2023-01-27",
+      "VendorRatio": "0.01",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "DVLT.US",
+      "EventDate": "2024-04-15",
+      "VendorRatio": "0.0066666666666666666666666667",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "EAF.US",
+      "EventDate": "2025-08-29",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "EFOI.US",
+      "EventDate": "2023-06-20",
+      "VendorRatio": "0.1428571428571428571428571429",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "FCCN.US",
+      "EventDate": "2022-12-02",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "FTK.US",
+      "EventDate": "2023-09-26",
+      "VendorRatio": "0.1666666666666666666666666667",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "FUBO.US",
+      "EventDate": "2026-03-24",
+      "VendorRatio": "0.0833333333333333333333333333",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "GOOGL.US",
+      "EventDate": "2022-07-18",
+      "VendorRatio": "20",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "GRNQ.US",
+      "EventDate": "2022-07-28",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "GRNQ.US",
+      "EventDate": "2026-08-06",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "HIPO.US",
+      "EventDate": "2022-09-30",
+      "VendorRatio": "0.04",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "HOFV.US",
+      "EventDate": "2022-12-27",
+      "VendorRatio": "0.0454545454545454545454545455",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "HYFM.US",
+      "EventDate": "2025-02-13",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "HYMC.US",
+      "EventDate": "2023-11-15",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "ISPC.US",
+      "EventDate": "2024-09-16",
+      "VendorRatio": "0.05",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "ISPC.US",
+      "EventDate": "2026-04-28",
+      "VendorRatio": "0.025",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "JEF.US",
+      "EventDate": "2023-01-17",
+      "VendorRatio": "1.046",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "LGMK.US",
+      "EventDate": "2021-10-18",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "LGMK.US",
+      "EventDate": "2023-04-24",
+      "VendorRatio": "0.05",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "LGMK.US",
+      "EventDate": "2024-11-19",
+      "VendorRatio": "0.04",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "LGMK.US",
+      "EventDate": "2025-10-28",
+      "VendorRatio": "0.0013333333333333333333333333",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "MDP.US",
+      "EventDate": "2021-11-18",
+      "VendorRatio": "2",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "MRSN.US",
+      "EventDate": "2025-07-28",
+      "VendorRatio": "0.04",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "MSGM.US",
+      "EventDate": "2022-11-10",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "MSTR.US",
+      "EventDate": "2024-08-08",
+      "VendorRatio": "10",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "NCPL.US",
+      "EventDate": "2024-08-02",
+      "VendorRatio": "0.0142857142857142857142857143",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "NTRB.US",
+      "EventDate": "2022-08-12",
+      "VendorRatio": "1.166",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "NVDA.US",
+      "EventDate": "2024-06-10",
+      "VendorRatio": "10",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "NVEE.US",
+      "EventDate": "2024-10-11",
+      "VendorRatio": "4",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "NXTP.US",
+      "EventDate": "2023-01-06",
+      "VendorRatio": "0.05",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "PLUR.US",
+      "EventDate": "2024-04-01",
+      "VendorRatio": "0.125",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "POST.US",
+      "EventDate": "2022-03-11",
+      "VendorRatio": "1.528",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "POWL.US",
+      "EventDate": "2026-04-06",
+      "VendorRatio": "3.0000031260061832402304491758",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "QPRC.US",
+      "EventDate": "2022-08-17",
+      "VendorRatio": "0.01",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "SEEL.US",
+      "EventDate": "2023-11-28",
+      "VendorRatio": "0.0333333333333333333333333333",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "SEEL.US",
+      "EventDate": "2024-05-16",
+      "VendorRatio": "0.125",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "SEEL.US",
+      "EventDate": "2024-09-27",
+      "VendorRatio": "0.0625",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "SENS.US",
+      "EventDate": "2025-10-20",
+      "VendorRatio": "0.05",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "SHPW.US",
+      "EventDate": "2023-06-23",
+      "VendorRatio": "0.125",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "SIRI.US",
+      "EventDate": "2024-09-10",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "SLG.US",
+      "EventDate": "2022-01-24",
+      "VendorRatio": "0.97",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "SNDA.US",
+      "EventDate": "2021-09-09",
+      "VendorRatio": "1.0683229813664596273291925466",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "SOND.US",
+      "EventDate": "2023-09-21",
+      "VendorRatio": "0.05",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "SSKN.US",
+      "EventDate": "2024-06-07",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "STAF.US",
+      "EventDate": "2022-06-24",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "STAF.US",
+      "EventDate": "2024-06-26",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "SUIC.US",
+      "EventDate": "2023-07-25",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "SVMB.US",
+      "EventDate": "2024-02-09",
+      "VendorRatio": "0.005",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "TRLEF.US",
+      "EventDate": "2023-09-18",
+      "VendorRatio": "0.2",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "TRLEF.US",
+      "EventDate": "2026-04-24",
+      "VendorRatio": "0.2",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "TSLA.US",
+      "EventDate": "2022-08-25",
+      "VendorRatio": "3",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "UPXI.US",
+      "EventDate": "2024-10-03",
+      "VendorRatio": "0.05",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "VATE.US",
+      "EventDate": "2024-03-05",
+      "VendorRatio": "1.0072115384615384615384615385",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "VATE.US",
+      "EventDate": "2024-08-09",
+      "VendorRatio": "0.1",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "VCNX.US",
+      "EventDate": "2023-09-26",
+      "VendorRatio": "0.0666666666666666666666666667",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "VCNX.US",
+      "EventDate": "2024-02-20",
+      "VendorRatio": "0.0714285714285714285714285714",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "VTVT.US",
+      "EventDate": "2023-11-21",
+      "VendorRatio": "0.025",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "WMT.US",
+      "EventDate": "2024-02-26",
+      "VendorRatio": "3",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    },
+    {
+      "VendorSymbol": "ZWS.US",
+      "EventDate": "2021-10-05",
+      "VendorRatio": "2",
+      "Source": "eodhd-splits",
+      "SubjectKind": "Security"
+    }
+  ]
+}

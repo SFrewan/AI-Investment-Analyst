@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DOM-4A: a twelve-symbol canary for INSTRUMENT-level security identity.
+
+    The recovery campaign is paused; this stage attacks the actual product bottleneck. 76 of 95 split
+    candidates cannot be attached to a Security because no held evidence says which INSTRUMENT a
+    historical vendor symbol denoted. A CIK identifies a Company and never a Security, because one
+    issuer may register several classes - so the gap is not an algorithm problem and no amount of
+    re-resolving closes it.
+
+    WHAT THIS TOOL ASKS. Did the issuer state, in a dated document it filed, that this symbol is the
+    trading symbol of a specific class of its registered securities - and does that statement bracket
+    the split event date?
+
+    THE EVIDENCE IS INLINE-XBRL COVER-PAGE FACTS: dei:Security12bTitle, dei:TradingSymbol and
+    dei:SecurityExchangeName, each read under its own XBRL context. The context is what makes this an
+    instrument claim: a cover page registering common stock and warrants carries two of these under
+    two contexts, with two different symbols, and they are never merged. Scraping the rendered table
+    would be a fuzzy read of layout, which DOM-4A forbids.
+
+    TWO ANCHORS, NOT ONE. A single cover page dated after the event proves what the symbol means now,
+    not what it meant then - which is exactly the trap SHPW.US demonstrates, where five held documents
+    identify the instrument perfectly and all of them postdate the split by nine months. So the tool
+    asks for the latest cover-page filing on or before the earliest event and the earliest one on or
+    after the latest event, and only a symbol stated identically at BOTH endpoints yields an interval.
+    One endpoint yields InsufficientHistoricalValidity and no interval is invented.
+
+    NOTHING IS DECIDED BY LIKELIHOOD. Two classes carrying one symbol is AmbiguousInstrument, not a
+    choice between them. No score, no threshold, no nearest match.
+
+    Pointers come from a held submissions document where one exists and otherwise from exactly one
+    submissions request, spent on pointers and nothing else. The database is unreachable by
+    construction, so production filing pointers cannot be read here and the rule stays uniform.
+
+    Deliberately NOT in AI-Investment-Analyst.sln, following tools\dom3e-recovery through
+    tools\dom3j-recovery.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>AI.Investment.Tools.Dom4aIdentity</RootNamespace>
+    <AssemblyName>dom4a-identity</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Relaxed for this tool only; the repository-wide settings are untouched. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AI.Investment.Infrastructure\AI.Investment.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

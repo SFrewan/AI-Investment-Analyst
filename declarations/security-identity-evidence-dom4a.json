@@ -22,7 +22,7 @@
   "InsufficientValiditySymbols": 1,
   "NoEvidenceSymbols": 0,
   "RequestFailedSymbols": 0,
-  "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \"dom4a-identity-evidence@1\", the claim count in decimal, then one line per claim ordered by VendorSymbol ascending of VendorSymbol, Cik, Outcome, IssuerStatedValidFrom and IssuerStatedValidTo separated by tabs. Lines joined with \"\\n\", no trailing newline.",
+  "DigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \u0022dom4a-identity-evidence@1\u0022, the claim count in decimal, then one line per claim ordered by VendorSymbol ascending of VendorSymbol, Cik, Outcome, IssuerStatedValidFrom and IssuerStatedValidTo separated by tabs. Lines joined with \u0022\\n\u0022, no trailing newline.",
   "DOM4AIdentityEvidenceDigest": "b9cbb10ea9af2396a90198b203e517e907b06c036889f61cb8d8bbed1b78dbe1",
   "EvidenceDocumentsAcquired": 32,
   "SubmissionsDocumentsAcquired": 11,
@@ -85,7 +85,7 @@
     }
   ],
   "IncidentallyHeldNote": "Six of the eleven submissions documents DOM-4A fetched for filing pointers are byte-for-byte identical to lost CompanyProfile originals. The bytes are held and the match is exact - that is a fact and it is recorded here rather than left for someone to notice. It is deliberately NOT credited. The recovery campaign is paused, these CIKs were chosen for identity reasons and not by any recovery selection rule, and DOM-4A has no mandate to move a category remainder. So no recovery declaration was written or altered, and CompanyProfile still reads 755 still missing. A later stage may adjudicate these six; until one does, the ledger entries stay open and the held bytes stay evidence rather than a closure.",
-  "IncidentalRateNote": "Six of eleven is not comparable with DOM-3H's seven of twenty-four. DOM-3H drew its CIKs by a hash of the loss identity, which is unbiased with respect to recovery; these eleven were chosen because their symbols carry unresolved split candidates, which is a different population entirely. The number is worth reporting and is not worth extrapolating.",
+  "IncidentalRateNote": "Six of eleven is not comparable with DOM-3H\u0027s seven of twenty-four. DOM-3H drew its CIKs by a hash of the loss identity, which is unbiased with respect to recovery; these eleven were chosen because their symbols carry unresolved split candidates, which is a different population entirely. The number is worth reporting and is not worth extrapolating.",
   "Claims": [
     {
       "VendorSymbol": "AIM.US",
