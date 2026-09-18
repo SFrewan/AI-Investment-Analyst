@@ -46,6 +46,19 @@ internal static class Gate6ShadowTarget
     /// <summary>DOM-4E's fresh disposable shadow database's connection string.</summary>
     internal const string Dom4eConnectionStringVariable = "AIINV_GATE6_SHADOW_DOM4E_DB";
 
+    /// <summary>
+    /// DOM-4G's own gate, for the same reason DOM-4E has one.
+    /// </summary>
+    /// <remarks>
+    /// DOM-4G lands 68 actions where DOM-4E lands 65, and each run asserts the count it landed. One
+    /// shared variable would point both at one database and make each assertion depend on which ran
+    /// first, so the scopes never meet.
+    /// </remarks>
+    internal const string Dom4gGateVariable = "AIINV_GATE6_SHADOW_DOM4G";
+
+    /// <summary>DOM-4G's fresh disposable shadow database's connection string.</summary>
+    internal const string Dom4gConnectionStringVariable = "AIINV_GATE6_SHADOW_DOM4G_DB";
+
     /// <summary>The suffix a database must carry before anything here writes to it.</summary>
     internal const string RequiredSuffix = "_tests";
 

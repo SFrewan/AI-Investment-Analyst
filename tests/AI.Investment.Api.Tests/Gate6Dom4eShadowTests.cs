@@ -53,9 +53,16 @@ namespace AI.Investment.Api.Tests;
 /// to the split evidence, so the run fails rather than reporting a comparison.
 /// </para>
 /// <para>
+/// <strong>DOM-4G runs the same comparison with three more actions.</strong> The driver below takes a
+/// <see cref="Gate6ShadowScope"/> rather than hard-coding a landing set, so DOM-4G is this code with
+/// <c>IncludeDom4f</c> set and nothing else changed. That is deliberate: a second harness would make
+/// the two results merely similar, and the whole point of DOM-4G is that 65 to 68 is the only input
+/// that moved.
+/// </para>
+/// <para>
 /// <strong>Off unless asked for.</strong> Skipped unless <c>AIINV_GATE6_SHADOW_DOM4E=1</c>, because
 /// it needs a fresh 520 MB disposable copy of the evidence database that the suite cannot create for
-/// itself.
+/// itself. DOM-4G has its own variable and its own copy.
 /// </para>
 /// </remarks>
 public sealed class Gate6Dom4eShadowTests
@@ -120,23 +127,42 @@ public sealed class Gate6Dom4eShadowTests
         string IdentityStage,
         string IdentityResolutionPath);
 
+    /// <summary>DOM-4E: the sixty-five, with the identity of DOM-3A, DOM-4A, DOM-4B and DOM-4C.</summary>
     [SkippableFact]
-    public async Task The_three_modes_are_compared_against_the_sixty_five_landed_actions()
-    {
-        Skip.IfNot(
-            Gate6ShadowTarget.IsGateOpen(Environment.GetEnvironmentVariable, Gate6ShadowTarget.Dom4eGateVariable),
-            $"The DOM-4E Gate 6 shadow comparison is off. Set {Gate6ShadowTarget.Dom4eGateVariable}=1 and "
-            + $"{Gate6ShadowTarget.Dom4eConnectionStringVariable} to a fresh disposable copy to run it.");
+    public Task The_three_modes_are_compared_against_the_sixty_five_landed_actions() =>
+        RunAsync(Gate6ShadowScope.Dom4e, _output);
 
-        var connectionString = Environment.GetEnvironmentVariable(Gate6ShadowTarget.Dom4eConnectionStringVariable);
+    /// <summary>
+    /// The whole comparison, for one landing scope.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>One comparator, one driver, two scopes.</strong> DOM-4G adds three landed actions to
+    /// DOM-4E's sixty-five and changes nothing else, so it runs this method rather than a second
+    /// harness. Everything that could make a mode difference - the prices, the members, the sessions,
+    /// the window, the evaluation instant, the composition, the precedence rule - is shared code by
+    /// construction, which is what lets the two runs be compared to each other at all.
+    /// </para>
+    /// </remarks>
+    internal static async Task RunAsync(Gate6ShadowScope scope, ITestOutputHelper output)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(output);
+
+        Skip.IfNot(
+            Gate6ShadowTarget.IsGateOpen(Environment.GetEnvironmentVariable, scope.GateVariable),
+            $"The {scope.Stage} Gate 6 shadow comparison is off. Set {scope.GateVariable}=1 and "
+            + $"{scope.ConnectionStringVariable} to a fresh disposable copy to run it.");
+
+        var connectionString = Environment.GetEnvironmentVariable(scope.ConnectionStringVariable);
 
         var database = Gate6ShadowTarget.RequireDisposableTarget(
-            name => name == Gate6ShadowTarget.Dom4eConnectionStringVariable
+            name => name == scope.ConnectionStringVariable
                 ? connectionString
                 : Environment.GetEnvironmentVariable(name),
-            Gate6ShadowTarget.Dom4eConnectionStringVariable);
+            scope.ConnectionStringVariable);
 
-        _output.WriteLine($"Shadow target: {database}");
+        output.WriteLine($"{scope.Stage} shadow target: {database}");
 
         // ---- §5 the landing scope, bound to DOM-4D's three digests before anything else ------------------------
 
@@ -162,6 +188,15 @@ public sealed class Gate6Dom4eShadowTests
             corpus.Select(entry => Dom4dLandingSet.Key(entry.Symbol, entry.EventDate)).OrderBy(k => k, StringComparer.Ordinal),
             declaredKeys.Union(excludedKeys, StringComparer.Ordinal).OrderBy(k => k, StringComparer.Ordinal));
 
+        // DOM-4G's scope is DOM-4D's sixty-five plus the candidates DOM-4F proved, derived from the
+        // declarations and required to be the count this run expects before anything is materialised.
+        var incremental = scope.IncludeDom4f
+            ? Dom4dLandingSet.Dom4fProvenCandidates()
+            : [];
+
+        Assert.Equal(scope.ExpectedLandings, declaredKeys.Count + incremental.Count);
+        Assert.Empty(declaredKeys.Intersect(incremental, StringComparer.Ordinal));
+
         // ---- §3 the disposable target starts fresh --------------------------------------------------------------
 
         // A second run against the same copy is refused rather than tolerated: the reconstruction is
@@ -180,7 +215,7 @@ public sealed class Gate6Dom4eShadowTests
 
         // ---- §3 reconstruct the cumulative identity of DOM-3A, DOM-4A, DOM-4B and DOM-4C ------------------------
 
-        var identities = Dom4dLandingSet.CumulativeIdentity();
+        var identities = Dom4dLandingSet.CumulativeIdentity(scope.IncludeDom4f);
 
         await MaterializeIdentityAsync(connectionString!, identities);
 
@@ -188,15 +223,35 @@ public sealed class Gate6Dom4eShadowTests
 
         var (landings, unresolved) = await ResolveAsync(connectionString!, identities);
 
-        Assert.Equal(65, landings.Count);
-        Assert.Equal(30, unresolved.Count);
+        Assert.Equal(scope.ExpectedLandings, landings.Count);
+        Assert.Equal(corpus.Count - scope.ExpectedLandings, unresolved.Count);
         Assert.Equal(0, landings.Count - landings.Select(l => Dom4dLandingSet.Key(l.VendorSymbol, l.Effective)).Distinct(StringComparer.Ordinal).Count());
 
-        // The re-derived set IS the declared set, candidate for candidate, stage for stage, path for path.
+        var landingKeys = landings
+            .Select(l => Dom4dLandingSet.Key(l.VendorSymbol, l.Effective))
+            .OrderBy(key => key, StringComparer.Ordinal)
+            .ToList();
+
+        // The re-derived set IS the declared set plus this scope's increment, candidate for candidate.
         Assert.Equal(
-            declared.Select(entry => $"{entry.VendorSymbol}|{entry.Effective:yyyy-MM-dd}|{entry.IdentityStage}|{entry.IdentityResolutionPath}"),
-            landings.OrderBy(l => l.VendorSymbol, StringComparer.Ordinal).ThenBy(l => l.Effective)
-                .Select(l => $"{l.VendorSymbol}|{l.Effective:yyyy-MM-dd}|{l.IdentityStage}|{l.IdentityResolutionPath}"));
+            declaredKeys.Union(incremental, StringComparer.Ordinal).OrderBy(key => key, StringComparer.Ordinal),
+            landingKeys);
+
+        // And for the sixty-five DOM-4D declared, the stage and resolution path still agree exactly.
+        var declaredByKey = declared.ToDictionary(
+            entry => Dom4dLandingSet.Key(entry.VendorSymbol, entry.Effective),
+            entry => $"{entry.IdentityStage}|{entry.IdentityResolutionPath}",
+            StringComparer.Ordinal);
+
+        foreach (var landing in landings)
+        {
+            var key = Dom4dLandingSet.Key(landing.VendorSymbol, landing.Effective);
+
+            if (declaredByKey.TryGetValue(key, out var expected))
+            {
+                Assert.Equal(expected, $"{landing.IdentityStage}|{landing.IdentityResolutionPath}");
+            }
+        }
 
         var byStage = landings.GroupBy(l => l.IdentityStage).ToDictionary(g => g.Key, g => g.Count());
 
@@ -204,8 +259,9 @@ public sealed class Gate6Dom4eShadowTests
         Assert.Equal(14, byStage["DOM-4A"]);
         Assert.Equal(26, byStage["DOM-4B"]);
         Assert.Equal(6, byStage["DOM-4C"]);
+        Assert.Equal(incremental.Count, byStage.TryGetValue("DOM-4F", out var dom4f) ? dom4f : 0);
 
-        // ---- §3 land the 65 through the DOM-2 seam --------------------------------------------------------------
+        // ---- §3 land them through the DOM-2 seam ----------------------------------------------------------------
 
         var landed = 0;
 
@@ -217,7 +273,7 @@ public sealed class Gate6Dom4eShadowTests
             }
         }
 
-        Assert.Equal(65, landed);
+        Assert.Equal(scope.ExpectedLandings, landed);
 
         // ---- §22 the count the comparison must not move ---------------------------------------------------------
 
@@ -239,7 +295,7 @@ public sealed class Gate6Dom4eShadowTests
             persistedDeterminationsBefore = await reader.Set<AI.Investment.Domain.Evidence.Determination>().CountAsync();
         }
 
-        Assert.Equal(65, actions.Count);
+        Assert.Equal(scope.ExpectedLandings, actions.Count);
 
         // §10: the join from a Gate 6 member's symbol to a Security is the identity DOM-4D established
         // for that symbol's own events - not a ticker comparison, and injective in both directions.
@@ -247,18 +303,18 @@ public sealed class Gate6Dom4eShadowTests
             .GroupBy(l => l.SecurityId)
             .ToDictionary(g => g.Key, g => Assert.Single(g.Select(l => l.VendorSymbol).Distinct(StringComparer.Ordinal)));
 
-        Assert.Equal(53, symbolBySecurity.Count);
+        Assert.Equal(scope.ExpectedDeterminations, symbolBySecurity.Count);
 
         var securityIdBySymbol = symbolBySecurity
             .ToDictionary(pair => pair.Value, pair => pair.Key.Value.ToString(), StringComparer.Ordinal);
 
-        Assert.Equal(53, securityIdBySymbol.Count);
+        Assert.Equal(scope.ExpectedDeterminations, securityIdBySymbol.Count);
 
         // ---- §20 the 53 determinations, recomputed and required to reproduce ------------------------------------
 
         var securities = landings.Select(l => l.SecurityId).Distinct().OrderBy(id => id.Value).ToList();
 
-        Assert.Equal(53, securities.Count);
+        Assert.Equal(scope.ExpectedDeterminations, securities.Count);
 
         var plans = securities.Select(id => SplitAdjustmentPlan.Build(id, EvaluationInstant, actions)).ToList();
         var again = securities.Select(id => SplitAdjustmentPlan.Build(id, EvaluationInstant, actions)).ToList();
@@ -282,7 +338,7 @@ public sealed class Gate6Dom4eShadowTests
         }
 
         // Every landed action contributes exactly one factor: nothing is flattened away.
-        Assert.Equal(65, plans.Sum(plan => plan.Factors.Count));
+        Assert.Equal(scope.ExpectedLandings, plans.Sum(plan => plan.Factors.Count));
 
         // §6: before anything was published, the new path sees nothing at all.
         var beforeAnything = Dom4dLandingSet.PublishedAt(landings.Min(l => l.Effective)).AddSeconds(-1);
@@ -295,7 +351,7 @@ public sealed class Gate6Dom4eShadowTests
 
         var accepted = AcceptedFrom(plans, actions, symbolBySecurity);
 
-        Assert.Equal(65, accepted.Count);
+        Assert.Equal(scope.ExpectedLandings, accepted.Count);
 
         // ---- §4 input equivalence: the disposable copy IS production, for every input Gate 6 judges -------------
 
@@ -345,7 +401,7 @@ public sealed class Gate6Dom4eShadowTests
                 legacyResult.SilentRefusals,
             });
 
-        var shadowInputDigest = ShadowInputDigest(legacyResult, accepted);
+        var shadowInputDigest = ShadowInputDigest(scope, legacyResult, accepted);
 
         // ---- §7-§9 the three modes, over identical prices, members, sessions and window ------------------------
 
@@ -364,6 +420,13 @@ public sealed class Gate6Dom4eShadowTests
         }
 
         Assert.Equal(legacyResult.InputsDigest, results[Gate6SplitMode.CurrentLegacy].InputsDigest);
+
+        // ---- §18 each missing event, measured on its own ---------------------------------------------------------
+
+        var neutrality = ClassifyMissing(
+            legacy.Inputs,
+            legacyResult,
+            compositions.Single(composition => composition.Mode == Gate6SplitMode.NewOnly).DroppedEvents);
 
         // ---- §19 nothing here is Gate 6 behaviour ---------------------------------------------------------------
 
@@ -393,7 +456,7 @@ public sealed class Gate6Dom4eShadowTests
             persistedDeterminationsAfter = await after.Set<AI.Investment.Domain.Evidence.Determination>().CountAsync();
         }
 
-        Assert.Equal(65, actionsAfter);
+        Assert.Equal(scope.ExpectedLandings, actionsAfter);
         Assert.Equal(companiesBefore, companiesAfter);
         Assert.Equal(securitiesBefore, securitiesAfter);
         Assert.Equal(identifiersBefore, identifiersAfter);
@@ -402,8 +465,8 @@ public sealed class Gate6Dom4eShadowTests
 
         var (landingsAfter, unresolvedAfter) = await ResolveAsync(connectionString!, identities);
 
-        Assert.Equal(65, landingsAfter.Count);
-        Assert.Equal(30, unresolvedAfter.Count);
+        Assert.Equal(scope.ExpectedLandings, landingsAfter.Count);
+        Assert.Equal(corpus.Count - scope.ExpectedLandings, unresolvedAfter.Count);
 
         // The logical determination count is recomputed, not re-created: same securities, same instant.
         var plansAfter = securities.Select(id => SplitAdjustmentPlan.Build(id, EvaluationInstant, actions)).ToList();
@@ -415,7 +478,7 @@ public sealed class Gate6Dom4eShadowTests
             plansAfter.Select(plan => SplitAdjustmentDetermination.OutputHash(plan).Value));
 
         var regression = new ShadowRegression(
-            65,
+            scope.ExpectedLandings,
             actionsAfter,
             companiesBefore,
             companiesAfter,
@@ -437,6 +500,7 @@ public sealed class Gate6Dom4eShadowTests
         // ---- §11-§18 and §24 the deterministic comparison artifact ----------------------------------------------
 
         var report = Render(
+            scope,
             database,
             shadowInputDigest,
             declared,
@@ -447,14 +511,15 @@ public sealed class Gate6Dom4eShadowTests
             compositions,
             results,
             legacyResult,
-            regression);
+            regression,
+            neutrality);
 
-        var path = Universe.RepositoryPath("artifacts", "verify", "dom-4e-gate6-shadow-comparison.md");
+        var path = Universe.RepositoryPath("artifacts", "verify", scope.ArtifactName);
 
         await File.WriteAllTextAsync(path, report);
 
-        _output.WriteLine(report);
-        _output.WriteLine($"Artifact: {path}");
+        output.WriteLine(report);
+        output.WriteLine($"Artifact: {path}");
     }
 
     // ---- reconstruction ------------------------------------------------------------------------------------------
@@ -637,6 +702,65 @@ public sealed class Gate6Dom4eShadowTests
         ];
     }
 
+    // ---- §18 behavioural relevance of a missing split ------------------------------------------------------------
+
+    /// <summary>What removing one split event, and only that one, does to Gate 6's output.</summary>
+    /// <param name="Event">The event key, <c>SYMBOL@yyyy-MM-dd</c>.</param>
+    /// <param name="Relevant">Whether removing it alone changes any member's verdict or Fault[2].</param>
+    /// <param name="Detail">Which member changed, when one did.</param>
+    private sealed record MissingEventEffect(string Event, bool Relevant, string Detail);
+
+    /// <summary>
+    /// Classifies every event the new path cannot supply, one at a time.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>Measured individually, not inferred from the set.</strong> That the whole set of missing
+    /// events changes no verdict does not formally imply that each one alone changes none, so each is
+    /// removed on its own from the legacy inputs and the real evaluator is run again. Nothing else about
+    /// the input moves: the same members, the same closes, the same sessions, the same window.
+    /// </para>
+    /// <para>
+    /// <strong>Neutral is a statement about now, and only about now.</strong> It means this split's
+    /// absence changes no Gate 6 verdict for this sealed dataset, this evaluation window and this rule
+    /// version. It does not mean the event is unnecessary, does not retire the identity debt behind it,
+    /// and would not survive a changed threshold, a longer window or a different universe.
+    /// </para>
+    /// </remarks>
+    private static List<MissingEventEffect> ClassifyMissing(
+        IReadOnlyList<GateSixSeriesInput> legacy,
+        GateSixFaultTwoResult baseline,
+        IReadOnlyList<string> missing)
+    {
+        var effects = new List<MissingEventEffect>();
+
+        foreach (var key in missing)
+        {
+            var separator = key.LastIndexOf('@');
+            var symbol = key[..separator];
+            var date = DateOnly.Parse(key[(separator + 1)..], CultureInfo.InvariantCulture);
+
+            var without = legacy
+                .Select(input => input.Member.Symbol == symbol
+                    ? input with
+                    {
+                        Splits = [.. input.Splits.Where(split => DateOnly.FromDateTime(split.EffectiveAtUtc) != date)],
+                    }
+                    : input)
+                .ToList();
+
+            var result = GateSixFaultTwoEvaluation.Evaluate(without);
+            var changed = ChangedMembers(baseline, result);
+
+            effects.Add(new MissingEventEffect(
+                key,
+                changed.Count > 0,
+                changed.Count == 0 ? "no member's verdict or Fault[2] moves" : string.Join(", ", changed)));
+        }
+
+        return effects;
+    }
+
     // ---- §4 the shadow input digest ------------------------------------------------------------------------------
 
     /// <summary>
@@ -649,13 +773,19 @@ public sealed class Gate6Dom4eShadowTests
     /// three DOM-4D digests that fix the landing scope, the evaluation instant the new path was asked
     /// about, and every event the new path actually contributes.
     /// </remarks>
-    private static string ShadowInputDigest(GateSixFaultTwoResult legacy, List<Gate6AcceptedSplit> accepted)
+    private static string ShadowInputDigest(
+        Gate6ShadowScope scope,
+        GateSixFaultTwoResult legacy,
+        List<Gate6AcceptedSplit> accepted)
     {
         var declaration = Dom4dLandingSet.Read(Dom4dLandingSet.LandingDeclaration);
 
         var text = new StringBuilder();
 
-        text.Append("dom4e-gate6-shadow-input@1").Append('\n');
+        // The schema line carries the stage, so two scopes over one dataset cannot collide on a digest
+        // while judging different corporate-action coverage.
+        text.Append("gate6-shadow-input@1").Append('\n');
+        text.Append("stage=").Append(scope.Stage).Append('\n');
         text.Append("legacy.inputs=").Append(legacy.InputsDigest).Append('\n');
         text.Append("legacy.result=").Append(legacy.ResultDigest).Append('\n');
         text.Append("landing=").Append(declaration.GetProperty("DOM4DLandingDeclarationDigest").GetString()).Append('\n');
@@ -687,6 +817,7 @@ public sealed class Gate6Dom4eShadowTests
     // ---- the artifact ---------------------------------------------------------------------------------------------
 
     private static string Render(
+        Gate6ShadowScope scope,
         string database,
         string shadowInputDigest,
         List<Dom4dDeclaredLanding> declared,
@@ -697,17 +828,18 @@ public sealed class Gate6Dom4eShadowTests
         List<Gate6ModeComposition> compositions,
         Dictionary<Gate6SplitMode, GateSixFaultTwoResult> results,
         GateSixFaultTwoResult legacyResult,
-        ShadowRegression regression)
+        ShadowRegression regression,
+        List<MissingEventEffect> neutrality)
     {
         var text = new StringBuilder();
 
-        text.AppendLine("# DOM-4E Gate 6 shadow comparison against the 65 landed CorporateActions");
+        text.AppendLine(Invariant($"# {scope.Stage} Gate 6 shadow comparison against the {scope.ExpectedLandings} landed CorporateActions"));
         text.AppendLine();
         text.AppendLine("Shadow only. Gate 6 production behaviour is unchanged; the production mode is "
             + Gate6ShadowModes.ProductionMode + ".");
         text.AppendLine();
         text.AppendLine(Invariant($"- shadow database: `{database}`"));
-        text.AppendLine(Invariant($"- DOM4EShadowInputDigest: `{shadowInputDigest}`"));
+        text.AppendLine(Invariant($"- {scope.Stage} ShadowInputDigest: `{shadowInputDigest}`"));
         text.AppendLine(Invariant($"- evaluation window: {WindowStart:yyyy-MM-dd} to {WindowEnd:yyyy-MM-dd}"));
         text.AppendLine(Invariant($"- new-path knowledge instant: {EvaluationInstant:yyyy-MM-ddTHH:mm:ssZ}"));
         text.AppendLine(Invariant($"- declared landings: {declared.Count}; re-derived: {landings.Count}"));
@@ -767,13 +899,13 @@ public sealed class Gate6Dom4eShadowTests
             // that has no CorporateAction for some other reason. Both are coverage, never semantics.
             var coverage = composition.DroppedEvents.Count(key => !landedEventKeys.Contains(key));
 
-            text.AppendLine(Invariant($"- dropped events outside the landed 65 (coverage-caused): {coverage}"));
-            text.AppendLine("- replaced events inside the landed 65 (semantics-caused): "
+            text.AppendLine(Invariant($"- dropped events outside the landed {accepted.Count} (coverage-caused): {coverage}"));
+            text.AppendLine(Invariant($"- replaced events inside the landed {accepted.Count} (semantics-caused): ")
                 + Invariant($"{composition.ReplacedEvents.Count(key => landedEventKeys.Contains(key))}"));
             text.AppendLine();
         }
 
-        text.AppendLine("## The 65 landed events, side by side");
+        text.AppendLine(Invariant($"## The {accepted.Count} landed events, side by side"));
         text.AppendLine();
         text.AppendLine("The SecurityId is the surrogate this run assigned when identity was materialised. It is not "
             + "stable across runs and is shown because §11 asks what each event is keyed by, not as a pinned value.");
@@ -953,13 +1085,115 @@ public sealed class Gate6Dom4eShadowTests
             + YesNo(SetsMatch(current, hybrid, m => m.Verdict.Faults.Contains(CoverageEvaluation.NoSeries))));
         text.AppendLine(Invariant($"- silent-refusal count: {current.SilentRefusals} / {hybrid.SilentRefusals}"));
 
+        // §14-§15: the events this scope added over the previous one, each in its own right.
+        var added = accepted
+            .Where(split => !declared.Any(entry =>
+                string.Equals(entry.VendorSymbol, split.Symbol, StringComparison.Ordinal) && entry.Effective == split.Effective))
+            .OrderBy(split => split.Symbol, StringComparer.Ordinal)
+            .ThenBy(split => split.Effective)
+            .ToList();
+
+        if (added.Count > 0)
+        {
+            text.AppendLine();
+            text.AppendLine(Invariant($"## The {added.Count} newly landed events, in detail"));
+            text.AppendLine();
+            text.AppendLine("Each measured separately. A newly landed action is not assumed to have no observable "
+                + "effect, nor to have one.");
+            text.AppendLine();
+
+            foreach (var split in added)
+            {
+                var cik = memberBySymbol.TryGetValue(split.Symbol, out var found) ? found : null;
+
+                text.AppendLine(Invariant($"### {split.Symbol} {split.Effective:yyyy-MM-dd}"));
+                text.AppendLine();
+                text.AppendLine(Invariant($"- halves: {Number(split.Numerator)} / {Number(split.Denominator)}; ")
+                    + Invariant($"ratio as Gate 6 receives it: {Number(split.Ratio)}"));
+
+                var stored = storedBySymbol.TryGetValue(split.Symbol, out var splits)
+                    ? splits.FirstOrDefault(s => DateOnly.FromDateTime(s.EffectiveAtUtc) == split.Effective)
+                    : null;
+
+                text.AppendLine(stored is null
+                    ? "- the legacy store holds no split for this event"
+                    : Invariant($"- legacy interpretation: {Number(stored.Ratio)}; exactly equal: ")
+                        + YesNo(stored.Ratio == split.Ratio));
+
+                text.AppendLine(Invariant($"- member: {cik ?? "not a Gate 6 member"}"));
+
+                foreach (var composition in compositions)
+                {
+                    var outcome = cik is null
+                        ? null
+                        : results[composition.Mode].Members.FirstOrDefault(m => m.Member.Cik == cik);
+
+                    var fault = outcome?.FaultTwo;
+
+                    text.AppendLine(fault is null
+                        ? $"- {Name(composition.Mode)}: Fault[2] no"
+                        : Invariant($"- {Name(composition.Mode)}: Fault[2] yes, {fault.PreviousSessionDate:yyyy-MM-dd} ")
+                            + Invariant($"to {fault.CurrentSessionDate:yyyy-MM-dd}, move {Number(fault.Move)}"));
+                }
+
+                text.AppendLine();
+            }
+        }
+
+        text.AppendLine();
+        text.AppendLine("## NewOnly equivalence to CurrentLegacy");
+        text.AppendLine();
+
+        var newOnly = results[Gate6SplitMode.NewOnly];
+
+        text.AppendLine($"- InputsDigest identical: {YesNo(newOnly.InputsDigest == current.InputsDigest)}");
+        text.AppendLine($"- ResultDigest identical: {YesNo(newOnly.ResultDigest == current.ResultDigest)}");
+        text.AppendLine($"- fault-member set identical: {YesNo(SetsMatch(current, newOnly, m => m.Verdict.IsFault))}");
+        text.AppendLine($"- fault-event count identical: {YesNo(current.FaultEvents == newOnly.FaultEvents)}");
+        text.AppendLine($"- Fault[2] set identical: {YesNo(FaultSet(current).SetEquals(FaultSet(newOnly)))}");
+        text.AppendLine("- no-series set identical: "
+            + YesNo(SetsMatch(current, newOnly, m => m.Verdict.Faults.Contains(CoverageEvaluation.NoSeries))));
+        text.AppendLine($"- silent-refusal count: {current.SilentRefusals} / {newOnly.SilentRefusals}");
+        text.AppendLine($"- verdict changes: {Join(ChangedMembers(current, newOnly))}");
+        text.AppendLine();
+        text.AppendLine("A digest difference without a verdict difference is expected and is not a discrepancy: the "
+            + "result digest names each member's input fingerprint, which hashes the splits it was judged on, so an "
+            + "event the new path cannot supply moves the digest whether or not it moves the verdict.");
+
+        text.AppendLine();
+        text.AppendLine("## Missing split events, each measured on its own");
+        text.AppendLine();
+        text.AppendLine("Every event NewOnly cannot supply, removed from the legacy inputs one at a time and the real "
+            + "evaluator run again. Neutral means this split's absence changes no Gate 6 verdict **for this sealed "
+            + "dataset, this evaluation window and this rule version** - it does not retire the identity debt behind "
+            + "the event and does not survive a changed threshold, a longer window or a different universe.");
+        text.AppendLine();
+        text.AppendLine(Invariant($"- missing events: {neutrality.Count}"));
+        text.AppendLine(Invariant($"- BehaviorallyRelevantNow: {neutrality.Count(effect => effect.Relevant)}"));
+        text.AppendLine(Invariant($"- BehaviorallyNeutralNow: {neutrality.Count(effect => !effect.Relevant)}"));
+        text.AppendLine();
+        text.AppendLine("| event | classification | effect of removing it alone |");
+        text.AppendLine("| --- | --- | --- |");
+
+        foreach (var effect in neutrality.OrderBy(entry => entry.Event, StringComparer.Ordinal))
+        {
+            text.AppendLine($"| {effect.Event} | {(effect.Relevant ? "**relevant now**" : "neutral now")} | {effect.Detail} |");
+        }
+
         text.AppendLine();
         text.AppendLine("## Coverage");
         text.AppendLine();
-        text.AppendLine(Invariant($"- known split candidates: {declared.Count + 30}"));
-        text.AppendLine(Invariant($"- CorporateAction-backed: {declared.Count}"));
-        text.AppendLine(Invariant($"- not CorporateAction-backed: 30"));
+
+        var corpusCount = declared.Count + Dom4dLandingSet.DeclaredExclusions().Count;
+
+        text.AppendLine(Invariant($"- known split candidates: {corpusCount}"));
+        text.AppendLine(Invariant($"- CorporateAction-backed: {accepted.Count}"));
+        text.AppendLine(Invariant($"- not CorporateAction-backed: {corpusCount - accepted.Count}"));
         text.AppendLine("- CorporateActionCoverageCompleteForKnownSplits: NO");
+        text.AppendLine();
+        text.AppendLine("Behavioural equivalence is not coverage completeness. The first says the missing events do "
+            + "not change today's verdicts; the second says there are no missing events. They are reported apart on "
+            + "purpose, and only the second can retire an identity question.");
 
         return text.ToString();
     }

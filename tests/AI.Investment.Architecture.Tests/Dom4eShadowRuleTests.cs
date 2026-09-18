@@ -30,6 +30,8 @@ public sealed class Dom4eShadowRuleTests
 
     private const string Comparator = "tests/AI.Investment.Api.Tests/Gate6ShadowModes.cs";
 
+    private const string Scope = "tests/AI.Investment.Api.Tests/Gate6ShadowScope.cs";
+
     private static string Source(string relative)
     {
         var path = Path.Combine(RawArchiveRoot.Anchor(), relative.Replace('/', Path.DirectorySeparatorChar));
@@ -98,18 +100,31 @@ public sealed class Dom4eShadowRuleTests
         }
     }
 
-    /// <summary>The target is chosen by the existing guard, never by a connection string the test knows.</summary>
+    /// <summary>
+    /// The target is chosen by the existing guard, never by a connection string the driver knows.
+    /// </summary>
+    /// <remarks>
+    /// DOM-4G made the driver take a <c>Gate6ShadowScope</c>, so the variable names moved from the
+    /// driver into the scope. The rule follows them rather than being deleted: the guard call stays in
+    /// the driver, and the scope is where each stage binds its own pair of variables.
+    /// </remarks>
     [Fact]
     public void The_shadow_target_goes_through_the_existing_guard()
     {
         var source = Source(ShadowHarness);
 
         Assert.Contains("Gate6ShadowTarget.RequireDisposableTarget", source, StringComparison.Ordinal);
-        Assert.Contains("Gate6ShadowTarget.Dom4eConnectionStringVariable", source, StringComparison.Ordinal);
-        Assert.Contains("Gate6ShadowTarget.Dom4eGateVariable", source, StringComparison.Ordinal);
+        Assert.Contains("scope.ConnectionStringVariable", source, StringComparison.Ordinal);
+        Assert.Contains("scope.GateVariable", source, StringComparison.Ordinal);
+
+        var scope = Source(Scope);
+
+        Assert.Contains("Gate6ShadowTarget.Dom4eConnectionStringVariable", scope, StringComparison.Ordinal);
+        Assert.Contains("Gate6ShadowTarget.Dom4eGateVariable", scope, StringComparison.Ordinal);
 
         // DOM-4E has its own target so it can never share DOM-3C's, which holds a different landing.
         Assert.DoesNotContain("Gate6ShadowTarget.ConnectionStringVariable", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("Gate6ShadowTarget.ConnectionStringVariable", scope, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -138,7 +153,7 @@ public sealed class Dom4eShadowRuleTests
             "Assert.Equal(identifiersBefore, identifiersAfter)",
             "Assert.Equal(listingsBefore, listingsAfter)",
             "Assert.Equal(persistedDeterminationsBefore, persistedDeterminationsAfter)",
-            "Assert.Equal(65, actionsAfter)",
+            "Assert.Equal(scope.ExpectedLandings, actionsAfter)",
         })
         {
             Assert.Contains(required, source, StringComparison.Ordinal);
@@ -147,7 +162,7 @@ public sealed class Dom4eShadowRuleTests
         // A Fault[2] is never evidence for an action: the landing runs before any evaluation exists.
         Assert.True(
             source.IndexOf("var legacyResult = GateSixFaultTwoEvaluation.Evaluate", StringComparison.Ordinal)
-                > source.IndexOf("Assert.Equal(65, landed)", StringComparison.Ordinal),
+                > source.IndexOf("Assert.Equal(scope.ExpectedLandings, landed)", StringComparison.Ordinal),
             "the landing must be complete before Gate 6 is evaluated, so no verdict can influence what was landed");
     }
 

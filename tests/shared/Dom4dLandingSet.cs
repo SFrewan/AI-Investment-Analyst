@@ -349,6 +349,41 @@ internal static class Dom4dLandingSet
     }
 
     /// <summary>
+    /// The candidates DOM-4F proved, as corpus keys, from its own evidence declaration.
+    /// </summary>
+    /// <remarks>
+    /// The second of two independent derivations of DOM-4G's landing scope. The first is the set
+    /// difference between what the production resolver resolves today and what DOM-4D landed; this one
+    /// is what the evidence declaration says was proven. They have to agree before anything is landed,
+    /// which is a stronger guarantee than either derivation alone.
+    /// </remarks>
+    internal static List<string> Dom4fProvenCandidates()
+    {
+        var path = Path.Combine(
+            DurableSplitArchive.Anchor(),
+            Dom4fEvidence.Replace('/', Path.DirectorySeparatorChar));
+
+        if (!File.Exists(path))
+        {
+            return [];
+        }
+
+        var proven = new List<string>();
+
+        foreach (var claim in Read(Dom4fEvidence).GetProperty("Claims").EnumerateArray())
+        {
+            var symbol = claim.GetProperty("VendorSymbol").GetString()!;
+
+            foreach (var date in claim.GetProperty("ResolvedEventDates").EnumerateArray())
+            {
+                proven.Add(string.Create(CultureInfo.InvariantCulture, $"{symbol}|{date.GetString()}"));
+            }
+        }
+
+        return [.. proven.Order(StringComparer.Ordinal)];
+    }
+
+    /// <summary>
     /// Every sealed-universe member's vendor symbol, by the universe's own symbol rule.
     /// </summary>
     /// <remarks>
