@@ -377,16 +377,16 @@ public sealed class SecurityContinuityDom4cTests
         Assert.Equal(12, documents);
         Assert.Equal(12, Read(EvidencePath).GetProperty("ManifestObjectsAdded").GetInt32());
 
-        // The chain: the previous stage's "after" is this stage's "before", and this stage's "after"
-        // is the manifest as it stands. A successor will pin its own before against this after, and
-        // this assertion is the one that must be moved to a constant when that happens.
+        // The link to the predecessor, and this stage's own recorded constants. The comparison
+        // against the LIVE manifest deliberately does not live here: it belongs to the whole chain,
+        // not to whichever stage happens to be last, and RawEvidenceManifestChainTests owns it.
         Assert.Equal(
             Read(Dom4bEvidencePath).GetProperty("MasterRawEvidenceManifestDigestAfter").GetString(),
             Read(EvidencePath).GetProperty("MasterRawEvidenceManifestDigestBefore").GetString());
 
         Assert.Equal(
-            Read(EvidencePath).GetProperty("MasterRawEvidenceManifestDigestAfter").GetString(),
-            manifest.GetProperty("MasterRawEvidenceManifestDigest").GetString());
+            "79d8a4b97c5e0ec95cd4fc252d52f4fd8b9b6fd04cb5477b4b11c7cb45daa16b",
+            Read(EvidencePath).GetProperty("MasterRawEvidenceManifestDigestAfter").GetString());
 
         Assert.Equal(118, manifest.GetProperty("TrackedRepositoryObjectCount").GetInt32());
     }
