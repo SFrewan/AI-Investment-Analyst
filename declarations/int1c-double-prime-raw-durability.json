@@ -1,0 +1,133 @@
+{
+  "Schema": "int1c-double-prime-raw-durability@1",
+  "Stage": "INT-1C-double-prime",
+  "Purpose": "The sealed 400 placed on both evidence axes at once, and in particular the members whose financial figures exist while the authoritative bytes behind them do not. INT-1C-prime measured coverage on one axis and would have carried this debt forward as completeness.",
+  "SealedAtCommit": "be5c1c77e80298b601ea7ca083411e3ad04116d7",
+  "SealedAtUtc": "2026-09-18T23:12:57.8882951Z",
+  "DerivationRule": "Observation coverage is read from production: a member with at least one annual financials.revenue period is Sufficient, with other financials.* only is Partial, with none is None. Raw durability is read from the bytes: every content-addressed object in both durable roots whose header declares a CIK is hashed and compared with the address it is filed under, and only a matching object counts. A manifest entry is never taken as evidence that an object exists.",
+  "DurableRootsScanned": [
+    "<external durable root, operator-configured>",
+    "src/AI.Investment.Api/archive"
+  ],
+  "ObjectsScanned": 878,
+  "VerifiedCompanyFactsSubjects": 64,
+  "ObjectsFailingHashVerification": 0,
+  "Partition": {
+    "CoveredAndDurable": 10,
+    "CoveredButRawMissing": 27,
+    "NotCoveredButDurableRawAvailable": 24,
+    "NotCoveredAndRawMissing": 339,
+    "ProviderPrerequisiteUnavailable": 0,
+    "OtherExplicitRefusal": 0
+  },
+  "PartitionDigest": "3d3762a78588ffae91c9771fa9f87d6753d5ad4d1bb76be721cd838a1a143882",
+  "BucketDigests": {
+    "CoveredAndDurable": "275f3a4e3d010fc165f9d531f49e0d794f18d48206f9785c53adad1722b60705",
+    "CoveredButRawMissing": "684325a1417460c5d4c2eb4126e047f4748b4158a8c6d8b95b439aae214f12b8",
+    "NotCoveredButDurableRawAvailable": "0175ca458dc67f8821310da60bf4415f84db3cc8fea7d5a76593bddcde54ea55",
+    "NotCoveredAndRawMissing": "0da594691821eeeb9cbcf94d555872933f3e7c0716921656b76b6d2fcb75a551",
+    "ProviderPrerequisiteUnavailable": "ad7f77f0abc0a92b8e2572c01fac144c19b8e6c72b9e0b4403463031b53f0c06",
+    "OtherExplicitRefusal": "ad7f77f0abc0a92b8e2572c01fac144c19b8e6c72b9e0b4403463031b53f0c06"
+  },
+  "AcquisitionNeeds": {
+    "DerivableFromHeldEvidence": 24,
+    "ProviderAcquisitionRequired": 339,
+    "DurabilityBackfillRequired": 27,
+    "None": 10
+  },
+  "ExactNextProviderTargetCount": 366,
+  "CoveredButRawMissing": {
+    "Count": 27,
+    "Disposition": "RawBytesKnownLost",
+    "Evidence": "All 27 appear in declarations/raw-evidence-loss-ledger.json as FinancialStatements subjects whose original documents were removed by the DOM-3C build-output wipe. That ledger records the incident, the search performed and its limits, and states that the derived observations survive while the ability to re-derive them does not.",
+    "ExactRecoveryPossibleWithoutNetwork": false,
+    "ExactRecoveryReason": "The companyfacts endpoint regenerates its document from everything a filer has filed to date, so a later request returns new evidence rather than the lost original. The ledger classes this recovery class R2 and requires that returned bytes differing in any way be recorded as a new document rather than closing the loss.",
+    "CarryForward": "These members must appear in the next acquisition target set. Their observations are usable and their evidence is not re-derivable, so they are not finished.",
+    "Members": [
+      "0000007084",
+      "0000027904",
+      "0000038009",
+      "0000040987",
+      "0000050863",
+      "0000063908",
+      "0000068505",
+      "0000088121",
+      "0000100517",
+      "0000316709",
+      "0000350698",
+      "0000721371",
+      "0000764180",
+      "0000804269",
+      "0000820027",
+      "0000822416",
+      "0000851968",
+      "0000861884",
+      "0000899051",
+      "0000943452",
+      "0001043509",
+      "0001048286",
+      "0001067701",
+      "0001071739",
+      "0001091667",
+      "0001333986",
+      "0001494319"
+    ],
+    "Digest": "684325a1417460c5d4c2eb4126e047f4748b4158a8c6d8b95b439aae214f12b8"
+  },
+  "NotCoveredButDurableRawAvailable": {
+    "Count": 24,
+    "Disposition": "DerivableOffline",
+    "Evidence": "The 24 CompanyFacts documents INT-1C-prime obtained, preserved into the durable store and hash-verified on write and read-back. INT-1C-double-prime replayed all 24 with zero provider requests and derived 27,875 observations.",
+    "Members": [
+      "0000002178",
+      "0000043196",
+      "0000094344",
+      "0000764897",
+      "0000832101",
+      "0000879526",
+      "0000913341",
+      "0001000045",
+      "0001043000",
+      "0001084577",
+      "0001158895",
+      "0001281845",
+      "0001335112",
+      "0001398659",
+      "0001428875",
+      "0001494582",
+      "0001543066",
+      "0001587523",
+      "0001616543",
+      "0001648636",
+      "0001674356",
+      "0001718405",
+      "0001754820",
+      "0001800682"
+    ],
+    "Digest": "0175ca458dc67f8821310da60bf4415f84db3cc8fea7d5a76593bddcde54ea55"
+  },
+  "CorrectedTargetPlannerContract": {
+    "FullySatisfiedRule": "ObservationCoverageStatus.Sufficient AND RawEvidenceDurabilityStatus.HeldAndVerified. Neither axis alone.",
+    "Priority": [
+      "1. DerivableFromHeldEvidence - replay held bytes, zero provider requests",
+      "2. DurabilityBackfillRequired - figures exist, bytes lost; re-acquire to restore re-derivability",
+      "3. ProviderAcquisitionRequired - neither figures nor bytes",
+      "4. NotTargetable - no usable provider key"
+    ],
+    "Types": "AI.Investment.Domain.Evidence.SubjectEvidenceState, ObservationCoverageStatus, RawEvidenceDurabilityStatus, EvidenceAcquisitionNeed",
+    "ForbiddenSimplification": "HasFinancialObservations = true must never imply RawEvidenceComplete = true. EvidenceCoverageTests asserts this across every durability status."
+  },
+  "RerunAcceptanceContract": {
+    "A_AcquisitionSelectionBiasRemoved": "Every sealed member has been offered the same acquisition opportunity, or carries an explicit provider/source refusal.",
+    "B_RawDurabilityDebtClosedOrClassified": "No member is reported complete on observation coverage alone. Every member reports both axes.",
+    "ObservationCoverageTest": "AI.Investment.Api.Tests.Int1bUniverseEvidenceOverlapTests - unchanged, and still measures only feature coverage.",
+    "RawDurabilityTest": "AI.Investment.Api.Tests.Int1cDurabilityPartitionTests - new, and measures the second axis rather than overloading the first.",
+    "Note": "Two tests rather than one on purpose. Overloading the coverage test would have made the durability finding invisible in exactly the place it was first missed."
+  },
+  "ProductionPreState": {
+    "BaselineFile": "declarations/production-baseline-dom6a.json",
+    "BaselineFileSha256": "8ac2f53a2104441393042eea41f7ffebb5747d544214556a9ca97f25de8f3488",
+    "Observations": 1081212,
+    "Unchanged": true
+  }
+}

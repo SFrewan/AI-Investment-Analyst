@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    INT-1C": the operational vehicle for SEC CompanyFacts acquisition and replay.
+
+    WHY THIS IS A TOOL AND NOT A TEST.
+
+    INT-1C' ran its acquisition from AI.Investment.Api.Tests and lost the evidence. That assembly
+    carries a [ModuleInitializer] - TestArchiveRoot - which pins every archive write into build
+    output and declares the archive a synthetic fixture, unconditionally and by design: a stray
+    environment variable must never be able to aim the test suite at the operator's evidence store.
+    The isolation was right. The vehicle was wrong. Twenty-four CompanyFacts documents, 56 MB, were
+    written into tests/AI.Investment.Api.Tests/bin/Release/net8.0/archive - the same class of
+    directory whose wipe cost this repository roughly 1,580 raw documents in DOM-3C.
+
+    A tool has no such initializer, composes its own container, and cannot be reached by anything
+    in a test assembly. That is the entire architectural point, and Int1cAcquisitionVehicleRuleTests
+    asserts the project reference graph keeps it true.
+
+    WHAT IT REUSES. Everything. The SEC connector, the ingestion gateway and its four admission
+    gates, the action/policy seam, the rate limiter, the external durable store, the normalisation
+    pipeline and the observation writer are all the shipped ones. No second SEC client exists here
+    and no throttle is relaxed.
+
+    WHAT IT ADDS. One gate, run before any dispatch: AuthoritativeAcquisitionGate, which refuses
+    unless the store the preflight verified is the store the archive will write through. And one
+    offline mode, which serves held bytes from the durable store so the pipeline can be proven
+    end to end without spending a provider request on evidence the platform already owns.
+
+    Deliberately NOT in AI-Investment-Analyst.sln, following every tool before it.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>AI.Investment.Tools.Int1cAcquisition</RootNamespace>
+    <AssemblyName>int1c-acquisition</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AI.Investment.Infrastructure\AI.Investment.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

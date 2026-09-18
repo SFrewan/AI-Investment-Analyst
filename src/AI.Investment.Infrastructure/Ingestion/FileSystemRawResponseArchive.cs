@@ -125,6 +125,41 @@ public sealed class FileSystemRawResponseArchive : IRawResponseArchive
     public bool IsSyntheticFixtureArchive { get; }
 
     /// <summary>
+    /// Exactly where this archive will put the next authoritative payload.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>Resolved from the same fields the write path uses, so it cannot describe a
+    /// different store from the one it writes to.</strong> That is the whole point: INT-1C′ ran a
+    /// storage preflight that verified one store while this class wrote through another, and
+    /// nothing in the system was able to notice because neither side could state its destination
+    /// in comparable terms.
+    /// </para>
+    /// <para>
+    /// The root reported is the effective one for the class in force - the external store's root
+    /// when writes are routed externally, this archive's own root otherwise - because the
+    /// configured value and the directory bytes land in are not always the same thing.
+    /// </para>
+    /// </remarks>
+    public EffectiveStorageDescriptor Describe()
+    {
+        var external = _defaultStorageClass == RawEvidenceStorageClass.ExternalDurable;
+
+        // A misconfigured external store has no root to report. Describing it as empty rather than
+        // throwing keeps this usable by the gate, which is precisely the caller that needs to
+        // refuse rather than crash.
+        var root = external
+            ? _external is { IsConfigured: true } ? _external.Root() : string.Empty
+            : _rootPath;
+
+        return new EffectiveStorageDescriptor(
+            _defaultStorageClass,
+            root,
+            IsSyntheticFixtureArchive,
+            IsContentAddressed: true);
+    }
+
+    /// <summary>
     /// Stores bytes durably and does not return until they are on disk and verified.
     /// </summary>
     /// <remarks>
@@ -170,7 +205,31 @@ public sealed class FileSystemRawResponseArchive : IRawResponseArchive
                     + "end up committed, and how they once ended up in build output.");
             }
 
-            await _external.WriteAsync(payload, sourceId.Value, mediaType, cancellationToken).ConfigureAwait(false);
+            var written = await _external
+                .WriteAsync(payload, sourceId.Value, mediaType, cancellationToken)
+                .ConfigureAwait(false);
+
+            // The receipt, beside the object. Without it an external payload can be retrieved and
+            // never described, and NormalizationPipeline asks for the description first - so every
+            // externally stored document was quarantined as payload-missing and produced no
+            // observations at all, while its run recorded Succeeded. That is how INT-1C′ obtained
+            // 24 SEC documents and derived nothing from any of them.
+            //
+            // The same ArchivedResponseMetadata shape the tracked archive writes, so there is one
+            // metadata format rather than two, and so a document moved between storage classes is
+            // described identically. Content identity stays the hash; this is operational metadata
+            // about where and when, and it is deliberately not part of any semantic digest.
+            await WriteAtomicAsync(
+                    ExternalMetadataPath(written.Address),
+                    JsonSerializer.SerializeToUtf8Bytes(
+                        new ArchivedResponseMetadata(
+                            sourceId.Value,
+                            mediaType,
+                            retrievedAtUtc.ToString("O", CultureInfo.InvariantCulture),
+                            payload.Length),
+                        JsonOptions),
+                    cancellationToken)
+                .ConfigureAwait(false);
 
             return hash;
         }
@@ -282,7 +341,11 @@ public sealed class FileSystemRawResponseArchive : IRawResponseArchive
 
         if (!File.Exists(metadataPath) || !File.Exists(PathFor(hash, PayloadExtension)))
         {
-            return null;
+            // Not in the tracked archive. It may still be in the external store, and describing
+            // only one of the two storage classes is what made externally stored evidence
+            // unusable: RetrieveAsync and ExistsAsync both consult the external store, this did
+            // not, and NormalizationPipeline describes before it retrieves.
+            return await DescribeExternalAsync(hash, cancellationToken).ConfigureAwait(false);
         }
 
         var bytes = await File.ReadAllBytesAsync(metadataPath, cancellationToken).ConfigureAwait(false);
@@ -384,6 +447,65 @@ public sealed class FileSystemRawResponseArchive : IRawResponseArchive
         }
 
         return Task.CompletedTask;
+    }
+
+    /// <summary>Where an external object's receipt sits: beside the object, same name.</summary>
+    /// <remarks>
+    /// Derived from the address rather than rebuilt, so the receipt cannot drift away from the
+    /// object it describes. The external store owns the layout; this only changes the extension.
+    /// </remarks>
+    private string ExternalMetadataPath(RawEvidenceAddress address) =>
+        Path.ChangeExtension(address.ResolveAgainst(_external!.Root()), MetadataExtension);
+
+    /// <summary>
+    /// Describes an object held in the external store, or null when it is not there.
+    /// </summary>
+    /// <remarks>
+    /// Both halves must be present. An object with no receipt cannot say when it was retrieved,
+    /// and the retrieval instant is what every resulting observation's provenance is built from -
+    /// so describing it from a default would be inventing a timestamp, which is the one thing the
+    /// evidence model must never do.
+    /// </remarks>
+    private async Task<ArchivedPayload?> DescribeExternalAsync(
+        ContentHash hash,
+        CancellationToken cancellationToken)
+    {
+        if (_external is not { IsConfigured: true })
+        {
+            return null;
+        }
+
+        var address = RawEvidenceAddress.External(hash);
+
+        if (!_external.Exists(address))
+        {
+            return null;
+        }
+
+        var receiptPath = ExternalMetadataPath(address);
+
+        if (!File.Exists(receiptPath))
+        {
+            return null;
+        }
+
+        var metadata = JsonSerializer.Deserialize<ArchivedResponseMetadata>(
+            await File.ReadAllBytesAsync(receiptPath, cancellationToken).ConfigureAwait(false),
+            JsonOptions);
+
+        if (metadata is null)
+        {
+            return null;
+        }
+
+        return new ArchivedPayload(
+            SourceId.Create(metadata.SourceId),
+            metadata.MediaType,
+            DateTime.Parse(
+                metadata.RetrievedAtUtc,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.RoundtripKind),
+            metadata.ByteLength);
     }
 
     private string PathFor(ContentHash hash, string extension) =>

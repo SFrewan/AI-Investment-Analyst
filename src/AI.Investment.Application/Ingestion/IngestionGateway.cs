@@ -52,6 +52,25 @@ public sealed class IngestionGateway : IIngestionGateway
     public const string WithinRateLimitRule = "ingestion.within-rate-limit@1";
     public const string PolicyPermittedRule = "ingestion.policy-permitted@1";
 
+    /// <summary>
+    /// A payload was archived and could not be read back by its own content hash.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>INT-1C′ is why this exists.</strong> A 24-target SEC acquisition recorded 24
+    /// <c>Succeeded</c> runs and produced 24 <c>normalization.payload-missing@1</c> quarantines and
+    /// no observations at all. <see cref="IRawResponseArchive.StoreAsync"/> returns the content
+    /// hash of the bytes it was handed whether or not the object ended up anywhere the reader will
+    /// look, so "stored" and "retrievable" were two different facts and only the first was checked.
+    /// </para>
+    /// <para>
+    /// An acquisition exists to obtain evidence. A run that obtained bytes and cannot produce them
+    /// again has not done that, and saying <c>Succeeded</c> about it is the failure mode that would
+    /// have scaled to 363 companies as a completed backfill holding nothing.
+    /// </para>
+    /// </remarks>
+    public const string PayloadRetrievableRule = "ingestion.payload-retrievable@1";
+
     /// <summary>How deep <see cref="Describe"/> walks an inner-exception chain.</summary>
     internal const int MaxDiagnosticDepth = 5;
 
@@ -319,6 +338,29 @@ public sealed class IngestionGateway : IIngestionGateway
                     response.RetrievedAtUtc,
                     cancellationToken)
                 .ConfigureAwait(false);
+
+            // The receipt. Storing is not keeping: StoreAsync returns the hash of the bytes it was
+            // handed, and returns it just as cheerfully when the object lands somewhere the reader
+            // will never look. So the payload is read back through the same archive and rehashed
+            // before this run is allowed anywhere near a terminal success.
+            //
+            // Read back rather than merely probed for existence. An Exists check answers a
+            // question about a path; this answers the question the evidence model actually rests
+            // on - that the bytes behind this hash can be produced again, byte for byte.
+            var retrieved = await _archive.RetrieveAsync(hash, cancellationToken).ConfigureAwait(false);
+
+            if (retrieved is null || !ContentHash.Compute(retrieved).Equals(hash))
+            {
+                run.MarkFailed(
+                    $"[{PayloadRetrievableRule}] {response.Payload.Length} bytes were archived as "
+                    + $"{hash.Value} and could not be read back from the archive"
+                    + (retrieved is null ? "." : " with matching content.")
+                    + " The provider response was obtained; the evidence was not kept. Nothing is "
+                    + "normalised from a payload that cannot be produced again.",
+                    _clock.UtcNow);
+
+                return;
+            }
 
             run.RecordArtifact(hash);
 

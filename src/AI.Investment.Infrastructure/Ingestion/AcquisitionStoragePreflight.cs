@@ -62,6 +62,27 @@ public sealed class AcquisitionStoragePreflight
     }
 
     /// <summary>
+    /// Exactly which store these checks are about.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Published so a caller can compare it with the archive writer's destination before
+    /// dispatching. Every check below can pass while the acquisition writes somewhere else
+    /// entirely - that happened, in INT-1C′, and 56 MB of authoritative SEC evidence landed in
+    /// test build output behind seven green checks.
+    /// </para>
+    /// <para>
+    /// An unconfigured store reports an empty root rather than throwing, because the caller that
+    /// most needs this is the gate whose job is to refuse.
+    /// </para>
+    /// </remarks>
+    public EffectiveStorageDescriptor Describe() => new(
+        RawEvidenceStorageClass.ExternalDurable,
+        _store.IsConfigured ? _store.Root() : string.Empty,
+        IsSyntheticFixture: false,
+        IsContentAddressed: true);
+
+    /// <summary>
     /// Runs every check for an operation that declares how many bytes it may acquire.
     /// </summary>
     /// <param name="declaredByteBudget">
