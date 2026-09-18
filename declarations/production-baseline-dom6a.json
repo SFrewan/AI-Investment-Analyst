@@ -1,0 +1,167 @@
+{
+  "Schema": "production-baseline@1",
+  "Stage": "DOM-6A",
+  "BaselineOf": "DOM-5C",
+  "Purpose": "The production state as it stands after the DOM-5C deployment, verified independently from a cold start. This is the comparison point every future production-safe stage checks against; the DOM-5C receipt records what the deployment did, and this records what production now is.",
+  "SealedAtCommit": "0feb9ed69c9e67d86be911069f63468b23a73fd7",
+  "VerificationNote": "Every digest below was recomputed from fresh processes against production, read-only, after the deployment transaction had ended - not carried from the deployment run. All matched the DOM-5C receipt with zero drift.",
+
+  "DeploymentReceipt": {
+    "Path": "declarations/production-deployment-receipt-dom5c.json",
+    "Sha256": "1c8732dabcc26a009af328fbf60949afd8ea8d7cc764eb8df026adee9ddf0458"
+  },
+
+  "DeploymentManifest": {
+    "Path": "declarations/production-deployment-dom5c.json",
+    "Sha256": "9b3ce63b157cd7de09ece8f6b93e59c24ea97343a89ac3493b541d080d082213"
+  },
+
+  "Schema_": {
+    "Migrations": 15,
+    "LastMigrationId": "20260918135130_DOM5BCorporateActionSecurityFk",
+    "Tables": 33,
+    "ForeignKeys": 8,
+    "PortableSchemaFingerprint": "3ce506ae786cc62fc4822ba15dc590a52254ad9b98044b15a8c43fc5c91047db",
+    "PortableSchemaFingerprintLines": 553,
+    "SchemaFingerprintRule": "SHA-256, lower-case hex, over UTF-8 bytes of the newline-joined, ordinally sorted lines produced by: one C| line per column (table, column, data type, max length, precision, scale, nullability, default), one K| line per table constraint (table, type, name, ordered columns), one I| line per index (table, name, definition), and one T| line per base table - all from information_schema and pg_indexes in the public schema. System-generated NOT NULL check constraints are excluded, because their names embed the table OID and are therefore not portable between databases. No trailing newline."
+  },
+
+  "RowCounts": {
+    "Companies": 55,
+    "Securities": 55,
+    "SecurityIdentifiers": 94,
+    "IssuerStatedIdentifiers": 42,
+    "VendorIdentifiers": 52,
+    "CorporateActions": 68,
+    "DistinctActionSecurities": 55,
+    "ReverseSplits": 56,
+    "ForwardSplits": 12,
+    "Determinations": 0,
+    "Listings": 0,
+    "Venues": 0,
+    "ListingEvents": 0,
+    "Universes": 0,
+    "UniverseMemberships": 0,
+    "Observations": 1081212
+  },
+
+  "ReferentialIntegrity": {
+    "ConstraintName": "FK_corporate_actions_securities_security_id",
+    "Relationship": "corporate_actions.security_id -> securities.id",
+    "DeleteRule": "RESTRICT",
+    "CorporateActionForeignKeys": 1,
+    "CorporateActionIndexes": 6,
+    "DanglingCorporateActionSecurityIds": 0,
+    "OrphanSecurityIdentifiers": 0,
+    "OrphanSecurities": 0,
+    "ActionSecuritiesWithoutIdentifier": 0
+  },
+
+  "Digests": {
+    "CanonicalCensusDigest": "c88ddebc055b5aa4718028d57a60608129569e7730201307b4da8c4a94013cae",
+    "CanonicalCensusNote": "Produced by tools/replay-six --census, which refuses any target other than production or a generated rehearsal database. Supersedes the pre-deployment ab915267a8dce11a83c026ad4a62bce43e6cd6b797515245434da61c45973637, which described production before DOM-5C and is not the current baseline.",
+    "TableCensusDigest": "05014e2dfc0b529defae16b264cc26cd791f78f725ccb735528f64f50588a0ae",
+    "TableCensusRule": "SHA-256 over UTF-8 bytes of the newline-joined, ordinally sorted lines 'table=count', one per base table in the public schema. No trailing newline. Tool-independent, so it can be computed against any database.",
+    "CompanyContentDigest": "51747e059f9ee324a2a0a8378918e08295824f65205217465b673e3aa6df45cd",
+    "IdentityContentDigest": "3bb5ccb155fdc1cd301d96945a1e846f8ef71e6f81cb1671e45a8f7f8bed464f",
+    "CorporateActionContentDigest": "d307015207104916eb582125a024c0c32ec68e744065c5156a16856c34f5303e",
+    "ReferenceDataAggregateDigest": "7e354c08ee7e28bc420f86a90c6df8ef692c0d12953f0c69c0066349e272f677",
+    "ReferenceDataAggregateRule": "SHA-256 over UTF-8 bytes of the literal \"dom6a-reference-data-aggregate@1\", then the company, identity and corporate-action content digests, one per line, in that order. Lines joined with \"\\n\", no trailing newline. One value that moves if any of the three moves."
+  },
+
+  "CorporateActionIdentity": {
+    "Note": "Three distinct concepts that must not be conflated. DOM-5C reported the third as unstable; DOM-6A found the cause and separated them.",
+    "BusinessIdentity": {
+      "Name": "dom6a-corporate-action-business-key@1",
+      "Digest": "db766e30fcf3787818671d4b12a68e2e85208c74d537599ca63150e5c05aadda",
+      "Rule": "SHA-256 over UTF-8 bytes of the literal \"dom6a-corporate-action-business-key@1\", the row count in decimal, then one line per action of issuer CIK, type, effective date, split new shares, split old shares, source id, source record id and evidence content hash separated by '|', ordered by that line. Lines joined with \"\\n\", no trailing newline.",
+      "ContainsSurrogateKeys": false,
+      "EnvironmentIndependent": true,
+      "Evidence": "Identical across production and two independently materialised databases - all 68 lines byte-for-byte the same in all three."
+    },
+    "RecordFingerprint": {
+      "Name": "corporate_actions.deduplication_fingerprint",
+      "SetDigestInProduction": "6153cbdc9218a2848e159a2e0b5c2b36da3f3ed7d9b680e43774a9526a1eee98",
+      "ComputedBy": "CorporateAction.ComputeFingerprint(securityId, type, effectiveDate, sourceId, sourceRecordId, splitRatio)",
+      "ContainsSurrogateKeys": true,
+      "EnvironmentIndependent": false,
+      "Purpose": "The intra-database idempotency key, enforced by the unique index ux_corporate_actions_fingerprint. Correct and unchanged: five of its six inputs are semantically stable and the sixth, SecurityId, is stable within a database and across restores of it, which is exactly the scope over which idempotency is defined.",
+      "MustNotBeUsedFor": "Cross-environment reconciliation or any correctness claim comparing two independently materialised databases. Use BusinessIdentity for that."
+    },
+    "DatasetContentDigest": {
+      "Name": "dom5a-corporate-action-content@1",
+      "Digest": "d307015207104916eb582125a024c0c32ec68e744065c5156a16856c34f5303e",
+      "ContainsSurrogateKeys": false,
+      "EnvironmentIndependent": true,
+      "Purpose": "Whether two databases hold the same set of actions, by content."
+    },
+    "ProductionSemanticsChanged": false,
+    "MigrationRequired": false
+  },
+
+  "Gate6": {
+    "Mode": "CurrentLegacy",
+    "InputsDigest": "e014674e343a65fd0cb5f559dcef96b21b7b82b161485074e73a76827319d62f",
+    "ResultDigest": "71073b63927d90bd94e993a9934fbea6ccedf36fcf1e81edbc2e356c5f7d2711",
+    "Counts": "400/350/108/109/102/5/0",
+    "Members": 400,
+    "MembersHoldingASeries": 350,
+    "FaultMembers": 108,
+    "FaultEvents": 109,
+    "FaultTwoEvents": 102,
+    "NoSeriesEvents": 5,
+    "SilentRefusals": 0,
+    "VerifiedColdAfterDeployment": true,
+    "NewOnlyInputsDigest": "80c48baf88c92d4ca6c7d3d365bd35e13b7cc368327a7a6aeabf610a30e5f9b4",
+    "NewOnlyResultDigest": "3d640236f0bfdb1172701b3b08599c2d87fd4c8f5fdfa5aa1e993e120f7e9330",
+    "NewOnlyVerdictEquivalent": true,
+    "NewOnlyBitIdentical": false,
+    "HybridShadowEquivalent": true,
+    "ModeChangeAuthorised": false
+  },
+
+  "Coverage": {
+    "GlobalKnownSplitCandidates": 95,
+    "GlobalLanded": 68,
+    "GlobalKnownSplitCoverage": "68/95",
+    "GlobalUnresolved": 27,
+    "Gate6RelevantKnownSplitCandidates": 91,
+    "Gate6RelevantLanded": 68,
+    "Gate6RelevantKnownSplitCoverage": "68/91",
+    "Gate6RelevantUnresolved": 23,
+    "UnresolvedMembers": 15,
+    "ProvenButUnlanded": 0,
+    "UnresolvedByOutcome": {
+      "InsufficientHistoricalValidity": { "Candidates": 8, "Members": 5, "Symbols": ["AIMD.US", "CHR.US", "DCOY.US", "GRNQ.US", "JEF.US"], "Category": "historical-validity blocker" },
+      "NoUsableStructuredCoverTable": { "Candidates": 6, "Members": 5, "Symbols": ["BSAI.US", "FCCN.US", "QPRC.US", "SVMB.US", "TRLEF.US"], "Category": "hard evidence blocker" },
+      "AmbiguousInstrument": { "Candidates": 3, "Members": 3, "Symbols": ["CHR.US", "DCOY.US", "GRNQ.US"], "Category": "ambiguous instrument blocker" },
+      "SymbolChangedWithoutContinuity": { "Candidates": 3, "Members": 2, "Symbols": ["DVLT.US", "SNDA.US"], "Category": "symbol-continuity blocker" },
+      "NoSecuritiesRegisteredUnderSection12b": { "Candidates": 2, "Members": 2, "Symbols": ["AXIL.US", "DPLS.US"], "Category": "hard evidence blocker, permanent" },
+      "MarketSuffixNotRename": { "Candidates": 1, "Members": 1, "Symbols": ["CLSDQ.US"], "Category": "market-suffix blocker" }
+    },
+    "GlobalIdentityComplete": false,
+    "Gate6RelevantIdentityComplete": false,
+    "CorporateActionCoverageComplete": false,
+    "BehaviourallyNeutralNow": true,
+    "BehaviourallyNeutralNote": "Re-measured in DOM-6A against deployed production, read-only: NewOnly reproduces CurrentLegacy's verdicts with all 23 absent from its inputs. Neutral is bounded to this sealed dataset, this evaluation window and this rule version. It is not coverage, not resolution, not retirement, and not a licence to infer."
+  },
+
+  "ReferenceDataLifecycle": {
+    "PolicyStage": "DOM-6A",
+    "CompanyDeletable": false,
+    "CompanyIdentityFieldsImmutable": ["Id", "Cik"],
+    "CompanyMutableDescriptiveFields": ["Name", "Sector", "Industry", "Country", "Description"],
+    "CompanyTemporal": false,
+    "SecurityDeletable": false,
+    "SecurityIdentityFieldsImmutable": ["Id", "CompanyId"],
+    "SecurityMutableFields": [],
+    "SecurityIdentifiersAppendOnly": true,
+    "CorporateActionsAppendOnly": true,
+    "EnforcedBy": "AppDbContext.GuardWrites, ninth block",
+    "Note": "Company remains current-state by design; making it temporal is a separate decision with its own gate and was not taken here."
+  },
+
+  "ProviderCalls": 0,
+  "ProductionWritesThisStage": 0,
+  "ProductionMigrationsThisStage": 0
+}

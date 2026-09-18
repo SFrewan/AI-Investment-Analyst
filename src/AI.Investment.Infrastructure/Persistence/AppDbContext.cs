@@ -456,6 +456,42 @@ public sealed class AppDbContext : DbContext
                 $"the earlier claim. Attempted: {string.Join(", ", rewrittenCorporateActions)}.");
         }
 
+        // NINTH. A Company and a Security may not be deleted, and their identity may not be
+        // reassigned. This is narrower than the blocks above on purpose: reference data is
+        // current-state by design, so a company's name and descriptive profile remain editable
+        // through the domain's own named operations. What is refused is the two things that would
+        // make existing evidence mean something else.
+        //
+        // Deletion, because 68 corporate actions, 94 identifier assertions and every determination
+        // ever computed name these rows. The foreign key DOM-5B added refuses a delete the database
+        // can see; this refuses one it cannot, including a Security no action happens to cite yet,
+        // and it refuses a Company delete that the securities FK would otherwise allow once its
+        // securities were gone. A reference row is not a working note - it is what historical
+        // evidence resolves through.
+        //
+        // Identity reassignment, because Company.Cik is the issuer's identity and
+        // Security.CompanyId is which issuer an instrument belongs to. Neither has a domain mutator:
+        // Cik is set once in Create, and the Security aggregate documents its issuer as never
+        // changing. This makes that structural rather than conventional, so a direct property write
+        // or a hand-attached entity cannot do what no named operation offers. DOM-6A.
+        var rewrittenReferenceIdentity = ChangeTracker
+            .Entries()
+            .Where(IsReferenceIdentityRecord)
+            .Where(e => e.State == EntityState.Deleted || IsIdentityFieldChange(e))
+            .Select(Describe)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        if (rewrittenReferenceIdentity.Count > 0)
+        {
+            throw new UnauthorizedWriteException(
+                "Companies and securities may not be deleted, and their identity may not be " +
+                "reassigned: corporate actions, identifier assertions and determinations all resolve " +
+                "through these rows, so removing one or pointing it at a different issuer changes " +
+                "what existing evidence means. A descriptive change is a named operation on the " +
+                $"aggregate; there is no operation for these. Attempted: {string.Join(", ", rewrittenReferenceIdentity)}.");
+        }
+
         if (_writeAuthorization.IsAuthorized)
         {
             return;
@@ -670,6 +706,55 @@ public sealed class AppDbContext : DbContext
     /// </remarks>
     private static bool IsCorporateActionRecord(EntityEntry entry) =>
         entry.Entity is CorporateAction || RootOwnerType(entry) == typeof(CorporateAction);
+
+    /// <summary>
+    /// The two reference aggregates that immutable evidence resolves through. DOM-6A.
+    /// </summary>
+    /// <remarks>
+    /// Not "reference data" as a whole, and not append-only. A <c>Company</c> is deliberately
+    /// current-state - it carries no version and no validity interval, and the architecture records
+    /// that making it temporal is a separate decision with its own gate - so its name and profile
+    /// stay editable. The rule below is only about deletion and identity, which is where a change
+    /// would silently restate what other rows already mean.
+    /// </remarks>
+    private static bool IsReferenceIdentityRecord(EntityEntry entry) =>
+        entry.Entity is Company or Security;
+
+    /// <summary>
+    /// The identity-critical properties of each, by name, and whether this entry changes one.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <c>Company.Cik</c> is who the issuer is: the SEC filer identity every piece of issuer evidence
+    /// is keyed on. <c>Security.CompanyId</c> is which issuer an instrument belongs to. Neither has a
+    /// domain mutator, so a change here can only have come from a direct property write or an entity
+    /// attached in a modified state - the two paths that go round the aggregate.
+    /// </para>
+    /// <para>
+    /// Compared by original versus current value rather than by whether EF marked the property
+    /// modified, so re-assigning the same value is not an offence. A name or profile change is not
+    /// listed and is not refused.
+    /// </para>
+    /// </remarks>
+    private static bool IsIdentityFieldChange(EntityEntry entry)
+    {
+        if (entry.State != EntityState.Modified)
+        {
+            return false;
+        }
+
+        var identityProperties = entry.Entity switch
+        {
+            Company => new[] { nameof(Company.Cik) },
+            Security => new[] { nameof(Security.CompanyId) },
+            _ => [],
+        };
+
+        return identityProperties.Any(name =>
+            entry.Properties
+                .Where(property => string.Equals(property.Metadata.Name, name, StringComparison.Ordinal))
+                .Any(property => !Equals(property.OriginalValue, property.CurrentValue)));
+    }
 
     /// <summary>The subject kind whose observations the seventh rule protects.</summary>
     /// <remarks>Stated here rather than referenced, so the guard does not depend on the landing rules it protects.</remarks>
