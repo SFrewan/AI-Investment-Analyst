@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DOM-4F: close the Gate 6-relevant identity gap.
+
+    DOM-4E measured the cost of the remaining identity debt exactly: 26 split events across 16 members
+    of the sealed 400-member universe, one of which changes a Gate 6 verdict. This tool attacks those
+    26 and nothing else. The four unresolved candidates outside the sealed universe - AMZN, GOOGL,
+    NVDA and TSLA - are not targets and are not looked up.
+
+    HELD EVIDENCE FIRST, AND USUALLY LAST. Every document DOM-4A, DOM-4B and DOM-4C already fetched is
+    re-read under both contracts before a single request is planned. Several members are answered
+    outright by that pass - not because new evidence appeared, but because the row-level contract asks
+    a better question of the same bytes.
+
+    THE FALLBACK IS A TABLE, NOT AN INTERPRETATION. Where a filer printed the standard Section 12(b)
+    registration table and tagged nothing in it, SecCoverPageTableParser reads the table under exactly
+    matched headers and refuses anything it cannot associate deterministically. No similarity, no
+    scoring, no model, no prose regex.
+
+    A REQUEST MUST ASK SOMETHING NEW. A member whose held cover pages already bracket its event and
+    carry no table is settled, not re-fetched; DOM-4C's continuity windows are not re-searched; and a
+    form that has no Section 12(b) cover table - Form 6-K - is never requested for one.
+
+    Deliberately NOT in AI-Investment-Analyst.sln, following tools\dom3e-recovery through
+    tools\dom4c-continuity.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>AI.Investment.Tools.Dom4fIdentity</RootNamespace>
+    <AssemblyName>dom4f-identity</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Relaxed for this tool only; the repository-wide settings are untouched. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AI.Investment.Infrastructure\AI.Investment.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -18,6 +18,7 @@ using AI.Investment.Infrastructure.Actions;
 using AI.Investment.Infrastructure.Auditing;
 using AI.Investment.Infrastructure.Persistence;
 using AI.Investment.Infrastructure.Persistence.Repositories;
+using AI.Investment.Tests.Evidence;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 using Xunit.Abstractions;

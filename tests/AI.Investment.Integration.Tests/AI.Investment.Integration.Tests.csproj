@@ -32,6 +32,10 @@
        AI.Investment.Api.Tests and the @2 landing harness here read the same bytes the same way. -->
   <ItemGroup>
     <Compile Include="..\shared\DurableSplitArchive.cs" Link="Evidence\DurableSplitArchive.cs" />
+
+    <!-- DOM-4F: the cumulative identity and landing-set reconstruction, shared so the Gate 6 shadow
+         harness in AI.Investment.Api.Tests and the identity gate here derive one set. -->
+    <Compile Include="..\shared\Dom4dLandingSet.cs" Link="Evidence\Dom4dLandingSet.cs" />
   </ItemGroup>
 
 </Project>

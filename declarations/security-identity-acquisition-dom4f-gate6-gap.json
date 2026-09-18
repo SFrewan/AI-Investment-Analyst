@@ -1,0 +1,278 @@
+{
+  "Schema": "security-identity-acquisition-dom4f-gate6-gap@1",
+  "Stage": "DOM-4F",
+  "Purpose": "The only SEC requests DOM-4F is authorised to send, each bound to one unresolved sealed-universe split candidate and to the exact evidence question it answers.",
+  "Source": "sec-edgar",
+  "ForbiddenSources": [
+    "eodhd-eod",
+    "eodhd-splits",
+    "company_tickers",
+    "frames",
+    "search engines"
+  ],
+  "ExtractionContracts": [
+    "InlineXbrlInstrumentClaim@1",
+    "StructuredCoverPageTable@1"
+  ],
+  "CoverBearingForms": [
+    "8-K",
+    "8-K/A",
+    "10-K",
+    "10-K/A",
+    "10-Q",
+    "10-Q/A",
+    "20-F",
+    "20-F/A"
+  ],
+  "ExcludedFormNote": "Form 6-K carries no Section 12(b) cover registration table, so it is never requested to prove a trading symbol however close to an event it falls.",
+  "MaximumAuthorisedDispatches": 15,
+  "HardDispatchCeiling": 80,
+  "PerMemberRequestCeiling": 4,
+  "Retries": 0,
+  "HeldOnlyResolvedMembers": [
+    "HIPO.US"
+  ],
+  "SettledRefusalMembers": [
+    {
+      "VendorSymbol": "AXIL.US",
+      "Reason": "NoSecuritiesRegisteredUnderSection12b",
+      "Detail": "held evidence on both sides of every remaining event already answers it: NoSecuritiesRegisteredUnderSection12b"
+    },
+    {
+      "VendorSymbol": "BSAI.US",
+      "Reason": "NoUsableStructuredCoverTable",
+      "Detail": "held evidence on both sides of every remaining event already answers it: NoUsableStructuredCoverTable"
+    },
+    {
+      "VendorSymbol": "CLSDQ.US",
+      "Reason": "MarketSuffixNotRename",
+      "Detail": "held evidence on both sides of every remaining event already answers it: MarketSuffixNotRename"
+    },
+    {
+      "VendorSymbol": "DPLS.US",
+      "Reason": "NoSecuritiesRegisteredUnderSection12b",
+      "Detail": "held evidence on both sides of every remaining event already answers it: NoSecuritiesRegisteredUnderSection12b"
+    },
+    {
+      "VendorSymbol": "DVLT.US",
+      "Reason": "SymbolChangedWithoutContinuity",
+      "Detail": "held evidence on both sides of every remaining event already answers it: SymbolChangedWithoutContinuity"
+    },
+    {
+      "VendorSymbol": "FCCN.US",
+      "Reason": "NoUsableStructuredCoverTable",
+      "Detail": "held evidence on both sides of every remaining event already answers it: NoUsableStructuredCoverTable"
+    },
+    {
+      "VendorSymbol": "JEF.US",
+      "Reason": "InsufficientHistoricalValidity",
+      "Detail": "no authorised request could complete an interval: 2023-01-17 (the held submissions page begins 2025-09-19, after the event). The pointer lies in the issuer\u0027s older submissions archive CIK0000096223-submissions-001.json, which the SEC connector has no endpoint for; adding one is a successor stage\u0027s decision, not this one\u0027s"
+    },
+    {
+      "VendorSymbol": "QPRC.US",
+      "Reason": "NoUsableStructuredCoverTable",
+      "Detail": "held evidence on both sides of every remaining event already answers it: NoUsableStructuredCoverTable"
+    },
+    {
+      "VendorSymbol": "SNDA.US",
+      "Reason": "SymbolChangedWithoutContinuity",
+      "Detail": "held evidence on both sides of every remaining event already answers it: SymbolChangedWithoutContinuity"
+    },
+    {
+      "VendorSymbol": "SVMB.US",
+      "Reason": "NoUsableStructuredCoverTable",
+      "Detail": "held evidence on both sides of every remaining event already answers it: NoUsableStructuredCoverTable"
+    }
+  ],
+  "NetworkEligibleMembers": [
+    "AIMD.US",
+    "CHR.US",
+    "DCOY.US",
+    "GRNQ.US",
+    "TRLEF.US"
+  ],
+  "Requests": [
+    {
+      "VendorSymbol": "AIMD.US",
+      "Cik": "0001014763",
+      "Accession": "0001654954-22-008491",
+      "Document": "aimd_8ka.htm",
+      "Form": "8-K/A",
+      "FilingDate": "2022-06-17",
+      "Side": "earlier",
+      "ForEvent": "2022-08-09",
+      "Question": "the nearest cover-bearing filing on or before the event, to give the interval a lower bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    },
+    {
+      "VendorSymbol": "AIMD.US",
+      "Cik": "0001014763",
+      "Accession": "0001654954-23-015506",
+      "Document": "aimd_8k.htm",
+      "Form": "8-K",
+      "FilingDate": "2023-12-14",
+      "Side": "earlier",
+      "ForEvent": "2023-12-14",
+      "Question": "the nearest cover-bearing filing on or before the event, to give the interval a lower bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    },
+    {
+      "VendorSymbol": "AIMD.US",
+      "Cik": "0001014763",
+      "Accession": "0001641172-25-016226",
+      "Document": "form8-k.htm",
+      "Form": "8-K",
+      "FilingDate": "2025-06-24",
+      "Side": "earlier",
+      "ForEvent": "2025-06-30",
+      "Question": "the nearest cover-bearing filing on or before the event, to give the interval a lower bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    },
+    {
+      "VendorSymbol": "CHR.US",
+      "Cik": "0001738758",
+      "Accession": "0001213900-23-022420",
+      "Document": "f20f2022a1_glorystar.htm",
+      "Form": "20-F/A",
+      "FilingDate": "2023-03-23",
+      "Side": "earlier",
+      "ForEvent": "2023-11-27",
+      "Question": "the nearest cover-bearing filing on or before the event, to give the interval a lower bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    },
+    {
+      "VendorSymbol": "CHR.US",
+      "Cik": "0001738758",
+      "Accession": "0001213900-24-022374",
+      "Document": "ea0200880-20f_cheerhold.htm",
+      "Form": "20-F",
+      "FilingDate": "2024-03-14",
+      "Side": "later",
+      "ForEvent": "2023-11-27",
+      "Question": "the nearest cover-bearing filing on or after the event, to give the interval an upper bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    },
+    {
+      "VendorSymbol": "CHR.US",
+      "Cik": "0001738758",
+      "Accession": "0001213900-25-021907",
+      "Document": "ea0233233-20f_cheerhold.htm",
+      "Form": "20-F",
+      "FilingDate": "2025-03-10",
+      "Side": "earlier",
+      "ForEvent": "2025-12-23",
+      "Question": "the nearest cover-bearing filing on or before the event, to give the interval a lower bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    },
+    {
+      "VendorSymbol": "CHR.US",
+      "Cik": "0001738758",
+      "Accession": "0001213900-26-032337",
+      "Document": "ea0282295-20f_cheer.htm",
+      "Form": "20-F",
+      "FilingDate": "2026-03-20",
+      "Side": "later",
+      "ForEvent": "2025-12-23",
+      "Question": "the nearest cover-bearing filing on or after the event, to give the interval an upper bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    },
+    {
+      "VendorSymbol": "DCOY.US",
+      "Cik": "0001615219",
+      "Accession": "0001615219-24-000049",
+      "Document": "flks-20240617.htm",
+      "Form": "8-K",
+      "FilingDate": "2024-06-17",
+      "Side": "earlier",
+      "ForEvent": "2024-06-17",
+      "Question": "the nearest cover-bearing filing on or before the event, to give the interval a lower bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    },
+    {
+      "VendorSymbol": "DCOY.US",
+      "Cik": "0001615219",
+      "Accession": "0001615219-25-000107",
+      "Document": "flks-20250817.htm",
+      "Form": "8-K",
+      "FilingDate": "2025-08-18",
+      "Side": "earlier",
+      "ForEvent": "2025-08-18",
+      "Question": "the nearest cover-bearing filing on or before the event, to give the interval a lower bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    },
+    {
+      "VendorSymbol": "DCOY.US",
+      "Cik": "0001615219",
+      "Accession": "0001193125-26-092748",
+      "Document": "dcoy-20260305.htm",
+      "Form": "8-K",
+      "FilingDate": "2026-03-05",
+      "Side": "earlier",
+      "ForEvent": "2026-03-09",
+      "Question": "the nearest cover-bearing filing on or before the event, to give the interval a lower bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    },
+    {
+      "VendorSymbol": "GRNQ.US",
+      "Cik": "0001597846",
+      "Accession": "0001493152-22-022186",
+      "Document": "form10-q.htm",
+      "Form": "10-Q",
+      "FilingDate": "2022-08-12",
+      "Side": "later",
+      "ForEvent": "2022-07-28",
+      "Question": "the nearest cover-bearing filing on or after the event, to give the interval an upper bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    },
+    {
+      "VendorSymbol": "TRLEF.US",
+      "Cik": "0001648636",
+      "Accession": "0001493152-23-020239",
+      "Document": "form20-fa.htm",
+      "Form": "20-F/A",
+      "FilingDate": "2023-06-06",
+      "Side": "earlier",
+      "ForEvent": "2023-09-18",
+      "Question": "the nearest cover-bearing filing on or before the event, to give the interval a lower bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    },
+    {
+      "VendorSymbol": "TRLEF.US",
+      "Cik": "0001648636",
+      "Accession": "0001493152-24-017964",
+      "Document": "form20-f.htm",
+      "Form": "20-F",
+      "FilingDate": "2024-05-07",
+      "Side": "later",
+      "ForEvent": "2023-09-18",
+      "Question": "the nearest cover-bearing filing on or after the event, to give the interval an upper bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    },
+    {
+      "VendorSymbol": "TRLEF.US",
+      "Cik": "0001648636",
+      "Accession": "0001641172-25-010645",
+      "Document": "form20-fa.htm",
+      "Form": "20-F/A",
+      "FilingDate": "2025-05-15",
+      "Side": "earlier",
+      "ForEvent": "2026-04-24",
+      "Question": "the nearest cover-bearing filing on or before the event, to give the interval a lower bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    },
+    {
+      "VendorSymbol": "TRLEF.US",
+      "Cik": "0001648636",
+      "Accession": "0001493152-26-025304",
+      "Document": "form20-f.htm",
+      "Form": "20-F",
+      "FilingDate": "2026-05-27",
+      "Side": "later",
+      "ForEvent": "2026-04-24",
+      "Question": "the nearest cover-bearing filing on or after the event, to give the interval an upper bound",
+      "ExtractionContract": "InlineXbrlInstrumentClaim or StructuredCoverPageTable@1, whichever the document supports; a disagreement between them refuses"
+    }
+  ],
+  "ManifestDigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \u0022dom4f-target-manifest@1\u0022, the dispatch count in decimal, then one tab-separated line per authorised filing-document request ordered by symbol then filing date. Lines joined with \u0022\\n\u0022, no trailing newline.",
+  "DOM4FTargetManifestDigest": "d4c0ed0845a8abc440cbe422ad7b91bd88e6e7643004246669e911a7aed71634"
+}

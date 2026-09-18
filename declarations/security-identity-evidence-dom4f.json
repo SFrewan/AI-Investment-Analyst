@@ -1,0 +1,1042 @@
+{
+  "Schema": "security-identity-evidence-dom4f@1",
+  "Stage": "DOM-4F",
+  "Purpose": "Instrument-level identity for the sealed-universe split candidates the gate refused, from held evidence re-read under a row-level contract and from a bounded set of SEC requests.",
+  "Source": "sec-edgar",
+  "ExtractionContracts": [
+    "InlineXbrlInstrumentClaim@1",
+    "StructuredCoverPageTable@1"
+  ],
+  "IdentityStandard": "instrument-level. A CIK identifies a Company and never a Security; a ticker is never resolved to a CIK; and a row\u0027s title, symbol and exchange are one statement about one instrument, never recombined across rows.",
+  "TwoAnchorRule": "EarlierAnchor \u003C= event \u003C= LaterAnchor, both naming the same instrument. One anchor on either side is a point observation and proves nothing about the other side of it, whichever contract read it.",
+  "ClassMemberNote": "The XBRL class member is recorded on every tagged claim and compared by nothing. A filer agent can change it between two filings that print an identical class title, symbol and exchange, and refusing an interval over that would discard a real issuer statement.",
+  "DOM4FTargetManifestDigest": "d4c0ed0845a8abc440cbe422ad7b91bd88e6e7643004246669e911a7aed71634",
+  "DOM4FExecutionManifestDigest": "bc0deb6483fcc3394c0d77b6bef5a9749ff264cbd535fad6225f8354024c6f51",
+  "MaximumAuthorisedDispatches": 15,
+  "HardDispatchCeiling": 80,
+  "DispatchesSent": 15,
+  "HttpRequestsObserved": 15,
+  "Retries": 0,
+  "DocumentsAcquired": 15,
+  "BytesAcquired": 21288410,
+  "RequestFailures": 0,
+  "StoragePreflightPassed": true,
+  "StoragePreflightChecks": [],
+  "MembersConsidered": 16,
+  "MembersIdentityProven": 1,
+  "MembersPartiallyProven": 1,
+  "CandidatesNewlyProven": 3,
+  "ClaimDigestRule": "SHA-256, lower-case hex, over UTF-8 bytes of: the literal \u0022dom4f-identity-evidence@1\u0022, the newly proven candidate count in decimal, then one tab-separated line per considered candidate of VendorSymbol and EventDate, members ordered by symbol and events ascending. Lines joined with \u0022\\n\u0022, no trailing newline.",
+  "DOM4FEvidenceDigest": "2e272673ef8ca498a74b3defb0a34bcfe7c59b3255508ef309045406d8f1af52",
+  "Claims": [
+    {
+      "VendorSymbol": "AIMD.US",
+      "VendorTicker": "AIMD",
+      "Cik": "0001014763",
+      "IssuerNameAtSeal": "AINOS, INC",
+      "UnresolvedEventsBefore": [
+        "2022-08-09",
+        "2023-12-14",
+        "2025-06-30"
+      ],
+      "Outcome": "PartiallyProvenSomeEvents",
+      "PriorOutcome": "InsufficientHistoricalValidity",
+      "Classification": "InsufficientHistoricalValidity",
+      "Disposition": "NetworkEligible",
+      "DispositionDetail": "3 event(s) still need an anchor that is not held",
+      "ResolvedEventDates": [
+        "2023-12-14",
+        "2025-06-30"
+      ],
+      "ResolvedEventCount": 2,
+      "EventVerdicts": [
+        {
+          "EventDate": "2022-08-09",
+          "Proven": false,
+          "Outcome": "InsufficientHistoricalValidity",
+          "Detail": "no anchor on or before the event; the earliest is 2023-12-14",
+          "EarlierAnchor": null,
+          "LaterAnchor": "2023-12-14|0001654954-23-015506|InlineXbrlInstrumentClaim"
+        },
+        {
+          "EventDate": "2023-12-14",
+          "Proven": true,
+          "Outcome": "IdentityProven",
+          "Detail": "2023-12-14 \u003C= 2023-12-14 \u003C= 2025-06-24",
+          "EarlierAnchor": "2023-12-14|0001654954-23-015506|InlineXbrlInstrumentClaim",
+          "LaterAnchor": "2025-06-24|0001641172-25-016226|InlineXbrlInstrumentClaim"
+        },
+        {
+          "EventDate": "2025-06-30",
+          "Proven": true,
+          "Outcome": "IdentityProven",
+          "Detail": "2025-06-24 \u003C= 2025-06-30 \u003C= 2025-07-01",
+          "EarlierAnchor": "2025-06-24|0001641172-25-016226|InlineXbrlInstrumentClaim",
+          "LaterAnchor": "2025-07-01|0001641172-25-017366|InlineXbrlInstrumentClaim"
+        }
+      ],
+      "InstrumentClaims": [
+        {
+          "RawEvidenceHash": "9c1fd3d85481490c02af35b3613a86863d631f8c3f8188e13ed2502a43a9382a",
+          "Source": "sec-edgar",
+          "Cik": "0001014763",
+          "FilingDate": "2023-12-14",
+          "Accession": "0001654954-23-015506",
+          "Document": "aimd_8k.htm",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "RuleVersion": "InlineXbrlInstrumentClaim@1",
+          "TradingSymbol": "AIMD",
+          "SecurityTitle": "Common Stock, par value $0.01 per share",
+          "ClassMember": "aimd:CommonStocksMember",
+          "Exchange": "Nasdaq",
+          "ObservedAtUtc": "2026-09-18T12:00:00.0000000Z"
+        },
+        {
+          "RawEvidenceHash": "8459a3a0e3d7b347cc04f3113b835de218caf2769d386e3081641490eda349d8",
+          "Source": "sec-edgar",
+          "Cik": "0001014763",
+          "FilingDate": "2025-06-24",
+          "Accession": "0001641172-25-016226",
+          "Document": "form8-k.htm",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "RuleVersion": "InlineXbrlInstrumentClaim@1",
+          "TradingSymbol": "AIMD",
+          "SecurityTitle": "Common Stock, par value $0.01 per share",
+          "ClassMember": "AIMD:CommonStockParValue0.01PerShareMember",
+          "Exchange": "The Nasdaq Stock Market LLC",
+          "ObservedAtUtc": "2026-09-18T12:00:00.0000000Z"
+        },
+        {
+          "RawEvidenceHash": "321a89a4f2110a35ddb8ba784dc107d04c2ba61900255ac7a26e013a01b05422",
+          "Source": "sec-edgar",
+          "Cik": "0001014763",
+          "FilingDate": "2025-07-01",
+          "Accession": "0001641172-25-017366",
+          "Document": "form8-k.htm",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "RuleVersion": "InlineXbrlInstrumentClaim@1",
+          "TradingSymbol": "AIMD",
+          "SecurityTitle": "Common Stock, par value $0.01 per share",
+          "ClassMember": "AIMD:CommonStockParValue0.01PerShareMember",
+          "Exchange": "The Nasdaq Stock Market LLC",
+          "ObservedAtUtc": "2026-09-18T12:00:00.0000000Z"
+        }
+      ],
+      "AcquiredDocuments": [
+        {
+          "Form": "8-K/A",
+          "FilingDate": "2022-06-17",
+          "Accession": "0001654954-22-008491",
+          "Document": "aimd_8ka.htm",
+          "Side": "earlier",
+          "ForEvent": "2022-08-09",
+          "Sha256": "363232cf2e0d19db2eb1e406af18ced2f008199fd1787b2b4e3fab35388468e4",
+          "ByteLength": 24301,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/36/32/363232cf2e0d19db2eb1e406af18ced2f008199fd1787b2b4e3fab35388468e4.raw",
+          "ExtractionContract": "None",
+          "TableRefusal": "NoCanonicalHeaderRow",
+          "Conflicted": false,
+          "Detail": "no table carries all three canonical Section 12(b) headers"
+        },
+        {
+          "Form": "8-K",
+          "FilingDate": "2023-12-14",
+          "Accession": "0001654954-23-015506",
+          "Document": "aimd_8k.htm",
+          "Side": "earlier",
+          "ForEvent": "2023-12-14",
+          "Sha256": "9c1fd3d85481490c02af35b3613a86863d631f8c3f8188e13ed2502a43a9382a",
+          "ByteLength": 31926,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/9c/1f/9c1fd3d85481490c02af35b3613a86863d631f8c3f8188e13ed2502a43a9382a.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "TableRefusal": "None",
+          "Conflicted": false,
+          "Detail": "2 tagged Section 12(b) row(s); the printed table agrees"
+        },
+        {
+          "Form": "8-K",
+          "FilingDate": "2025-06-24",
+          "Accession": "0001641172-25-016226",
+          "Document": "form8-k.htm",
+          "Side": "earlier",
+          "ForEvent": "2025-06-30",
+          "Sha256": "8459a3a0e3d7b347cc04f3113b835de218caf2769d386e3081641490eda349d8",
+          "ByteLength": 39798,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/84/59/8459a3a0e3d7b347cc04f3113b835de218caf2769d386e3081641490eda349d8.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "TableRefusal": "None",
+          "Conflicted": false,
+          "Detail": "2 tagged Section 12(b) row(s); the printed table agrees"
+        }
+      ],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "AXIL.US",
+      "VendorTicker": "AXIL",
+      "Cik": "0001718500",
+      "IssuerNameAtSeal": "REVIV3 PROCARE COMPANY",
+      "UnresolvedEventsBefore": [
+        "2024-01-16"
+      ],
+      "Outcome": "NoSecuritiesRegisteredUnderSection12b",
+      "PriorOutcome": "NoUsableTaggedFacts",
+      "Classification": "NoSecuritiesRegisteredUnderSection12b",
+      "Disposition": "SettledRefusal",
+      "DispositionDetail": "held evidence on both sides of every remaining event already answers it: NoSecuritiesRegisteredUnderSection12b",
+      "ResolvedEventDates": [],
+      "ResolvedEventCount": 0,
+      "EventVerdicts": [
+        {
+          "EventDate": "2024-01-16",
+          "Proven": false,
+          "Outcome": "NoSecuritiesRegisteredUnderSection12b",
+          "Detail": "held cover pages on both sides of the event state that no securities are registered under Section 12(b), so no SEC cover page can carry this symbol",
+          "EarlierAnchor": null,
+          "LaterAnchor": null
+        }
+      ],
+      "InstrumentClaims": [],
+      "AcquiredDocuments": [],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "BSAI.US",
+      "VendorTicker": "BSAI",
+      "Cik": "0001416090",
+      "IssuerNameAtSeal": "Inception Mining Inc.",
+      "UnresolvedEventsBefore": [
+        "2025-03-10"
+      ],
+      "Outcome": "NoUsableStructuredCoverTable",
+      "PriorOutcome": "NoUsableTaggedFacts",
+      "Classification": "NoUsableStructuredCoverTable",
+      "Disposition": "SettledRefusal",
+      "DispositionDetail": "held evidence on both sides of every remaining event already answers it: NoUsableStructuredCoverTable",
+      "ResolvedEventDates": [],
+      "ResolvedEventCount": 0,
+      "EventVerdicts": [
+        {
+          "EventDate": "2025-03-10",
+          "Proven": false,
+          "Outcome": "NoUsableStructuredCoverTable",
+          "Detail": "held cover pages on both sides of the event print no Section 12(b) registration table under canonical headers, and tag no cover class fact",
+          "EarlierAnchor": null,
+          "LaterAnchor": null
+        }
+      ],
+      "InstrumentClaims": [],
+      "AcquiredDocuments": [],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "CHR.US",
+      "VendorTicker": "CHR",
+      "Cik": "0001738758",
+      "IssuerNameAtSeal": "GLORY STAR NEW MEDIA GROUP HOLDINGS LIMITED",
+      "UnresolvedEventsBefore": [
+        "2023-11-27",
+        "2025-12-23",
+        "2026-04-07"
+      ],
+      "Outcome": "InsufficientHistoricalValidity",
+      "PriorOutcome": "NoUsableTaggedFacts",
+      "Classification": "InsufficientHistoricalValidity",
+      "Disposition": "NetworkEligible",
+      "DispositionDetail": "3 event(s) still need an anchor that is not held",
+      "ResolvedEventDates": [],
+      "ResolvedEventCount": 0,
+      "EventVerdicts": [
+        {
+          "EventDate": "2023-11-27",
+          "Proven": false,
+          "Outcome": "InsufficientHistoricalValidity",
+          "Detail": "no anchor on or before the event; the earliest is 2024-03-14",
+          "EarlierAnchor": null,
+          "LaterAnchor": "2024-03-14|0001213900-24-022374|InlineXbrlInstrumentClaim"
+        },
+        {
+          "EventDate": "2025-12-23",
+          "Proven": false,
+          "Outcome": "AmbiguousInstrument",
+          "Detail": "the two anchors name this symbol for different instruments",
+          "EarlierAnchor": "2025-03-10|0001213900-25-021907|InlineXbrlInstrumentClaim",
+          "LaterAnchor": "2026-03-20|0001213900-26-032337|InlineXbrlInstrumentClaim"
+        },
+        {
+          "EventDate": "2026-04-07",
+          "Proven": false,
+          "Outcome": "InsufficientHistoricalValidity",
+          "Detail": "no anchor on or after the event; the latest is 2026-03-20",
+          "EarlierAnchor": "2026-03-20|0001213900-26-032337|InlineXbrlInstrumentClaim",
+          "LaterAnchor": null
+        }
+      ],
+      "InstrumentClaims": [
+        {
+          "RawEvidenceHash": "44ca54f588a0b339a4dc16ea657fc9323919dc082d5aed77693451bbeff39003",
+          "Source": "sec-edgar",
+          "Cik": "0001738758",
+          "FilingDate": "2024-03-14",
+          "Accession": "0001213900-24-022374",
+          "Document": "ea0200880-20f_cheerhold.htm",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "RuleVersion": "InlineXbrlInstrumentClaim@1",
+          "TradingSymbol": "CHR",
+          "SecurityTitle": "Ordinary Shares, par value $0.001 per share",
+          "ClassMember": "gsmg:OrdinarySharesParValue0001PerShareMember",
+          "Exchange": "The Nasdaq Stock Market",
+          "ObservedAtUtc": "2026-09-18T12:00:00.0000000Z"
+        },
+        {
+          "RawEvidenceHash": "e3029b6868c08aa21d15c8c5f5cca88387556ad2a9c88d9406ee30bc55788cc6",
+          "Source": "sec-edgar",
+          "Cik": "0001738758",
+          "FilingDate": "2025-03-10",
+          "Accession": "0001213900-25-021907",
+          "Document": "ea0233233-20f_cheerhold.htm",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "RuleVersion": "InlineXbrlInstrumentClaim@1",
+          "TradingSymbol": "CHR",
+          "SecurityTitle": "Class A Ordinary Shares, par value $0.001 per share",
+          "ClassMember": null,
+          "Exchange": "The Nasdaq Stock Market",
+          "ObservedAtUtc": "2026-09-18T12:00:00.0000000Z"
+        },
+        {
+          "RawEvidenceHash": "91653b3e9764f213a57dc4721c5789e5bb9a9d0a0588810ca3a35ee33e7242ef",
+          "Source": "sec-edgar",
+          "Cik": "0001738758",
+          "FilingDate": "2026-03-20",
+          "Accession": "0001213900-26-032337",
+          "Document": "ea0282295-20f_cheer.htm",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "RuleVersion": "InlineXbrlInstrumentClaim@1",
+          "TradingSymbol": "CHR",
+          "SecurityTitle": "Class A Ordinary Shares, par value $0.05 per share",
+          "ClassMember": null,
+          "Exchange": "The Nasdaq Stock Market",
+          "ObservedAtUtc": "2026-09-18T12:00:00.0000000Z"
+        }
+      ],
+      "AcquiredDocuments": [
+        {
+          "Form": "20-F/A",
+          "FilingDate": "2023-03-23",
+          "Accession": "0001213900-23-022420",
+          "Document": "f20f2022a1_glorystar.htm",
+          "Side": "earlier",
+          "ForEvent": "2023-11-27",
+          "Sha256": "bf3319f69e90104dba490acb8c8ae51106470f44d7739ef3bdc581685eabbc02",
+          "ByteLength": 2271754,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/bf/33/bf3319f69e90104dba490acb8c8ae51106470f44d7739ef3bdc581685eabbc02.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "TableRefusal": "NoCanonicalHeaderRow",
+          "Conflicted": false,
+          "Detail": "1 tagged Section 12(b) row(s)"
+        },
+        {
+          "Form": "20-F",
+          "FilingDate": "2024-03-14",
+          "Accession": "0001213900-24-022374",
+          "Document": "ea0200880-20f_cheerhold.htm",
+          "Side": "later",
+          "ForEvent": "2023-11-27",
+          "Sha256": "44ca54f588a0b339a4dc16ea657fc9323919dc082d5aed77693451bbeff39003",
+          "ByteLength": 2699930,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/44/ca/44ca54f588a0b339a4dc16ea657fc9323919dc082d5aed77693451bbeff39003.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "TableRefusal": "NoCanonicalHeaderRow",
+          "Conflicted": false,
+          "Detail": "2 tagged Section 12(b) row(s)"
+        },
+        {
+          "Form": "20-F",
+          "FilingDate": "2025-03-10",
+          "Accession": "0001213900-25-021907",
+          "Document": "ea0233233-20f_cheerhold.htm",
+          "Side": "earlier",
+          "ForEvent": "2025-12-23",
+          "Sha256": "e3029b6868c08aa21d15c8c5f5cca88387556ad2a9c88d9406ee30bc55788cc6",
+          "ByteLength": 2103263,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/e3/02/e3029b6868c08aa21d15c8c5f5cca88387556ad2a9c88d9406ee30bc55788cc6.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "TableRefusal": "NoCanonicalHeaderRow",
+          "Conflicted": false,
+          "Detail": "1 tagged Section 12(b) row(s)"
+        },
+        {
+          "Form": "20-F",
+          "FilingDate": "2026-03-20",
+          "Accession": "0001213900-26-032337",
+          "Document": "ea0282295-20f_cheer.htm",
+          "Side": "later",
+          "ForEvent": "2025-12-23",
+          "Sha256": "91653b3e9764f213a57dc4721c5789e5bb9a9d0a0588810ca3a35ee33e7242ef",
+          "ByteLength": 2167111,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/91/65/91653b3e9764f213a57dc4721c5789e5bb9a9d0a0588810ca3a35ee33e7242ef.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "TableRefusal": "NoCanonicalHeaderRow",
+          "Conflicted": false,
+          "Detail": "1 tagged Section 12(b) row(s)"
+        }
+      ],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "CLSDQ.US",
+      "VendorTicker": "CLSDQ",
+      "Cik": "0001539029",
+      "IssuerNameAtSeal": "Clearside Biomedical, Inc.",
+      "UnresolvedEventsBefore": [
+        "2025-09-15"
+      ],
+      "Outcome": "MarketSuffixNotRename",
+      "PriorOutcome": "OtherExplicitRefusal",
+      "Classification": "MarketSuffixNotRename",
+      "Disposition": "SettledRefusal",
+      "DispositionDetail": "held evidence on both sides of every remaining event already answers it: MarketSuffixNotRename",
+      "ResolvedEventDates": [],
+      "ResolvedEventCount": 0,
+      "EventVerdicts": [
+        {
+          "EventDate": "2025-09-15",
+          "Proven": false,
+          "Outcome": "MarketSuffixNotRename",
+          "Detail": "the issuer states CLSD on both sides of the event; the vendor key adds a single market-convention letter the issuer never said, which is not a rename",
+          "EarlierAnchor": null,
+          "LaterAnchor": null
+        }
+      ],
+      "InstrumentClaims": [],
+      "AcquiredDocuments": [],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "DCOY.US",
+      "VendorTicker": "DCOY",
+      "Cik": "0001615219",
+      "IssuerNameAtSeal": "SALARIUS PHARMACEUTICALS, INC.",
+      "UnresolvedEventsBefore": [
+        "2022-10-17",
+        "2024-06-17",
+        "2025-08-18",
+        "2026-03-09"
+      ],
+      "Outcome": "InsufficientHistoricalValidity",
+      "PriorOutcome": "InsufficientHistoricalValidity",
+      "Classification": "InsufficientHistoricalValidity",
+      "Disposition": "NetworkEligible",
+      "DispositionDetail": "4 event(s) still need an anchor that is not held",
+      "ResolvedEventDates": [],
+      "ResolvedEventCount": 0,
+      "EventVerdicts": [
+        {
+          "EventDate": "2022-10-17",
+          "Proven": false,
+          "Outcome": "InsufficientHistoricalValidity",
+          "Detail": "no anchor on or before the event; the earliest is 2026-03-05",
+          "EarlierAnchor": null,
+          "LaterAnchor": "2026-03-05|0001193125-26-092748|InlineXbrlInstrumentClaim"
+        },
+        {
+          "EventDate": "2024-06-17",
+          "Proven": false,
+          "Outcome": "InsufficientHistoricalValidity",
+          "Detail": "no anchor on or before the event; the earliest is 2026-03-05",
+          "EarlierAnchor": null,
+          "LaterAnchor": "2026-03-05|0001193125-26-092748|InlineXbrlInstrumentClaim"
+        },
+        {
+          "EventDate": "2025-08-18",
+          "Proven": false,
+          "Outcome": "InsufficientHistoricalValidity",
+          "Detail": "no anchor on or before the event; the earliest is 2026-03-05",
+          "EarlierAnchor": null,
+          "LaterAnchor": "2026-03-05|0001193125-26-092748|InlineXbrlInstrumentClaim"
+        },
+        {
+          "EventDate": "2026-03-09",
+          "Proven": false,
+          "Outcome": "AmbiguousInstrument",
+          "Detail": "the two anchors name this symbol for different instruments",
+          "EarlierAnchor": "2026-03-05|0001193125-26-092748|InlineXbrlInstrumentClaim",
+          "LaterAnchor": "2026-03-31|0001193125-26-134897|InlineXbrlInstrumentClaim"
+        }
+      ],
+      "InstrumentClaims": [
+        {
+          "RawEvidenceHash": "5521f9547d59467fd1402b3ac64fcfbe6ad5e22bcdd81e3e3d8a2fdeb045cdce",
+          "Source": "sec-edgar",
+          "Cik": "0001615219",
+          "FilingDate": "2026-03-05",
+          "Accession": "0001193125-26-092748",
+          "Document": "dcoy-20260305.htm",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "RuleVersion": "InlineXbrlInstrumentClaim@1",
+          "TradingSymbol": "DCOY",
+          "SecurityTitle": "Common Stock, par value $0.0001 per share",
+          "ClassMember": null,
+          "Exchange": "Nasdaq",
+          "ObservedAtUtc": "2026-09-18T12:00:00.0000000Z"
+        },
+        {
+          "RawEvidenceHash": "d3677a05ada7b3bcfdaa3aada83b17593f88f4768b6f99bffa12322e52ee634a",
+          "Source": "sec-edgar",
+          "Cik": "0001615219",
+          "FilingDate": "2026-03-31",
+          "Accession": "0001193125-26-134897",
+          "Document": "d3677a05ada7b3bcfdaa3aada83b17593f88f4768b6f99bffa12322e52ee634a.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "RuleVersion": "InlineXbrlInstrumentClaim@1",
+          "TradingSymbol": "DCOY",
+          "SecurityTitle": "Common Stock, par value $ 0.0001",
+          "ClassMember": null,
+          "Exchange": "The Nasdaq Stock Market LLC",
+          "ObservedAtUtc": "2026-09-18T12:00:00.0000000Z"
+        }
+      ],
+      "AcquiredDocuments": [
+        {
+          "Form": "8-K",
+          "FilingDate": "2024-06-17",
+          "Accession": "0001615219-24-000049",
+          "Document": "flks-20240617.htm",
+          "Side": "earlier",
+          "ForEvent": "2024-06-17",
+          "Sha256": "0f88bcacd95dc3ac6e39106dd3fafc6fc5a4c873453410c40ae15ebc77e47eb4",
+          "ByteLength": 28269,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/0f/88/0f88bcacd95dc3ac6e39106dd3fafc6fc5a4c873453410c40ae15ebc77e47eb4.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "TableRefusal": "MalformedRowStructure",
+          "Conflicted": false,
+          "Detail": "1 tagged Section 12(b) row(s)"
+        },
+        {
+          "Form": "8-K",
+          "FilingDate": "2025-08-18",
+          "Accession": "0001615219-25-000107",
+          "Document": "flks-20250817.htm",
+          "Side": "earlier",
+          "ForEvent": "2025-08-18",
+          "Sha256": "0a104aacd5b976c639f149e1a2cc3e6d9cb85192d39f341f480ade7443331484",
+          "ByteLength": 29324,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/0a/10/0a104aacd5b976c639f149e1a2cc3e6d9cb85192d39f341f480ade7443331484.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "TableRefusal": "MalformedRowStructure",
+          "Conflicted": false,
+          "Detail": "1 tagged Section 12(b) row(s)"
+        },
+        {
+          "Form": "8-K",
+          "FilingDate": "2026-03-05",
+          "Accession": "0001193125-26-092748",
+          "Document": "dcoy-20260305.htm",
+          "Side": "earlier",
+          "ForEvent": "2026-03-09",
+          "Sha256": "5521f9547d59467fd1402b3ac64fcfbe6ad5e22bcdd81e3e3d8a2fdeb045cdce",
+          "ByteLength": 64363,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/55/21/5521f9547d59467fd1402b3ac64fcfbe6ad5e22bcdd81e3e3d8a2fdeb045cdce.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "TableRefusal": "None",
+          "Conflicted": false,
+          "Detail": "1 tagged Section 12(b) row(s); the printed table agrees"
+        }
+      ],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "DPLS.US",
+      "VendorTicker": "DPLS",
+      "Cik": "0000866439",
+      "IssuerNameAtSeal": "DARKPULSE, INC.",
+      "UnresolvedEventsBefore": [
+        "2025-10-13"
+      ],
+      "Outcome": "NoSecuritiesRegisteredUnderSection12b",
+      "PriorOutcome": "NoUsableTaggedFacts",
+      "Classification": "NoSecuritiesRegisteredUnderSection12b",
+      "Disposition": "SettledRefusal",
+      "DispositionDetail": "held evidence on both sides of every remaining event already answers it: NoSecuritiesRegisteredUnderSection12b",
+      "ResolvedEventDates": [],
+      "ResolvedEventCount": 0,
+      "EventVerdicts": [
+        {
+          "EventDate": "2025-10-13",
+          "Proven": false,
+          "Outcome": "NoSecuritiesRegisteredUnderSection12b",
+          "Detail": "held cover pages on both sides of the event state that no securities are registered under Section 12(b), so no SEC cover page can carry this symbol",
+          "EarlierAnchor": null,
+          "LaterAnchor": null
+        }
+      ],
+      "InstrumentClaims": [],
+      "AcquiredDocuments": [],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "DVLT.US",
+      "VendorTicker": "DVLT",
+      "Cik": "0001682149",
+      "IssuerNameAtSeal": "SUMMIT WIRELESS TECHNOLOGIES,\u00A0INC.",
+      "UnresolvedEventsBefore": [
+        "2023-01-27",
+        "2024-04-15"
+      ],
+      "Outcome": "SymbolChangedWithoutContinuity",
+      "PriorOutcome": "OtherExplicitRefusal",
+      "Classification": "SymbolChangedWithoutContinuity",
+      "Disposition": "SettledRefusal",
+      "DispositionDetail": "held evidence on both sides of every remaining event already answers it: SymbolChangedWithoutContinuity",
+      "ResolvedEventDates": [],
+      "ResolvedEventCount": 0,
+      "EventVerdicts": [
+        {
+          "EventDate": "2023-01-27",
+          "Proven": false,
+          "Outcome": "SymbolChangedWithoutContinuity",
+          "Detail": "the issuer states WISA on both sides of the event and never this symbol; continuity is a separate contract and DOM-4C found no statement",
+          "EarlierAnchor": null,
+          "LaterAnchor": null
+        },
+        {
+          "EventDate": "2024-04-15",
+          "Proven": false,
+          "Outcome": "SymbolChangedWithoutContinuity",
+          "Detail": "the issuer states WISA on both sides of the event and never this symbol; continuity is a separate contract and DOM-4C found no statement",
+          "EarlierAnchor": null,
+          "LaterAnchor": null
+        }
+      ],
+      "InstrumentClaims": [],
+      "AcquiredDocuments": [],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "FCCN.US",
+      "VendorTicker": "FCCN",
+      "Cik": "0001131903",
+      "IssuerNameAtSeal": "Spectral Capital Corporation",
+      "UnresolvedEventsBefore": [
+        "2022-12-02"
+      ],
+      "Outcome": "NoUsableStructuredCoverTable",
+      "PriorOutcome": "NoUsableTaggedFacts",
+      "Classification": "NoUsableStructuredCoverTable",
+      "Disposition": "SettledRefusal",
+      "DispositionDetail": "held evidence on both sides of every remaining event already answers it: NoUsableStructuredCoverTable",
+      "ResolvedEventDates": [],
+      "ResolvedEventCount": 0,
+      "EventVerdicts": [
+        {
+          "EventDate": "2022-12-02",
+          "Proven": false,
+          "Outcome": "NoUsableStructuredCoverTable",
+          "Detail": "held cover pages on both sides of the event print no Section 12(b) registration table under canonical headers, and tag no cover class fact",
+          "EarlierAnchor": null,
+          "LaterAnchor": null
+        }
+      ],
+      "InstrumentClaims": [],
+      "AcquiredDocuments": [],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "GRNQ.US",
+      "VendorTicker": "GRNQ",
+      "Cik": "0001597846",
+      "IssuerNameAtSeal": "Greenpro Capital Corp.",
+      "UnresolvedEventsBefore": [
+        "2022-07-28",
+        "2026-08-06"
+      ],
+      "Outcome": "InsufficientHistoricalValidity",
+      "PriorOutcome": "InsufficientHistoricalValidity",
+      "Classification": "InsufficientHistoricalValidity",
+      "Disposition": "NetworkEligible",
+      "DispositionDetail": "2 event(s) still need an anchor that is not held",
+      "ResolvedEventDates": [],
+      "ResolvedEventCount": 0,
+      "EventVerdicts": [
+        {
+          "EventDate": "2022-07-28",
+          "Proven": false,
+          "Outcome": "AmbiguousInstrument",
+          "Detail": "the two anchors name this symbol for different instruments",
+          "EarlierAnchor": "2022-07-20|0001493152-22-019882|InlineXbrlInstrumentClaim",
+          "LaterAnchor": "2022-08-12|0001493152-22-022186|InlineXbrlInstrumentClaim"
+        },
+        {
+          "EventDate": "2026-08-06",
+          "Proven": false,
+          "Outcome": "InsufficientHistoricalValidity",
+          "Detail": "no anchor on or after the event; the latest is 2022-08-12",
+          "EarlierAnchor": "2022-08-12|0001493152-22-022186|InlineXbrlInstrumentClaim",
+          "LaterAnchor": null
+        }
+      ],
+      "InstrumentClaims": [
+        {
+          "RawEvidenceHash": "a633cd54b9f98d3c24c3bc2c93bcbdc063a698c43ff6ca8f5d9a1891151fa29d",
+          "Source": "sec-edgar",
+          "Cik": "0001597846",
+          "FilingDate": "2022-07-20",
+          "Accession": "0001493152-22-019882",
+          "Document": "a633cd54b9f98d3c24c3bc2c93bcbdc063a698c43ff6ca8f5d9a1891151fa29d.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "RuleVersion": "InlineXbrlInstrumentClaim@1",
+          "TradingSymbol": "GRNQ",
+          "SecurityTitle": "Common Stock, par value $0.0001",
+          "ClassMember": null,
+          "Exchange": "NASDAQ",
+          "ObservedAtUtc": "2026-09-18T12:00:00.0000000Z"
+        },
+        {
+          "RawEvidenceHash": "bfcc7d09fb6527d546125f8c931bf2fa514e72ed0ec65ef60ecdad6b46a11b55",
+          "Source": "sec-edgar",
+          "Cik": "0001597846",
+          "FilingDate": "2022-08-12",
+          "Accession": "0001493152-22-022186",
+          "Document": "form10-q.htm",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "RuleVersion": "InlineXbrlInstrumentClaim@1",
+          "TradingSymbol": "GRNQ",
+          "SecurityTitle": "Common Stock, $0.0001 par value",
+          "ClassMember": null,
+          "Exchange": "NASDAQ",
+          "ObservedAtUtc": "2026-09-18T12:00:00.0000000Z"
+        }
+      ],
+      "AcquiredDocuments": [
+        {
+          "Form": "10-Q",
+          "FilingDate": "2022-08-12",
+          "Accession": "0001493152-22-022186",
+          "Document": "form10-q.htm",
+          "Side": "later",
+          "ForEvent": "2022-07-28",
+          "Sha256": "bfcc7d09fb6527d546125f8c931bf2fa514e72ed0ec65ef60ecdad6b46a11b55",
+          "ByteLength": 1490690,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/bf/cc/bfcc7d09fb6527d546125f8c931bf2fa514e72ed0ec65ef60ecdad6b46a11b55.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "TableRefusal": "None",
+          "Conflicted": false,
+          "Detail": "1 tagged Section 12(b) row(s); the printed table agrees"
+        }
+      ],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "HIPO.US",
+      "VendorTicker": "HIPO",
+      "Cik": "0001828105",
+      "IssuerNameAtSeal": "HIPPO HOLDINGS INC.",
+      "UnresolvedEventsBefore": [
+        "2022-09-30"
+      ],
+      "Outcome": "IdentityProven",
+      "PriorOutcome": "ClassChangedAcrossAnchors",
+      "Classification": "IdentityProven",
+      "Disposition": "HeldEvidenceIdentityProven",
+      "DispositionDetail": "every unresolved event is bracketed by held anchors",
+      "ResolvedEventDates": [
+        "2022-09-30"
+      ],
+      "ResolvedEventCount": 1,
+      "EventVerdicts": [
+        {
+          "EventDate": "2022-09-30",
+          "Proven": true,
+          "Outcome": "IdentityProven",
+          "Detail": "2022-09-29 \u003C= 2022-09-30 \u003C= 2022-11-10",
+          "EarlierAnchor": "2022-09-29|0001193125-22-254309|InlineXbrlInstrumentClaim",
+          "LaterAnchor": "2022-11-10|0001828105-22-000054|InlineXbrlInstrumentClaim"
+        }
+      ],
+      "InstrumentClaims": [
+        {
+          "RawEvidenceHash": "5f84d2c5f8feb2861070f470d61b6b69955a2f2b4fb254f636f77389079cab9d",
+          "Source": "sec-edgar",
+          "Cik": "0001828105",
+          "FilingDate": "2022-09-29",
+          "Accession": "0001193125-22-254309",
+          "Document": "5f84d2c5f8feb2861070f470d61b6b69955a2f2b4fb254f636f77389079cab9d.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "RuleVersion": "InlineXbrlInstrumentClaim@1",
+          "TradingSymbol": "HIPO",
+          "SecurityTitle": "Common stock, $0.0001 par value per share",
+          "ClassMember": "hippo:CommonStock0.0001ParValuePerShareMember",
+          "Exchange": "New York Stock Exchange",
+          "ObservedAtUtc": "2026-09-18T12:00:00.0000000Z"
+        },
+        {
+          "RawEvidenceHash": "cd0b3633cefc553a1de54eb19a60f72bdfb901d5c5df83f3d7db378ee73f427a",
+          "Source": "sec-edgar",
+          "Cik": "0001828105",
+          "FilingDate": "2022-11-10",
+          "Accession": "0001828105-22-000054",
+          "Document": "cd0b3633cefc553a1de54eb19a60f72bdfb901d5c5df83f3d7db378ee73f427a.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "RuleVersion": "InlineXbrlInstrumentClaim@1",
+          "TradingSymbol": "HIPO",
+          "SecurityTitle": "Common stock, $0.0001 par value per share",
+          "ClassMember": "us-gaap:CommonStockMember",
+          "Exchange": "New York Stock Exchange",
+          "ObservedAtUtc": "2026-09-18T12:00:00.0000000Z"
+        }
+      ],
+      "AcquiredDocuments": [],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "JEF.US",
+      "VendorTicker": "JEF",
+      "Cik": "0000096223",
+      "IssuerNameAtSeal": "Jefferies Financial Group Inc.",
+      "UnresolvedEventsBefore": [
+        "2023-01-17"
+      ],
+      "Outcome": "InsufficientHistoricalValidity",
+      "PriorOutcome": "InsufficientHistoricalValidity",
+      "Classification": "InsufficientHistoricalValidity",
+      "Disposition": "NetworkEligible",
+      "DispositionDetail": "1 event(s) still need an anchor that is not held",
+      "ResolvedEventDates": [],
+      "ResolvedEventCount": 0,
+      "EventVerdicts": [
+        {
+          "EventDate": "2023-01-17",
+          "Proven": false,
+          "Outcome": "InsufficientHistoricalValidity",
+          "Detail": "no anchor on or before the event; the earliest is 2025-09-19",
+          "EarlierAnchor": null,
+          "LaterAnchor": "2025-09-19|0001140361-25-035471|InlineXbrlInstrumentClaim"
+        }
+      ],
+      "InstrumentClaims": [
+        {
+          "RawEvidenceHash": "cf2b4b8897b97707f2490d6d677eaa47c7e6265d033747e66223a62c97cf1738",
+          "Source": "sec-edgar",
+          "Cik": "0000096223",
+          "FilingDate": "2025-09-19",
+          "Accession": "0001140361-25-035471",
+          "Document": "cf2b4b8897b97707f2490d6d677eaa47c7e6265d033747e66223a62c97cf1738.raw",
+          "ExtractionContract": "InlineXbrlInstrumentClaim",
+          "RuleVersion": "InlineXbrlInstrumentClaim@1",
+          "TradingSymbol": "JEF",
+          "SecurityTitle": "Common Shares, par value $1 per share",
+          "ClassMember": "us-gaap:CommonStockMember",
+          "Exchange": "New York Stock Exchange",
+          "ObservedAtUtc": "2026-09-18T12:00:00.0000000Z"
+        }
+      ],
+      "AcquiredDocuments": [],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "QPRC.US",
+      "VendorTicker": "QPRC",
+      "Cik": "0000824416",
+      "IssuerNameAtSeal": "QUEST PATENT RESEARCH CORPORATION",
+      "UnresolvedEventsBefore": [
+        "2022-08-17"
+      ],
+      "Outcome": "NoUsableStructuredCoverTable",
+      "PriorOutcome": "NoUsableTaggedFacts",
+      "Classification": "NoUsableStructuredCoverTable",
+      "Disposition": "SettledRefusal",
+      "DispositionDetail": "held evidence on both sides of every remaining event already answers it: NoUsableStructuredCoverTable",
+      "ResolvedEventDates": [],
+      "ResolvedEventCount": 0,
+      "EventVerdicts": [
+        {
+          "EventDate": "2022-08-17",
+          "Proven": false,
+          "Outcome": "NoUsableStructuredCoverTable",
+          "Detail": "held cover pages on both sides of the event print no Section 12(b) registration table under canonical headers, and tag no cover class fact",
+          "EarlierAnchor": null,
+          "LaterAnchor": null
+        }
+      ],
+      "InstrumentClaims": [],
+      "AcquiredDocuments": [],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "SNDA.US",
+      "VendorTicker": "SNDA",
+      "Cik": "0001043000",
+      "IssuerNameAtSeal": "Capital Senior Living Corporation",
+      "UnresolvedEventsBefore": [
+        "2021-09-09"
+      ],
+      "Outcome": "SymbolChangedWithoutContinuity",
+      "PriorOutcome": "OtherExplicitRefusal",
+      "Classification": "SymbolChangedWithoutContinuity",
+      "Disposition": "SettledRefusal",
+      "DispositionDetail": "held evidence on both sides of every remaining event already answers it: SymbolChangedWithoutContinuity",
+      "ResolvedEventDates": [],
+      "ResolvedEventCount": 0,
+      "EventVerdicts": [
+        {
+          "EventDate": "2021-09-09",
+          "Proven": false,
+          "Outcome": "SymbolChangedWithoutContinuity",
+          "Detail": "the issuer states CSU on both sides of the event and never this symbol; continuity is a separate contract and DOM-4C found no statement",
+          "EarlierAnchor": null,
+          "LaterAnchor": null
+        }
+      ],
+      "InstrumentClaims": [],
+      "AcquiredDocuments": [],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "SVMB.US",
+      "VendorTicker": "SVMB",
+      "Cik": "0001647822",
+      "IssuerNameAtSeal": "Savmobi Technology, Inc.",
+      "UnresolvedEventsBefore": [
+        "2024-02-09"
+      ],
+      "Outcome": "NoUsableStructuredCoverTable",
+      "PriorOutcome": "NoUsableTaggedFacts",
+      "Classification": "NoUsableStructuredCoverTable",
+      "Disposition": "SettledRefusal",
+      "DispositionDetail": "held evidence on both sides of every remaining event already answers it: NoUsableStructuredCoverTable",
+      "ResolvedEventDates": [],
+      "ResolvedEventCount": 0,
+      "EventVerdicts": [
+        {
+          "EventDate": "2024-02-09",
+          "Proven": false,
+          "Outcome": "NoUsableStructuredCoverTable",
+          "Detail": "held cover pages on both sides of the event print no Section 12(b) registration table under canonical headers, and tag no cover class fact",
+          "EarlierAnchor": null,
+          "LaterAnchor": null
+        }
+      ],
+      "InstrumentClaims": [],
+      "AcquiredDocuments": [],
+      "FailedRequests": []
+    },
+    {
+      "VendorSymbol": "TRLEF.US",
+      "VendorTicker": "TRLEF",
+      "Cik": "0001648636",
+      "IssuerNameAtSeal": "Trillion Energy International Inc.",
+      "UnresolvedEventsBefore": [
+        "2023-09-18",
+        "2026-04-24"
+      ],
+      "Outcome": "NoUsableStructuredCoverTable",
+      "PriorOutcome": "NoUsableTaggedFacts",
+      "Classification": "InsufficientHistoricalValidity",
+      "Disposition": "NetworkEligible",
+      "DispositionDetail": "2 event(s) still need an anchor that is not held",
+      "ResolvedEventDates": [],
+      "ResolvedEventCount": 0,
+      "EventVerdicts": [
+        {
+          "EventDate": "2023-09-18",
+          "Proven": false,
+          "Outcome": "NoUsableStructuredCoverTable",
+          "Detail": "held cover pages on both sides of the event print no Section 12(b) registration table under canonical headers, and tag no cover class fact",
+          "EarlierAnchor": null,
+          "LaterAnchor": null
+        },
+        {
+          "EventDate": "2026-04-24",
+          "Proven": false,
+          "Outcome": "NoUsableStructuredCoverTable",
+          "Detail": "held cover pages on both sides of the event print no Section 12(b) registration table under canonical headers, and tag no cover class fact",
+          "EarlierAnchor": null,
+          "LaterAnchor": null
+        }
+      ],
+      "InstrumentClaims": [],
+      "AcquiredDocuments": [
+        {
+          "Form": "20-F/A",
+          "FilingDate": "2023-06-06",
+          "Accession": "0001493152-23-020239",
+          "Document": "form20-fa.htm",
+          "Side": "earlier",
+          "ForEvent": "2023-09-18",
+          "Sha256": "4507b9edbbc5f1c4aa6460cf007baddd213c1504b560d52bd39c172c668de775",
+          "ByteLength": 3108515,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/45/07/4507b9edbbc5f1c4aa6460cf007baddd213c1504b560d52bd39c172c668de775.raw",
+          "ExtractionContract": "None",
+          "TableRefusal": "NoCanonicalHeaderRow",
+          "Conflicted": false,
+          "Detail": "no table carries all three canonical Section 12(b) headers"
+        },
+        {
+          "Form": "20-F",
+          "FilingDate": "2024-05-07",
+          "Accession": "0001493152-24-017964",
+          "Document": "form20-f.htm",
+          "Side": "later",
+          "ForEvent": "2023-09-18",
+          "Sha256": "858a1ea7d6515a1af317574524b6188cc274da5852203164d6324e9a532059c6",
+          "ByteLength": 2452002,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/85/8a/858a1ea7d6515a1af317574524b6188cc274da5852203164d6324e9a532059c6.raw",
+          "ExtractionContract": "None",
+          "TableRefusal": "NoCanonicalHeaderRow",
+          "Conflicted": false,
+          "Detail": "no table carries all three canonical Section 12(b) headers"
+        },
+        {
+          "Form": "20-F/A",
+          "FilingDate": "2025-05-15",
+          "Accession": "0001641172-25-010645",
+          "Document": "form20-fa.htm",
+          "Side": "earlier",
+          "ForEvent": "2026-04-24",
+          "Sha256": "b3d7915efe85061e8033ee8e2b5233c129097d56997e5cca870beb1c67ddd37d",
+          "ByteLength": 2401203,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/b3/d7/b3d7915efe85061e8033ee8e2b5233c129097d56997e5cca870beb1c67ddd37d.raw",
+          "ExtractionContract": "None",
+          "TableRefusal": "NoCanonicalHeaderRow",
+          "Conflicted": false,
+          "Detail": "no table carries all three canonical Section 12(b) headers"
+        },
+        {
+          "Form": "20-F",
+          "FilingDate": "2026-05-27",
+          "Accession": "0001493152-26-025304",
+          "Document": "form20-f.htm",
+          "Side": "later",
+          "ForEvent": "2026-04-24",
+          "Sha256": "624f60a92a643f1e85117d8041441218fc99d132e9d7b59b390259d3fd0124dc",
+          "ByteLength": 2375961,
+          "StorageClass": "ExternalDurable",
+          "RelativeObjectPath": "sha256/62/4f/624f60a92a643f1e85117d8041441218fc99d132e9d7b59b390259d3fd0124dc.raw",
+          "ExtractionContract": "None",
+          "TableRefusal": "NoCanonicalHeaderRow",
+          "Conflicted": false,
+          "Detail": "no table carries all three canonical Section 12(b) headers"
+        }
+      ],
+      "FailedRequests": []
+    }
+  ],
+  "ManifestObjectsAdded": 15,
+  "MasterRawEvidenceManifestDigestBefore": "79d8a4b97c5e0ec95cd4fc252d52f4fd8b9b6fd04cb5477b4b11c7cb45daa16b",
+  "MasterRawEvidenceManifestDigestAfter": "e7e1a1440c3aca6516c1aa2fe45ef2a7be5bc928ff5ef6ad737536d472cec4ad",
+  "ManifestNote": "DOM-4F acquired 15 filing documents, so the manifest moved and the chain link records both ends."
+}

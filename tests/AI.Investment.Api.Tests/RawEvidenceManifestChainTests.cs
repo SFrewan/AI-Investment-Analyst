@@ -47,6 +47,7 @@ public sealed class RawEvidenceManifestChainTests
         ("DOM-4B", "declarations/security-identity-evidence-dom4b.json"),
         ("DOM-4C", "declarations/security-identity-continuity-evidence-dom4c.json"),
         ("DOM-4D", "declarations/corporate-action-landing-dom4d.json"),
+        ("DOM-4F", "declarations/security-identity-evidence-dom4f.json"),
     ];
 
     private static JsonElement Read(string relative)

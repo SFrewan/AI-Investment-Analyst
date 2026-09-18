@@ -6,9 +6,8 @@ using AI.Investment.Application.Evidence;
 using AI.Investment.Application.Securities;
 using AI.Investment.Domain.Securities;
 using AI.Investment.Domain.Sources;
-using AI.Investment.Tests.Evidence;
 
-namespace AI.Investment.Api.Tests;
+namespace AI.Investment.Tests.Evidence;
 
 /// <summary>One instrument the cumulative identity evidence supports, with all its issuer claims.</summary>
 /// <param name="VendorSymbol">The EODHD symbol the split candidate is keyed by.</param>
@@ -81,6 +80,12 @@ internal static class Dom4dLandingSet
     private const string IdentityDeclaration = "declarations/security-identity-sample400-2021-2026-v2.json";
     private const string SplitCorpus = "declarations/split-candidate-corpus-2021-2026.json";
 
+    /// <summary>DOM-4F's instrument evidence for the Gate 6-relevant gap.</summary>
+    internal const string Dom4fEvidence = "declarations/security-identity-evidence-dom4f.json";
+
+    /// <summary>The sealed 400-member universe's identity table.</summary>
+    internal const string UniverseIdentity = "artifacts/universe/identity-sample400.json";
+
     /// <summary>The digest rule lines, exactly as the declaration and the DOM-4D report state them.</summary>
     private const string LandingDigestSchema = "corporate-action-landing-dom4d@1";
 
@@ -133,11 +138,33 @@ internal static class Dom4dLandingSet
     /// state less. DOM-3A comes last and is restricted to corpus symbols, because it contributes a
     /// vendor series and no issuer claim at all.
     /// </remarks>
-    internal static List<Dom4dIdentity> CumulativeIdentity()
+    internal static List<Dom4dIdentity> CumulativeIdentity() => CumulativeIdentity(includeDom4f: false);
+
+    /// <summary>
+    /// The cumulative identity, optionally including DOM-4F's newly proven instruments.
+    /// </summary>
+    /// <param name="includeDom4f">
+    /// When true, adds the members DOM-4F proved. They resolve through the issuer's own ticker over the
+    /// interval its two anchors bound and carry no vendor identifier, which is what keeps resolution
+    /// event-specific: a member with three split events and two proven anchors resolves the two events
+    /// the anchors bracket and refuses the third, instead of a series extent sweeping up all three.
+    /// </param>
+    internal static List<Dom4dIdentity> CumulativeIdentity(bool includeDom4f)
     {
         var identities = new List<Dom4dIdentity>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var corpus = Corpus().Select(entry => entry.Symbol).ToHashSet(StringComparer.Ordinal);
+
+        if (includeDom4f)
+        {
+            foreach (var identity in Dom4fIdentities())
+            {
+                if (seen.Add(identity.VendorSymbol))
+                {
+                    identities.Add(identity);
+                }
+            }
+        }
 
         foreach (var claim in Read(Dom4cEvidence).GetProperty("Claims").EnumerateArray()
             .Where(claim => claim.GetProperty("Outcome").GetString() == "ContinuityProven"))
@@ -240,6 +267,120 @@ internal static class Dom4dLandingSet
         }
 
         return identities;
+    }
+
+    /// <summary>
+    /// The instruments DOM-4F proved, as identities the materialiser can take.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>The interval is the two anchors, and nothing wider.</strong> It runs from the earliest
+    /// filing date among the proven anchors to the latest, because those are the dates on which the
+    /// issuer actually said this. Extending it to the vendor series, or to "now", would assert
+    /// something no filing states.
+    /// </para>
+    /// <para>
+    /// <strong>No vendor identifier is asserted.</strong> DOM-4F's evidence is the issuer's own cover
+    /// statement, not a vendor series, and the two are never merged. SHPW set this precedent in DOM-4D.
+    /// </para>
+    /// </remarks>
+    internal static List<Dom4dIdentity> Dom4fIdentities()
+    {
+        var path = Path.Combine(
+            DurableSplitArchive.Anchor(),
+            Dom4fEvidence.Replace('/', Path.DirectorySeparatorChar));
+
+        if (!File.Exists(path))
+        {
+            return [];
+        }
+
+        var identities = new List<Dom4dIdentity>();
+
+        foreach (var claim in Read(Dom4fEvidence).GetProperty("Claims").EnumerateArray())
+        {
+            if (claim.GetProperty("ResolvedEventCount").GetInt32() == 0)
+            {
+                continue;
+            }
+
+            var anchors = claim.GetProperty("EventVerdicts").EnumerateArray()
+                .Where(verdict => verdict.GetProperty("Proven").GetBoolean())
+                .SelectMany(verdict => new[] { verdict.GetProperty("EarlierAnchor"), verdict.GetProperty("LaterAnchor") })
+                .Where(anchor => anchor.ValueKind == JsonValueKind.String)
+                .Select(anchor => Date(anchor.GetString()!.Split('|')[0]))
+                .ToList();
+
+            if (anchors.Count == 0)
+            {
+                continue;
+            }
+
+            var proven = claim.GetProperty("InstrumentClaims").EnumerateArray()
+                .FirstOrDefault(entry => entry.ValueKind == JsonValueKind.Object);
+
+            if (proven.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            identities.Add(new Dom4dIdentity(
+                claim.GetProperty("VendorSymbol").GetString()!,
+                claim.GetProperty("Cik").GetString()!,
+                claim.GetProperty("IssuerNameAtSeal").GetString()!,
+                null,
+                null,
+                "DOM-4F",
+                [
+                    new IssuerStatedIdentifier(
+                        SecurityIdentifierKind.Ticker,
+                        claim.GetProperty("VendorTicker").GetString()!,
+                        anchors.Min(),
+                        anchors.Max(),
+                        SecEdgar,
+                        proven.GetProperty("SecurityTitle").GetString()!,
+                        proven.TryGetProperty("ClassMember", out var member) && member.ValueKind == JsonValueKind.String
+                            ? member.GetString()!
+                            : string.Empty),
+                ]));
+        }
+
+        return identities;
+    }
+
+    /// <summary>
+    /// Every sealed-universe member's vendor symbol, by the universe's own symbol rule.
+    /// </summary>
+    /// <remarks>
+    /// <c>AcquisitionPlanning.SymbolFor</c>: the ticker upper-cased, with <c>.US</c> appended unless it
+    /// already carries a market suffix. Restated here because that helper lives in another test
+    /// assembly; a test asserts the two agree member for member.
+    /// </remarks>
+    internal static Dictionary<string, string> SealedUniverse()
+    {
+        var symbols = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        foreach (var member in Read(UniverseIdentity).GetProperty("Members").EnumerateArray())
+        {
+            if (!member.TryGetProperty("Ticker", out var ticker) || ticker.ValueKind != JsonValueKind.String)
+            {
+                continue;
+            }
+
+            var value = ticker.GetString();
+
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                continue;
+            }
+
+            var trimmed = value.Trim().ToUpperInvariant();
+
+            symbols[trimmed.Contains('.', StringComparison.Ordinal) ? trimmed : trimmed + ".US"] =
+                member.GetProperty("Cik").GetString() ?? string.Empty;
+        }
+
+        return symbols;
     }
 
     /// <summary>Every archived split entry, keyed by symbol and effective date, with its document hash.</summary>
