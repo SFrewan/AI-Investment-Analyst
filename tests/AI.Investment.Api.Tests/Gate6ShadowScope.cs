@@ -59,4 +59,31 @@ internal sealed record Gate6ShadowScope(
         Gate6ShadowTarget.Dom4gGateVariable,
         Gate6ShadowTarget.Dom4gConnectionStringVariable,
         "dom-4g-gate6-shadow-comparison.md");
+
+    /// <summary>
+    /// DOM-5A: the same 68, rehearsed against a production-shaped clone rather than a shadow copy.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>Same scope, different starting state, and that is the point.</strong> DOM-4G measured
+    /// the 68 against a copy of the evidence base; DOM-5A measures them against a copy of production
+    /// with the CorporateActions migration applied and nothing else. If the two runs agree, the
+    /// rehearsal has shown that what a future production deployment would produce is what the shadow
+    /// already measured - and if they disagree, the disagreement is about production's starting state,
+    /// which is exactly what a rehearsal exists to find.
+    /// </para>
+    /// <para>
+    /// Production and the evidence base happen to hold the same observations today, so the two
+    /// starting states differ only in provenance. That is a fact about this moment rather than a
+    /// property of the design, so the rehearsal is run rather than reasoned about.
+    /// </para>
+    /// </remarks>
+    internal static Gate6ShadowScope Dom5a { get; } = new(
+        "DOM-5A",
+        IncludeDom4f: true,
+        ExpectedLandings: 68,
+        ExpectedDeterminations: 55,
+        Gate6ShadowTarget.Dom5aGateVariable,
+        Gate6ShadowTarget.Dom5aConnectionStringVariable,
+        "dom-5a-gate6-rehearsal-comparison.md");
 }

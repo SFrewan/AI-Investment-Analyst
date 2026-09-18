@@ -59,6 +59,22 @@ internal static class Gate6ShadowTarget
     /// <summary>DOM-4G's fresh disposable shadow database's connection string.</summary>
     internal const string Dom4gConnectionStringVariable = "AIINV_GATE6_SHADOW_DOM4G_DB";
 
+    /// <summary>
+    /// DOM-5A's gate. The rehearsal target is a production-shaped clone, not a shadow copy.
+    /// </summary>
+    /// <remarks>
+    /// The same interlocks apply and for the same reasons - the run writes, so the target must be
+    /// disposable and must not be protected. What differs is what the operator is expected to supply:
+    /// DOM-4E and DOM-4G take a copy of the evidence base, and DOM-5A takes a copy of production with
+    /// the CorporateActions migration applied through the guarded design-time path. The guard cannot
+    /// tell those apart, which is why the harness also refuses a target that is not empty of securities
+    /// and actions.
+    /// </remarks>
+    internal const string Dom5aGateVariable = "AIINV_GATE6_REHEARSAL_DOM5A";
+
+    /// <summary>DOM-5A's fresh disposable production-shaped clone's connection string.</summary>
+    internal const string Dom5aConnectionStringVariable = "AIINV_GATE6_REHEARSAL_DOM5A_DB";
+
     /// <summary>The suffix a database must carry before anything here writes to it.</summary>
     internal const string RequiredSuffix = "_tests";
 
