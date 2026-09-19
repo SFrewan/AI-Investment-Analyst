@@ -1,0 +1,144 @@
+{
+  "Schema": "business-activity-evidence-requirement-manifest@1",
+  "Stage": "SHAR-DATA-1A",
+  "ParentStage": "SHAR-DATA-1",
+  "Disclaimer": "EVIDENCE REQUIREMENTS ONLY. This file states what evidence the sealed AAOIFI methodology needs before its business-activity rules could decide anything. It contains no religious determination, classifies no company, and names no company as halal, haram, Shariah compliant, permissible or investable.",
+
+  "DerivedFrom": {
+    "Declaration": "declarations/shariah-methodology-aaoifi-ss21.json",
+    "MethodologyKey": "aaoifi.ss21.equity",
+    "MethodologyVersion": "1.0",
+    "MethodologyDigest": "c428cfc03a5eab201d931adab2b15a6a557e468ed03c3a78114b84a2fd59e556",
+    "PrimarySourceDigest": "fca624330c5929421d9d7b2576a6adb0413e492d77b66657f0254244cc782aac",
+    "DerivationRule": "Read mechanically off the sealed declaration's BusinessActivityRules, not off any prose description of them. Where the sealed rule and a stage brief disagree, the sealed rule governs."
+  },
+
+  "Requirements": [
+    {
+      "Id": "REQ-A",
+      "Class": "CorporatePurposeEvidence",
+      "RuleKey": "aaoifi.ss21.memorandum-objectives",
+      "Clause": "3/4/1",
+      "SealedTranscription": "The corporation must not state in its memorandum of association that one of its objectives is to deal in interest, or in prohibited goods or materials such as pork.",
+      "EvidenceNeeded": "The corporation's memorandum of association, articles or certificate of incorporation, or a filed constitutional equivalent that states the corporate objects.",
+      "WhySicIsInsufficient": "Clause 3/4/1 is about what the corporation STATES ITS OBJECTIVES TO BE in a constitutional document. A four-digit SIC code is an industry classification assigned for filing-index purposes; it is not a statement of corporate objects, so it does not satisfy this clause even for a current assessment. It is separately inadmissible for any historical assessment because INT-1A measured sec-edgar company.* as CollapsedToRetrievalInstant.",
+      "QuantificationRequired": false,
+      "QuantificationBasis": "The sealed rule's ToleratedRevenueShare is null, which states that no exposure is tolerated at all rather than that a share must be measured. A rule that tolerates nothing needs no revenue breakdown.",
+      "AcceptableSourceTypes": [
+        "EX-3.x charter, articles or certificate of incorporation filed as an exhibit",
+        "restated charter or certificate",
+        "charter amendment",
+        "8-K Item 5.03 exhibit amending articles or bylaws",
+        "constitutional equivalent for a foreign private issuer"
+      ],
+      "TemporalSemantics": "A constitutional document establishes a validity interval that runs until a later authoritative amendment or restatement supersedes it. The interval may only be built where supersession is provable from EDGAR itself.",
+      "AcquisitionStatusThisStage": "NotAcquired",
+      "WhyNotAcquired": "A charter reaches EDGAR as an exhibit inside a filing rather than as a filing of its own, so locating the operative one at each cutoff requires walking each filing's exhibit index and proving supersession. That work is scoped but not executed in this stage; see the report's next-stage recommendation."
+    },
+    {
+      "Id": "REQ-B",
+      "Class": "OperationalBusinessActivityEvidence",
+      "RuleKey": "aaoifi.ss21.primary-activity-permissible",
+      "Clause": "3/2",
+      "SealedTranscription": "Buying and selling shares is permissible if the activity of the corporation is permissible, whether the share is acquired to profit from it or to benefit from price differences. Clause 2/1 names manufacturing of liquor, trading in swine and transactions in Riba as examples of impermissible objectives.",
+      "EvidenceNeeded": "The issuer's own description of the business it actually conducts, filed under signature, with a provable publication instant.",
+      "WhySicIsInsufficient": "A broad industry code is weak evidence of what a corporation actually does and carries no publication instant of its own, so it cannot answer a question about any past date.",
+      "QuantificationRequired": false,
+      "QuantificationBasis": "The sealed rule's ToleratedRevenueShare is null. Clause 3/2 is an absolute prohibition at this clause; the 5% tolerance for incidental prohibited income lives at clause 3/4/4, which is a FINANCIAL rule and is out of scope for SHAR-DATA-1A.",
+      "AcceptableSourceTypes": [
+        "Form 10-K Item 1, Business",
+        "Form 10-K/A Item 1 where it restates the business description",
+        "Form 10-KT Item 1 for a transition period",
+        "Form 20-F Item 4, Information on the Company",
+        "Form 40-F and the annual information form it incorporates"
+      ],
+      "TemporalSemantics": "The latest admissible annual disclosure knowable at the knowledge cutoff. A later annual report is never back-projected into earlier months.",
+      "AcquisitionStatusThisStage": "Acquired",
+      "AcquisitionNote": "Acquired durable-first from SEC EDGAR for the sealed 400 across the 57-cutoff window. See the acquisition accounting in the report."
+    },
+    {
+      "Id": "REQ-C",
+      "Class": "MixedOrIncidentalActivityEvidence",
+      "RuleKey": null,
+      "Clause": null,
+      "RequiredBySealedMethodology": false,
+      "WhyNotRequired": "Neither sealed business-activity rule carries a ToleratedRevenueShare, so neither has a measurable share to quantify and BusinessActivityRule.RequiresQuantifiedShare is false for both. The only tolerance AAOIFI SS(21) states for incidental prohibited exposure is the 5% at clause 3/4/4, whose numerator is NonPermissibleIncome and whose denominator is Revenue - a financial screen, explicitly out of this stage's scope. Acquiring segment revenue on this stage's account would be work chosen by the platform rather than by the standard.",
+      "AcquisitionStatusThisStage": "NotRequired"
+    },
+    {
+      "Id": "REQ-D",
+      "Class": "SegmentQuantificationEvidence",
+      "RuleKey": null,
+      "Clause": null,
+      "RequiredBySealedMethodology": false,
+      "WhyNotRequired": "Same derivation as REQ-C. The stage brief anticipated segment/activity revenue evidence 'where the methodology needs a measurable share'; read against the sealed declaration, the methodology's business-activity rules need none.",
+      "AcquisitionStatusThisStage": "NotRequired"
+    },
+    {
+      "Id": "REQ-E",
+      "Class": "AmendmentAndSupersessionEvidence",
+      "RuleKey": "aaoifi.ss21.memorandum-objectives",
+      "Clause": "3/4/1",
+      "EvidenceNeeded": "Authoritative evidence that a constitutional document was amended, restated or superseded, so that a validity interval can be closed rather than assumed to run forever.",
+      "QuantificationRequired": false,
+      "AcceptableSourceTypes": [
+        "8-K Item 5.03, Amendments to Articles of Incorporation or Bylaws",
+        "restated charter filed as an exhibit",
+        "merger or reorganisation documents where they change the corporate purpose"
+      ],
+      "TemporalSemantics": "A later amendment closes an earlier document's interval at the amendment's own publication instant, never earlier and never at the cutoff being evaluated.",
+      "AcquisitionStatusThisStage": "NotAcquired",
+      "WhyNotAcquired": "Depends on REQ-A: there is no interval to close until the constitutional documents themselves are acquired."
+    }
+  ],
+
+  "ConceptSeparation": {
+    "Rule": "CorporatePurposeEvidence and OperationalBusinessActivityEvidence are modelled separately and are never collapsed.",
+    "Why": "A charter may permit an activity the corporation does not conduct, and an annual report may describe operations without proving the legal objects stated in the constitutional document. Clause 3/4/1 asks the first question and clause 3/2 asks the second. Satisfying one does not satisfy the other, and a single BusinessActivityEvidenceReady flag that could be set by either would let a 10-K stand in for a memorandum of association.",
+    "Consequence": "BusinessActivityEvidenceReady requires BOTH, because both sealed rules are Required = true."
+  },
+
+  "NeutralityBoundary": {
+    "Rule": "Normalized evidence records what was disclosed and where. It never records what that disclosure means under any methodology.",
+    "PermittedAttributeNames": [
+      "company.corporate-purpose.disclosure",
+      "company.business-activity.disclosure",
+      "company.business-segment.disclosure"
+    ],
+    "ForbiddenAttributeNames": [
+      "company.shariah-compliant-business",
+      "company.halal",
+      "company.permissible-activity",
+      "company.prohibited-activity"
+    ],
+    "ExtractionVersusRuleApplication": "A deterministic extractor may locate and retain an issuer's own statement. It may not decide that a statement means an activity falls in a category, and it may not infer a category from keywords. Text that would require interpretation becomes NeedsBusinessActivityReview, which yields DisputedNeedsReview, which yields AutoInvestable = No."
+  },
+
+  "PublicationSemantics": {
+    "Rule": "The publication instant is SEC's own acceptanceDateTime for the filing, and nothing else.",
+    "Forbidden": [
+      "local retrieval time",
+      "file modification time",
+      "today's date",
+      "the filing period end date",
+      "the current company profile timestamp"
+    ],
+    "Relation": "EvidencePublishedAtUtc <= KnowledgeCutoff",
+    "WhenImprecise": "Where only an imprecise date exists and repository semantics cannot prove the exact availability instant, record HistoricalAvailabilityUnproven and refuse the evidence for historical screening. No clock time is invented."
+  },
+
+  "IdentityRule": {
+    "Key": "CIK, ten digits, as stated by the document itself",
+    "TickerUse": "Forbidden as identity. Symbols change hands; a historical symbol change must never produce a duplicate company.",
+    "FuzzyMatching": "Forbidden.",
+    "AiIdentityResolution": "Forbidden.",
+    "OnMismatch": "One source document must resolve deterministically to one Company or be refused as IdentityBlocked."
+  },
+
+  "TargetSchedule": {
+    "Cutoffs": 57,
+    "First": "2021-09-30",
+    "Last": "2026-05-31",
+    "Rule": "Exactly the existing INT-1D schedule. Older documents are acquired only where needed to establish a state still operative inside the window."
+  }
+}
