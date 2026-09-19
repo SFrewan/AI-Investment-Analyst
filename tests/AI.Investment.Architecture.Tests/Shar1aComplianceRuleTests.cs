@@ -48,21 +48,35 @@ public sealed class Shar1aComplianceRuleTests
     /// is a candidate threshold and fails. Scale and length bounds are structural rather than
     /// religious and are named explicitly rather than pattern-matched.
     /// </para>
+    /// <para>
+    /// SHAR-1B sealed an authoritative source and did not retire this guard - it made the guard
+    /// satisfiable. AAOIFI's thresholds live in
+    /// <c>declarations/shariah-methodology-aaoifi-ss21.json</c>, each beside the clause it was
+    /// read from, and are verified against the sealed source documents before they can be used.
+    /// Nothing about having a real methodology makes it acceptable to write one of its numbers
+    /// into a field.
+    /// </para>
     /// </remarks>
     [Fact]
     public void No_shipped_type_declares_a_shariah_threshold_as_a_constant()
     {
-        var structural = new[] { "MaxReferenceLength" };
+        // Length bounds on how much text a citation may carry. Structural rather than religious:
+        // neither is compared against anything a company is measured by.
+        var structural = new[] { "MaxReferenceLength", "MaxTranscriptionLength" };
 
-        var offenders = ShariahTypes()
+        var fields = ShariahTypes()
             .SelectMany(type => type
                 .GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly)
-                .Where(field => field.IsLiteral && !field.IsInitOnly)
-                .Where(field => field.FieldType == typeof(decimal)
-                    || field.FieldType == typeof(double)
-                    || field.FieldType == typeof(float)
-                    || (field.FieldType == typeof(int) && !structural.Contains(field.Name)))
-                .Select(field => $"{type.Name}.{field.Name}"))
+                .Select(field => (Type: type, Field: field)))
+            .ToList();
+
+        var offenders = fields
+            .Where(entry => entry.Field.IsLiteral && !entry.Field.IsInitOnly)
+            .Where(entry => entry.Field.FieldType == typeof(decimal)
+                || entry.Field.FieldType == typeof(double)
+                || entry.Field.FieldType == typeof(float)
+                || (entry.Field.FieldType == typeof(int) && !structural.Contains(entry.Field.Name)))
+            .Select(entry => $"{entry.Type.Name}.{entry.Field.Name}")
             .ToList();
 
         Assert.True(
@@ -70,6 +84,22 @@ public sealed class Shar1aComplianceRuleTests
             "A numeric constant in the Shariah namespace is a candidate religious threshold, and a "
             + "threshold in code is a ruling nobody reviewed. Every number must arrive on a "
             + "methodology bound to an authoritative source. Found: " + string.Join(", ", offenders));
+
+        // And the same rule for a threshold hiding one keyword away. `const decimal` is refused
+        // above, but `static readonly decimal` is not a literal and would have walked straight
+        // past the filter while behaving identically at every call site.
+        var hidden = fields
+            .Where(entry => entry.Field.IsStatic && entry.Field.IsInitOnly)
+            .Where(entry => entry.Field.FieldType == typeof(decimal)
+                || entry.Field.FieldType == typeof(double)
+                || entry.Field.FieldType == typeof(float))
+            .Select(entry => $"{entry.Type.Name}.{entry.Field.Name}")
+            .ToList();
+
+        Assert.True(
+            hidden.Count == 0,
+            "A static readonly fractional field in the Shariah namespace is a threshold that "
+            + "avoided the constant check by one keyword. Found: " + string.Join(", ", hidden));
     }
 
     /// <summary>A methodology cannot be canonical without a source bound by content digest.</summary>

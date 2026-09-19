@@ -169,6 +169,59 @@ internal static class SyntheticMethodology
     /// can reach it.
     /// </para>
     /// </remarks>
+    /// <summary>The fabricated source the fake-authoritative fixture cites.</summary>
+    internal static MethodologySource FakeSource { get; } = MethodologySource.Create(
+        "FABRICATED CITATION FOR TESTS ONLY - no such document exists",
+        new string('a', 64),
+        "FABRICATED PUBLISHER FOR TESTS ONLY",
+        new DateOnly(2020, 1, 1));
+
+    /// <summary>A clause reference into the fabricated source, for the canonical-path fixtures.</summary>
+    /// <remarks>
+    /// An authoritative methodology requires every rule to cite a clause of a document it binds,
+    /// so the fixture needs one. Like everything else here it is fabricated and says so.
+    /// </remarks>
+    internal static ClauseReference FakeClause(string clause) => ClauseReference.Create(
+        "FAKE", clause, FakeSource.ContentDigest, "en",
+        $"FABRICATED CLAUSE TRANSCRIPTION FOR TESTS ONLY. {ArbitraryWarning}");
+
+    /// <summary>The arbitrary activity rule, carrying a fabricated clause reference.</summary>
+    internal static BusinessActivityRule TracedProhibitedActivity { get; } = BusinessActivityRule.Create(
+        "synthetic.prohibited-activity",
+        V1,
+        $"An arbitrary prohibited activity category. {ArbitraryWarning}",
+        "synthetic-prohibited-category",
+        toleratedRevenueShare: null,
+        ThresholdComparison.Unjudged,
+        required: true,
+        source: FakeClause("1/1"));
+
+    /// <summary>The arbitrary debt screen, carrying a fabricated clause reference.</summary>
+    internal static FinancialScreenRule TracedDebtOverAssets { get; } = FinancialScreenRule.Create(
+        "synthetic.debt-over-assets",
+        V1,
+        $"Total debt over total assets. {ArbitraryWarning}",
+        [ScreenTerm.Latest(ShariahFinancialConcept.TotalDebt)],
+        [ScreenTerm.Latest(ShariahFinancialConcept.TotalAssets)],
+        threshold: 0.3333m,
+        ThresholdComparison.StrictlyBelow,
+        resultScale: 6,
+        required: true,
+        source: FakeClause("2/1"));
+
+    /// <summary>The arbitrary advisory screen, carrying a fabricated clause reference.</summary>
+    internal static FinancialScreenRule TracedAdvisoryInterestIncome { get; } = FinancialScreenRule.Create(
+        "synthetic.advisory-interest-income",
+        V1,
+        $"Interest income over revenue, advisory only. {ArbitraryWarning}",
+        [ScreenTerm.Latest(ShariahFinancialConcept.InterestIncome)],
+        [ScreenTerm.Latest(ShariahFinancialConcept.Revenue)],
+        threshold: 0.05m,
+        ThresholdComparison.StrictlyBelow,
+        resultScale: 6,
+        required: false,
+        source: FakeClause("2/2"));
+
     internal static ShariahMethodologyDefinition CreateFakeAuthoritative(
         IEnumerable<BusinessActivityRule>? activity = null,
         IEnumerable<FinancialScreenRule>? financial = null,
@@ -177,14 +230,10 @@ internal static class SyntheticMethodology
             "fake-authoritative-for-tests-only",
             V1,
             MethodologyProvenance.AuthoritativeSource,
-            MethodologySource.Create(
-                "FABRICATED CITATION FOR TESTS ONLY - no such document exists",
-                new string('a', 64),
-                "FABRICATED PUBLISHER FOR TESTS ONLY",
-                new DateOnly(2020, 1, 1)),
+            FakeSource,
             effectiveFrom ?? new DateOnly(2000, 1, 1),
-            activity ?? [ProhibitedActivity],
-            financial ?? [DebtOverAssets],
+            activity ?? [TracedProhibitedActivity],
+            financial ?? [TracedDebtOverAssets],
             MissingEvidencePolicy.RefuseAndReport,
             DisputePolicy.ReferForReview,
             PurificationPolicy.Undetermined,

@@ -77,8 +77,8 @@ public sealed class ShariahGateAndAggregationTests
                 MethodologyProvenance.AuthoritativeSource,
                 MethodologySource.Create("x", new string('b', 64), "y", new DateOnly(2020, 1, 1)),
                 new DateOnly(2000, 1, 1),
-                [SyntheticMethodology.ProhibitedActivity],
-                [SyntheticMethodology.DebtOverAssets],
+                [SyntheticMethodology.TracedProhibitedActivity],
+                [SyntheticMethodology.TracedDebtOverAssets],
                 MissingEvidencePolicy.RefuseAndReport,
                 DisputePolicy.ReferForReview,
                 PurificationPolicy.Undetermined,
@@ -224,7 +224,11 @@ public sealed class ShariahGateAndAggregationTests
     {
         // Required and advisory are a methodology's distinction, not the aggregator's.
         var methodology = SyntheticMethodology.CreateFakeAuthoritative(
-            financial: [SyntheticMethodology.DebtOverAssets, SyntheticMethodology.AdvisoryInterestIncome]);
+            financial:
+            [
+                SyntheticMethodology.TracedDebtOverAssets,
+                SyntheticMethodology.TracedAdvisoryInterestIncome,
+            ]);
 
         var assessment = CompanyShariahAssessment.Aggregate(
             methodology, Alpha, Cutoff,
@@ -237,7 +241,7 @@ public sealed class ShariahGateAndAggregationTests
                         Input(ShariahFinancialConcept.TotalDebt, 100m),
                         Input(ShariahFinancialConcept.TotalAssets, 1_000m),
                     ]),
-                ShariahScreenEngine.Evaluate(SyntheticMethodology.AdvisoryInterestIncome, Alpha, Cutoff, []),
+                ShariahScreenEngine.Evaluate(SyntheticMethodology.TracedAdvisoryInterestIncome, Alpha, Cutoff, []),
             ]);
 
         Assert.Equal(ShariahEligibility.Eligible, assessment.Eligibility);
@@ -261,7 +265,7 @@ public sealed class ShariahGateAndAggregationTests
     public void A_methodology_with_no_required_rule_supports_no_finding()
     {
         var methodology = SyntheticMethodology.CreateFakeAuthoritative(
-            activity: [], financial: [SyntheticMethodology.AdvisoryInterestIncome]);
+            activity: [], financial: [SyntheticMethodology.TracedAdvisoryInterestIncome]);
 
         var assessment = CompanyShariahAssessment.Aggregate(methodology, Alpha, Cutoff, [], []);
 

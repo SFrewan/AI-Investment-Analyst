@@ -130,7 +130,10 @@ public sealed record FinancialScreenRule
         decimal threshold,
         ThresholdComparison comparison,
         int resultScale,
-        bool required)
+        bool required,
+        ClauseReference? source,
+        RuleInterpretationStatus interpretation,
+        ShariahReviewRequiredReason reviewReason)
     {
         RuleKey = ruleKey;
         Version = version;
@@ -141,6 +144,9 @@ public sealed record FinancialScreenRule
         Comparison = comparison;
         ResultScale = resultScale;
         Required = required;
+        Source = source;
+        Interpretation = interpretation;
+        ReviewReason = reviewReason;
     }
 
     public string RuleKey { get; }
@@ -170,6 +176,18 @@ public sealed record FinancialScreenRule
     /// treat some screens as advisory, and the distinction has to come from the methodology
     /// rather than from how the aggregation happens to be written.
     /// </remarks>
+    /// <summary>The clause this rule was transcribed from. Mandatory for a canonical methodology.</summary>
+    public ClauseReference? Source { get; }
+
+    /// <summary>Whether the rule may execute, or only be recorded.</summary>
+    public RuleInterpretationStatus Interpretation { get; }
+
+    /// <summary>Why it may not execute, when it may not.</summary>
+    public ShariahReviewRequiredReason ReviewReason { get; }
+
+    /// <summary>Whether the rule is executable as transcribed.</summary>
+    public bool IsExecutable => Interpretation == RuleInterpretationStatus.MechanicallyTranscribed;
+
     public bool Required { get; }
 
     /// <summary>Every concept this rule needs, for an evidence-readiness census.</summary>
@@ -189,7 +207,10 @@ public sealed record FinancialScreenRule
         decimal threshold,
         ThresholdComparison comparison,
         int resultScale,
-        bool required = true)
+        bool required = true,
+        ClauseReference? source = null,
+        RuleInterpretationStatus interpretation = RuleInterpretationStatus.MechanicallyTranscribed,
+        ShariahReviewRequiredReason reviewReason = ShariahReviewRequiredReason.None)
     {
         ArgumentNullException.ThrowIfNull(version);
         ArgumentNullException.ThrowIfNull(numerator);
@@ -242,9 +263,49 @@ public sealed record FinancialScreenRule
                 nameof(numerator), "Every term must name a concept, an aggregation and a window.");
         }
 
+        Validate(interpretation, reviewReason, ruleKey);
+
         return new FinancialScreenRule(
             ruleKey.Trim(), version, statement.Trim(), top, bottom,
-            threshold, comparison, resultScale, required);
+            threshold, comparison, resultScale, required, source, interpretation, reviewReason);
+    }
+
+    /// <summary>
+    /// A rule that needs review must say why, and one that does not must not claim a reason.
+    /// </summary>
+    /// <remarks>
+    /// Both halves matter. A review flag with no reason is a refusal nobody can act on, and a
+    /// reason attached to an executable rule would make a reviewer look for a question that is
+    /// not there.
+    /// </remarks>
+    internal static void Validate(
+        RuleInterpretationStatus interpretation,
+        ShariahReviewRequiredReason reviewReason,
+        string ruleKey)
+    {
+        if (!Enum.IsDefined(interpretation) || interpretation == RuleInterpretationStatus.Unjudged)
+        {
+            throw new DomainValidationException(
+                nameof(interpretation),
+                $"'{ruleKey}' must say whether it may execute or only be recorded.");
+        }
+
+        if (interpretation == RuleInterpretationStatus.NeedsInterpretiveReview
+            && reviewReason == ShariahReviewRequiredReason.None)
+        {
+            throw new DomainRuleViolationException(
+                "ShariahRule.ReviewWithoutReason",
+                $"'{ruleKey}' needs review and states no reason. A refusal nobody can act on is "
+                + "a refusal that will eventually be waved through.");
+        }
+
+        if (interpretation == RuleInterpretationStatus.MechanicallyTranscribed
+            && reviewReason != ShariahReviewRequiredReason.None)
+        {
+            throw new DomainRuleViolationException(
+                "ShariahRule.ExecutableWithReviewReason",
+                $"'{ruleKey}' claims to be executable and carries review reason {reviewReason}.");
+        }
     }
 
     /// <summary>Whether a computed value satisfies this rule. Exact decimal comparison.</summary>
@@ -268,8 +329,11 @@ public sealed record FinancialScreenRule
             $"rule-comparison={Comparison}",
             $"rule-scale={ResultScale.ToString(CultureInfo.InvariantCulture)}",
             $"rule-required={Required}",
+            $"rule-interpretation={Interpretation}",
+            $"rule-review-reason={ReviewReason}",
         };
 
+        lines.AddRange(Source?.Canonical() ?? ["rule-source=none"]);
         lines.AddRange(_numerator.SelectMany(term => term.Canonical()).Select(line => $"num|{line}"));
         lines.AddRange(_denominator.SelectMany(term => term.Canonical()).Select(line => $"den|{line}"));
 
@@ -304,7 +368,10 @@ public sealed record BusinessActivityRule
         string activityCategory,
         decimal? toleratedRevenueShare,
         ThresholdComparison comparison,
-        bool required)
+        bool required,
+        ClauseReference? source,
+        RuleInterpretationStatus interpretation,
+        ShariahReviewRequiredReason reviewReason)
     {
         RuleKey = ruleKey;
         Version = version;
@@ -313,6 +380,9 @@ public sealed record BusinessActivityRule
         ToleratedRevenueShare = toleratedRevenueShare;
         Comparison = comparison;
         Required = required;
+        Source = source;
+        Interpretation = interpretation;
+        ReviewReason = reviewReason;
     }
 
     public string RuleKey { get; }
@@ -320,6 +390,18 @@ public sealed record BusinessActivityRule
     public CalculationVersion Version { get; }
 
     public string Statement { get; }
+
+    /// <summary>The clause this rule was transcribed from. Mandatory for a canonical methodology.</summary>
+    public ClauseReference? Source { get; }
+
+    /// <summary>Whether the rule may execute, or only be recorded.</summary>
+    public RuleInterpretationStatus Interpretation { get; }
+
+    /// <summary>Why it may not execute, when it may not.</summary>
+    public ShariahReviewRequiredReason ReviewReason { get; }
+
+    /// <summary>Whether the rule is executable as transcribed.</summary>
+    public bool IsExecutable => Interpretation == RuleInterpretationStatus.MechanicallyTranscribed;
 
     /// <summary>The activity the methodology names, in the methodology's own vocabulary.</summary>
     public string ActivityCategory { get; }
@@ -350,7 +432,10 @@ public sealed record BusinessActivityRule
         string activityCategory,
         decimal? toleratedRevenueShare,
         ThresholdComparison comparison,
-        bool required = true)
+        bool required = true,
+        ClauseReference? source = null,
+        RuleInterpretationStatus interpretation = RuleInterpretationStatus.MechanicallyTranscribed,
+        ShariahReviewRequiredReason reviewReason = ShariahReviewRequiredReason.None)
     {
         ArgumentNullException.ThrowIfNull(version);
 
@@ -386,9 +471,11 @@ public sealed record BusinessActivityRule
                 "A tolerated revenue share is a fraction between 0 and 1.");
         }
 
+        FinancialScreenRule.Validate(interpretation, reviewReason, ruleKey);
+
         return new BusinessActivityRule(
             ruleKey.Trim(), version, statement.Trim(), activityCategory.Trim(),
-            toleratedRevenueShare, comparison, required);
+            toleratedRevenueShare, comparison, required, source, interpretation, reviewReason);
     }
 
     public IReadOnlyList<string> Canonical() =>
@@ -400,6 +487,9 @@ public sealed record BusinessActivityRule
         $"rule-tolerated-share={(ToleratedRevenueShare is null ? "none" : FeatureNumericPolicy.Canonical(ToleratedRevenueShare.Value))}",
         $"rule-comparison={Comparison}",
         $"rule-required={Required}",
+        $"rule-interpretation={Interpretation}",
+        $"rule-review-reason={ReviewReason}",
+        .. Source?.Canonical() ?? ["rule-source=none"],
     ];
 
     public override string ToString() => $"{RuleKey}: {ActivityCategory}";

@@ -1,0 +1,265 @@
+{
+  "Schema": "shariah-methodology@1",
+  "Stage": "SHAR-1B",
+  "MethodologyKey": "aaoifi.ss21.equity",
+  "Version": { "Major": 1, "Minor": 0 },
+  "EffectiveFrom": "2004-05-20",
+  "EffectiveTo": null,
+  "MissingEvidencePolicy": "RefuseAndReport",
+  "DisputePolicy": "ReferForReview",
+  "Statement": "AAOIFI Shari'ah Standard No. (21), Financial Paper (Shares and Bonds), transcribed clause by clause from the official English edition sealed below. Every threshold, comparison operator and denominator is read from that document and none is supplied by this platform. Four clauses are transcribed as executable rules; three are recorded as requiring human interpretation because the standard's own words do not settle them mechanically, and those do not execute. Agreement with the official Arabic edition is UNVERIFIED: the Arabic PDF carries no extractable text layer, so the two editions could not be compared. This methodology is not a fatwa and states no ruling of this platform's own.",
+  "Purpose": "The canonical Shariah equity-screening methodology for this platform. Where AAOIFI's text requires interpretation, the case routes to human review rather than being completed from another methodology or from memory.",
+  "SealedAtCommit": "2dd0332a9748802f283b5c5743022ff186173d56",
+  "NotAFatwa": "This is an implementation of one named methodology. It is not a claim that a company is universally permissible under every scholar or standard, and it is not a religious ruling issued by this platform.",
+
+  "Sources": {
+    "Primary": {
+      "Role": "Primary",
+      "CitationReference": "AAOIFI Shari'ah Standard No. (21): Financial Paper (Shares and Bonds), official English edition, issued 30 Rabi' I 1425 A.H. / 20 May 2004 A.D., retrieved from aaoifi.com",
+      "Publisher": "Accounting and Auditing Organization for Islamic Financial Institutions (AAOIFI)",
+      "IssuedDate": "2004-05-20",
+      "Title": "Shari'ah Standard No. (21): Financial Paper (Shares and Bonds)",
+      "StandardNumber": "21",
+      "Language": "en",
+      "OfficialLocator": "https://aaoifi.com/wp-content/uploads/2020/08/SS-21-Financial-Paper-Shares-and-Bonds.pdf",
+      "LinkedFrom": "https://aaoifi.com/shariah-standards-3/?lang=en",
+      "RetrievedAtUtc": "2026-09-19T16:54:32Z",
+      "HttpLastModified": "Wed, 12 Aug 2020 05:42:29 GMT",
+      "MediaType": "application/pdf",
+      "Bytes": 285271,
+      "Sha256": "fca624330c5929421d9d7b2576a6adb0413e492d77b66657f0254244cc782aac",
+      "Pages": 20,
+      "IssuedByStandard": "30 Rabi' I 1425 A.H. / 20 May 2004 A.D. (clause 7)",
+      "AdoptedByStandard": "Shari'ah Board meeting No. (12), Al-Madinah Al-Munawwarah, 26-30 Rabi' I 1425 A.H. / 15-20 May 2004 A.D.",
+      "MachineReadable": true,
+      "ByteIdenticalOnReacquisition": true
+    },
+    "Dependencies": [
+      {
+        "Role": "ArabicCounterpart",
+        "CitationReference": "AAOIFI Shari'ah Standard No. (21), official Arabic edition, retrieved from aaoifi.com",
+        "Publisher": "Accounting and Auditing Organization for Islamic Financial Institutions (AAOIFI)",
+        "IssuedDate": "2004-05-20",
+        "Title": "\u0645\u0639\u064a\u0627\u0631 (21) \u0627\u0644\u0623\u0648\u0631\u0627\u0642 \u0627\u0644\u0645\u0627\u0644\u064a\u0629 (\u0627\u0644\u0623\u0633\u0647\u0645 \u0648\u0627\u0644\u0633\u0646\u062f\u0627\u062a)",
+        "StandardNumber": "21",
+        "Language": "ar",
+        "OfficialLocator": "https://aaoifi.com/wp-content/uploads/2020/08/21.pdf",
+        "RetrievedAtUtc": "2026-09-19T16:59:00Z",
+        "HttpLastModified": "Wed, 12 Aug 2020 05:40:17 GMT",
+        "MediaType": "application/pdf",
+        "Bytes": 386393,
+        "Sha256": "60a525224589f81c2774547c2cb765eb23009d127d6dbed337a2f0befb750ba6",
+        "MachineReadable": false,
+        "MachineReadableNote": "No extractable Unicode text layer: pdftotext yields 6,548 bytes of punctuation against 42,970 for the English edition, and the Arabic glyphs carry no ToUnicode mapping. The bytes are sealed; the text could NOT be machine-compared against the English.",
+        "ComparisonStatus": "UNVERIFIED"
+      }
+    ],
+    "StorageDecision": {
+      "Where": "C:\\AIInvestmentEvidence\\shariah\\aaoifi, content-addressed by SHA-256",
+      "WhyNotInRepository": "AAOIFI asserts copyright on the standards. The repository tracks this manifest, the content digests and concise clause transcriptions, and does not redistribute the standard's text.",
+      "QuotationPolicy": "Minimal. Transcriptions state the operative requirement in plain words; a reviewer follows the clause reference to the source."
+    }
+  },
+
+  "VersionStatus": {
+    "CurrentVersionEstablished": true,
+    "Evidence": "AAOIFI's own 'Shari'ah Standard Progress' page lists the standards under redrafting, review and development. SS (21) appears on none of the three lists, and is published on AAOIFI's current Shari'ah Standards listing in both language editions. AAOIFI's listing states that it regularly updates its standards on the website and takes no responsibility for other versions available in the industry.",
+    "UnderReview": false,
+    "SupersessionMarkersFound": "none",
+    "CheckedAtUtc": "2026-09-19T16:56:00Z"
+  },
+
+  "TransitiveReferences": [
+    { "Standard": "6", "Title": "Conversion of a Conventional Bank into an Islamic Bank", "CitedBy": "3/3", "Classification": "NotRequiredForEquityScreening", "Reason": "Relevant only to participation for the purpose of effecting conversion, which this platform does not do.", "AaoifiStatus": "Redrafting", "SuppliesExecutableElement": false },
+    { "Standard": "12", "Title": "Sharikah (Musharakah) and Modern Corporations", "CitedBy": "2/2, 2/3, 3/5, 3/6, 3/8", "Classification": "DefinitionOrCrossReference", "Reason": "Cited for issuance mechanics and for the margin and short-sale prohibitions, which SS(21) states in full in its own text.", "AaoifiStatus": "NotUnderReview", "SuppliesExecutableElement": false },
+    { "Standard": "17", "Title": "Investment Sukuk", "CitedBy": "6", "Classification": "NotApplicableToOrdinaryEquity", "Reason": "Named as the Shari'ah substitute for bonds. This platform screens ordinary listed equity.", "AaoifiStatus": "Redrafting", "SuppliesExecutableElement": false },
+    { "Standard": "20", "Title": "Sale of Commodities in Organized Markets", "CitedBy": "3/12, 3/13", "Classification": "FutureTransactionRule", "Reason": "Cited for the futures and options prohibitions. Transaction-level, not company screening.", "AaoifiStatus": "Review", "SuppliesExecutableElement": false }
+  ],
+  "TransitiveReferencesNote": "No referenced standard supplies a threshold, denominator or definition that any executable company-screening rule depends on. The three SS(21) financial ratios and both activity rules are stated in full within SS(21)'s own clauses, so no further standard needed acquisition at this stage. Because none supplies an executable element, none is bound as a sealed dependency: a dependency is bound by content digest, and these documents were not acquired.",
+
+  "BusinessActivityRules": [
+    {
+      "RuleKey": "aaoifi.ss21.primary-activity-permissible",
+      "Statement": "The corporation's own activity must be permissible. An impermissible primary activity excludes the shares outright.",
+      "Clause": "3/2",
+      "Language": "en",
+      "Transcription": "Buying and selling shares is permissible if the activity of the corporation is permissible, whether the share is acquired to profit from it or to benefit from price differences. Clause 2/1 names manufacturing of liquor, trading in swine and transactions in Riba as examples of impermissible objectives.",
+      "ActivityCategory": "aaoifi.impermissible-primary-activity",
+      "ToleratedRevenueShare": null,
+      "Comparison": "Unjudged",
+      "Required": true,
+      "Interpretation": "MechanicallyTranscribed",
+      "ReviewReason": "None",
+      "Note": "An absolute prohibition with no tolerance stated at this clause. The tolerance for incidental prohibited income is a separate rule at 3/4/4."
+    },
+    {
+      "RuleKey": "aaoifi.ss21.memorandum-objectives",
+      "Statement": "The corporation's memorandum of association must not state dealing in interest, or in prohibited goods or materials, as one of its objectives.",
+      "Clause": "3/4/1",
+      "Language": "en",
+      "Transcription": "The corporation must not state in its memorandum of association that one of its objectives is to deal in interest, or in prohibited goods or materials such as pork.",
+      "ActivityCategory": "aaoifi.memorandum-declares-prohibited-objective",
+      "ToleratedRevenueShare": null,
+      "Comparison": "Unjudged",
+      "Required": true,
+      "Interpretation": "MechanicallyTranscribed",
+      "ReviewReason": "None",
+      "Note": "The evidence required is the memorandum of association itself, not an industry classification."
+    }
+  ],
+
+  "FinancialScreenRules": [
+    {
+      "RuleKey": "aaoifi.ss21.interest-bearing-debt-over-market-cap",
+      "Statement": "Interest-bearing borrowing, long-term and short-term together, against market capitalisation.",
+      "Clause": "3/4/2",
+      "Language": "en",
+      "Transcription": "The collective amount raised as loan on interest, whether long-term or short-term debt, does not exceed 30% of the market capitalization of the corporation. The clause adds that raising loans on interest is prohibited whatever the amount.",
+      "Numerator": [ { "Concept": "TotalDebt", "Aggregation": "LatestKnowablePeriod", "TrailingPeriods": 1, "Subtract": false } ],
+      "Denominator": [ { "Concept": "MarketCapitalisation", "Aggregation": "LatestKnowablePeriod", "TrailingPeriods": 1, "Subtract": false } ],
+      "Threshold": 0.30,
+      "Comparison": "AtOrBelow",
+      "ComparisonBasis": "'does not exceed' is read as at-or-below: a value exactly equal to the threshold does not exceed it.",
+      "ResultScale": 6,
+      "Required": true,
+      "Interpretation": "MechanicallyTranscribed",
+      "ReviewReason": "None"
+    },
+    {
+      "RuleKey": "aaoifi.ss21.interest-taking-deposits-ratio",
+      "Statement": "Interest-taking deposits of every tenor against the denominator clause 3/4/3 names. RECORDED, NOT EXECUTABLE: the denominator is ambiguous in the official English text.",
+      "Clause": "3/4/3",
+      "Language": "en",
+      "Transcription": "The total amount of interest-taking deposits, whether short-, medium- or long-term, shall not exceed 30% of the market capitalization of total equity. The clause adds that interest-taking deposits are prohibited whatever the collective amount.",
+      "Numerator": [ { "Concept": "InterestBearingSecurities", "Aggregation": "LatestKnowablePeriod", "TrailingPeriods": 1, "Subtract": false } ],
+      "Denominator": [ { "Concept": "MarketCapitalisation", "Aggregation": "LatestKnowablePeriod", "TrailingPeriods": 1, "Subtract": false } ],
+      "Threshold": 0.30,
+      "Comparison": "AtOrBelow",
+      "ResultScale": 6,
+      "Required": true,
+      "Interpretation": "NeedsInterpretiveReview",
+      "ReviewReason": "MethodologyTextAmbiguous",
+      "AmbiguityNote": "The denominator phrase in the official English edition is 'the market capitalization of total equity'. Market capitalization and total equity are two different quantities, and the phrase admits at least two readings. Clause 3/4/2 uses the plain phrase 'market capitalization of the corporation', so the difference in wording at 3/4/3 appears deliberate and is not resolvable from the English text. The Arabic edition could not be machine-read to resolve it. The denominator recorded here is provisional and the rule does not execute."
+    },
+    {
+      "RuleKey": "aaoifi.ss21.prohibited-income-over-total-income",
+      "Statement": "Income from a prohibited component against the corporation's total income.",
+      "Clause": "3/4/4",
+      "Language": "en",
+      "Transcription": "The amount of income generated from a prohibited component does not exceed 5% of the total income of the corporation, irrespective of the income being generated by a prohibited activity, by ownership of a prohibited asset, or in some other way. Where a source of income is not properly disclosed, more effort is to be exerted to identify it.",
+      "Numerator": [ { "Concept": "NonPermissibleIncome", "Aggregation": "LatestKnowablePeriod", "TrailingPeriods": 1, "Subtract": false } ],
+      "Denominator": [ { "Concept": "Revenue", "Aggregation": "LatestKnowablePeriod", "TrailingPeriods": 1, "Subtract": false } ],
+      "Threshold": 0.05,
+      "Comparison": "AtOrBelow",
+      "ResultScale": 6,
+      "Required": true,
+      "Interpretation": "MechanicallyTranscribed",
+      "ReviewReason": "None",
+      "DenominatorNote": "'Total income of the corporation' is mapped provisionally to the Revenue concept. Whether AAOIFI's 'total income' means revenue, gross income or total income including non-operating items is an accounting-mapping question recorded as REVIEW-5, not a threshold question. The threshold and operator are unambiguous."
+    },
+    {
+      "RuleKey": "aaoifi.ss21.tradable-asset-composition",
+      "Statement": "Tangible assets, benefits and rights as a share of total assets. RECORDED, NOT EXECUTABLE: which branch of the clause applies is not mechanically determinable.",
+      "Clause": "3/19",
+      "Language": "en",
+      "Transcription": "Where a corporation's assets comprise tangible assets, benefits, cash and debts, trading in its shares is permissible without applying the rules of Sarf or of debt transactions provided the total market value of assets, benefits and rights is not less than 30% of the total assets value including all assets, benefits, rights and cash liquidity. Where the corporation's objective and usual activity is dealing in gold, silver or currencies, the rules of Sarf apply instead.",
+      "Numerator": [ { "Concept": "TotalAssets", "Aggregation": "LatestKnowablePeriod", "TrailingPeriods": 1, "Subtract": false } ],
+      "Denominator": [ { "Concept": "TotalAssets", "Aggregation": "LatestKnowablePeriod", "TrailingPeriods": 1, "Subtract": false } ],
+      "Threshold": 0.30,
+      "Comparison": "AtOrAbove",
+      "ResultScale": 6,
+      "Required": true,
+      "Interpretation": "NeedsInterpretiveReview",
+      "ReviewReason": "MethodologyTextAmbiguous",
+      "AmbiguityNote": "The rule is conditional on the corporation's primary asset conforming to its objective and usual activity, and switches entirely to the rules of Sarf for corporations dealing in gold, silver or currencies. Which branch applies is not mechanically determinable from financial data, and the footnote to clause 3/1 states a different figure (one-third) for a related test while describing itself as an explanatory note. The rule does not execute.",
+      "TermNote": "No accounting concept this platform holds expresses 'tangible assets, benefits and rights'. The numerator is recorded as TotalAssets as a structural placeholder so the rule is well-formed; because the rule does not execute, no ratio is ever computed from it. Supplying a real numerator is part of resolving REVIEW-2."
+    }
+  ],
+
+  "Purification": {
+    "Required": true,
+    "SourceClause": "3/4/6",
+    "BasisDescription": "AAOIFI SS(21) clause 3/4/6 makes elimination of prohibited income obligatory on the owner of the share, whether investor or trader. Clause 3/4/6/4 states the basis: the corporation's total prohibited income divided by the number of shares gives the figure specific to each share, multiplied by the number of shares owned. Clause 3/4/6/1 fixes the timing at the end of the financial period and exempts one who sells before it. Clause 3/4/6/2 applies it whether or not profits were distributed and whether the corporation declared a profit or a loss. Clause 3/4/6/5 forbids utilising the prohibited component in any way, including through payment of taxes. NO AMOUNT IS COMPUTED: the basis requires the corporation's total prohibited income, which no evidence family holds, and the number of shares outstanding, for which no evidence exists in this installation.",
+    "CalculationReady": false,
+    "WhyNotReady": "Both inputs the clause names are absent: total prohibited income and shares outstanding.",
+    "SubClauses": {
+      "3/4/6/1": "Obligatory at the end of the financial period; not obligatory for one who sells before the end of the period.",
+      "3/4/6/2": "Applies whether or not profits were distributed and whether the corporation declared a profit or a loss.",
+      "3/4/6/3": "Not obligatory on an intermediary, agent or manager out of their commission or wages.",
+      "3/4/6/4": "Per-share basis: total prohibited income divided by number of shares, multiplied by shares owned.",
+      "3/4/6/5": "The prohibited component may not be utilised in any way, including through payment of taxes.",
+      "3/4/6/6": "Responsibility falls on the institution when trading for itself or managing; an intermediary must inform the dealer of the mechanism."
+    },
+    "AaoifiActivity": "AAOIFI's standards-progress page lists a 'Shari'ah Standard on Purification of Impermissible Income' under Development. Purification semantics may be elaborated or superseded by that standard when issued."
+  },
+
+  "TransactionAndInstrumentInventory": [
+    { "Clause": "3/5", "Subject": "Purchase of shares with interest-bearing loans (margin), and mortgaging shares for such a loan", "Ruling": "Not permissible", "Classification": "TransactionEligibility" },
+    { "Clause": "3/6", "Subject": "Selling shares the seller does not own (short sale)", "Ruling": "Not permissible; a broker's promise to lend at delivery is of no consequence", "Classification": "TransactionEligibility" },
+    { "Clause": "3/7", "Subject": "Onward sale after completion of formalities and transfer of liability, before final settlement", "Ruling": "Permissible", "Classification": "TransactionEligibility" },
+    { "Clause": "3/9", "Subject": "Lending shares of corporations", "Ruling": "Not permissible", "Classification": "TransactionEligibility" },
+    { "Clause": "3/10", "Subject": "Mortgaging lawful shares", "Ruling": "Permissible under stated conditions", "Classification": "TransactionEligibility" },
+    { "Clause": "3/11", "Subject": "Salam contracts in shares", "Ruling": "Not permissible", "Classification": "TransactionEligibility" },
+    { "Clause": "3/12", "Subject": "Futures contracts for shares", "Ruling": "Not permissible", "Classification": "InstrumentEligibility" },
+    { "Clause": "3/13", "Subject": "Options contracts for shares", "Ruling": "Not permissible", "Classification": "InstrumentEligibility" },
+    { "Clause": "3/14", "Subject": "Swap contracts on shares and their returns", "Ruling": "Not permissible", "Classification": "InstrumentEligibility" },
+    { "Clause": "3/15", "Subject": "Renting shares", "Ruling": "Not permissible", "Classification": "TransactionEligibility" },
+    { "Clause": "3/16", "Subject": "Lending shares by way of I'arah for pledging or granting profit", "Ruling": "Permitted with stated restriction on sale", "Classification": "TransactionEligibility" },
+    { "Clause": "3/17", "Subject": "Trading shares of a corporation whose assets are exclusively cash", "Ruling": "Only at nominal value and with delivery of possession", "Classification": "InstrumentEligibility" },
+    { "Clause": "3/18", "Subject": "Trading shares of a corporation whose assets are composed entirely of debts", "Ruling": "Not permissible unless the rules for dealing in debts are observed", "Classification": "InstrumentEligibility" },
+    { "Clause": "3/20", "Subject": "Use of 3/18 as a device for trading in debts", "Ruling": "Prohibited as a legal device", "Classification": "InstrumentEligibility" },
+    { "Clause": "4", "Subject": "Issuance of bonds carrying a stipulated excess over principal, including zero-coupon and prize bonds", "Ruling": "Prohibited", "Classification": "NotApplicableToOrdinaryEquity" },
+    { "Clause": "5", "Subject": "Trading, pledging and endorsement of bonds", "Ruling": "Prohibited", "Classification": "NotApplicableToOrdinaryEquity" },
+    { "Clause": "3/8", "Subject": "Official organisation of trading through licensed brokers", "Ruling": "Permissible", "Classification": "Informative" },
+    { "Clause": "3/3", "Subject": "Participation or trading for the purpose of effecting conversion", "Ruling": "Permitted for one able to effect conversion", "Classification": "NotApplicableToOrdinaryEquity" }
+  ],
+  "TransactionInventoryNote": "Recorded, not implemented. SHAR-1A's InstrumentEligibility and TransactionEligibility are inputs to ShariahExecutionGate supplied by a caller, and there is no execution path to gate: PolicyEngine refuses Capability.FinancialExecution structurally through policy.financial-execution-unavailable@1. Wiring these clauses into an executing gate belongs to the stage that builds an execution path.",
+
+  "InterpretiveReviewItems": [
+    { "Id": "REVIEW-1", "Clause": "3/4/3", "Reason": "MethodologyTextAmbiguous", "Question": "Is the denominator of the interest-taking-deposits screen the market capitalization, or total equity? The official English wording is 'the market capitalization of total equity'.", "Effect": "The rule does not execute. Any company assessment under this methodology is DisputedNeedsReview until resolved." },
+    { "Id": "REVIEW-2", "Clause": "3/19 with the footnote to 3/1", "Reason": "MethodologyTextAmbiguous", "Question": "Which branch of the asset-composition rule applies to a given corporation, how is 'tangible assets, benefits and rights' expressed in accounting terms, and how does the 30% figure at 3/19 relate to the one-third figure in the explanatory footnote to 3/1?", "Effect": "The rule does not execute." },
+    { "Id": "REVIEW-3", "Clause": "2/1", "Reason": "MethodologyTextAmbiguous", "Question": "The official English edition of clause 2/1 reads: 'If the objectives of the corporation are impermissible, the formation of the corporation is permissible too, and consequentially so is the issuance of shares that constitute such a corporation.' As printed this contradicts the first half of the same clause and appears to be a typographical defect in the English edition. The intended reading is not supplied here.", "Effect": "Recorded, not corrected. Clause 2/1 governs issuance; the dealing rule this platform screens on is 3/2, which is unambiguous, so no executable rule depends on 2/1." },
+    { "Id": "REVIEW-4", "Clause": "whole standard", "Reason": "TranslationDiscrepancy", "Question": "Do the Arabic and English official editions agree on the transcribed clauses? The Arabic PDF has no extractable text layer, so the comparison could not be performed by machine.", "Effect": "Every transcription is from the official English edition. Agreement with the Arabic normative text is UNVERIFIED, not established. This is a standing caveat on the whole methodology." },
+    { "Id": "REVIEW-5", "Clause": "3/4/4", "Reason": "AccountingConceptMappingUnclear", "Question": "What does 'total income of the corporation' mean in accounting terms - revenue, gross income, or total income including non-operating items?", "Effect": "Recorded as a mapping question. The threshold and operator are unambiguous, so the rule remains executable; the mapping is recorded in the data-requirement manifest." },
+    { "Id": "REVIEW-6", "Clause": "3/4/5", "Reason": "AccountingConceptMappingUnclear", "Question": "Clause 3/4/5 states that for the determination of these percentages recourse is to be had to the last budget or verified financial position. Which filed statement satisfies that, and does it permit an interim statement?", "Effect": "The rules are transcribed with LatestKnowablePeriod aggregation, the closest mechanical reading. No averaging or trailing window is stated anywhere in SS(21)." }
+  ],
+
+  "ClauseCompleteness": {
+    "Note": "Every numbered clause of SS(21)'s Statement of the Standard, classified. Appendices (a) history, (b) Shari'ah basis and (c) definitions are informative.",
+    "ImplementedCompanyRule": ["3/2", "3/4/1", "3/4/2", "3/4/4"],
+    "RequiresHumanInterpretation": ["2/1", "3/4/3", "3/19"],
+    "PurificationRule": ["3/4/6", "3/4/6/1", "3/4/6/2", "3/4/6/3", "3/4/6/4", "3/4/6/5", "3/4/6/6"],
+    "ImplementedInstrumentRule": [],
+    "FutureTransactionRule": ["3/5", "3/6", "3/7", "3/9", "3/10", "3/11", "3/12", "3/13", "3/14", "3/15", "3/16", "3/17", "3/18", "3/20"],
+    "Informative": ["1", "3/1", "3/8", "7"],
+    "OutOfScopeWithReason": {
+      "2/2": "Issuance expense percentage - issuance mechanics, not screening.",
+      "2/3": "Issuing new shares to increase capital - issuance mechanics.",
+      "2/4": "Underwriting - issuance mechanics.",
+      "2/5": "Further issuance provisions - issuance mechanics.",
+      "3/3": "Participation for the purpose of effecting conversion - this platform does not effect conversions.",
+      "3/4/7": "Applies the rules whether acting directly, as intermediary or as manager - operational scope, no screen.",
+      "3/4/8": "The rules must be observed throughout the holding period - a monitoring obligation, recorded for the future execution gate.",
+      "4": "Issuance of bonds - not ordinary listed equity.",
+      "5": "Trading in bonds - not ordinary listed equity.",
+      "6": "Sukuk as the substitute for bonds - not ordinary listed equity."
+    }
+  },
+
+  "DataRequirementManifest": [
+    { "RuleKey": "aaoifi.ss21.primary-activity-permissible", "EvidenceNeeded": "Point-in-time evidence of the corporation's actual business activity", "LocalCandidate": "sec-edgar|company.sic (399/400 companies)", "LocalCandidateAdmissible": false, "WhyNot": "sec-edgar company.* is CollapsedToRetrievalInstant - it cannot prove when it became public, so it answers no historical question. It is also a broad industry code rather than an activity disclosure.", "CurrentAssessmentPossible": false, "HistoricalAssessmentPossible": false, "Gap": "RequiresAcquisitionOrNormalisation" },
+    { "RuleKey": "aaoifi.ss21.memorandum-objectives", "EvidenceNeeded": "The corporation's memorandum of association, or a filed equivalent stating corporate objectives", "LocalCandidate": "none", "LocalCandidateAdmissible": false, "CurrentAssessmentPossible": false, "HistoricalAssessmentPossible": false, "Gap": "RequiresAcquisition" },
+    { "RuleKey": "aaoifi.ss21.interest-bearing-debt-over-market-cap", "ConceptsNeeded": ["TotalDebt", "MarketCapitalisation"], "LocalCoverage": { "TotalDebt": "286/400", "MarketCapitalisation": "0/400" }, "BlockingConcept": "MarketCapitalisation", "WhyBlocked": "No share-count evidence exists in this installation, so market capitalisation cannot be reconstructed at any date, current or historical. Price alone is not capitalisation. This is SHAR-1A's M8 blocker, and clause 3/4/2 confirms it is load-bearing for the canonical methodology.", "CurrentAssessmentPossible": false, "HistoricalAssessmentPossible": false, "Gap": "RequiresAcquisition" },
+    { "RuleKey": "aaoifi.ss21.interest-taking-deposits-ratio", "ConceptsNeeded": ["InterestBearingSecurities", "MarketCapitalisation"], "LocalCoverage": { "InterestBearingSecurities": "0/400", "MarketCapitalisation": "0/400" }, "AlsoBlockedBy": "REVIEW-1", "CurrentAssessmentPossible": false, "HistoricalAssessmentPossible": false, "Gap": "RequiresAcquisitionAndInterpretation" },
+    { "RuleKey": "aaoifi.ss21.prohibited-income-over-total-income", "ConceptsNeeded": ["NonPermissibleIncome", "Revenue"], "LocalCoverage": { "NonPermissibleIncome": "0/400", "Revenue": "392/400" }, "BlockingConcept": "NonPermissibleIncome", "WhyBlocked": "No accounting tag isolates income from prohibited components. Clause 3/4/4 itself anticipates this: if a source of income is not properly disclosed then more effort is to be exerted for identification thereof.", "CurrentAssessmentPossible": false, "HistoricalAssessmentPossible": false, "Gap": "RequiresAcquisitionOrDerivation" },
+    { "RuleKey": "aaoifi.ss21.tradable-asset-composition", "ConceptsNeeded": ["TangibleAssetsBenefitsAndRights (no platform concept expresses it)", "TotalAssets"], "LocalCoverage": { "TotalAssets": "400/400" }, "AlsoBlockedBy": "REVIEW-2", "CurrentAssessmentPossible": false, "HistoricalAssessmentPossible": false, "Gap": "RequiresAcquisitionAndInterpretation" }
+  ],
+
+  "AlternateMethodologies": {
+    "SupportedByArchitecture": true,
+    "Implemented": [],
+    "Policy": "Other recognised methodologies may be added later as separate versioned profiles, each with its own authoritative source and its own digest. Results are never merged, averaged, or used as a fallback for one another. There is no rule under which a missing AAOIFI input is satisfied from another standard."
+  },
+
+  "DigestRule": "The canonical methodology digest is computed by the domain over ShariahMethodologyDefinition.Canonical() under schema 'shar1a-methodology@1'. It binds the source digests, every rule with its clause reference and interpretation status, the policies and the purification policy, and binds no retrieval timestamp, path, machine or database. It is recorded in the SHAR-1B verification report rather than in this file, so that this file's own content is what produces it."
+}

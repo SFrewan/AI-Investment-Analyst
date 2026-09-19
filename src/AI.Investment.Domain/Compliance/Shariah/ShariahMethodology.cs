@@ -205,6 +205,7 @@ public sealed record ShariahMethodologyDefinition
         DateOnly? effectiveTo,
         List<BusinessActivityRule> activityRules,
         List<FinancialScreenRule> financialRules,
+        List<MethodologySource> dependencies,
         MissingEvidencePolicy missingEvidence,
         DisputePolicy disputes,
         PurificationPolicy purification,
@@ -218,6 +219,7 @@ public sealed record ShariahMethodologyDefinition
         EffectiveTo = effectiveTo;
         _activityRules = activityRules;
         _financialRules = financialRules;
+        Dependencies = dependencies;
         MissingEvidence = missingEvidence;
         Disputes = disputes;
         Purification = purification;
@@ -240,6 +242,15 @@ public sealed record ShariahMethodologyDefinition
     public IReadOnlyList<BusinessActivityRule> ActivityRules => _activityRules;
 
     public IReadOnlyList<FinancialScreenRule> FinancialRules => _financialRules;
+
+    /// <summary>
+    /// Other standards this methodology depends on for a definition or a rule.
+    /// </summary>
+    /// <remarks>
+    /// Sealed by content digest like the primary source, because a rule whose meaning comes from
+    /// another document is only as stable as that document. A clause may cite any of these.
+    /// </remarks>
+    public IReadOnlyList<MethodologySource> Dependencies { get; }
 
     public MissingEvidencePolicy MissingEvidence { get; }
 
@@ -278,12 +289,26 @@ public sealed record ShariahMethodologyDefinition
         DisputePolicy disputes,
         PurificationPolicy purification,
         string statement,
-        DateOnly? effectiveTo = null)
+        DateOnly? effectiveTo = null,
+        IEnumerable<MethodologySource>? dependencies = null)
     {
         ArgumentNullException.ThrowIfNull(version);
         ArgumentNullException.ThrowIfNull(activityRules);
         ArgumentNullException.ThrowIfNull(financialRules);
         ArgumentNullException.ThrowIfNull(purification);
+
+        // Materialised once. Everything below inspects them more than once, and an IEnumerable
+        // enumerated twice can yield different rules the second time.
+        var activity = activityRules.OrderBy(rule => rule.RuleKey, StringComparer.Ordinal).ToList();
+        var financial = financialRules.OrderBy(rule => rule.RuleKey, StringComparer.Ordinal).ToList();
+
+        var dependencySources = (dependencies ?? [])
+            .OrderBy(dependency => dependency.ContentDigest, StringComparer.Ordinal)
+            .ToList();
+
+        var dependencyDigests = dependencySources
+            .Select(dependency => dependency.ContentDigest)
+            .ToHashSet(StringComparer.Ordinal);
 
         if (string.IsNullOrWhiteSpace(key))
         {
@@ -351,6 +376,43 @@ public sealed record ShariahMethodologyDefinition
                     + "reference and content digest. Rules with no source are rules somebody made "
                     + "up, and this subsystem exists so that cannot happen quietly.");
             }
+
+            // Clause traceability, enforced rather than encouraged. A threshold whose clause
+            // nobody recorded cannot be checked against what was actually ruled, and checking is
+            // the only thing separating an implementation from an invention.
+            var untraceable = activity.Select(rule => (rule.RuleKey, rule.Source))
+                .Concat(financial.Select(rule => (rule.RuleKey, rule.Source)))
+                .Where(entry => entry.Source is null)
+                .Select(entry => entry.RuleKey)
+                .ToList();
+
+            if (untraceable.Count > 0)
+            {
+                throw new DomainRuleViolationException(
+                    "ShariahMethodology.RuleNotTraceableToClause",
+                    $"An authoritative methodology's every rule must cite the clause it came from. "
+                    + $"Untraceable: {string.Join(", ", untraceable)}.");
+            }
+
+            // And each clause must have been read from a document this methodology actually
+            // binds, so a rule cannot cite a clause of some other edition.
+            var foreign = activity.Select(rule => rule.Source!)
+                .Concat(financial.Select(rule => rule.Source!))
+                .Where(clause => !string.Equals(
+                    clause.SourceContentDigest, source.ContentDigest, StringComparison.Ordinal)
+                    && !dependencyDigests.Contains(clause.SourceContentDigest))
+                .Select(clause => clause.ToString())
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+
+            if (foreign.Count > 0)
+            {
+                throw new DomainRuleViolationException(
+                    "ShariahMethodology.ClauseFromUnboundDocument",
+                    $"A rule cites a clause read from a document this methodology does not bind: "
+                    + $"{string.Join(", ", foreign)}. A citation the methodology cannot vouch for "
+                    + "is a citation nobody can follow.");
+            }
         }
 
         if (effectiveTo is not null && effectiveTo < effectiveFrom)
@@ -358,9 +420,6 @@ public sealed record ShariahMethodologyDefinition
             throw new DomainValidationException(
                 nameof(effectiveTo), "A methodology cannot cease before it takes effect.");
         }
-
-        var activity = activityRules.OrderBy(rule => rule.RuleKey, StringComparer.Ordinal).ToList();
-        var financial = financialRules.OrderBy(rule => rule.RuleKey, StringComparer.Ordinal).ToList();
 
         var duplicates = activity.Select(rule => rule.RuleKey)
             .Concat(financial.Select(rule => rule.RuleKey))
@@ -378,7 +437,8 @@ public sealed record ShariahMethodologyDefinition
 
         return new ShariahMethodologyDefinition(
             trimmedKey, version, provenance, source, effectiveFrom, effectiveTo,
-            activity, financial, missingEvidence, disputes, purification, statement.Trim());
+            activity, financial, dependencySources, missingEvidence, disputes, purification,
+            statement.Trim());
     }
 
     public IReadOnlyList<string> Canonical()
@@ -398,6 +458,7 @@ public sealed record ShariahMethodologyDefinition
         };
 
         lines.AddRange(Source?.Canonical() ?? ["source=none"]);
+        lines.AddRange(Dependencies.SelectMany(dependency => dependency.Canonical()).Select(line => $"dependency|{line}"));
         lines.AddRange(Purification.Canonical());
         lines.AddRange(_activityRules.SelectMany(rule => rule.Canonical()).Select(line => $"activity|{line}"));
         lines.AddRange(_financialRules.SelectMany(rule => rule.Canonical()).Select(line => $"financial|{line}"));

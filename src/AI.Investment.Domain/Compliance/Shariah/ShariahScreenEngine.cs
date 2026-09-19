@@ -97,6 +97,17 @@ public static class ShariahScreenEngine
                 nameof(cutoffUtc), "A knowledge cutoff must be UTC.");
         }
 
+        // A rule the standard did not settle mechanically is not computed at all. Computing it
+        // anyway and reporting a pass would put a number where a ruling belongs.
+        if (!rule.IsExecutable)
+        {
+            return FinancialScreenResult.Refuse(
+                rule, subjectKey, cutoffUtc, ShariahEligibility.DisputedNeedsReview,
+                $"'{rule.RuleKey}' is transcribed but not mechanically executable "
+                + $"({rule.ReviewReason}). It routes to human review rather than being computed, "
+                + "and cannot contribute a pass.");
+        }
+
         // Point-in-time first, and on publication. A figure describing 2022 but filed in 2024 was
         // not knowable in 2023, whatever its period says.
         var knowable = inputs.Where(input => input.PublishedAtUtc <= cutoffUtc).ToList();
@@ -182,6 +193,14 @@ public static class ShariahScreenEngine
         if (cutoffUtc.Kind != DateTimeKind.Utc)
         {
             throw new DomainValidationException(nameof(cutoffUtc), "A knowledge cutoff must be UTC.");
+        }
+
+        if (!rule.IsExecutable)
+        {
+            return BusinessActivityResult.Create(
+                rule, subjectKey, cutoffUtc, ShariahEligibility.DisputedNeedsReview, [], null, [],
+                $"'{rule.RuleKey}' is transcribed but not mechanically executable "
+                + $"({rule.ReviewReason}). It routes to human review rather than being decided.");
         }
 
         var knowable = evidence.Where(entry => entry.PublishedAtUtc <= cutoffUtc).ToList();
