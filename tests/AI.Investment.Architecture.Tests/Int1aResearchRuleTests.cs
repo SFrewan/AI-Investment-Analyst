@@ -47,6 +47,17 @@ public sealed class Int1aResearchRuleTests
     internal const string ResearchNamespace = "AI.Investment.Domain.Research";
 
     /// <summary>
+    /// The same reference walk below, for the guards a later research stage adds.
+    /// </summary>
+    /// <remarks>
+    /// Exposed rather than copied. INT-1C guards the ranking namespace against a different set of
+    /// dependencies, and a second implementation of the walk could disagree with this one about
+    /// what counts as a reference - which would make one of the two guards quietly weaker while
+    /// both still passed.
+    /// </remarks>
+    internal static IEnumerable<Type> Referenced(Type type) => ReferencedTypes(type);
+
+    /// <summary>
     /// Every type a research type mentions in a signature, a field, or a generic argument.
     /// </summary>
     /// <remarks>
