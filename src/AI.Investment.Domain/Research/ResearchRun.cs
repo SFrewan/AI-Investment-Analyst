@@ -2,34 +2,23 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using AI.Investment.Domain.Analytics;
+using AI.Investment.Domain.Common;
 using AI.Investment.Domain.Exceptions;
 
 namespace AI.Investment.Domain.Research;
 
 /// <summary>
-/// Canonical text-to-digest, shared by all three research digests so they cannot drift apart.
+/// Canonical text-to-digest for the research context.
 /// </summary>
 /// <remarks>
-/// A schema literal, the line count, then the lines, joined by LF with no trailing newline - the same
-/// shape every other digest rule in this repository uses. The count is included so that a truncated
-/// list cannot hash equal to a shorter one that happens to share a prefix.
+/// SHAR-1A promoted the rule itself to <see cref="SemanticDigest"/> so the compliance context
+/// could share it rather than copy it. This delegates, so every digest INT-1A through INT-1D
+/// sealed is byte-identical to what it was, and the two contexts cannot drift apart.
 /// </remarks>
 internal static class ResearchDigest
 {
-    internal static string Of(string schema, IReadOnlyList<string> lines)
-    {
-        var builder = new StringBuilder();
-
-        builder.Append(schema).Append('\n');
-        builder.Append(lines.Count.ToString(CultureInfo.InvariantCulture));
-
-        foreach (var line in lines)
-        {
-            builder.Append('\n').Append(line);
-        }
-
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(builder.ToString()))).ToLowerInvariant();
-    }
+    internal static string Of(string schema, IReadOnlyList<string> lines) =>
+        SemanticDigest.Of(schema, lines);
 }
 
 /// <summary>
