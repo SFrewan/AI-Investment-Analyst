@@ -249,18 +249,16 @@ public sealed class Int1cRankingCanaryTests
             new FeatureRunRequest(horizon, "sample400-2021-2026", FeatureSubjectScope.Company, universe),
             snapshot);
 
-        var ambiguity = AmbiguityIndex.From(selections);
+        var ranking = new ResearchRankingEngine(ResearchScoreCatalogue.V1).Rank(run, sealedMembers);
 
-        var ranking = new ResearchRankingEngine(ResearchScoreCatalogue.V1).Rank(run, sealedMembers, ambiguity);
-
-        return new CanaryRanking(cutoff, run, ranking, ambiguity, candidates.Count, snapshot.Count);
+        return new CanaryRanking(cutoff, run, ranking, snapshot, candidates.Count, snapshot.Count);
     }
 
     private sealed record CanaryRanking(
         DateTime Cutoff,
         FeatureRun Run,
         ResearchRanking Ranking,
-        AmbiguityIndex Ambiguity,
+        ResearchInputSnapshot Snapshot,
         int Candidates,
         int Admitted);
 
@@ -427,13 +425,15 @@ public sealed class Int1cRankingCanaryTests
             _output.WriteLine($"  confidence {pair.Key}: {pair.Value}");
         }
 
-        _output.WriteLine($"  ambiguous facts: {entry.Ambiguity}");
+        _output.WriteLine(
+            $"  ambiguous facts: {entry.Snapshot.Ambiguities.Count} across "
+            + $"{entry.Snapshot.Ambiguities.Select(fact => fact.SubjectKey).Distinct(StringComparer.Ordinal).Count()} subjects");
 
         // Broken out by attribute, because the figure depends entirely on which attributes were
         // read. INT-1A's coverage canary reads financials.revenue and company.sic only; this one
         // reads the whole financial family, so the two report different totals about the same
         // database and both are correct.
-        foreach (var family in entry.Ambiguity.Facts
+        foreach (var family in entry.Snapshot.Ambiguities
             .GroupBy(fact => fact.Attribute, StringComparer.Ordinal)
             .OrderBy(group => group.Key, StringComparer.Ordinal))
         {
@@ -446,7 +446,7 @@ public sealed class Int1cRankingCanaryTests
             _output.WriteLine(
                 $"    ranking blocked by ambiguity: {blocked.SubjectKey} via "
                 + $"{blocked.Eligibility.DecidedByFeature}; facts "
-                + string.Join(", ", entry.Ambiguity.For(blocked.SubjectKey).Select(fact => fact.LogicalFactKey)));
+                + string.Join(", ", entry.Snapshot.AmbiguousFor(blocked.SubjectKey).Select(fact => fact.LogicalFactKey)));
         }
 
         if (ranking.Ranked.Count == 0)
@@ -520,10 +520,10 @@ public sealed class Int1cRankingCanaryTests
             receipt[$"{key}_FeatureInputDigest"] = entry.Run.InputDigest;
             receipt[$"{key}_FeatureResultDigest"] = entry.Run.ResultDigest();
             receipt[$"{key}_FeatureCatalogueDigest"] = entry.Run.CatalogueDigest;
-            receipt[$"{key}_AmbiguousFacts"] = entry.Ambiguity.Facts.Count;
-            receipt[$"{key}_AmbiguousSubjects"] = entry.Ambiguity.SubjectCount;
+            receipt[$"{key}_AmbiguousFacts"] = entry.Snapshot.Ambiguities.Count;
+            receipt[$"{key}_AmbiguousSubjects"] = entry.Snapshot.Ambiguities.Select(f => f.SubjectKey).Distinct(StringComparer.Ordinal).Count();
 
-            foreach (var family in entry.Ambiguity.Facts.GroupBy(fact => fact.Attribute, StringComparer.Ordinal))
+            foreach (var family in entry.Snapshot.Ambiguities.GroupBy(fact => fact.Attribute, StringComparer.Ordinal))
             {
                 receipt[$"{key}_Ambiguous_{family.Key}"] = family.Count();
             }

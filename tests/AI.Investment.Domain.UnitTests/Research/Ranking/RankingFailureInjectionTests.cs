@@ -119,7 +119,7 @@ public sealed class RankingFailureInjectionTests
                 FeatureEvidence.Day(2024, 3, 1), 999m, record: "b"),
         };
 
-        var (run, index) = RankingEvidence.RunWithAmbiguity(
+        var run = RankingEvidence.Run(
             [
                 .. RankingEvidence.Company(Alpha, 100m, 150m, 15m),
                 .. RankingEvidence.Company(Beta, 100m, 120m, 12m),
@@ -131,13 +131,17 @@ public sealed class RankingFailureInjectionTests
             ],
             [Alpha, Beta, Gamma]);
 
-        // The selector refused both versions, so by the time the feature layer sees it the fact is
-        // simply absent. The index is what lets the refusal be reported as the contradiction it is.
-        Assert.Single(index.Facts);
-        Assert.Equal(2, index.Facts[0].CompetingVersions);
-        Assert.Equal(Gamma, index.Facts[0].SubjectKey);
+        // The selector refused both versions, so by the time a feature looks the fact is simply
+        // absent. Since INT-1D the snapshot carries the refusal itself, so the feature layer can
+        // name the contradiction without the ranking layer reconstructing it.
+        var growth = run.Outcomes
+            .Single(outcome => outcome.Definition.Key.Value == ResearchFeatureKeys.RevenueGrowthYoY.Value)
+            .Results
+            .Single(result => result.SubjectKey == Gamma);
 
-        var ranking = RankingEvidence.Rank(run, ambiguity: index);
+        Assert.Equal(FeatureStatus.AmbiguousInput, growth.Status);
+
+        var ranking = RankingEvidence.Rank(run);
 
         var gamma = RankingEvidence.Outcome(ranking, Gamma);
 

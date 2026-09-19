@@ -409,16 +409,20 @@ public sealed class FeatureEngine
                     + $" (needs {requirement.MinimumObservations})")
                 .ToList();
 
-            return (FeatureResult.Refused(
-                definition,
+            return (Reclassify(
+                FeatureResult.Refused(
+                    definition,
+                    subjectKey,
+                    snapshot.Cutoff,
+                    FeatureStatus.MissingRequiredInput,
+                    $"'{subjectKey}' has no admitted evidence for: {string.Join(", ", missing)}. "
+                    + "Missing is not zero, and it is not a refusal either."),
+                snapshot,
                 subjectKey,
-                snapshot.Cutoff,
-                FeatureStatus.MissingRequiredInput,
-                $"'{subjectKey}' has no admitted evidence for: {string.Join(", ", missing)}. "
-                + "Missing is not zero, and it is not a refusal either."), false);
+                definition), false);
         }
 
-        var computed = feature.Compute(snapshot, subjectKey);
+        var computed = Reclassify(feature.Compute(snapshot, subjectKey), snapshot, subjectKey, definition);
 
         if (!string.Equals(computed.SubjectKey, subjectKey, StringComparison.Ordinal))
         {
@@ -436,6 +440,60 @@ public sealed class FeatureEngine
         }
 
         return (computed, true);
+    }
+
+    /// <summary>
+    /// Restates a refusal as <see cref="FeatureStatus.AmbiguousInput"/> when a contradiction the
+    /// snapshot holds explains it.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>The point is that the two are not the same answer.</strong> The selector refuses
+    /// both versions of a contradicted fact, so by the time a feature looks the fact is simply
+    /// absent - and "nobody filed it" and "we were told two incompatible things" would be reported
+    /// identically. The first is a coverage gap that more acquisition closes; the second is a
+    /// contradiction that acquiring more of the same evidence cannot touch.
+    /// </para>
+    /// <para>
+    /// <strong>Only a refusal is restated, never a value.</strong> A feature that computed from
+    /// unambiguous periods produced a real number, and a contradiction elsewhere in the same family
+    /// does not make it wrong - refusing it would discard a correct answer in the name of caution.
+    /// So a computed result passes through untouched, and what changes is only the name of a
+    /// refusal that had already happened.
+    /// </para>
+    /// <para>
+    /// Nothing here reads either disagreeing value, because the snapshot does not carry them. There
+    /// is no version to pick, no ordering to break the tie with, and nothing to average.
+    /// </para>
+    /// </remarks>
+    private static FeatureResult Reclassify(
+        FeatureResult result,
+        ResearchInputSnapshot snapshot,
+        string subjectKey,
+        FeatureDefinition definition)
+    {
+        if (result.IsComputed)
+        {
+            return result;
+        }
+
+        var contradictions = snapshot.AmbiguousFor(subjectKey, definition);
+
+        if (contradictions.Count == 0)
+        {
+            return result;
+        }
+
+        return FeatureResult.Refused(
+            definition,
+            subjectKey,
+            snapshot.Cutoff,
+            FeatureStatus.AmbiguousInput,
+            $"'{definition.Key}' could not be computed ({result.Status}), and the point-in-time "
+            + "selector refused a fact it requires because two knowable versions disagree and "
+            + $"nothing in the evidence chooses between them: {string.Join(", ", contradictions)}. "
+            + "Refused rather than resolved.",
+            result.Evidence);
     }
 
     private static bool Matches(ResearchDatum datum, FeatureInputRequirement requirement) =>

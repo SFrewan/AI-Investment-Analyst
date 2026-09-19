@@ -47,21 +47,9 @@ public sealed class ResearchRankingEngine
     /// How many members the sealed manifest names across the whole window. Carried as a
     /// denominator so a reader can see how much of the sealed universe existed at this cutoff.
     /// </param>
-    /// <param name="ambiguity">
-    /// The facts the point-in-time selector refused because two knowable versions disagreed.
-    /// Supplying it changes no score and no rank; it only lets a refusal be reported as the
-    /// contradiction it is rather than as the absence it looks like by the time the feature layer
-    /// sees it. Omitting it is the conservative reading, not an assertion that nothing was
-    /// ambiguous.
-    /// </param>
-    public ResearchRanking Rank(
-        FeatureRun run,
-        int sealedUniverseMembers,
-        AmbiguityIndex? ambiguity = null)
+    public ResearchRanking Rank(FeatureRun run, int sealedUniverseMembers)
     {
         ArgumentNullException.ThrowIfNull(run);
-
-        var ambiguous = ambiguity ?? AmbiguityIndex.Empty;
 
         if (run.Request.Scope != Definition.SubjectScope)
         {
@@ -91,7 +79,7 @@ public sealed class ResearchRankingEngine
 
         var eligibility = subjects.ToDictionary(
             subject => subject,
-            subject => Judge(subject, results, ambiguous),
+            subject => Judge(subject, results),
             StringComparer.Ordinal);
 
         var confidence = subjects.ToDictionary(
@@ -99,14 +87,14 @@ public sealed class ResearchRankingEngine
             subject => EvidenceConfidenceRules.Classify(
                 subject,
                 Result(results, EvidenceConfidenceRules.Feature, subject),
-                AnyRequiredInputAmbiguous(subject, results, ambiguous)),
+                AnyRequiredInputAmbiguous(subject, results)),
             StringComparer.Ordinal);
 
         var eligible = subjects
             .Where(subject => eligibility[subject].IsEligible)
             .ToList();
 
-        var inputDigest = InputDigest(run, subjects, eligible, results, eligibility, ambiguous);
+        var inputDigest = InputDigest(run, subjects, eligible, results, eligibility);
 
         if (eligible.Count == 0)
         {
@@ -156,8 +144,7 @@ public sealed class ResearchRankingEngine
     /// </summary>
     private RankingEligibilityResult Judge(
         string subject,
-        Dictionary<string, IReadOnlyDictionary<string, FeatureResult>> results,
-        AmbiguityIndex ambiguity)
+        Dictionary<string, IReadOnlyDictionary<string, FeatureResult>> results)
     {
         var refusals = new List<(RankingEligibility Eligibility, string Feature, string Detail)>();
 
@@ -180,22 +167,10 @@ public sealed class ResearchRankingEngine
                 continue;
             }
 
-            // A contradicted fact reaches the feature layer as an absence, because the selector
-            // included neither version. Left alone the subject would be reported as though nobody
-            // had filed the figure, which is a coverage gap more acquisition would close - and
-            // this is not one. The selector's own refusal is what distinguishes them.
-            if (ambiguity.Affects(subject, component.Feature))
-            {
-                refusals.Add((
-                    RankingEligibility.AmbiguousRequiredFeature,
-                    component.Feature.Key.Value,
-                    $"'{component.Feature.Key}' was {result.Status} because the point-in-time "
-                    + "selector refused a fact it requires: two knowable versions disagree and "
-                    + "nothing in the evidence chooses between them. Refused rather than resolved."));
-
-                continue;
-            }
-
+            // FeatureStatus.AmbiguousInput arrives here already named: INT-1D moved the
+            // distinction between "nobody filed it" and "we were told two incompatible things"
+            // into the feature engine, where the snapshot holds the selector's own refusal. The
+            // ranking layer no longer has to reconstruct it, and cannot come to a second opinion.
             refusals.Add((
                 RankingEligibilityRules.From(result.Status),
                 component.Feature.Key.Value,
@@ -223,12 +198,9 @@ public sealed class ResearchRankingEngine
 
     private bool AnyRequiredInputAmbiguous(
         string subject,
-        Dictionary<string, IReadOnlyDictionary<string, FeatureResult>> results,
-        AmbiguityIndex ambiguity) =>
+        Dictionary<string, IReadOnlyDictionary<string, FeatureResult>> results) =>
         Definition.Components.Any(component =>
-            Result(results, component.Feature, subject)?.Status == FeatureStatus.AmbiguousInput
-            || (Result(results, component.Feature, subject)?.IsComputed != true
-                && ambiguity.Affects(subject, component.Feature)));
+            Result(results, component.Feature, subject)?.Status == FeatureStatus.AmbiguousInput);
 
     // ---- scoring -------------------------------------------------------------------------------
 
@@ -349,8 +321,7 @@ public sealed class ResearchRankingEngine
         List<string> subjects,
         List<string> eligible,
         Dictionary<string, IReadOnlyDictionary<string, FeatureResult>> results,
-        Dictionary<string, RankingEligibilityResult> eligibility,
-        AmbiguityIndex ambiguity)
+        Dictionary<string, RankingEligibilityResult> eligibility)
     {
         var lines = new List<string>
         {
@@ -361,11 +332,6 @@ public sealed class ResearchRankingEngine
             $"universe-size={subjects.Count.ToString(CultureInfo.InvariantCulture)}",
             $"eligible-size={eligible.Count.ToString(CultureInfo.InvariantCulture)}",
         };
-
-        // The contradictions the selector refused are part of what the ranking stood on: two
-        // environments that disagreed about which facts were ambiguous would produce different
-        // refusals from identical-looking evidence.
-        lines.AddRange(ambiguity.Canonical());
 
         var read = Definition.Components
             .Select(component => component.Feature)

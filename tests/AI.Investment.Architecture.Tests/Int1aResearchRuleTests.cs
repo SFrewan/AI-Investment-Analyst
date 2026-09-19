@@ -44,6 +44,21 @@ public sealed class Int1aResearchRuleTests
                 || ns.StartsWith(ResearchNamespace + ".", StringComparison.Ordinal)))
         .ToList();
 
+    /// <summary>
+    /// The research types that build a predictor: everything except the outcome-validation layer.
+    /// </summary>
+    /// <remarks>
+    /// INT-1D added <c>Domain.Research.Validation</c>, which measures what happened after a
+    /// ranking and must read corporate actions to refuse a window it cannot adjust. The
+    /// corporate-action bans below are about the half that forms the prediction, where reading a
+    /// split-sensitive figure without its split is the silent defect they exist to stop. Every
+    /// other rule in this class still runs over the whole research namespace.
+    /// </remarks>
+    internal static List<Type> PredictorTypes() => ResearchTypes()
+        .Where(type => !string.Equals(
+            type.Namespace, Int1dValidationRuleTests.ValidationNamespace, StringComparison.Ordinal))
+        .ToList();
+
     internal const string ResearchNamespace = "AI.Investment.Domain.Research";
 
     /// <summary>
@@ -140,18 +155,28 @@ public sealed class Int1aResearchRuleTests
     // ---- the non-dependency -------------------------------------------------------------------
 
     /// <summary>
-    /// No research type touches a corporate action, a split plan, or anything in that namespace.
+    /// The predictor half of the research context touches no corporate action.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// Stated as a namespace ban rather than a list of type names, so a type added to
     /// <c>Domain.CorporateActions</c> later is covered without anybody remembering to extend this.
+    /// </para>
+    /// <para>
+    /// <strong>INT-1D carved out exactly one exception, and narrowed rather than weakened the
+    /// rule.</strong> The forward-outcome labeller reads splits <em>in order to refuse</em> a
+    /// window it cannot adjust - the opposite of the failure this test exists to prevent, which is
+    /// a figure computed as though a split had not happened. Every other research type is still
+    /// banned, and <c>Int1dValidationRuleTests</c> pins the exception to one named type, so the
+    /// two tests together permit strictly less than this one alone used to describe.
+    /// </para>
     /// </remarks>
     [Fact]
     public void No_research_type_depends_on_corporate_actions()
     {
         var corporateActionNamespace = typeof(CorporateAction).Namespace!;
 
-        var offenders = ResearchTypes()
+        var offenders = PredictorTypes()
             .SelectMany(type => ReferencedTypes(type).Select(referenced => new { type, referenced }))
             .Where(x => string.Equals(x.referenced.Namespace, corporateActionNamespace, StringComparison.Ordinal))
             .Select(x => $"{x.type.Name} -> {x.referenced.Name}")
@@ -188,7 +213,7 @@ public sealed class Int1aResearchRuleTests
     {
         var banned = new[] { "SplitAdjustment", "SplitRatio", "GateSix", "Gate6", "CorporateAction" };
 
-        var named = ResearchTypes()
+        var named = PredictorTypes()
             .SelectMany(type => ReferencedTypes(type).Select(referenced => new { type, referenced }))
             .Where(x => banned.Any(name => x.referenced.Name.Contains(name, StringComparison.Ordinal)))
             .ToList();

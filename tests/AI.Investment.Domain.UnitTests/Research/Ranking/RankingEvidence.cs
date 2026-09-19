@@ -107,37 +107,9 @@ internal static class RankingEvidence
                 universe),
             FeatureEvidence.Snapshot(candidates, cutoff, windows));
 
-    /// <summary>
-    /// A run plus the selector's ambiguity refusals, as an operational caller would assemble them.
-    /// </summary>
-    /// <remarks>
-    /// The selector is invoked once and its output used twice - for the snapshot the features read
-    /// and for the index the ranking consults - so the two cannot describe different evidence.
-    /// </remarks>
-    internal static (FeatureRun Run, AmbiguityIndex Ambiguity) RunWithAmbiguity(
-        IEnumerable<ResearchCandidate> candidates,
-        IReadOnlyCollection<string> universe,
-        DateTime? cutoff = null,
-        IReadOnlyList<UniverseWindow>? windows = null)
-    {
-        var horizon = KnowledgeCutoff.At(cutoff ?? Cutoff);
-
-        var selections = PointInTimeSelector.Select(
-            horizon, FeatureEvidence.Admissibility, windows ?? [], candidates);
-
-        var run = new FeatureEngine(ResearchFeatureCatalogue.Company).Run(
-            new FeatureRunRequest(horizon, "test-universe", FeatureSubjectScope.Company, universe),
-            ResearchInputSnapshot.From(horizon, selections));
-
-        return (run, AmbiguityIndex.From(selections));
-    }
-
     /// <summary>Score V1 applied to a run, with the sealed-universe denominator supplied.</summary>
-    internal static ResearchRanking Rank(
-        FeatureRun run,
-        int sealedMembers = 400,
-        AmbiguityIndex? ambiguity = null) =>
-        new ResearchRankingEngine(ResearchScoreCatalogue.V1).Rank(run, sealedMembers, ambiguity);
+    internal static ResearchRanking Rank(FeatureRun run, int sealedMembers = 400) =>
+        new ResearchRankingEngine(ResearchScoreCatalogue.V1).Rank(run, sealedMembers);
 
     /// <summary>One subject's outcome from a completed ranking.</summary>
     internal static ResearchRankingOutcome Outcome(ResearchRanking ranking, string subject) =>

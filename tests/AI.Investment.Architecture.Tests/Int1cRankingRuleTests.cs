@@ -246,10 +246,15 @@ public sealed class Int1cRankingRuleTests
             ResearchScoreCatalogue.All,
             definition => Assert.Equal(AmbiguousInputPolicy.RefuseSubject, definition.Ambiguity));
 
-        // And the index that carries ambiguity forward is read-only: it can report which facts
-        // were contradicted and cannot choose between their versions.
+        // And the snapshot that carries the contradiction forward is read-only: it can report
+        // which facts were contradicted and holds neither disagreeing value, so there is nothing
+        // downstream could choose between even if it wanted to.
         Assert.DoesNotContain(
-            typeof(AmbiguityIndex).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+            typeof(AmbiguousDatum).GetProperties(BindingFlags.Public | BindingFlags.Instance),
+            property => property.Name.Contains("Value", StringComparison.Ordinal));
+
+        Assert.DoesNotContain(
+            typeof(ResearchInputSnapshot).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
             method => method.Name.StartsWith("Resolve", StringComparison.Ordinal)
                 || method.Name.StartsWith("Pick", StringComparison.Ordinal)
                 || method.Name.StartsWith("Choose", StringComparison.Ordinal));
@@ -498,7 +503,7 @@ public sealed class Int1cRankingRuleTests
             {
                 typeof(ResearchScoreDefinition), typeof(ResearchScoreComponent), typeof(ScoreDirection),
                 typeof(CrossSectionalNormaliser), typeof(ResearchRankingEngine), typeof(ResearchRanking),
-                typeof(RankingDenominators), typeof(EvidenceConfidence), typeof(AmbiguityIndex),
+                typeof(RankingDenominators), typeof(EvidenceConfidence),
             },
             type => Assert.Equal(RankingNamespace, type.Namespace));
 

@@ -53,23 +53,92 @@ public sealed record ResearchDatum(
 /// and found none can say which of the two happened.
 /// </para>
 /// </remarks>
+/// <summary>
+/// One logical fact the selector refused because two knowable versions disagree.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <strong>An absence and a contradiction are different facts, and by this point they look the
+/// same.</strong> When two knowable versions of one logical fact disagree the selector includes
+/// neither - correctly, since nothing in the evidence chooses - so what would otherwise reach a
+/// feature is simply nothing at all. A subject whose revenue was contradicted would then be
+/// indistinguishable from one that never filed a revenue, and the two call for opposite responses:
+/// more acquisition closes the first and cannot touch the second.
+/// </para>
+/// <para>
+/// So the refusal travels with the snapshot. It carries no value - neither of the disagreeing
+/// figures is here, and nothing downstream can reach them - only the fact that the contradiction
+/// exists and which family it lies in.
+/// </para>
+/// </remarks>
+/// <param name="SubjectKey">The subject the contradicted fact is about.</param>
+/// <param name="SourceId">The source whose versions disagree.</param>
+/// <param name="Attribute">The attribute, such as <c>financials.revenue</c>.</param>
+/// <param name="LogicalFactKey">Subject, attribute and period - the fact, not a version of it.</param>
+/// <param name="CompetingVersions">How many versions disagreed.</param>
+public sealed record AmbiguousDatum(
+    string SubjectKey,
+    string SourceId,
+    string Attribute,
+    string LogicalFactKey,
+    int CompetingVersions)
+{
+    /// <summary>Whether this contradiction lies inside a feature input family.</summary>
+    /// <remarks>
+    /// Matched against the requirement rather than by attribute name, so a contradicted cash-flow
+    /// line is never offered as the reason a revenue feature refused.
+    /// </remarks>
+    public bool Matches(FeatureInputRequirement requirement)
+    {
+        ArgumentNullException.ThrowIfNull(requirement);
+
+        return string.Equals(requirement.SourceId, SourceId, StringComparison.Ordinal)
+            && Attribute.StartsWith(requirement.AttributePrefix, StringComparison.Ordinal);
+    }
+
+    public string Canonical() => string.Create(
+        CultureInfo.InvariantCulture,
+        $"{SourceId}|{LogicalFactKey}|{CompetingVersions}");
+
+    public override string ToString() =>
+        $"{LogicalFactKey} ({CompetingVersions} disagreeing versions from {SourceId})";
+}
+
 public sealed class ResearchInputSnapshot
 {
     private readonly Dictionary<string, List<ResearchDatum>> _bySubject;
+
+    private readonly Dictionary<string, List<AmbiguousDatum>> _ambiguousBySubject;
 
     private ResearchInputSnapshot(
         KnowledgeCutoff cutoff,
         Dictionary<string, List<ResearchDatum>> bySubject,
         IReadOnlyList<string> subjects,
         int unparseable,
-        IReadOnlyDictionary<string, int> refusedByReason)
+        IReadOnlyDictionary<string, int> refusedByReason,
+        Dictionary<string, List<AmbiguousDatum>> ambiguousBySubject)
     {
         Cutoff = cutoff;
         _bySubject = bySubject;
         Subjects = subjects;
         UnparseableValues = unparseable;
         RefusedByReason = refusedByReason;
+        _ambiguousBySubject = ambiguousBySubject;
+
+        Ambiguities = ambiguousBySubject.Values
+            .SelectMany(facts => facts)
+            .OrderBy(fact => fact.LogicalFactKey, StringComparer.Ordinal)
+            .ToList();
     }
+
+    /// <summary>
+    /// Every logical fact the selector refused as contradicted, in canonical order.
+    /// </summary>
+    /// <remarks>
+    /// Present so a feature refusal can say "we were told two incompatible things" rather than
+    /// "nobody told us", which is the distinction INT-1C found this layer could not make.
+    /// </remarks>
+    public IReadOnlyList<AmbiguousDatum> Ambiguities { get; }
 
     public KnowledgeCutoff Cutoff { get; }
 
@@ -108,6 +177,7 @@ public sealed class ResearchInputSnapshot
 
         var bySubject = new Dictionary<string, List<ResearchDatum>>(StringComparer.Ordinal);
         var refused = new Dictionary<string, int>(StringComparer.Ordinal);
+        var ambiguous = new Dictionary<string, List<ResearchSelection>>(StringComparer.Ordinal);
         var unparseable = 0;
 
         foreach (var selection in selections)
@@ -117,6 +187,23 @@ public sealed class ResearchInputSnapshot
                 var reason = selection.Decision.ToString();
 
                 refused[reason] = refused.TryGetValue(reason, out var count) ? count + 1 : 1;
+
+                // A contradiction is kept, by logical fact, while every other refusal is only
+                // counted. The others describe evidence that was never this run's to see; this one
+                // describes evidence the run holds and cannot read, which is a different answer
+                // and the only refusal a feature needs to be able to state for itself.
+                if (selection.Decision == PointInTimeDecision.ExcludedAmbiguous)
+                {
+                    var key = selection.Candidate.LogicalFactKey;
+
+                    if (!ambiguous.TryGetValue(key, out var versions))
+                    {
+                        versions = [];
+                        ambiguous[key] = versions;
+                    }
+
+                    versions.Add(selection);
+                }
 
                 continue;
             }
@@ -175,12 +262,47 @@ public sealed class ResearchInputSnapshot
             });
         }
 
+        var ambiguousBySubject = ambiguous
+            .Select(entry => new AmbiguousDatum(
+                entry.Value[0].Candidate.SubjectKey,
+                entry.Value[0].Candidate.SourceId,
+                entry.Value[0].Candidate.Attribute,
+                entry.Key,
+                entry.Value.Count))
+            .GroupBy(fact => fact.SubjectKey, StringComparer.Ordinal)
+            .ToDictionary(
+                group => group.Key,
+                group => group.OrderBy(fact => fact.LogicalFactKey, StringComparer.Ordinal).ToList(),
+                StringComparer.Ordinal);
+
         return new ResearchInputSnapshot(
             cutoff,
             bySubject,
             bySubject.Keys.OrderBy(subject => subject, StringComparer.Ordinal).ToList(),
             unparseable,
-            refused);
+            refused,
+            ambiguousBySubject);
+    }
+
+    /// <summary>Every contradicted logical fact recorded for one subject.</summary>
+    public IReadOnlyList<AmbiguousDatum> AmbiguousFor(string subjectKey) =>
+        _ambiguousBySubject.TryGetValue(subjectKey, out var facts) ? facts : [];
+
+    /// <summary>
+    /// The contradicted facts that lie inside a feature's declared input families.
+    /// </summary>
+    /// <remarks>
+    /// The question a refusal needs answered: "is this feature's silence explained by a
+    /// contradiction I hold?" Anything outside the declared families is a contradiction about
+    /// something this feature never reads and is no explanation at all.
+    /// </remarks>
+    public IReadOnlyList<AmbiguousDatum> AmbiguousFor(string subjectKey, FeatureDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+
+        return AmbiguousFor(subjectKey)
+            .Where(fact => definition.RequiredInputs.Any(fact.Matches))
+            .ToList();
     }
 
     /// <summary>Every admitted datum for one subject, in canonical order. Empty when there is none.</summary>
@@ -203,14 +325,24 @@ public sealed class ResearchInputSnapshot
     /// produce the same lines even though their surrogate keys differ, which is what makes a
     /// cross-environment comparison mean anything.
     /// </remarks>
-    public IReadOnlyList<string> Canonical() => _bySubject.Values
-        .SelectMany(data => data)
-        .OrderBy(datum => datum.SemanticIdentity, StringComparer.Ordinal)
-        .Select(datum => string.Create(
-            CultureInfo.InvariantCulture,
-            $"{datum.SemanticIdentity}|{datum.PeriodUtc:O}|{datum.PublishedAtUtc:O}|"
-            + $"{FeatureNumericPolicy.Canonical(datum.Value)}"))
-        .ToList();
+    public IReadOnlyList<string> Canonical()
+    {
+        var lines = _bySubject.Values
+            .SelectMany(data => data)
+            .OrderBy(datum => datum.SemanticIdentity, StringComparer.Ordinal)
+            .Select(datum => string.Create(
+                CultureInfo.InvariantCulture,
+                $"{datum.SemanticIdentity}|{datum.PeriodUtc:O}|{datum.PublishedAtUtc:O}|"
+                + $"{FeatureNumericPolicy.Canonical(datum.Value)}"))
+            .ToList();
+
+        // The contradictions are part of what the run stood on, not merely of what it discarded.
+        // Two environments that disagreed about which facts were contradicted would produce
+        // different refusals from identical-looking evidence, and the digest would not say so.
+        lines.AddRange(Ambiguities.Select(fact => $"ambiguous|{fact.Canonical()}"));
+
+        return lines;
+    }
 
     /// <summary>The semantic identity of exactly what this run stood on.</summary>
     public string Digest() => ResearchDigest.Of("int1b-feature-input@1", Canonical());

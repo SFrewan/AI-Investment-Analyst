@@ -1,0 +1,97 @@
+{
+  "Schema": "research-semantics@1",
+  "Stage": "INT-1D",
+  "Purpose": "Successor semantic digests for the INT-1B feature layer and the INT-1C ranking layer after finding M4 was corrected at source. The point-in-time selector refuses both versions of a contradicted logical fact, so what reached a feature was an absence and a contradicted subject was indistinguishable from one that had never filed. FeatureStatus.AmbiguousInput existed for that case and was produced by nothing. The snapshot now carries the selector's own ExcludedAmbiguous verdicts and the feature engine restates a refusal as AmbiguousInput when a contradiction lies inside the feature's declared input families.",
+  "Supersedes": "declarations/production-baseline-int1c-prime-rerun.json (Int1b digests only)",
+  "SupersedesNote": "The production baseline itself is unchanged and remains authoritative for row counts, schema and Gate 6. Only the INT-1B input and result digests recorded inside it are superseded, and only for the two cutoffs where a refusal changed its name.",
+  "SealedAtCommit": "cc9cb7f9db2d4a1349dcef5d60109257cc1dbcd0",
+  "Correction": {
+    "Finding": "M4",
+    "What": "FeatureStatus.AmbiguousInput was declared in INT-1B and emitted by nothing.",
+    "Where": "src/AI.Investment.Domain/Research/Features/ResearchInputSnapshot.cs and FeatureEngine.cs",
+    "Removed": "src/AI.Investment.Domain/Research/Ranking/AmbiguityIndex.cs, the INT-1C ranking-layer workaround, superseded by the source fix.",
+    "NeitherValueSurvives": "AmbiguousDatum carries subject, source, attribute, logical fact key and a count of competing versions. It has no value field, so neither disagreeing figure reaches the snapshot and nothing downstream can choose between them.",
+    "OnlyRefusalsRestated": "A feature that computed from unambiguous periods keeps its value. A contradiction elsewhere in the same family does not refuse a correct answer.",
+    "MatchedByRequirement": "A contradiction explains a refusal only when its source and attribute fall inside one of the feature's declared FeatureInputRequirements."
+  },
+  "SemanticEquivalence": {
+    "ReceiptFieldsCompared": 152,
+    "ReceiptFieldsUnchanged": 144,
+    "RankingResultDigestsUnchanged": true,
+    "Note": "Every eligibility count, confidence count, score, rank and quintile figure is identical, and the INT-1C ranking result digest is unchanged at all three cutoffs. What moved is the feature input digest, which now binds the contradictions the run stood on, and the feature result digest at the two cutoffs where one refusal changed its name.",
+    "CanonicalBlockingAmbiguities": [
+      { "Cutoff": "2022-06-30", "Subject": "0001819395", "Feature": "research.financial.revenue-growth-yoy" },
+      { "Cutoff": "2024-06-30", "Subject": "0001335112", "Feature": "research.financial.net-margin" }
+    ],
+    "AmbiguousLogicalFactsAtCanonicalCutoff": 26
+  },
+  "Int1b": {
+    "CompanyCatalogueDigest": "e34ca80ef085938aa7868a7015b969f79dd2e3ade6d6c3e00242531fbfbe00c9",
+    "CatalogueUnchanged": true,
+    "InputDigests": {
+      "2022-06-30": "3d097a11296c73c585c5c85f90e2149b645a236d313382eabaeeb0000bfb19af",
+      "2023-06-30": "b3f914700e920485d5f1154e79d752df2eb1fbdafac1a2259847c9c90ffc5883",
+      "2024-06-30": "ca55c8e4d88f85162fa9c9d42c2f92bd564cf7e73f75d74a999e3be83477bda0"
+    },
+    "PreviousInputDigests": {
+      "2022-06-30": "a483414403b3156c9af8973c8c86f764cf9b63d5399dbfc10b7094b93554a7bf",
+      "2023-06-30": "1a264107f8bff7b1386b8c749dd8932113b401e04697a0a5a4eb2b1f27584ffb",
+      "2024-06-30": "79b30b9ca315d6f953222cf807aaf9d699428fd869da78ec60d3edb955756213"
+    },
+    "ResultDigests": {
+      "2022-06-30": "156453915d7f7675f02981ea5bfc9e65463c5787fde133fa89666ab74acdf77c",
+      "2023-06-30": "24614635c006361acaa573809e11757ba3b46999f0604438139a0a27143d2750",
+      "2024-06-30": "344b6c79367fccb18786758f8a58f79b8d02ae6fce81ba95ee7466e3a88a562b"
+    },
+    "PreviousResultDigests": {
+      "2022-06-30": "923fe392058b69dfc5195d34e2971b25feec419374acddef9a8879c111b90733",
+      "2023-06-30": "24614635c006361acaa573809e11757ba3b46999f0604438139a0a27143d2750",
+      "2024-06-30": "37d4702138339bc873fd6606af5d37cf7e8712c83c111af13d9cbd507ffe5f41"
+    },
+    "ResultDigestUnchangedAt": ["2023-06-30"],
+    "ResultDigestUnchangedNote": "No refusal was reclassified at 2023-06-30, so the result digest did not move. That is the expected shape: the digest changes exactly where the semantics did."
+  },
+  "Int1c": {
+    "ScoreDefinitionDigest": "e3abae1b62660cf730c1ab3407063adefdf1aea6319c9b7c2f8a0c306b0bd9b8",
+    "ScoreDefinitionUnchanged": true,
+    "ScoreInputDigests": {
+      "2022-06-30": "7cc240b83ad288546f4e6f255360729b3464f19d2db8dffa0dc24402f0d1f8b9",
+      "2023-06-30": "34666e62494c3d6ef638746fb913b47d6c781cf6d42f546067fa8814b3bf1f85",
+      "2024-06-30": "9c0344ee775cfd698ccef85f1709df82e7d57de6a5dd1ea671413c142bc22473"
+    },
+    "PreviousScoreInputDigests": {
+      "2022-06-30": "0c7b949858c535b879737c6590197e3e8109e92816dc1b54ab224eb1cb4de470",
+      "2023-06-30": "acdecce1fc12fe8a730ebe0028f12a38aa540d42cbddf1528c25d7f4c3c514a8",
+      "2024-06-30": "1090777b341eda8aa92d9361395d7b2f36362fa213ec1f422e822450208b94b6"
+    },
+    "ScoreResultDigests": {
+      "2022-06-30": "6a8313a74a10407624f665b02ff4aed1270716dcb17613f8f2f108ecfd44c612",
+      "2023-06-30": "d142f45a320163aef21468cd0d7970faface1c52f819658732164d0c1776f09b",
+      "2024-06-30": "bd654975c94e235061bde8c807bc8a5f0232fe40d0a2370ddd12f400a62ecf38"
+    },
+    "ScoreResultDigestsUnchanged": true,
+    "ScoreResultNote": "Unchanged at all three cutoffs. The ranking already reported the blocked subject as AmbiguousRequiredFeature through the INT-1C workaround, so the answer did not move when the workaround was replaced by the source fix."
+  },
+  "Int1d": {
+    "BacktestScheduleDigest": "02c6bf19924161584c15ce1439f90d2d1c5f41f23f52c1599b3e75544951f3a9",
+    "OutcomeLabelDigests": {
+      "h20": "49be05c93db54dcb218f05fe6a91c4e75524df7e1feb6ab01adb90483aadaa34",
+      "h60": "87cfc09c07bcca0377240cf700313d94b950cda3afd5fff71d2baa29d6bdb31b"
+    },
+    "HistoricalValidationResultDigest": "fa777a761795fd403b461fecb1d46c2f1624d16aa0a025cb803366058d956863",
+    "RankingDates": 57,
+    "Partitions": { "Development": 34, "Validation": 11, "Holdout": 12 },
+    "ScheduleRange": "2021-09-30..2026-05-31",
+    "HoldoutRange": "2025-06-30..2026-05-31",
+    "HoldoutEvaluatedOnce": true
+  },
+  "ProductionUnchanged": {
+    "Migrations": 15,
+    "Tables": 33,
+    "Observations": 1514464,
+    "Gate6Counts": "400/350/108/109/102/5/0",
+    "Gate6InputsDigest": "e014674e343a65fd0cb5f559dcef96b21b7b82b161485074e73a76827319d62f",
+    "Gate6ResultDigest": "71073b63927d90bd94e993a9934fbea6ccedf36fcf1e81edbc2e356c5f7d2711",
+    "Note": "INT-1D wrote nothing. Every figure above was re-read read-only after the last canary."
+  }
+}
