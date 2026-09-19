@@ -31,7 +31,24 @@ public sealed class Int1bProductionInvarianceTests
 
     internal const string ConnectionStringVariable = "AIINV_PRODUCTION_INVARIANCE_INT1B_DB";
 
-    private const string BaselinePath = "declarations/production-baseline-dom6a.json";
+    /// <summary>
+    /// The current sealed baseline. Advances when a stage legitimately changes production.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// It was <c>production-baseline-dom6a.json</c> until INT-1C′R, which acquired authoritative
+    /// CompanyFacts evidence for all 400 sealed members and ingested the 363 that had no figures -
+    /// taking observations from 1,081,212 to 1,514,464. That is the one change this test is meant
+    /// to follow rather than fail on: DOM-6A is preserved unchanged as the record of what
+    /// production was, and the successor records what it is.
+    /// </para>
+    /// <para>
+    /// Repointing is the honest move only because the declaration is sealed and reviewable. The
+    /// test still asserts that production matches a figure somebody committed on purpose; what it
+    /// never does is take its expectation from the database it is checking.
+    /// </para>
+    /// </remarks>
+    private const string BaselinePath = "declarations/production-baseline-int1c-prime-rerun.json";
 
     private readonly ITestOutputHelper _output;
 

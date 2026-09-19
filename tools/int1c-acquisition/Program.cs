@@ -203,6 +203,13 @@ internal static class Program
 
         Console.WriteLine("  observations before : " + before.ToString("N0", CultureInfo.InvariantCulture));
 
+        // One scan of the durable store for the whole run, so the second evidence axis costs one
+        // pass rather than one per target.
+        var durableIndex = new DurableCompanyFactsIndex(
+            serviceProvider.GetRequiredService<ExternalRawEvidenceStore>());
+
+        Console.WriteLine("  held CompanyFacts subjects : " + durableIndex.BySubject.Count);
+
         var outcomes = new Dictionary<string, int>(StringComparer.Ordinal);
         var perTarget = new List<object>();
 
@@ -210,7 +217,7 @@ internal static class Program
         {
             using var each = serviceProvider.CreateScope();
 
-            var (outcome, observations, detail) = await AcquireAsync(each.ServiceProvider, cik);
+            var (outcome, observations, detail) = await AcquireAsync(each.ServiceProvider, cik, durableIndex);
 
             outcomes[outcome] = outcomes.TryGetValue(outcome, out var count) ? count + 1 : 1;
 
@@ -308,7 +315,8 @@ internal static class Program
 
     private static async Task<(string Outcome, int Observations, string Detail)> AcquireAsync(
         IServiceProvider services,
-        string cik)
+        string cik,
+        DurableCompanyFactsIndex index)
     {
         var context = services.GetRequiredService<AppDbContext>();
 
@@ -328,9 +336,19 @@ internal static class Program
 
         var runs = services.GetRequiredService<IIngestionRunStore>();
 
-        if (alreadyHeld > 0 && await runs.HasCompletedAsync(request.Fingerprint()))
+        // Both axes, never one. A target is satisfied when its figures are present AND the
+        // authoritative bytes behind them are held and verified - which is exactly
+        // SubjectEvidenceState.IsFullySatisfied, applied here to a single target.
+        //
+        // Coverage alone is not enough, and the canary proved it: six of the eighteen targets were
+        // CoveredButRawMissing members whose figures exist and whose bytes DOM-3C destroyed, and a
+        // coverage-only check skipped all six. That would have left the durability debt untouched
+        // by the very stage meant to clear it.
+        var durableHeld = index.Holds(cik);
+
+        if (alreadyHeld > 0 && durableHeld && await runs.HasCompletedAsync(request.Fingerprint()))
         {
-            return ("AlreadySatisfied", alreadyHeld, "facts held and run recorded");
+            return ("AlreadySatisfied", alreadyHeld, "facts held, bytes held and verified, run recorded");
         }
 
         var result = await services.GetRequiredService<IDataAcquisition>().AcquireAsync(request);

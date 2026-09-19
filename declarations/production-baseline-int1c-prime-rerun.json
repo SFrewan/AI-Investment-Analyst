@@ -1,0 +1,106 @@
+{
+  "Schema": "production-baseline@2",
+  "Stage": "INT-1C-prime-rerun",
+  "BaselineOf": "INT-1C-prime-rerun",
+  "Supersedes": "declarations/production-baseline-dom6a.json",
+  "SupersedesNote": "DOM-6A is preserved unchanged and remains the record of production before this stage. This is its successor, not a replacement in place.",
+  "Purpose": "Production after the sealed-universe fundamental acquisition. Only observations changed; schema, reference data, corporate actions and Gate 6 are bit-identical to DOM-6A.",
+  "SealedAtCommit": "b812dbb99349a305d16e021143738826b85d4616",
+  "SealedAtUtc": "2026-09-19T00:22:55.0777905Z",
+  "Schema_": {
+    "Migrations": 15,
+    "LastMigrationId": "20260918135130_DOM5BCorporateActionSecurityFk",
+    "Tables": 33,
+    "Unchanged": true,
+    "Note": "No migration was applied and no schema object was created, altered or dropped."
+  },
+  "RowCounts": {
+    "Companies": 55,
+    "Securities": 55,
+    "SecurityIdentifiers": 94,
+    "CorporateActions": 68,
+    "Determinations": 0,
+    "Opportunities": 0,
+    "Observations": 1514464,
+    "ObservationsBefore": 1081212,
+    "ObservationsAdded": 433252
+  },
+  "Digests": {
+    "TableCensusDigest": "322e95544e553d1b7b7af330cb624ff4c0383015a01b4a83821d3b272f7d8186",
+    "TableCensusRule": "SHA-256 over UTF-8 bytes of the newline-joined, ordinally sorted lines 'table=count', one per base table in the public schema. No trailing newline.",
+    "PreviousTableCensusDigest": "05014e2dfc0b529defae16b264cc26cd791f78f725ccb735528f64f50588a0ae"
+  },
+  "RawEvidence": {
+    "ExternalObjects": 1008,
+    "ExternalReceipts": 390,
+    "ExternalBytes": 1099437166.0,
+    "CompanyFactsVerified": 430,
+    "HashFailures": 0,
+    "AcquisitionOutcomeDeclaration": "declarations/int1c-prime-rerun-raw-outcome.json",
+    "AcquisitionOutcomeSha256": "70bc33cf8849731448bb8fdd1f51cb9759c111067fc897f53e7833bcc78c2194",
+    "IngestionManifestDeclaration": "declarations/int1c-prime-rerun-ingestion.json",
+    "IngestionManifestSha256": "9edbab5e28db8d4e1b213278b1363f7e4a271c93fc65a12093399d818bd2e8ff"
+  },
+  "EvidencePartition": {
+    "Buckets": {
+      "CoveredAndDurable": 400,
+      "CoveredButRawMissing": 0,
+      "NotCoveredButDurableRawAvailable": 0,
+      "NotCoveredAndRawMissing": 0,
+      "ProviderPrerequisiteUnavailable": 0,
+      "OtherExplicitRefusal": 0
+    },
+    "PartitionDigest": "35239064e7bba8b823d7b3280b918ba5b3b4bb59903dfc8bfe3871ead5536cf7",
+    "DurabilityDebt": 0,
+    "RemainingProviderTargets": 0,
+    "Note": "Every sealed member is complete on both axes: figures present and authoritative bytes held and hash-verified."
+  },
+  "Int1a": {
+    "SelectorVersion": "point-in-time@1",
+    "ResultVersion": "coverage@1"
+  },
+  "Int1b": {
+    "CompanyCatalogueDigest": "e34ca80ef085938aa7868a7015b969f79dd2e3ade6d6c3e00242531fbfbe00c9",
+    "SecurityCatalogueDigest": "f9dca286e25fcf4f7a1aa19e4515e4e8414d778b69c3820c507839ea46bd3ea9",
+    "CatalogueUnchanged": true,
+    "InputDigests": {
+      "2022-06-30": "a483414403b3156c9af8973c8c86f764cf9b63d5399dbfc10b7094b93554a7bf",
+      "2023-06-30": "1a264107f8bff7b1386b8c749dd8932113b401e04697a0a5a4eb2b1f27584ffb",
+      "2024-06-30": "79b30b9ca315d6f953222cf807aaf9d699428fd869da78ec60d3edb955756213"
+    },
+    "ResultDigests": {
+      "2022-06-30": "923fe392058b69dfc5195d34e2971b25feec419374acddef9a8879c111b90733",
+      "2023-06-30": "24614635c006361acaa573809e11757ba3b46999f0604438139a0a27143d2750",
+      "2024-06-30": "37d4702138339bc873fd6606af5d37cf7e8712c83c111af13d9cbd507ffe5f41"
+    },
+    "SecurityInputDigest": "ffe368cb11273123985a0efbf9fb31622d7091e8b08b529d283acd878af1bf7e",
+    "SecurityResultDigest": "26127a7e65071e476c24c13ed9183d8d2f2718395e9ac1ad0b307843067611ba"
+  },
+  "FinancialCoverage": {
+    "RevenueOfSealed400": "400/400",
+    "NetIncomeOfSealed400": "399/400",
+    "TotalAssetsOfSealed400": "400/400",
+    "TotalEquityOfSealed400": "396/400",
+    "CurrentLiabilitiesOfSealed400": "346/400",
+    "CanonicalCutoff": "2024-06-30",
+    "UniverseAtCutoff": 308,
+    "RevenueComputed": 300,
+    "RevenueGrowthComputed": 292,
+    "NetMarginComputed": 287,
+    "CurrentRatioComputed": 264
+  },
+  "Gate6": {
+    "Mode": "CurrentLegacy",
+    "Counts": "400/350/108/109/102/5/0",
+    "InputsDigest": "e014674e343a65fd0cb5f559dcef96b21b7b82b161485074e73a76827319d62f",
+    "ResultDigest": "71073b63927d90bd94e993a9934fbea6ccedf36fcf1e81edbc2e356c5f7d2711",
+    "Unchanged": true
+  },
+  "Backup": {
+    "File": "ai_investment-backup-20260919T001215Z.dump",
+    "SizeBytes": 47252376,
+    "Sha256": "6ad121b7fbc9d7c1ee152c59f718900ef6e4a4aa1422e9cf7602b30370d8eb6f",
+    "RestoreVerified": true,
+    "Note": "Taken read-only before the first production write and restored into a disposable database, where schema, census and Gate 6 all reproduced."
+  }
+}

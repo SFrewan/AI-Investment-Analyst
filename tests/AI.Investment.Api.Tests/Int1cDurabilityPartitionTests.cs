@@ -185,10 +185,21 @@ public sealed class Int1cDurabilityPartitionTests
         _output.WriteLine($"  observation-covered = {covered}");
         _output.WriteLine($"  fully satisfied (both axes) = {satisfied}");
 
+        // Satisfaction is a subset of coverage, always: a member cannot be complete on both axes
+        // without being covered on one of them. This is the invariant.
+        //
+        // It replaces an assertion INT-1C″ wrote as `satisfied < covered`, which encoded that
+        // stage's measurement - 10 satisfied against 37 covered - as though it were a rule. It was
+        // a snapshot of a debt, and INT-1C′R closed that debt by acquiring the missing bytes, at
+        // which point the assertion started demanding that the debt still exist. A test that fails
+        // because the thing it was measuring got fixed is measuring the wrong thing; the gap is
+        // reported below rather than required.
         Assert.True(
-            satisfied < covered,
-            "If every covered member were also durable there would be no durability debt, and this "
-            + "stage's central finding would be wrong. Check the durable store before relaxing this.");
+            satisfied <= covered,
+            $"{satisfied} members are complete on both axes but only {covered} are covered at all. "
+            + "Satisfaction cannot exceed coverage; one of the two measurements is wrong.");
+
+        _output.WriteLine($"  durability debt (covered but not durable) = {covered - satisfied}");
 
         // ---- the derived next-stage target count ---------------------------------------------------
         var needs = states
