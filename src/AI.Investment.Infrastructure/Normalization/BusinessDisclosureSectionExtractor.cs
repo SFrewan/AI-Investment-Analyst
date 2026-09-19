@@ -106,6 +106,29 @@ public sealed record BusinessDisclosureSection(
 public static partial class BusinessDisclosureSectionExtractor
 {
     /// <summary>
+    /// This extractor's generation.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>Bumped whenever extraction semantics change</strong>, because evidence built from
+    /// an extractor is only as identifiable as the extractor is. Generation 1 required Form 20-F's
+    /// Item 4 heading to read "Information on the Company" and therefore missed every partnership
+    /// filer; generation 2 frees the entity noun.
+    /// </para>
+    /// <para>
+    /// The version is bound into each evidence locator, so two generations of pointer for the same
+    /// filing are distinguishable without re-deriving either. Nothing from generation 1 was
+    /// persisted to production, so generation 2 supersedes it outright rather than accumulating
+    /// beside it - which is the concrete return on deferring that ingestion.
+    /// </para>
+    /// </remarks>
+    public const int Version = 2;
+
+    /// <summary>The parser identity recorded on every extracted section.</summary>
+    public static string ParserId { get; } =
+        "BusinessDisclosureSectionExtractor@" + Version.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
     /// The shortest plausible business section.
     /// </summary>
     /// <remarks>
@@ -170,6 +193,28 @@ public static partial class BusinessDisclosureSectionExtractor
         if (candidates.Count == 0)
         {
             return Refused(kind, SectionExtractionRefusal.SectionEmpty, headings.Count);
+        }
+
+        // A section cannot contain another copy of its own heading.
+        //
+        // This is what defeats a contents table whose own next-item entry is formatted so the
+        // next-heading rule skips it: the contents candidate then runs past the real section and
+        // swallows it, coming out LONGER than the section and close enough in size to look
+        // ambiguous. Measured on the held Form 20-F corpus, that is precisely what happened once
+        // the entity-noun fix let partnership headings be found at all - HeadingNotFound turned
+        // into Ambiguous rather than into evidence.
+        //
+        // Discarding non-tight candidates is structural rather than a tiebreak: a document's
+        // table of contents always precedes its body, so a span containing a second copy of the
+        // heading is an index entry, not a section.
+        var tight = candidates
+            .Where(candidate => !headings.Any(heading =>
+                heading.End > candidate.Start && heading.End < candidate.Start + candidate.Length))
+            .ToList();
+
+        if (tight.Count > 0)
+        {
+            candidates = tight;
         }
 
         var ordered = candidates.OrderByDescending(candidate => candidate.Length).ToList();
@@ -346,11 +391,35 @@ public static partial class BusinessDisclosureSectionExtractor
     [GeneratedRegex(@"Item\s*(1A|1B|1C|2)\s*[.:\-–—]?\s*(Risk\s+Factors|Unresolved|Cybersecurity|Propert)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AnyItemHeading();
 
-    /// <summary>"Item 4." followed by "Information on the Company". The 20-F heading.</summary>
-    [GeneratedRegex(@"Item\s*4\s*[.:\-–—]?\s*Information\s+on\s+the\s+Company\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>
+    /// "Item 4." followed by Form 20-F's own phrase, with the entity noun left free.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>Measured, not guessed.</strong> Form 20-F prints the heading as "Information on the
+    /// Company", and SHAR-DATA-1A's extractor required that word. Scanning the 51 foreign annual
+    /// reports this platform holds found 337 occurrences of "information on the company" and
+    /// <strong>39 of "information on the partnership"</strong> - filers substitute their own
+    /// entity noun, and a partnership's Item 4 was being missed entirely.
+    /// </para>
+    /// <para>
+    /// The fix frees the noun and nothing else. It stays anchored on "Item 4" and on the form's
+    /// own phrase "Information on the", which is the structural invariant; widening it to any
+    /// heading containing "business" would match prose and defeat the point of reading the form's
+    /// structure rather than guessing at it.
+    /// </para>
+    /// </remarks>
+    [GeneratedRegex(@"Item\s*4\s*[.:\-–—]?\s*Information\s+on\s+the\s+[A-Za-z][A-Za-z'-]{2,24}\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ForeignBusinessHeading();
 
-    /// <summary>Any later 20-F item heading, which is where Item 4 ends.</summary>
+    /// <summary>
+    /// Any later 20-F item heading, which is where Item 4 ends.
+    /// </summary>
+    /// <remarks>
+    /// Item 4A and Item 5 are both accepted because a filer may omit 4A. The headings are the ones
+    /// the held filings actually print: "Item 4A. Unresolved Staff Comments" and "Item 5.
+    /// Operating and Financial Review and Prospects".
+    /// </remarks>
     [GeneratedRegex(@"Item\s*(4A|5)\s*[.:\-–—]?\s*(Unresolved|Operating\s+and\s+Financial)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AnyForeignItemHeading();
 }

@@ -1,0 +1,107 @@
+{
+  "Schema": "corporate-purpose-acquisition-manifest@1",
+  "Stage": "SHAR-DATA-1A-PRIME",
+  "ParentStage": "SHAR-DATA-1A",
+  "Disclaimer": "EVIDENCE LOCATION ONLY. This file records where constitutional instruments can be found and what their filers declared them to be. It classifies no company, asserts no equivalence to AAOIFI's memorandum-of-association requirement, and contains no religious determination.",
+
+  "DerivedFrom": {
+    "MethodologyDeclaration": "declarations/shariah-methodology-aaoifi-ss21.json",
+    "MethodologyDigest": "c428cfc03a5eab201d931adab2b15a6a557e468ed03c3a78114b84a2fd59e556",
+    "RuleKey": "aaoifi.ss21.memorandum-objectives",
+    "Clause": "3/4/1",
+    "ToleratedRevenueShare": null,
+    "Required": true,
+    "SealedTranscription": "The corporation must not state in its memorandum of association that one of its objectives is to deal in interest, or in prohibited goods or materials such as pork."
+  },
+
+  "MinimalTemporalSetDerivation": {
+    "NetworkDispatchesDuringDerivation": 0,
+    "SubmissionsIndexesReadFromDurableStore": 400,
+    "Step1_AllCharterBearingForms": 60322,
+    "Step2_AfterEdgarItem503Filter": 10614,
+    "Step3_MinimalTemporalSet": 1044,
+    "ReductionPercent": 98.3,
+    "MembersCoveredByMinimalSet": 400,
+    "MembersWithCandidateKnowableAtFirstCutoff": 394,
+    "Rule": "One anchor - the latest constitutional event already public when the window opens - plus every amending event inside the window. Earlier events are superseded by the anchor and cannot affect any cutoff in range.",
+    "Item503Rationale": "EDGAR records each 8-K's own item numbers and Item 5.03 is 'Amendments to Articles of Incorporation or Bylaws'. Filtering on it cut 8-K candidates from 49,886 to 1,673 using filer-declared metadata already held. An 8-K without Item 5.03 is not a charter carrier.",
+    "CandidateFormBreakdown": {
+      "10-K": 4629, "8-K": 1673, "S-8": 1668, "S-1/A": 828, "10-K/A": 701,
+      "S-1": 459, "S-4/A": 251, "S-4": 147, "20-F": 122, "F-1/A": 38,
+      "20-F/A": 30, "8-K/A": 28, "10-12G": 18, "F-1": 16, "10-12B": 6
+    }
+  },
+
+  "ExhibitProbeAccounting": {
+    "AcquisitionTargetsEvaluated": 1044,
+    "ExistingDurableReused": 221,
+    "ActualNetworkDispatches": 1044,
+    "SuccessfulNetworkResponses": 1044,
+    "Retries": 0,
+    "Failures": 0,
+    "NoData": 0,
+    "IdentityRefusals": 0,
+    "BytesAdded": 9252388,
+    "FilingsResolved": 1044,
+    "FilingsCarryingAnEx3": 908,
+    "MembersWithAtLeastOneEx3": 344,
+    "SourceRead": "{accession}-index.htm, the filing index page carrying the filer-declared exhibit table",
+    "SourceCorrection": "A first probe read {accession}-index-headers.html, which contains no DOCUMENT blocks at all. It parsed cleanly and reported 0 EX-3 across 117 filings. That was a defect in this code, not a fact about EDGAR, and it was corrected before any figure was published."
+  },
+
+  "DocumentKindClassification": {
+    "Basis": "The filer's own declared exhibit description, never the exhibit number and never the filename.",
+    "Unknown": 1085,
+    "IncorporationConstitution": 66,
+    "Bylaws": 46,
+    "TotalExhibits": 1197,
+    "UndescribedShare": 0.906,
+    "ExhibitNumberIsNotAuthority": "EX-3.1 is not always the charter and EX-3.2 is not always the bylaws. The probe found 'AMENDED AND RESTATED BY-LAWS' and 'BY-LAWS OF MCDONALDS CORPORATION' filed under EX-3.x alongside genuine articles of incorporation.",
+    "PrefixMatchDefect": "A prefix match on 'EX-3' accepts EX-31.x and EX-32.x, the Section 302 and Section 906 certifications every annual report carries. A 150-filing probe counted 9 EX-31.1, 8 EX-31.2, 8 EX-32.1 and 7 EX-32.2 as constitutional documents before the rule was corrected to require that the character after EX-3 is not a digit.",
+    "UndescribedPolicy": "An exhibit with no usable description is Unknown, never assumed to be a charter."
+  },
+
+  "CharterVersusBylaws": {
+    "Rule": "Bylaws do not satisfy clause 3/4/1. They govern internal procedure and ordinarily state no corporate objects.",
+    "Modelled": ["IncorporationConstitutionEvidence", "BylawEvidence"],
+    "OnAbsentObjectsClause": "CorporatePurposeStatementAbsent",
+    "NeverInferred": "Corporate objectives are never inferred from operational activity."
+  },
+
+  "ConstitutionalEquivalence": {
+    "Resolved": false,
+    "Status": "CandidateEquivalentNeedsReview",
+    "ModelledValues": ["ExactNamedInstrument", "JurisdictionalConstitutionalEquivalent", "CandidateEquivalentNeedsReview", "NotEquivalent", "Unknown"],
+    "ReviewItem": "REVIEW-7",
+    "Question": "Is a jurisdictional constitutional instrument - a Delaware certificate of incorporation, a restated certificate, articles of incorporation, or a foreign memorandum and articles of association - an acceptable equivalent of AAOIFI's 'memorandum of association' for clause 3/4/1?",
+    "ClearableByData": false,
+    "Note": "Evidence can be acquired and temporally modelled without this being settled, and that is what this stage did. It is not settled by a software enum."
+  },
+
+  "Readiness": {
+    "CorporatePurposeDocumentEvidenceLocated": 344,
+    "CorporatePurposeEvidenceReady": 0,
+    "CorporatePurposeGenericOnly": null,
+    "CorporatePurposeGenericOnlyNote": "Not measured. Whether a charter states only 'any lawful act or activity' can only be seen by reading the charter, and no instrument was opened in this stage.",
+    "WhyReadyIsZero": "Locating an exhibit is not reading it. 1,085 of 1,197 exhibits carry no usable description, so charter and bylaws cannot be told apart from metadata, and no objects clause was extracted."
+  },
+
+  "SemanticDigests": {
+    "BusinessActivityRawCompletenessDigest": "dd87fdec61de90a2571e618339bf36454600b788cae4c448ba7b2d16f1a83121",
+    "BusinessActivityNormalizedEvidenceDigestParser2": "7548efb67100c5811c8a98254971ef758952112de85e6f349407d6bab1a54ac2",
+    "SharData1aReadinessDigestParser2": "4738aa42c56ea5d36eb744671d671966c94560eb8a2035e51429116cfce508ca",
+    "RawDigestUnchangedNote": "The raw-completeness digest is identical to SHAR-DATA-1A's. Raw bytes are parser-independent, and a parser change that moved it would have meant something was wrong."
+  },
+
+  "ProductionIngestion": {
+    "GateGreen": false,
+    "Executed": false,
+    "FailedConditions": [
+      "A: constitutional evidence generation not sealed",
+      "B: operational parser generation not stabilised",
+      "C: foreign-issuer bias still a material unexplained defect at 28 points",
+      "D: final neutral evidence manifest not sealed"
+    ],
+    "DeferralVindicated": "Parser generation 1's evidence was entirely superseded within one stage. Had it been ingested, production would now hold 1,496 obsolete pointers beside 1,571 current ones."
+  }
+}

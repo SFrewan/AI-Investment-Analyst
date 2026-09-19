@@ -307,4 +307,156 @@ public sealed class BusinessDisclosureSectionExtractorTests
         Assert.Throws<ArgumentException>(() =>
             BusinessDisclosureSectionExtractor.Extract("<html/>", BusinessDisclosureKind.Unknown));
     }
+    // ---- foreign issuers: the measured generation-1 gap ----------------------------------------
+
+    /// <summary>
+    /// A partnership's Item 4, which generation 1 could not see.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The concrete defect this fixture pins. Form 20-F prints the heading as "Information on the
+    /// Company"; filers substitute their own entity noun, and a scan of the 51 foreign annual
+    /// reports this platform holds found 39 occurrences of "Information on the Partnership".
+    /// Generation 1 required the word "Company" and returned HeadingNotFound for every one.
+    /// </para>
+    /// <para>
+    /// The fixture is synthetic. The measurement that motivated it came from real held filings,
+    /// but a test does not need a copyrighted 8 MB filing to prove a heading is matched.
+    /// </para>
+    /// </remarks>
+    [Theory]
+    [InlineData("Company")]
+    [InlineData("Partnership")]
+    [InlineData("Group")]
+    [InlineData("Trust")]
+    [InlineData("Registrant")]
+    public void A_twenty_f_item_four_is_found_whatever_entity_noun_the_filer_uses(string noun)
+    {
+        var document =
+            "<html><body><p>Item 4. Information on the " + noun + "</p><p>" + Body(5000)
+            + "</p><p>Item 4A. Unresolved Staff Comments</p></body></html>";
+
+        var section = BusinessDisclosureSectionExtractor.Extract(
+            document, BusinessDisclosureKind.ForeignAnnualReportBusiness);
+
+        Assert.True(section.IsExtracted, $"Item 4 was not found for entity noun '{noun}'");
+        Assert.Contains("operations", section.Text, StringComparison.Ordinal);
+    }
+
+    /// <summary>Item 4 ends at Item 5 when the filer omits Item 4A.</summary>
+    [Fact]
+    public void A_twenty_f_without_item_four_a_ends_at_item_five()
+    {
+        var document =
+            "<html><body><p>Item 4. Information on the Company</p><p>" + Body(4000)
+            + "</p><p>Item 5. Operating and Financial Review and Prospects</p><p>"
+            + Body(3000, "liquidity ") + "</p></body></html>";
+
+        var section = BusinessDisclosureSectionExtractor.Extract(
+            document, BusinessDisclosureKind.ForeignAnnualReportBusiness);
+
+        Assert.True(section.IsExtracted);
+        Assert.DoesNotContain("liquidity", section.Text, StringComparison.Ordinal);
+    }
+
+    /// <summary>A contents table in a 20-F loses to the real section, as in a 10-K.</summary>
+    [Fact]
+    public void A_twenty_f_contents_entry_does_not_become_the_section()
+    {
+        var document =
+            "<html><body>"
+            + "<p>Item 4. Information on the Partnership .......... 22</p>"
+            + "<p>Item 4A. Unresolved Staff Comments .......... 48</p>"
+            + "<p>Item 4. Information on the Partnership</p><p>" + Body(6000) + "</p>"
+            + "<p>Item 4A. Unresolved Staff Comments</p>"
+            + "</body></html>";
+
+        var section = BusinessDisclosureSectionExtractor.Extract(
+            document, BusinessDisclosureKind.ForeignAnnualReportBusiness);
+
+        Assert.True(section.IsExtracted);
+        Assert.DoesNotContain("..........", section.Text, StringComparison.Ordinal);
+    }
+
+    /// <summary>An amendment with no business section is a legitimate refusal, not a bug.</summary>
+    /// <remarks>
+    /// A 20-F/A commonly restates one exhibit or one financial statement and carries no Item 4 at
+    /// all. Refusing it is correct, and the extraction rate for that form should not be read as a
+    /// parser failure without checking which of the two this is.
+    /// </remarks>
+    [Fact]
+    public void A_twenty_f_amendment_with_no_business_section_is_refused()
+    {
+        var document =
+            "<html><body><p>This Amendment No. 1 on Form 20-F/A is filed solely to furnish "
+            + "Exhibit 15.1.</p><p>" + Body(2000, "exhibit ") + "</p></body></html>";
+
+        var section = BusinessDisclosureSectionExtractor.Extract(
+            document, BusinessDisclosureKind.ForeignAnnualReportBusiness);
+
+        Assert.False(section.IsExtracted);
+        Assert.Equal(SectionExtractionRefusal.HeadingNotFound, section.Refusal);
+    }
+
+    /// <summary>Heading punctuation and casing vary between filers and must not decide the answer.</summary>
+    [Theory]
+    [InlineData("Item 4. Information on the Company")]
+    [InlineData("ITEM 4: INFORMATION ON THE COMPANY")]
+    [InlineData("Item 4 - Information on the Company")]
+    [InlineData("Item&nbsp;4.&nbsp;Information on the Company")]
+    [InlineData("item 4 information on the company")]
+    public void Twenty_f_heading_punctuation_and_casing_do_not_change_the_result(string heading)
+    {
+        var document =
+            "<html><body><p>" + heading + "</p><p>" + Body(4000)
+            + "</p><p>Item 5. Operating and Financial Review and Prospects</p></body></html>";
+
+        var section = BusinessDisclosureSectionExtractor.Extract(
+            document, BusinessDisclosureKind.ForeignAnnualReportBusiness);
+
+        Assert.True(section.IsExtracted, $"heading not matched: {heading}");
+    }
+
+    /// <summary>An HTML anchor carrying the heading text is not itself a heading.</summary>
+    /// <remarks>
+    /// Real 20-F filings carry anchors such as <c>name="informationonthecompany"</c>. They are
+    /// attribute values inside tags, they are stripped with the markup, and counting them as
+    /// headings would inflate the candidate count and push a document into Ambiguous.
+    /// </remarks>
+    [Fact]
+    public void An_anchor_name_is_not_counted_as_a_heading()
+    {
+        var document =
+            "<html><body><a name=\"item4informationonthecompany\"></a>"
+            + "<p>Item 4. Information on the Company</p><p>" + Body(4000)
+            + "</p><p>Item 4A. Unresolved Staff Comments</p></body></html>";
+
+        var section = BusinessDisclosureSectionExtractor.Extract(
+            document, BusinessDisclosureKind.ForeignAnnualReportBusiness);
+
+        Assert.True(section.IsExtracted);
+        Assert.Equal(1, section.CandidateHeadings);
+    }
+
+    /// <summary>A plain-text filing with no markup at all still parses.</summary>
+    [Fact]
+    public void A_plain_text_filing_is_extracted_without_markup()
+    {
+        var document =
+            "ANNUAL REPORT\n\nItem 4. Information on the Company\n\n" + Body(4000)
+            + "\n\nItem 4A. Unresolved Staff Comments\n";
+
+        var section = BusinessDisclosureSectionExtractor.Extract(
+            document, BusinessDisclosureKind.ForeignAnnualReportBusiness);
+
+        Assert.True(section.IsExtracted);
+    }
+
+    /// <summary>The parser generation is stated, and bumping it is what a semantic change looks like.</summary>
+    [Fact]
+    public void The_parser_states_its_generation()
+    {
+        Assert.Equal(2, BusinessDisclosureSectionExtractor.Version);
+        Assert.Equal("BusinessDisclosureSectionExtractor@2", BusinessDisclosureSectionExtractor.ParserId);
+    }
 }

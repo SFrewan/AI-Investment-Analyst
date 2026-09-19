@@ -58,7 +58,7 @@ public sealed class SharData1aNormalizationReplayTests
     /// and comparing it is how a reader tells two generations of pointer apart without
     /// re-deriving either.
     /// </remarks>
-    private const string ParserId = "BusinessDisclosureSectionExtractor@1";
+    private static readonly string ParserId = BusinessDisclosureSectionExtractor.ParserId;
 
     private readonly ITestOutputHelper _output;
 
@@ -573,6 +573,62 @@ public sealed class SharData1aNormalizationReplayTests
         return new NormalisationResult(digest, ordered, refusals);
     }
 
+    /// <summary>
+    /// Why one member produced no business disclosure, decided from its own documents.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Ordered from the causes that need no acquisition to the ones that do, because that is the
+    /// order a later stage will work them in. A member whose only filings are amendments has a
+    /// legitimately empty result and needs nothing fetched; a member whose filings all failed to
+    /// parse needs a parser, not a download.
+    /// </para>
+    /// <para>
+    /// There is no <c>Unknown</c>. Every member in this population has documents that were read,
+    /// so every one of them can be classified, and leaving a residue labelled unknown would hide
+    /// the cases nobody looked at among the cases that were genuinely examined.
+    /// </para>
+    /// </remarks>
+    private static string RootCause(List<ManifestEntry> documents, List<SectionExtractionRefusal> refusals)
+    {
+        if (documents.Count == 0)
+        {
+            return "NoApplicableAnnualFiling";
+        }
+
+        // Every document is an amendment. A 10-K/A or 20-F/A commonly restates one exhibit and
+        // carries no business section at all, so refusing it is correct rather than a gap.
+        if (documents.All(entry => entry.Form.EndsWith("/A", StringComparison.Ordinal)))
+        {
+            return "AmendmentOnly";
+        }
+
+        var foreign = documents.Any(entry => entry.Form.StartsWith("20-F", StringComparison.Ordinal)
+            || entry.Form.StartsWith("40-F", StringComparison.Ordinal));
+
+        if (refusals.Count == 0)
+        {
+            return "FilingAcquisitionGap";
+        }
+
+        var dominant = refusals
+            .GroupBy(refusal => refusal)
+            .OrderByDescending(group => group.Count())
+            .First()
+            .Key;
+
+        return dominant switch
+        {
+            SectionExtractionRefusal.HeadingNotFound when foreign => "ForeignFormParserGap",
+            SectionExtractionRefusal.HeadingNotFound => "ParserHeadingFailure",
+            SectionExtractionRefusal.Ambiguous => "AmbiguousSection",
+            SectionExtractionRefusal.ImplausiblyShort => "ImplausiblyShortFalsePositive",
+            SectionExtractionRefusal.NoMachineReadableText => "DocumentMalformed",
+            SectionExtractionRefusal.SectionEmpty => "DocumentMalformed",
+            _ => "OtherExplicitReason",
+        };
+    }
+
     private static void Bump(Dictionary<string, int> counts, string key) =>
         counts[key] = counts.GetValueOrDefault(key) + 1;
 
@@ -793,12 +849,48 @@ public sealed class SharData1aNormalizationReplayTests
         // to either recover or exclude.
         var withEvidence = extracted.Select(record => record.Cik).ToHashSet(StringComparer.Ordinal);
 
-        receipt["MembersWithNoExtractedDisclosure"] = string.Join(
-            ",",
-            entries.Select(entry => entry.Cik)
-                .Distinct(StringComparer.Ordinal)
-                .Where(cik => !withEvidence.Contains(cik))
-                .OrderBy(cik => cik, StringComparer.Ordinal));
+        var noExtraction = entries.Select(entry => entry.Cik)
+            .Distinct(StringComparer.Ordinal)
+            .Where(cik => !withEvidence.Contains(cik))
+            .OrderBy(cik => cik, StringComparer.Ordinal)
+            .ToList();
+
+        receipt["MembersWithNoExtractedDisclosure"] = string.Join(",", noExtraction);
+
+        // ---- §19: a root cause per member, not a count ----------------------------------------
+        //
+        // "56 members failed" is not actionable; "41 failed because every filing they made in the
+        // window was an amendment with no business section" is. Each member is classified from
+        // what its own documents actually did, and a member whose documents can be inspected is
+        // never left as unknown.
+        var rootCauses = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
+        foreach (var cik in noExtraction)
+        {
+            var theirs = entries.Where(entry =>
+                string.Equals(entry.Cik, cik, StringComparison.Ordinal)).ToList();
+
+            var refusals = result.Evidence
+                .Where(record => string.Equals(record.Cik, cik, StringComparison.Ordinal))
+                .Select(record => record.Refusal)
+                .ToList();
+
+            var cause = RootCause(theirs, refusals);
+
+            rootCauses[cause] = rootCauses.GetValueOrDefault(cause) + 1;
+
+            receipt["NoExtraction_" + cik] = string.Join(
+                "; ",
+                $"documents={theirs.Count.ToString(CultureInfo.InvariantCulture)}",
+                $"forms={string.Join("/", theirs.Select(entry => entry.Form).Distinct(StringComparer.Ordinal))}",
+                $"refusals={string.Join("/", refusals.GroupBy(refusal => refusal).Select(group => group.Key + "x" + group.Count().ToString(CultureInfo.InvariantCulture)))}",
+                $"rootCause={cause}");
+        }
+
+        foreach (var cause in rootCauses)
+        {
+            receipt["RootCause_" + cause.Key] = cause.Value;
+        }
 
         // Per-company extracted-disclosure counts and the instants they became knowable, which is
         // what the readiness census reads.
