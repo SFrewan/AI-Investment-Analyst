@@ -57,11 +57,11 @@ public sealed partial class SharData1aPrimeConstitutionalCanaryTests
     /// <summary>How many companies the bounded network probe may touch.</summary>
     internal const string ProbeVariable = "AIINV_SHARDATA1APRIME_PROBE";
 
-    private static readonly DateTime WindowStart = new(2021, 9, 1, 0, 0, 0, DateTimeKind.Utc);
+    internal static readonly DateTime WindowStart = new(2021, 9, 1, 0, 0, 0, DateTimeKind.Utc);
 
-    private static readonly DateTime WindowEnd = new(2026, 8, 31, 0, 0, 0, DateTimeKind.Utc);
+    internal static readonly DateTime WindowEnd = new(2026, 8, 31, 0, 0, 0, DateTimeKind.Utc);
 
-    private static readonly DateTime FirstCutoff = new(2021, 9, 30, 0, 0, 0, DateTimeKind.Utc);
+    internal static readonly DateTime FirstCutoff = new(2021, 9, 30, 0, 0, 0, DateTimeKind.Utc);
 
     private static readonly JsonSerializerOptions ReceiptFormat = new() { WriteIndented = true };
 
@@ -488,7 +488,7 @@ public sealed partial class SharData1aPrimeConstitutionalCanaryTests
     // ---- local derivation --------------------------------------------------------------------
 
     /// <summary>One filing that could carry a constitutional instrument.</summary>
-    private sealed record CandidateFiling(
+    internal sealed record CandidateFiling(
         string Form,
         string Accession,
         DateTime AcceptedAtUtc);
@@ -505,7 +505,7 @@ public sealed partial class SharData1aPrimeConstitutionalCanaryTests
     /// before the window opens, not discovered inside it.
     /// </param>
     /// <param name="DuringWindow">Candidates accepted inside the window, which could amend it.</param>
-    private sealed record CompanyCandidates(
+    internal sealed record CompanyCandidates(
         string Cik,
         bool SubmissionsHeld,
         IReadOnlyList<CandidateFiling> CandidateFilings,
@@ -517,7 +517,7 @@ public sealed partial class SharData1aPrimeConstitutionalCanaryTests
         public List<CandidateFiling> Minimal { get; init; } = [];
     }
 
-    private static CompanyCandidates Derive(string cik, byte[]? submissions)
+    internal static CompanyCandidates Derive(string cik, byte[]? submissions)
     {
         if (submissions is null)
         {
@@ -659,7 +659,7 @@ public sealed partial class SharData1aPrimeConstitutionalCanaryTests
             .ToList();
     }
 
-    private static Dictionary<string, byte[]> SubmissionsAlreadyHeld(
+    internal static Dictionary<string, byte[]> SubmissionsAlreadyHeld(
         ExternalRawEvidenceStore store,
         List<string> sealedMembers)
     {

@@ -1,0 +1,71 @@
+{
+  "Schema": "constitutional-interpretive-review@1",
+  "Stage": "SHAR-DATA-1A-DOUBLE-PRIME",
+  "ParentStage": "SHAR-DATA-1A-PRIME",
+  "Disclaimer": "REVIEW ITEMS ONLY. This file records questions that software cannot answer and must not attempt to. It classifies no company, resolves no equivalence, and contains no religious determination. Nothing here is an instruction to a reviewer about what the answer should be.",
+
+  "DerivedFrom": {
+    "MethodologyDeclaration": "declarations/shariah-methodology-aaoifi-ss21.json",
+    "MethodologyDigest": "c428cfc03a5eab201d931adab2b15a6a557e468ed03c3a78114b84a2fd59e556",
+    "RuleKey": "aaoifi.ss21.memorandum-objectives",
+    "Clause": "3/4/1",
+    "Required": true,
+    "SealedTranscription": "The corporation must not state in its memorandum of association that one of its objectives is to deal in interest, or in prohibited goods or materials such as pork."
+  },
+
+  "CarriedForward": {
+    "Items": ["REVIEW-1", "REVIEW-2", "REVIEW-3", "REVIEW-4", "REVIEW-5", "REVIEW-6"],
+    "Source": "declarations/shar1b-aaoifi-applicability-readiness.json",
+    "Status": "All open and unchanged. None is clearable by data.",
+    "Note": "This stage neither resolved nor re-opened any of them, and acquired nothing that bears on any of them."
+  },
+
+  "REVIEW-7": {
+    "Status": "Open",
+    "Origin": "SHAR-DATA-1A-PRIME",
+    "Source": "declarations/shar-data-1a-prime-constitutional-manifest.json",
+    "Clause": "3/4/1",
+    "Question": "Is a jurisdictional constitutional instrument - a Delaware certificate of incorporation, a restated certificate, articles of incorporation, a foreign memorandum and articles of association - an acceptable equivalent of AAOIFI's 'memorandum of association' for clause 3/4/1?",
+    "ClearableByData": false,
+    "WhatThisStageAdded": "Evidence, not an answer. 1,197 constitutional exhibits were opened and classified from their own content. 566 of them are incorporation instruments; 519 are bylaws or amendments to bylaws and cannot answer the clause at all. The question of whether the 566 are the instrument AAOIFI names is exactly as open as it was.",
+    "ScopeClarification": "30 documents are the governing agreement of a non-corporate entity - a limited liability company agreement, a limited partnership agreement, a statutory trust's trust agreement, or a share designation amending one. These are held in a separate document kind, EntityGoverningAgreement, and are NOT counted as incorporation instruments. Whether any of them is an acceptable equivalent is within REVIEW-7's scope and is not asserted here."
+  },
+
+  "REVIEW-8": {
+    "Status": "Open",
+    "Origin": "SHAR-DATA-1A-DOUBLE-PRIME",
+    "Clause": "3/4/1",
+    "Created": true,
+    "Question": "Does a constitutional instrument whose objects clause states only a general grant of capacity - 'to engage in any lawful act or activity for which corporations may be organized' - satisfy the memorandum-objectives test of clause 3/4/1? Such a clause states no business objective at all, so it neither names a prohibited objective nor names a permitted one.",
+    "ClearableByData": false,
+    "WhyItIsNotREVIEW7": "REVIEW-7 asks whether an instrument counts. REVIEW-8 asks what follows when an instrument that counts says nothing. They are different questions with different answers available: a scholar could hold that a Delaware certificate is an acceptable equivalent and still hold that a generic clause fails the test, or the reverse. Folding the second into the first would lose that distinction, and clause 3/4/1 is Required, so the distinction decides whether any member can ever satisfy it.",
+
+    "EvidenceThatEstablishesTheIssue": {
+      "Measured": "SHAR-DATA-1A-DOUBLE-PRIME, over all 1,197 constitutional exhibits held for the sealed 400",
+      "TaxonomyIsEvidentiaryNotReligious": true,
+      "MembersWithAnyObjectsClause": 119,
+      "MembersStatingOnlyAGenericLawfulPurpose": 116,
+      "MembersStatingAnyNamedLineOfBusiness": 3,
+      "MembersStatingOnlyANamedLineOfBusiness": 0,
+      "GenericShareOfMembersWithAClause": 0.975,
+      "DocumentLevelGenericLawfulPurpose": 150,
+      "DocumentLevelMixedSpecificAndGeneric": 3,
+      "DocumentLevelSpecificPurposeStatement": 0,
+      "DocumentLevelPurposeClauseAbsent": 412,
+      "DocumentLevelPurposeClauseAmbiguous": 1,
+      "Interpretation": "None offered. The counts are stated and the question is referred."
+    },
+
+    "WhyItIsLoadBearing": "If a generic lawful-purpose clause cannot satisfy clause 3/4/1, then no further acquisition can make the clause satisfiable for the 116 members that have one, and the remaining 281 members without a clause would overwhelmingly acquire a generic one too. The blocker would then be interpretive for practically the whole sealed universe, and the constitutional data repair this stage recommends would buy nothing. If it can satisfy the clause, the data repair is worth doing and is the next step."
+  },
+
+  "NotAsserted": [
+    "That any instrument is or is not an acceptable equivalent of a memorandum of association.",
+    "That a generic lawful-purpose clause does or does not satisfy clause 3/4/1.",
+    "That any company is eligible, permissible, compliant or investable.",
+    "That the three members with a named line of business are in a better or worse position than the 116 without one."
+  ],
+
+  "ConstitutionalEquivalenceResolved": false,
+  "ProductionIngestionExecuted": false
+}

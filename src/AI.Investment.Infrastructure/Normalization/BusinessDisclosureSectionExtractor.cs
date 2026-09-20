@@ -67,6 +67,11 @@ public enum SectionExtractionRefusal
 /// <param name="Length">How long the section is, in characters of plain text.</param>
 /// <param name="HeadingExcerpt">The heading line it was found by, for a reviewer to check.</param>
 /// <param name="CandidateHeadings">How many candidate headings the document contained.</param>
+/// <param name="TightCandidates">
+/// How many candidate spans contained no second copy of the sought heading.
+/// </param>
+/// <param name="BestCandidateLength">The longest candidate span, in characters.</param>
+/// <param name="RunnerUpCandidateLength">The second-longest candidate span, or zero.</param>
 public sealed record BusinessDisclosureSection(
     BusinessDisclosureKind Kind,
     SectionExtractionRefusal Refusal,
@@ -74,7 +79,10 @@ public sealed record BusinessDisclosureSection(
     int StartOffset,
     int Length,
     string HeadingExcerpt,
-    int CandidateHeadings)
+    int CandidateHeadings,
+    int TightCandidates = 0,
+    int BestCandidateLength = 0,
+    int RunnerUpCandidateLength = 0)
 {
     public bool IsExtracted => Refusal == SectionExtractionRefusal.None && Text.Length > 0;
 }
@@ -113,16 +121,17 @@ public static partial class BusinessDisclosureSectionExtractor
     /// <strong>Bumped whenever extraction semantics change</strong>, because evidence built from
     /// an extractor is only as identifiable as the extractor is. Generation 1 required Form 20-F's
     /// Item 4 heading to read "Information on the Company" and therefore missed every partnership
-    /// filer; generation 2 frees the entity noun.
+    /// filer; generation 2 frees the entity noun; generation 3 stops reading a quoted
+    /// cross-reference as a heading.
     /// </para>
     /// <para>
     /// The version is bound into each evidence locator, so two generations of pointer for the same
-    /// filing are distinguishable without re-deriving either. Nothing from generation 1 was
-    /// persisted to production, so generation 2 supersedes it outright rather than accumulating
-    /// beside it - which is the concrete return on deferring that ingestion.
+    /// filing are distinguishable without re-deriving either. Nothing from any generation has been
+    /// persisted to production, so generation 3 supersedes its predecessors outright rather than
+    /// accumulating beside them - which is the concrete return on deferring that ingestion.
     /// </para>
     /// </remarks>
-    public const int Version = 2;
+    public const int Version = 3;
 
     /// <summary>The parser identity recorded on every extracted section.</summary>
     public static string ParserId { get; } =
@@ -212,6 +221,8 @@ public static partial class BusinessDisclosureSectionExtractor
                 heading.End > candidate.Start && heading.End < candidate.Start + candidate.Length))
             .ToList();
 
+        var tightCount = tight.Count;
+
         if (tight.Count > 0)
         {
             candidates = tight;
@@ -219,23 +230,28 @@ public static partial class BusinessDisclosureSectionExtractor
 
         var ordered = candidates.OrderByDescending(candidate => candidate.Length).ToList();
         var best = ordered[0];
+        var runnerUp = ordered.Count > 1 ? ordered[1].Length : 0;
 
         if (best.Length < MinimumSectionLength)
         {
-            return Refused(kind, SectionExtractionRefusal.ImplausiblyShort, headings.Count);
+            return Refused(
+                kind, SectionExtractionRefusal.ImplausiblyShort, headings.Count,
+                tightCount, best.Length, runnerUp);
         }
 
         // Two comparable candidates are two readings of the document. Refuse rather than choose.
-        if (ordered.Count > 1 && ordered[1].Length * AmbiguityFactor > best.Length)
+        if (runnerUp * AmbiguityFactor > best.Length)
         {
-            return Refused(kind, SectionExtractionRefusal.Ambiguous, headings.Count);
+            return Refused(
+                kind, SectionExtractionRefusal.Ambiguous, headings.Count,
+                tightCount, best.Length, runnerUp);
         }
 
         var text = plain.Substring(best.Start, Math.Min(best.Length, MaximumSectionLength)).Trim();
 
         return new BusinessDisclosureSection(
             kind, SectionExtractionRefusal.None, text, best.Start, text.Length,
-            best.Heading, headings.Count);
+            best.Heading, headings.Count, tightCount, best.Length, runnerUp);
     }
 
     /// <summary>Which disclosure an EDGAR form type is required to carry.</summary>
@@ -251,8 +267,13 @@ public static partial class BusinessDisclosureSectionExtractor
     };
 
     private static BusinessDisclosureSection Refused(
-        BusinessDisclosureKind kind, SectionExtractionRefusal refusal, int candidates) =>
-        new(kind, refusal, string.Empty, 0, 0, string.Empty, candidates);
+        BusinessDisclosureKind kind,
+        SectionExtractionRefusal refusal,
+        int candidates,
+        int tight = 0,
+        int best = 0,
+        int runnerUp = 0) =>
+        new(kind, refusal, string.Empty, 0, 0, string.Empty, candidates, tight, best, runnerUp);
 
     /// <summary>Every heading that opens the sought section.</summary>
     private static List<(int End, string Text)> Headings(string plain, BusinessDisclosureKind kind)
@@ -265,6 +286,11 @@ public static partial class BusinessDisclosureSectionExtractor
 
         foreach (Match match in pattern.Matches(plain))
         {
+            if (IsCrossReference(plain, match.Index))
+            {
+                continue;
+            }
+
             found.Add((match.Index + match.Length, match.Value.Trim()));
         }
 
@@ -278,10 +304,110 @@ public static partial class BusinessDisclosureSectionExtractor
             ? AnyForeignItemHeading()
             : AnyItemHeading();
 
-        var match = pattern.Match(plain, from);
+        // Cross-references are skipped here as well as in the heading scan, and that is the half
+        // that actually mattered. A quoted "see Item 5. Operating and Financial Review" inside the
+        // body of Item 4 ends the section 95,000 characters early, and the truncated span then
+        // looks comparable to another truncated span, which is where the ambiguity came from.
+        for (var match = pattern.Match(plain, from); match.Success; match = match.NextMatch())
+        {
+            if (!IsCrossReference(plain, match.Index))
+            {
+                return match.Index;
+            }
+        }
 
-        return match.Success ? match.Index : -1;
+        return -1;
     }
+
+    /// <summary>
+    /// How far back a cross-reference's opening quotation mark or introducing verb may sit.
+    /// </summary>
+    /// <remarks>
+    /// Long enough to clear <c>see also </c> and a quote, short enough that it cannot reach into
+    /// the previous sentence. Structural, and not a judgement about any filing.
+    /// </remarks>
+    public const int CrossReferenceLookBehind = 24;
+
+    /// <summary>
+    /// Whether an item-heading match is a cross-reference in running prose rather than a heading.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>This is the defect that held the foreign extraction rate down, and it is a
+    /// convention rather than a quirk.</strong> SEC filings refer to their own items in quotation
+    /// marks - <c>see "Item 5. Operating and Financial Review and Prospects - B. Liquidity"</c> -
+    /// and once markup is stripped that string is indistinguishable from a heading. Every one of
+    /// the 21 foreign annual reports that generation 2 refused as <c>Ambiguous</c> fails this way:
+    /// Flex LNG's 2021 Form 20-F states "Item 4. Information on the Company" eleven times, nine of
+    /// them quoted cross-references inside Item 3, and the real Item 4 section is bounded by a
+    /// quoted reference to Item 5 that appears 95,000 characters before the real one.
+    /// </para>
+    /// <para>
+    /// <strong>An opening quote is a reference; a closing quote is the end of the previous
+    /// sentence.</strong> That distinction is the whole rule, and getting it wrong costs as much
+    /// as not having the rule: a first attempt treated any quote as a reference and duly refused
+    /// seven real headings, each of which reads
+    /// <c>... Passive Foreign Investment Company.” Item 4. INFORMATION ON THE COMPANY</c>. The
+    /// directional entities EDGAR actually files - 442 opening and 444 closing in one of those
+    /// documents - are therefore preserved by <see cref="Decode"/> rather than flattened.
+    /// </para>
+    /// <para>
+    /// A straight quote carries no direction, so it is read as opening only when the character
+    /// before it does not end a sentence. And a reference introduced by "see", "in", "under" or
+    /// "pursuant to" is a reference whether or not it is quoted. Nothing here is specific to a
+    /// filer, and the same rule is applied to domestic filings, which use the same convention.
+    /// </para>
+    /// </remarks>
+    private static bool IsCrossReference(string plain, int index)
+    {
+        var from = Math.Max(0, index - CrossReferenceLookBehind);
+        var trimmed = plain[from..index].TrimEnd();
+
+        if (trimmed.Length == 0)
+        {
+            return false;
+        }
+
+        // An unambiguous closing quote settles it: the sentence before the heading ended.
+        if (trimmed[^1] is '”' or '’')
+        {
+            return false;
+        }
+
+        var withoutOpener = trimmed.TrimEnd('“', '‘', '"', '\'', '(', '[', ' ');
+        var hadOpener = withoutOpener.Length != trimmed.Length;
+
+        // "see Item 4 ..." is a reference whether or not the filer quoted it.
+        if (IntroducingVerb().IsMatch(withoutOpener))
+        {
+            return true;
+        }
+
+        if (!hadOpener)
+        {
+            return false;
+        }
+
+        // A directional opening quote is a reference outright. A straight one is read as opening
+        // unless what precedes it ends a sentence.
+        //
+        // Only a full stop, exclamation or question mark ends one. A comma does not, and the
+        // distinction is load-bearing: filings cite several items in a list - see "Item 3. Key
+        // Information - D. Risk Factors," "Item 4. Information on the Company - B. Business
+        // Overview" - and the second reference in such a list is preceded by a closing quote and a
+        // comma. Reading that comma as the end of a sentence admitted the second reference as a
+        // heading, and the spurious section it opened ran to the end of the document, coming out
+        // twice the length of the real Item 4 and dragging six filings into Ambiguous.
+        return trimmed[^1] is '“' or '‘' or '(' or '['
+            || withoutOpener.Length == 0
+            || withoutOpener[^1] is not ('.' or '!' or '?');
+    }
+
+    /// <summary>The words that introduce a reference to an item rather than the item itself.</summary>
+    [GeneratedRegex(
+        @"\b(see|in|under|pursuant\s+to|described\s+in|discussed\s+in|refer\s+to|set\s+forth\s+in)\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex IntroducingVerb();
 
     /// <summary>
     /// Markup removed, entities resolved, whitespace collapsed.
@@ -296,7 +422,17 @@ public static partial class BusinessDisclosureSectionExtractor
         ArgumentNullException.ThrowIfNull(markup);
 
         var withoutScripts = ScriptOrStyle().Replace(markup, " ");
-        var withoutTags = Tag().Replace(withoutScripts, " ");
+
+        // Inline elements are removed without leaving a space; everything else leaves one.
+        //
+        // This is how a browser renders them, and it is not cosmetic. Filers style parts of a
+        // heading separately, and the tag boundary can fall inside a word: one Form 20-F in this
+        // corpus writes <span ...>Item 4. Informatio</span><span ...>n on the Partnership</span>.
+        // Replacing every tag with a space turns that into "Informatio n on the Partnership",
+        // which no heading expression can match, and the filing is then refused for a reason that
+        // has nothing to do with what it says.
+        var withoutInline = InlineTag().Replace(withoutScripts, string.Empty);
+        var withoutTags = Tag().Replace(withoutInline, " ");
         var decoded = Decode(withoutTags);
 
         return Whitespace().Replace(decoded, " ").Trim();
@@ -342,10 +478,20 @@ public static partial class BusinessDisclosureSectionExtractor
                 "nbsp" or "#160" => " ",
                 "mdash" or "#8212" => "-",
                 "ndash" or "#8211" => "-",
-                "rsquo" or "#8217" => "'",
-                "lsquo" or "#8216" => "'",
-                "rdquo" or "#8221" => "\"",
-                "ldquo" or "#8220" => "\"",
+
+                // Directional quotation marks are kept directional.
+                //
+                // Generation 2 flattened all four to a straight quote, and that discarded the one
+                // piece of information that separates a cross-reference from a heading. SEC
+                // filings write a reference as: see “Item 5. Operating and Financial Review” - and
+                // they end the preceding sentence as: ... Passive Foreign Investment Company.”
+                // Item 4. INFORMATION ON THE COMPANY. Flattened, both are a quote before a
+                // heading; kept directional, the first is an opening quote and the second a
+                // closing one, and only the first is a reference.
+                "rsquo" or "#8217" => "’",
+                "lsquo" or "#8216" => "‘",
+                "rdquo" or "#8221" => "”",
+                "ldquo" or "#8220" => "“",
                 _ => Numeric(entity),
             });
 
@@ -365,6 +511,16 @@ public static partial class BusinessDisclosureSectionExtractor
                 ? int.TryParse(digits[1..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var hex) ? hex : -1
                 : int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var dec) ? dec : -1;
 
+            // A numeric reference in 0x80-0x9F names a Windows-1252 byte, not a Unicode code
+            // point, and HTML requires it be remapped. Filers write &#147; and &#148; for curly
+            // quotes as often as they write &#8220; and &#8221;, and taking them at face value
+            // yields C1 control characters - which is how one Form 20-F in this corpus came to
+            // have twenty-six unrecognisable cross-references and no extractable Item 4.
+            if (parsed is >= 0x80 and <= 0x9F)
+            {
+                return Windows1252(parsed);
+            }
+
             if (parsed is > 0 and <= 0x10FFFF)
             {
                 return char.ConvertFromUtf32(parsed);
@@ -374,8 +530,50 @@ public static partial class BusinessDisclosureSectionExtractor
         return " ";
     }
 
+    /// <summary>
+    /// The replacement HTML mandates for a numeric reference naming a Windows-1252 byte.
+    /// </summary>
+    /// <remarks>
+    /// The standard table, not a selection. The dashes are folded to a hyphen to match how the
+    /// named entities <c>&amp;mdash;</c> and <c>&amp;ndash;</c> are already handled above, so the
+    /// same character reaches the text by either spelling.
+    /// </remarks>
+    private static string Windows1252(int code) => code switch
+    {
+        0x80 => "€", 0x82 => "‚", 0x83 => "ƒ", 0x84 => "„",
+        0x85 => "…", 0x86 => "†", 0x87 => "‡", 0x88 => "ˆ",
+        0x89 => "‰", 0x8A => "Š", 0x8B => "‹", 0x8C => "Œ",
+        0x8E => "Ž", 0x91 => "‘", 0x92 => "’", 0x93 => "“",
+        0x94 => "”", 0x95 => "•", 0x96 => "-", 0x97 => "-",
+        0x98 => "˜", 0x99 => "™", 0x9A => "š", 0x9B => "›",
+        0x9C => "œ", 0x9E => "ž", 0x9F => "Ÿ",
+        _ => " ",
+    };
+
     [GeneratedRegex(@"<(script|style)\b[^>]*>.*?</\1\s*>", RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.CultureInvariant)]
     private static partial Regex ScriptOrStyle();
+
+    /// <summary>The inline elements a browser renders with no whitespace of their own.</summary>
+    /// <remarks>
+    /// <para>
+    /// The HTML inline set, not a list chosen for this corpus. A block element - a paragraph, a
+    /// table cell, a division - separates text and is replaced by a space; an inline element styles
+    /// text that is already contiguous and must not.
+    /// </para>
+    /// <para>
+    /// <strong>Superscript and subscript are deliberately excluded</strong>, although HTML counts
+    /// them as inline. In a filing a superscript is a footnote marker or a trademark symbol far
+    /// more often than it is part of a word, and joining it to the preceding word corrupts the
+    /// word: removing it without a space turned "AMENDED AND RESTATED CODE OF REGULATIONS" - whose
+    /// footnote marker is a superscript 1 - into "... REGULATIONS1", which the document classifier
+    /// then failed to recognise. Separating them costs an ordinal suffix its adjacency and nothing
+    /// else.
+    /// </para>
+    /// </remarks>
+    [GeneratedRegex(
+        @"</?(span|b|i|em|strong|font|u|s|small|big|a|label|abbr|cite|code|q|var|ins|del|mark|time|bdi|bdo|wbr|ix:[a-zA-Z]+)\b[^>]*>",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex InlineTag();
 
     [GeneratedRegex(@"<[^>]+>", RegexOptions.CultureInvariant)]
     private static partial Regex Tag();
