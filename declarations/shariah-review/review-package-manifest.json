@@ -1,0 +1,79 @@
+{
+  "Schema": "shar-review-1h-package-manifest@1",
+  "Stage": "SHAR-REVIEW-1H",
+
+  "Disclaimer": "A RECORD OF WHAT WAS SHOWN, NOT A RULING. This file states exactly which material was placed in front of an external reviewer, so that any answer returned can be tied to the question that was actually asked. It contains no religious determination and no company assessment.",
+
+  "ExternalShariahReviewPackageDigest": "b1c20bafa110bcab6809c4ed6f94f0edf4f86db8944819d1fb16a4855a78111c",
+  "DigestRule": "SHA-256 over the literal schema, the line count, then one line per bound value and one per package file as file=<name>=<sha256 of its content>, sorted ordinally and joined with newlines. No local path, generation instant, machine name or user name takes part, so two environments building the package produce one digest.",
+
+  "GeneratedLocation": "artifacts/shariah-review/SHAR-REVIEW-1H/reviewer-package/",
+  "GeneratedLocationNote": "The package itself is a generated artifact and is not tracked, following the same convention as the stage reports. It is reproduced exactly by running the handoff test, and this manifest is what makes that reproduction checkable.",
+
+  "BoundValues": {
+    "MethodologyDigest": "c428cfc03a5eab201d931adab2b15a6a557e468ed03c3a78114b84a2fd59e556",
+    "Review7QuestionDigest": "f6ffdd7cda608a89ef6d69e40a72d6584062d37058f26c84e0d89be80bde69c7",
+    "Review8QuestionDigest": "7d4ffb12a54bcedffea41dd2dc72d628b4cee1cc873c7cc4421dde931c1ac9ee",
+    "ShariahInterpretationReviewDigest": "0de0318bc24af1495ece31c32130c03e9b6455cde987195ee1f676770b9d02d6",
+    "ScenarioMatrixDigest": "803a8b6eac92cac3878c51f21bf624d0cf9346e6ae0e517525aa19031add94c4",
+    "DecisionTemplateVersion": "shar-review-1h-decision-template@1"
+  },
+
+  "Files": [
+    { "Name": "README.md", "Sha256": "30250f4956f18106de3bd596d9d015b50104549fef9a6cd03ecd4d643c014755" },
+    { "Name": "factual-evidence-summary.md", "Sha256": "30bfb768e022b65168e336cc324edb68348b61863277712eadfc85136f5d2d2a" },
+    { "Name": "review-7-question.md", "Sha256": "084325cc286e74009e0b7adfc498a74fbd12ef159d185af5643e8d0b1eb85215" },
+    { "Name": "review-8-question.md", "Sha256": "2255aaca660df59485e73a75b2cc189ac407ff2f78d5fb9336878f9db73d736f" },
+    { "Name": "reviewer-cover-note.md", "Sha256": "70a68d9206e94c5a83e6877567772b1ff181136f82f49d671919e378a0b78538" },
+    { "Name": "reviewer-decision-form.md", "Sha256": "952eba9f68ff3bfa04c2a212b3e61c014de9d1e633020776ec6d2194f159ffb4" },
+    { "Name": "reviewer-decision-template.json", "Sha256": "6ef9cc6c9df4617058bdfeddf32adb2dc165995e4db4563b8efd01eae2e98de0" },
+    { "Name": "scenario-impact-matrix.md", "Sha256": "d15d5cdf7199503358f64ad9a25b6893c7b35538e7000122333ed84f7b4ff2cc" },
+    { "Name": "source-manifest.json", "Sha256": "0e2cf0ee95965730896f5285998e87961179030bd55e81d3bc37aba6fd025e11" }
+  ],
+
+  "SourcesShownToReviewer": [
+    {
+      "Role": "Normative text, listed first",
+      "Language": "ar",
+      "Authority": "OFFICIAL",
+      "Sha256": "60a525224589f81c2774547c2cb765eb23009d127d6dbed337a2f0befb750ba6",
+      "Bytes": 386393
+    },
+    {
+      "Role": "Official translation, the edition every transcription was made from",
+      "Language": "en",
+      "Authority": "OFFICIAL",
+      "Sha256": "fca624330c5929421d9d7b2576a6adb0413e492d77b66657f0254244cc782aac",
+      "Bytes": 285271
+    },
+    {
+      "Role": "Contextual evidence only",
+      "Language": "en",
+      "Authority": "UNOFFICIAL / UNREVIEWED / NON-AUTHORITATIVE",
+      "Sha256": "36c7e4a5dd6609fd7a3ff58871f5dc25400c31453d54b0f5eacea33e1d41a80a",
+      "Bytes": 11930029
+    }
+  ],
+
+  "NeutralityGuards": {
+    "PerformanceInformationExcluded": true,
+    "LeadingLanguageExcluded": true,
+    "Note": "Asserted by automated checks over the generated text, not by inspection. The package carries no return, ranking, valuation or portfolio material of any kind, and no phrase recommending an option."
+  },
+
+  "ExternalAuthorityConfigured": false,
+  "ExternalDecisionArtifactReceived": false,
+  "Review7Resolved": false,
+  "Review8Resolved": false,
+  "EffectiveShariahPolicyReady": false,
+  "AwaitingExternalShariahDecision": true,
+
+  "HumanActionRequired": "Deliver the generated package to an external qualified Shari'ah reviewer or advisory authority that the project owner has selected and authorised, and return the completed decision template together with the artifact that establishes the ruling. The platform cannot certify that anybody is qualified; it records that the owner authorised a named authority.",
+
+  "NotAsserted": [
+    "That any reviewer is qualified. The platform does not certify qualification.",
+    "That any instrument is or is not an acceptable equivalent of a memorandum of association.",
+    "That a general grant of capacity does or does not satisfy clause 3/4/1.",
+    "That any company is eligible, permissible, compliant or investable."
+  ]
+}
