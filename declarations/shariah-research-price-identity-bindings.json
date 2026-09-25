@@ -1,0 +1,1765 @@
+{
+  "Schema": "shariah-research-price-identity-bindings@1",
+  "Stage": "SHAR-DATA-1B-I",
+  "Parent": "SHAR-DATA-1B",
+  "Disclaimer": "IDENTITY ONLY. This declaration records which research companies have an evidence-backed binding to a vendor price series. It contains no share count, no market capitalisation, no Shariah determination and no company assessment. A refusal here is an honest outcome, not a failure.",
+  "ShariahResearchPolicyDigest": "a2d9bb2d9642f2e9ee285d9c11399f46bdc831b8faf9a35634748cdcff5bf694",
+  "OwnerResearchInterpretationDigest": "9ac038701e4fd39127b530c1d11c88af036ae66f04acd0140746936f903def98",
+  "ResearchPopulationMembers": 114,
+  "ResearchPointInTimePairs": 4580,
+  "MemberLevelComparisonPairs": 4719,
+  "LookAheadPairsExcluded": 139,
+  "BindingMethod": "research-price-identity@1",
+  "ResearchPriceIdentityBindingDefinitionDigest": "2ac907d8603e26f3d358959e2222a100078004471cb29963be1b5ece6536c66f",
+  "ResearchPriceIdentityBindingResultDigest": "1b28975bfc751e3390bbf359f664b0f347dfdafd65e94839cf5bb2852898b6db",
+  "NoNetworkAssertion": "No SEC, market-data or identity-provider request was made. ActualNetworkDispatches = 0.",
+  "NoFuzzyAssertion": "No name match, fuzzy match, similarity score or model judgement took part. A ticker is evidence and is never the join key.",
+  "NoProductionWriteAssertion": "No row was written to any database. The bindings are staged in this declaration.",
+  "Bindings": [
+    {
+      "Cik": "0000008868",
+      "Status": "MissingIssuerIdentifier",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": null,
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:no-authoritative-ticker",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "No issuer-stated trading symbol of sufficient authority is held for this member."
+    },
+    {
+      "Cik": "0000080420",
+      "Status": "Bound",
+      "VendorSymbol": "POWL.US",
+      "SecurityReference": "f4d9a441-67cb-4e73-882c-76bf1a3c929e",
+      "IssuerStatedTicker": "POWL",
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2026-08-31",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:POWL.US",
+        "securities:f4d9a441-67cb-4e73-882c-76bf1a3c929e",
+        "companies:cik:0000080420"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0000096223",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "JEF",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:JEF.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under JEF.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0000737758",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "TTC",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:TTC.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under TTC.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0000764897",
+      "Status": "MissingIssuerIdentifier",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": null,
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:no-authoritative-ticker",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "No issuer-stated trading symbol of sufficient authority is held for this member."
+    },
+    {
+      "Cik": "0000814547",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "FICO",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:FICO.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under FICO.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0000822663",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "IPAR",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:IPAR.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under IPAR.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0000850460",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "WIRE",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:WIRE.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under WIRE.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0000860731",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "TYL",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:TYL.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under TYL.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0000892537",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "MANT",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:MANT.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under MANT.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0000899751",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "TWI",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:TWI.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under TWI.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0000909108",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "DHIL",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:DHIL.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under DHIL.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0000931148",
+      "Status": "Bound",
+      "VendorSymbol": "EAF.US",
+      "SecurityReference": "34ae1922-f254-4400-85cd-447446dcec5f",
+      "IssuerStatedTicker": "EAF",
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2026-08-31",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:EAF.US",
+        "securities:34ae1922-f254-4400-85cd-447446dcec5f",
+        "companies:cik:0000931148"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001012477",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "AVDL",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:AVDL.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under AVDL.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001043000",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "SNDA",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:SNDA.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under SNDA.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001057352",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "CSGP",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:CSGP.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under CSGP.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001067701",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "URI",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:URI.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under URI.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001071739",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "CNC",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:CNC.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under CNC.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001073429",
+      "Status": "MissingPriceSeries",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "USCR",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:USCR.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "The issuer stated a trading symbol and no vendor series resolves under USCR.US."
+    },
+    {
+      "Cik": "0001091667",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "CHTR",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:CHTR.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under CHTR.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001115128",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "QUOT",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:QUOT.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under QUOT.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001116942",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "TTMI",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:TTMI.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under TTMI.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001135185",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "AAWW",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:AAWW.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under AAWW.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001141391",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "MA",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:MA.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under MA.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001142417",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "NXST",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:NXST.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under NXST.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001159167",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "IRBT",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:IRBT.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under IRBT.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001195734",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "PBPB",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:PBPB.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under PBPB.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001205922",
+      "Status": "Bound",
+      "VendorSymbol": "VCNX.US",
+      "SecurityReference": "2f3c16f9-180b-44b0-8753-02366bf3d388",
+      "IssuerStatedTicker": "VCNX",
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2026-08-31",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:VCNX.US",
+        "securities:2f3c16f9-180b-44b0-8753-02366bf3d388",
+        "companies:cik:0001205922"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001261654",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "UTI",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:UTI.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under UTI.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001271214",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "XENT",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:XENT.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under XENT.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001281845",
+      "Status": "MissingIssuerIdentifier",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": null,
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:no-authoritative-ticker",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "No issuer-stated trading symbol of sufficient authority is held for this member."
+    },
+    {
+      "Cik": "0001289790",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "MIC",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:MIC.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under MIC.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001293282",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "TTGT",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:TTGT.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under TTGT.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001303313",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "LHCG",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:LHCG.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under LHCG.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001305773",
+      "Status": "Bound",
+      "VendorSymbol": "CFMS.US",
+      "SecurityReference": "7d0c2d90-ea9b-4486-9fd8-c3f1e6e18e6f",
+      "IssuerStatedTicker": null,
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2023-09-14",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:CFMS.US",
+        "securities:7d0c2d90-ea9b-4486-9fd8-c3f1e6e18e6f",
+        "companies:cik:0001305773"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001325879",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "AVEO",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:AVEO.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under AVEO.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001333986",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "EQH",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:EQH.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under EQH.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001374535",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "AIMC",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:AIMC.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under AIMC.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001385508",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "OPNT",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:OPNT.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under OPNT.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001403161",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "V",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:V.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under V.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001404123",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "ONEM",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:ONEM.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under ONEM.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001426332",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "NGM",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:NGM.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under NGM.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001428875",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "TMX",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:TMX.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under TMX.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001437352",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "EVBG",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:EVBG.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under EVBG.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001439288",
+      "Status": "Bound",
+      "VendorSymbol": "ZWS.US",
+      "SecurityReference": "9c83de00-2389-4faf-80ad-3ee7a1fca66b",
+      "IssuerStatedTicker": "ZWS",
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2026-08-31",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:ZWS.US",
+        "securities:9c83de00-2389-4faf-80ad-3ee7a1fca66b",
+        "companies:cik:0001439288"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001441816",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "MDB",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:MDB.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under MDB.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001442836",
+      "Status": "Bound",
+      "VendorSymbol": "MRSN.US",
+      "SecurityReference": "19d91f86-842e-4fd4-badf-751d2285934f",
+      "IssuerStatedTicker": null,
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2026-01-05",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:MRSN.US",
+        "securities:19d91f86-842e-4fd4-badf-751d2285934f",
+        "companies:cik:0001442836"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001479290",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "RVNC",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:RVNC.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under RVNC.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001481582",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "RYZ",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:RYZ.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under RYZ.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001484769",
+      "Status": "Bound",
+      "VendorSymbol": "FUBO.US",
+      "SecurityReference": "b84cff98-1de8-4a4f-911b-40e56ae591f2",
+      "IssuerStatedTicker": "FUBO",
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2026-08-31",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:FUBO.US",
+        "securities:b84cff98-1de8-4a4f-911b-40e56ae591f2",
+        "companies:cik:0001484769"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001494319",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "UNVR",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:UNVR.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under UNVR.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001496048",
+      "Status": "MissingPriceSeries",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "BPYU",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:BPYU.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "The issuer stated a trading symbol and no vendor series resolves under BPYU.US."
+    },
+    {
+      "Cik": "0001506293",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "PINS",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:PINS.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under PINS.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001507079",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "FND",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:FND.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under FND.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001522860",
+      "Status": "MissingIssuerIdentifier",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": null,
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:no-authoritative-ticker",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "No issuer-stated trading symbol of sufficient authority is held for this member."
+    },
+    {
+      "Cik": "0001524931",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "CHUY",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:CHUY.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under CHUY.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001529864",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "ENVA",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:ENVA.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under ENVA.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001530950",
+      "Status": "Bound",
+      "VendorSymbol": "POST.US",
+      "SecurityReference": "82962360-6c43-46f6-a83f-50f367c2f23a",
+      "IssuerStatedTicker": "POST",
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2026-08-31",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:POST.US",
+        "securities:82962360-6c43-46f6-a83f-50f367c2f23a",
+        "companies:cik:0001530950"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001532961",
+      "Status": "Bound",
+      "VendorSymbol": "NVEE.US",
+      "SecurityReference": "d8ebca09-4321-414f-ac98-8aedea1a0e09",
+      "IssuerStatedTicker": null,
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2025-08-01",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:NVEE.US",
+        "securities:d8ebca09-4321-414f-ac98-8aedea1a0e09",
+        "companies:cik:0001532961"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001539029",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "CLSDQ",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:CLSDQ.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under CLSDQ.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001551182",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "ETN",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:ETN.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under ETN.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001558569",
+      "Status": "Bound",
+      "VendorSymbol": "ISPC.US",
+      "SecurityReference": "3851fa97-bd11-42ef-9d30-79332ddc0e79",
+      "IssuerStatedTicker": "ISPC",
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2026-08-31",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:ISPC.US",
+        "securities:3851fa97-bd11-42ef-9d30-79332ddc0e79",
+        "companies:cik:0001558569"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001561743",
+      "Status": "MissingPriceSeries",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "KIN",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:KIN.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "The issuer stated a trading symbol and no vendor series resolves under KIN.US."
+    },
+    {
+      "Cik": "0001562088",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "DUOL",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:DUOL.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under DUOL.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001575965",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "GLPI",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:GLPI.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under GLPI.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001580063",
+      "Status": "Bound",
+      "VendorSymbol": "BIOR.US",
+      "SecurityReference": "823e281a-7de4-4579-822d-eda7220a97d7",
+      "IssuerStatedTicker": null,
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2026-03-27",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:BIOR.US",
+        "securities:823e281a-7de4-4579-822d-eda7220a97d7",
+        "companies:cik:0001580063"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001584831",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "OXBR",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:OXBR.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under OXBR.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001598674",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "CSPR",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:CSPR.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under CSPR.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001606163",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "LMB",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:LMB.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under LMB.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001606757",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "KE",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:KE.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under KE.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001609711",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "GDDY",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:GDDY.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under GDDY.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001615165",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "VERI",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:VERI.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under VERI.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001616318",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "VSTO",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:VSTO.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under VSTO.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001620459",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "JRVR",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:JRVR.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under JRVR.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001626199",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "ALPN",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:ALPN.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under ALPN.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001627857",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "SAIL",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:SAIL.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under SAIL.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001635650",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "GPP",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:GPP.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under GPP.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001641281",
+      "Status": "Bound",
+      "VendorSymbol": "BOLT.US",
+      "SecurityReference": "3e970d2a-cdff-4bd6-b038-8bbababecd84",
+      "IssuerStatedTicker": "BOLT",
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2026-08-31",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:BOLT.US",
+        "securities:3e970d2a-cdff-4bd6-b038-8bbababecd84",
+        "companies:cik:0001641281"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001650696",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "LSF",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:LSF.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under LSF.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001652133",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "OMP",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:OMP.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under OMP.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001652724",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "LHDX",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:LHDX.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under LHDX.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001653653",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "RRR",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:RRR.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under RRR.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001657573",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "XMTR",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:XMTR.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under XMTR.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001677703",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "CNDT",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:CNDT.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under CNDT.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001697500",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "SEI",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:SEI.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under SEI.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001699838",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "CFLT",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:CFLT.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under CFLT.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001718405",
+      "Status": "Bound",
+      "VendorSymbol": "HYMC.US",
+      "SecurityReference": "3c53c5bd-204c-4d5a-a01d-5a9afe820ae1",
+      "IssuerStatedTicker": "HYMC",
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2026-08-31",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:HYMC.US",
+        "securities:3c53c5bd-204c-4d5a-a01d-5a9afe820ae1",
+        "companies:cik:0001718405"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001720592",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "RPAY",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:RPAY.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under RPAY.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001725134",
+      "Status": "MissingIssuerIdentifier",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": null,
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:no-authoritative-ticker",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "No issuer-stated trading symbol of sufficient authority is held for this member."
+    },
+    {
+      "Cik": "0001734722",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "PATH",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:PATH.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under PATH.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001738758",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "CHR",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:CHR.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under CHR.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001739426",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "RVLP",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:RVLP.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under RVLP.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001745317",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "VLDR",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:VLDR.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under VLDR.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001752828",
+      "Status": "Bound",
+      "VendorSymbol": "CELU.US",
+      "SecurityReference": "cf0c7253-5caf-4879-8f04-cfd0da28fe1a",
+      "IssuerStatedTicker": "CELU",
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2026-08-31",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:CELU.US",
+        "securities:cf0c7253-5caf-4879-8f04-cfd0da28fe1a",
+        "companies:cik:0001752828"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001753886",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "STON",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:STON.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under STON.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001754820",
+      "Status": "Bound",
+      "VendorSymbol": "DM.US",
+      "SecurityReference": "5e0bf740-3f91-4539-a6c9-7be3b1c8a1cd",
+      "IssuerStatedTicker": null,
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2025-04-01",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:DM.US",
+        "securities:5e0bf740-3f91-4539-a6c9-7be3b1c8a1cd",
+        "companies:cik:0001754820"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001756497",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "CHNG",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:CHNG.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under CHNG.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001761312",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "PLMR",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:PLMR.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under PLMR.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001775625",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "SDC",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:SDC.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under SDC.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001782754",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "AZEK",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:AZEK.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under AZEK.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001784851",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "SHPW",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:SHPW.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under SHPW.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001792781",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "CURV",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:CURV.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under CURV.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001800682",
+      "Status": "MissingIssuerIdentifier",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": null,
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:no-authoritative-ticker",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "No issuer-stated trading symbol of sufficient authority is held for this member."
+    },
+    {
+      "Cik": "0001803901",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "TALK",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:TALK.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under TALK.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001819395",
+      "Status": "Bound",
+      "VendorSymbol": "SOND.US",
+      "SecurityReference": "523cd782-bbdd-43b2-9355-a2289e57e6c0",
+      "IssuerStatedTicker": null,
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2026-01-23",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:SOND.US",
+        "securities:523cd782-bbdd-43b2-9355-a2289e57e6c0",
+        "companies:cik:0001819395"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    },
+    {
+      "Cik": "0001819411",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "GANX",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:GANX.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under GANX.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001819928",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "DV",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:DV.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under DV.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001823882",
+      "Status": "MissingIssuerIdentifier",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": null,
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:no-authoritative-ticker",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "No issuer-stated trading symbol of sufficient authority is held for this member."
+    },
+    {
+      "Cik": "0001828105",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "HIPO",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:HIPO.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under HIPO.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001830180",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "ENJY",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:ENJY.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under ENJY.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001833769",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "HYPR",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:HYPR.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under HYPR.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001836833",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "PL",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:PL.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under PL.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001856430",
+      "Status": "VendorMappingUnproven",
+      "VendorSymbol": null,
+      "SecurityReference": null,
+      "IssuerStatedTicker": "SNPO",
+      "ValidFrom": null,
+      "ValidTo": null,
+      "TemporalClass": "HistoricalValidityUnproven",
+      "Evidence": [
+        "identity-sample400:sec-authoritative-ticker:SNPO.US",
+        "security_identifiers:no-vendor-identifier-assertion-held"
+      ],
+      "Reason": "A series exists under SNPO.US, the symbol the issuer stated, and no held evidence attaches that series to a security of this issuer. The symbol is constructed from the ticker, and string construction is not proof."
+    },
+    {
+      "Cik": "0001857853",
+      "Status": "Bound",
+      "VendorSymbol": "COOK.US",
+      "SecurityReference": "b154bf0a-e997-4c3d-8508-f8d549131583",
+      "IssuerStatedTicker": "COOK",
+      "ValidFrom": "2021-09-01",
+      "ValidTo": "2026-08-31",
+      "TemporalClass": "HistoricallyValidAndPitKnowable",
+      "Evidence": [
+        "security_identifiers:VendorSymbol:eodhd-eod:COOK.US",
+        "securities:b154bf0a-e997-4c3d-8508-f8d549131583",
+        "companies:cik:0001857853"
+      ],
+      "Reason": "A vendor identifier assertion sourced from eodhd-eod attaches this series to this security for the stated interval, and the security belongs to this CIK. The interval is the series extent, which is a fact about the feed and is not asserted as ticker validity."
+    }
+  ],
+  "PairLevelReadiness": {
+    "MemberLevelFrame": 4719,
+    "PointInTimeFrame": 4580,
+    "IdentityReadyPairs": 821,
+    "IdentityMissingPairs": 3759,
+    "IdentityRetrospectiveOnlyPairs": 0,
+    "IdentityAmbiguousPairs": 0,
+    "IdentityConflictPairs": 0,
+    "Note": "Computed over the authoritative point-in-time frame, which this stage reproduced at 4,580 before using it. 821 of 4,580 is 17.9 per cent and is the ceiling on any resumed market-capitalisation work. IdentityRetrospectiveOnly is zero because no binding in this set rests on evidence published after the cutoff: the 17 bound members carry vendor identifier assertions whose interval is the series extent, which begins at or before the window."
+  },
+  "ClassStructureCensus": {
+    "SingleCommonClass": 17,
+    "MultipleCommonClasses": 0,
+    "Adr": 0,
+    "ForeignOrdinary": 0,
+    "UnknownClassStructure": 97,
+    "Note": "Class structure is established only where a security is held. Every one of the 17 bound members holds exactly one security. For the 97 unbound members no security evidence exists, so their class structure is unknown rather than single - an absence, not a finding."
+  }
+}
