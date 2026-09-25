@@ -1,0 +1,137 @@
+{
+  "Schema": "provider-instrument-identity-audit@1",
+  "Stage": "SHAR-DATA-1B-V",
+  "Parent": "SHAR-DATA-1B-I",
+  "Outcome": "ProviderSchemaInsufficient",
+
+  "Disclaimer": "AN AUDIT, NOT A BINDING. This declaration records what the market provider's reference metadata actually contains and why it cannot establish instrument identity for this research population. No binding was created, no reference row was written, and no price or share count was acquired.",
+
+  "WhyThisExists": "SHAR-DATA-1B-I converted M8 into a vendor-mapping blocker and recommended acquiring provider instrument metadata. This stage did that, measured the payload rather than assuming it, and found the schema cannot satisfy the binding rule. Recording the measurement here means the next stage does not repeat the acquisition or the assumption.",
+
+  "ProviderConnectorAudit": {
+    "Provider": "eodhd",
+    "BaseAddress": "https://eodhd.com/",
+    "EndpointsImplementedInRepository": ["api/eod/{symbol}", "api/splits/{symbol}"],
+    "ReferenceOrFundamentalEndpointImplemented": false,
+    "DurableFundamentalsPayloadsHeldBeforeThisStage": 0,
+    "Note": "All 1,108,471 Company observations are sourced sec-edgar. The only eodhd data held is 405,898 price observations and 95 split observations. No provider reference metadata existed."
+  },
+
+  "EndpointEntitlement": {
+    "api/fundamentals/{symbol}": {
+      "Status": 403,
+      "ProbedSymbols": ["POWL.US", "ZWS.US"],
+      "Finding": "Forbidden on both. This subscription does not include the fundamentals endpoint, which is the one that carries CIK, CUSIP and class detail."
+    },
+    "api/exchange-symbol-list/US": { "Status": 200, "Bytes": 7609813, "Entitled": true },
+    "api/exchanges-list": { "Status": 200, "Bytes": 9958, "Entitled": true, "Stored": false }
+  },
+
+  "AcquiredReferenceEvidence": {
+    "Endpoint": "api/exchange-symbol-list/US",
+    "Sha256": "2afed18265f45ae57175ffa4e9612d128b3d865ced774aa7130d6e78d75ada20",
+    "Bytes": 7609813,
+    "ReadBackVerified": true,
+    "StoredOutsideRepository": "C:\\AIInvestmentEvidence\\provider\\eodhd-fundamentals\\",
+    "Rows": 51077,
+    "FieldsActuallyPresent": ["Code", "Name", "Country", "Exchange", "Currency", "Type", "Isin"],
+    "FieldsAbsentThatTheRuleNeeds": ["CIK", "CUSIP", "FIGI", "LEI", "ClassTitle", "ListingDate", "DelistingDate"],
+    "RowsCarryingIsin": 35978,
+    "SnapshotSemantics": "A current listing snapshot. It carries no validity interval and does not include instruments that have since delisted."
+  },
+
+  "NetworkAccounting": {
+    "TargetsEvaluated": 114,
+    "LocalProviderMetadataReused": 0,
+    "ActualProviderMetadataDispatches": 5,
+    "SuccessfulResponses": 3,
+    "Failures": 2,
+    "FailureReason": "HTTP 403 on api/fundamentals for two probe symbols.",
+    "Retries": 0,
+    "NoData": 0,
+    "RawObjectsAdded": 1,
+    "RawBytesAdded": 7609813,
+    "DispatchDetail": "2 to api/fundamentals (both 403), 2 to api/exchange-symbol-list (one probe not stored, one stored durable-first), 1 to api/exchanges-list (not stored). No price request and no share-count request was made.",
+    "HistoricalPriceAcquisition": 0,
+    "ShareCountAcquisition": 0
+  },
+
+  "PositiveControls": {
+    "Population": "the 17 members SHAR-DATA-1B-I bound",
+    "FoundInProviderList": 11,
+    "AbsentFromProviderList": 6,
+    "AbsentReason": "The provider list is a current snapshot; these instruments have delisted and are no longer in it.",
+    "TypesReturned": { "Common Stock": 11 },
+    "CouldTheProviderPayloadIndependentlySupportTheSameBinding": false,
+    "Why": "Three independent reasons. The payload carries no CIK, so there is no issuer-level stable match. It carries an Isin, but the repository holds no authoritative CUSIP, ISIN or FIGI for any security to cross-match it against - security_identifiers holds only Ticker and VendorSymbol - so the Isin can only be reached by looking the row up under the very symbol the binding is trying to prove, which is circular. And 6 of the 17 are absent from the list entirely, so for those the payload supports nothing at all.",
+    "GateResult": "FAILED. Section 15 requires stopping rather than running the 87 through a rule the provider schema cannot satisfy."
+  },
+
+  "NegativeControls": {
+    "TbchHear": {
+      "TBCH": "present - Turtle Beach Corporation, NASDAQ, Common Stock, Isin US9004502061",
+      "HEAR": "absent from the provider list",
+      "Finding": "Confirms the snapshot semantics exactly as SHAR-DATA-1B-I predicted. The historical ticker HEAR is gone and only the current key resolves, so this list cannot establish which symbol was valid during 2021-2022. A VendorSymbol is a provider series identity, not a historical exchange ticker."
+    },
+    "EtfAmongCandidates": {
+      "Count": 1,
+      "Finding": "One of the 87 candidate symbols resolves to an instrument the provider types as ETF. Under section 13 that is refused for an ordinary-equity binding. It is recorded because it is a real instance of a symbol matching while the instrument is wrong - the failure mode symbol construction cannot detect."
+    }
+  },
+
+  "EvidenceTierAssessment": {
+    "TierA_StrongStableIssuerOrInstrumentMatch": "NOT SATISFIABLE. Requires provider CIK, which is absent, or a provider stable identifier matching an authoritative one, and none is held.",
+    "TierB_CrossSourceStableSecurityMatch": "NOT SATISFIABLE. The provider Isin has no authoritative counterpart in the repository to be matched against.",
+    "TierC_SymbolExchangeAndNameOnly": "This is all the payload supports, and section 8 declares it INSUFFICIENT.",
+    "TierD_NameOrSymbolSimilarity": "Always insufficient, and was not used."
+  },
+
+  "PersistentReferenceCensusForTheResearch114": {
+    "ResearchCompaniesAlreadyPersisted": 19,
+    "ResearchCompaniesMissing": 95,
+    "ResearchSecuritiesAlreadyPersisted": 19,
+    "ResearchSecuritiesMissing": 95,
+    "ResearchListingsAlreadyPersisted": 0,
+    "ResearchListingsMissing": 114,
+    "ResearchVendorIdentifiersAlreadyPersisted": 17,
+    "ResearchVendorIdentifiersMissing": 97,
+    "ResearchTickerIdentifiersAlreadyPersisted": 13,
+    "TotalListingsInProduction": 0,
+    "TotalVenuesInProduction": 0,
+    "ListingNote": "No Listing and no Venue row exists anywhere in Production. Even with sufficient instrument identity, section 24 listing creation would be blocked outright: a Listing needs a Venue, and the sealed identity declaration states that no held source makes a listing claim at all."
+  },
+
+  "SecurityIdentifierTaxonomy": {
+    "ExtensionRequired": false,
+    "Finding": "SecurityIdentifierKind already declares Figi = 3, Cusip = 4 and Isin = 5. The taxonomy is sufficient; what is missing is evidence, not a type. None of those three kinds is in use - all 94 held identifiers are Ticker or VendorSymbol."
+  },
+
+  "BindingsCreated": 0,
+  "ReferenceRowsCreated": 0,
+  "ProductionWrite": false,
+  "ProductionLandingGateGreen": false,
+  "ProductionLandingGateBlocker": "Section 28 A fails: the provider identity rule was not validated by positive controls. Sections 29 to 31 were therefore not entered.",
+
+  "BindingDigestsUnchanged": {
+    "ResearchPriceIdentityBindingDefinitionDigest": "2ac907d8603e26f3d358959e2222a100078004471cb29963be1b5ece6536c66f",
+    "ResearchPriceIdentityBindingResultDigest": "1b28975bfc751e3390bbf359f664b0f347dfdafd65e94839cf5bb2852898b6db",
+    "Note": "Neither changed. No binding was added, removed or altered, and the algorithm was not modified."
+  },
+
+  "IdentityReadyUnchanged": { "Members": 17, "Pairs": 821, "OutOfPairs": 4580 },
+
+  "M8IdentityStatus": "ProviderSchemaInsufficient",
+  "ShardData1bResumeReady": false,
+
+  "WhatWouldActuallyResolveThis": [
+    "An authoritative issuer-to-security identifier source that states CIK together with CUSIP or ISIN - for example SEC filing cover pages or exhibit 21 style disclosures already held in the durable SEC store, which would give the authoritative counterpart the provider Isin currently lacks.",
+    "A provider subscription tier that includes the fundamentals endpoint, whose General block carries CIK and CUSIP directly.",
+    "Either route makes Tier A or Tier B satisfiable. Neither requires a share count, a price, or a change to the binding algorithm."
+  ],
+
+  "NotAsserted": [
+    "That any of the 87 candidate symbols is or is not the right instrument.",
+    "That the provider list is wrong. It is a current listing snapshot and is accurate as that; it is simply not historical identity evidence.",
+    "That any company is eligible, permissible, compliant or investable."
+  ]
+}
