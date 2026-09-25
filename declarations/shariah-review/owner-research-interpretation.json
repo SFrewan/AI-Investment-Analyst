@@ -1,0 +1,117 @@
+{
+  "Schema": "shariah-owner-research-interpretation@1",
+  "Stage": "SHAR-REVIEW-1R",
+  "Purpose": "ResearchOnly",
+
+  "Disclaimer": "This profile is an owner-adopted research interpretation used only to construct and evaluate a provisional Shariah research universe. It is not an official AAOIFI interpretation, fatwa, qualified scholar decision, or authorization for capital deployment.",
+
+  "WhatThisIsNot": [
+    "Not an official AAOIFI interpretation.",
+    "Not a fatwa.",
+    "Not a qualified Shari'ah scholar decision.",
+    "Not an external Shari'ah board ruling.",
+    "Not a declaration that any company is permissible, halal, compliant or investable.",
+    "Not an authorization for paper trading, live trading or capital deployment."
+  ],
+
+  "BaseMethodologyKey": "aaoifi.ss21.equity",
+  "BaseMethodologyDigest": "c428cfc03a5eab201d931adab2b15a6a557e468ed03c3a78114b84a2fd59e556",
+  "BaseMethodologyRewritten": false,
+
+  "Review7QuestionDigest": "f6ffdd7cda608a89ef6d69e40a72d6584062d37058f26c84e0d89be80bde69c7",
+  "Review7ResearchSelection": "R7-C",
+  "Review7SelectionMeaning": "A jurisdiction-specific constitutional incorporation document may be treated as the relevant corporate constitutional equivalent, for RESEARCH screening only, when the sealed evidence deterministically establishes that the document performs the corporation's legal constitutive or incorporation function. Bylaws alone do not qualify.",
+
+  "Review8QuestionDigest": "7d4ffb12a54bcedffea41dd2dc72d628b4cee1cc873c7cc4421dde931c1ac9ee",
+  "Review8ResearchSelection": "R8-C",
+  "Review8SelectionMeaning": "A generic lawful-purpose clause does NOT by itself establish permissible business objectives. For RESEARCH screening, a generic constitutional purpose must be combined with point-in-time authoritative evidence of the company's actual primary business activity. No generic-purpose charter alone may pass the business-activity screen.",
+
+  "InterpretationVersion": 1,
+  "AuthorityType": "OwnerAdoptedResearchInterpretation",
+  "OwnerResearchInterpretationDigest": "9ac038701e4fd39127b530c1d11c88af036ae66f04acd0140746936f903def98",
+  "ShariahResearchPolicyDigest": "a2d9bb2d9642f2e9ee285d9c11399f46bdc831b8faf9a35634748cdcff5bf694",
+
+  "ExecutionAuthorized": false,
+  "PaperTradingAuthorized": false,
+  "LiveTradingAuthorized": false,
+  "ExternalScholarReviewCompleted": false,
+  "ExternalScholarReviewRequiredForExecution": true,
+
+  "PermittedActivities": [
+    "research-screening",
+    "historical-universe-construction",
+    "backtesting",
+    "feature-and-ranking-validation"
+  ],
+
+  "ForbiddenActivities": [
+    "paper-trading",
+    "live-trading",
+    "capital-deployment",
+    "broker-order-creation",
+    "automatic-execution",
+    "universal-permissibility-claim"
+  ],
+
+  "RelationshipToExternalReview": {
+    "Note": "This layer is additive. It does not modify, overwrite or resolve the external review, which remains exactly as SHAR-REVIEW-1H left it.",
+    "Review7ExternalStatus": "Pending",
+    "Review8ExternalStatus": "Pending",
+    "ExternalDecisionArtifactReceived": false,
+    "QualifiedExternalReviewResolved": false,
+    "ExternalReviewPackageDigest": "b1c20bafa110bcab6809c4ed6f94f0edf4f86db8944819d1fb16a4855a78111c",
+    "ExternalReviewPackageStillValid": true
+  },
+
+  "ResearchSemantics": {
+    "Review7AdmissibleDocumentKinds": [
+      "IncorporationConstitution",
+      "RestatedIncorporationConstitution",
+      "ForeignMemorandumAndArticles",
+      "ForeignArticlesOrStatutes"
+    ],
+    "Review7ExcludedDocumentKinds": [
+      "AmendmentToIncorporationConstitution",
+      "Bylaws",
+      "AmendmentToBylaws",
+      "OfficerOrSecretaryCertificate",
+      "SarbanesOxleyCertification",
+      "EntityGoverningAgreement",
+      "OtherNonConstitutional",
+      "Unknown"
+    ],
+    "Review7AmendmentNote": "An amendment changes an instrument; it does not constitute the corporation. Its effect reaches a knowledge cutoff through the sealed temporal constitutional chain rather than by standing in for the instrument it amends.",
+    "Review8Rule": "SpecificPurposeStatement or MixedSpecificAndGenericPurpose is carried by the constitutional evidence alone. GenericLawfulPurpose requires point-in-time operational business-activity evidence for the same company and knowledge cutoff. Absent that evidence the outcome is GenericPurposeWithoutOperationalEvidence, which is never ready.",
+    "Review8TemporalRule": "Operational evidence published after a cutoff has not happened yet from that cutoff's point of view and is never counted. No current-only evidence may leak backward."
+  },
+
+  "MeasuredUnderThisInterpretation": {
+    "Note": "Recomputed mechanically from the sealed evidence, not copied from the SHAR-REVIEW-1 scenario matrix. The reproduction of that matrix is asserted by test.",
+    "ResearchCorporatePurposeReadyMembers": 117,
+    "ResearchBusinessActivityReadyMembers": 114,
+    "HistoricalResearchBusinessReadyPairsMemberLevel": 4719,
+    "HistoricalResearchBusinessReadyPairsPointInTime": 4580,
+    "PointInTimeDifference": 139,
+    "PointInTimeNote": "The member-level figure asks whether a company ever holds operational evidence; the point-in-time figure asks whether it held any at that cutoff. Section 7 requires the second. The 139 pairs between them are cutoffs at which a qualifying member's first annual report had not yet been filed, and counting them would be evidence leaking backward. The member-level figure is reported only because it is the one the sealed scenario matrix used and its reproduction is what proves the evidence has not moved. The point-in-time figure is the one this interpretation actually screens on.",
+    "SealedScenarioCellR7CxR8C": "114 members / 4719 pairs",
+    "ScenarioMatrixReproduced": true,
+    "GapClassification": {
+      "Ready": 114,
+      "MissingConstitutionalPurposeData": 264,
+      "BothMissing": 19,
+      "MissingOperationalEvidence": 3,
+      "Total": 400
+    },
+    "ResearchM7A": { "Members": 286, "Pairs": 13608 },
+    "SemanticRefinementNote": "SHAR-REVIEW-1's R8-C required operational evidence for every member with any objects clause. SHAR-REVIEW-1R refines it so that a Mixed clause is carried by the constitutional evidence alone. The refinement is semantically different and numerically identical on this evidence, because all 3 members holding a Mixed clause also hold operational evidence. The identical result is a fact about this evidence, not a property of the two rules.",
+    "ExecutionStrictCorporatePurposeReadyMembers": 0,
+    "ExecutionHistoricalStrictReadyPairs": 0
+  },
+
+  "NotAsserted": [
+    "That any company is eligible, permissible, compliant or investable.",
+    "That R7-C or R8-C is the correct reading of AAOIFI SS(21) clause 3/4/1.",
+    "That research readiness is a Shariah verdict. It is an evidence-completeness measure.",
+    "That this interpretation may authorise any form of trading or capital deployment."
+  ]
+}
