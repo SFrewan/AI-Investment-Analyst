@@ -1,0 +1,201 @@
+{
+  "Schema": "shariah-interpretation-dossier@1",
+  "Stage": "SHAR-REVIEW-1",
+
+  "Disclaimer": "A DOSSIER, NOT A RULING. This file organises evidence for a qualified reviewer. It contains no religious determination, resolves no equivalence, recommends no option, and classifies no company as eligible, permissible, compliant or investable. Every figure below is a measurement over sealed evidence; none is a prediction and none is an argument.",
+
+  "BaseMethodology": {
+    "MethodologyKey": "aaoifi.ss21.equity",
+    "MethodologyDigest": "c428cfc03a5eab201d931adab2b15a6a557e468ed03c3a78114b84a2fd59e556",
+    "Rewritten": false,
+    "Note": "SHAR-REVIEW-1 section 17. The sealed transcription is unchanged. An interpretation is a separate semantic layer and produces a successor policy digest, never an edit to this one."
+  },
+
+  "ReviewLayer": {
+    "RequiredReviewIds": ["REVIEW-7", "REVIEW-8"],
+    "ShariahInterpretationReviewDigest": "0de0318bc24af1495ece31c32130c03e9b6455cde987195ee1f676770b9d02d6",
+    "EffectiveShariahPolicyDigest": null,
+    "EffectiveShariahPolicyReady": false,
+    "Review7": {
+      "QuestionDigest": "f6ffdd7cda608a89ef6d69e40a72d6584062d37058f26c84e0d89be80bde69c7",
+      "DecisionDigest": "a45c0c8bcb9a55d5ac6baef6c5539110a7d550e1bd8d02c9b03a63818a1a3769",
+      "Status": "Pending"
+    },
+    "Review8": {
+      "QuestionDigest": "7d4ffb12a54bcedffea41dd2dc72d628b4cee1cc873c7cc4421dde931c1ac9ee",
+      "DecisionDigest": "b3116abb6435e763808670c91a81d8e12aae58dcc95dfbf64aca7c58c5af0da3",
+      "Status": "Pending"
+    },
+    "CarriedForward": {
+      "Items": ["REVIEW-1", "REVIEW-2", "REVIEW-3", "REVIEW-4", "REVIEW-5", "REVIEW-6"],
+      "Status": "All open and unchanged. This stage resolved none of them.",
+      "Review3Update": "New evidence, not a resolution. See OfficialSourceSearch.DraftEnglishTranslation2026."
+    }
+  },
+
+  "OfficialSourceSearch": {
+    "Scope": "AAOIFI-controlled infrastructure only (aaoifi.com). No blog, forum, commercial screener or index methodology was consulted, and no model knowledge was used.",
+    "Outcome": "C",
+    "OutcomeMeaning": "No direct official interpretation found. Neither REVIEW-7 nor REVIEW-8 is resolved by official AAOIFI material, so both remain ExternalScholarReviewRequired.",
+    "OfficialSourceResolvesReview7": false,
+    "OfficialSourceResolvesReview8": false,
+
+    "SealedEnglishEdition": {
+      "Sha256": "fca624330c5929421d9d7b2576a6adb0413e492d77b66657f0254244cc782aac",
+      "Bytes": 285271,
+      "ReVerifiedThisStage": true,
+      "Clause341Text": "That the corporation does not state in its memorandum of association that one of its objectives is to deal in interest, or in prohibited goods or materials like pork (swine) and the like.",
+      "DefinesMemorandumOfAssociation": false,
+      "DefinitionsAppendixDefines": ["Share", "Preference Shares", "Tamattu' Shares", "Futures Contract", "Option Contract", "Swap Contract", "Bond"],
+      "OccurrencesOfMemorandum": 2,
+      "Finding": "The operative phrase is used and never defined. The definitions appendix defines no corporate-constitution term, so the standard's own text does not say what instrument satisfies the clause."
+    },
+
+    "SealedArabicEdition": {
+      "Sha256": "60a525224589f81c2774547c2cb765eb23009d127d6dbed337a2f0befb750ba6",
+      "Bytes": 386393,
+      "ReVerifiedThisStage": true,
+      "TextLayer": "none",
+      "Note": "Unchanged from SHAR-1B. The Arabic normative text still cannot be compared by machine, which is REVIEW-4."
+    },
+
+    "DraftEnglishTranslation2026": {
+      "AcquiredThisStage": true,
+      "OfficialLocator": "https://aaoifi.com/wp-content/uploads/2026/01/AAOIFI-SS-1-61-Draft-Eng-2026.pdf",
+      "Sha256": "36c7e4a5dd6609fd7a3ff58871f5dc25400c31453d54b0f5eacea33e1d41a80a",
+      "Bytes": 11930029,
+      "LastModified": "2026-01-13T10:46:55Z",
+      "AuthorityStatus": "NotAuthoritative",
+      "AaoifiOwnDescription": "Unofficial and not reviewed by the Shariah Board or its committees; comment deadline 30 June 2026. AAOIFI states that reference should always be made to the official version.",
+      "WhyItWasAcquired": "REVIEW-7 turns entirely on the English noun used in clause 3/4/1, so an AAOIFI-controlled rendering of that clause characterises the question even though it cannot answer it.",
+      "Clause341AsRendered": "3/4/1/1. The company shall not state in its articles of association that one of its objectives is dealing with riba (interest) or dealing with prohibitions such as pigs and the like.",
+      "MaterialFinding": "The operative term differs between AAOIFI's own two English renderings: 'memorandum of association' in the official 2020 edition and 'articles of association' in the 2026 draft. The clause is also renumbered from 3/4/1 to 3/4/1/1 and the standard retitled from 'Financial Paper (Shares and Bonds)' to 'Securities (Shares & Bonds)'.",
+      "WhatThisDoesAndDoesNotEstablish": "It establishes that the English term is not stable across AAOIFI's own renderings, which narrows REVIEW-7 by showing the question cannot be settled by the English noun alone. It does not establish which term is correct, does not establish what the Arabic normative text says, and is not an interpretation. REVIEW-7 remains open.",
+      "Clause21Observation": "The official 2020 English edition of clause 2/1 reads 'If the objectives of the corporation are impermissible, the formation of the corporation is permissible too', which REVIEW-3 already records as an apparent typographical defect. The 2026 draft renders the same sentence as 'If its purpose is Shari'a non-compliant, the incorporation of the company is prohibited'. This is evidence bearing on REVIEW-3 and is recorded as such. It does not resolve REVIEW-3, because the source supplying it is explicitly not authoritative.",
+      "Stored": "Content-addressed outside the repository alongside the other AAOIFI sources. Written, read back and re-hashed identical before use."
+    },
+
+    "AaoifiMaterialCheckedAndFoundIrrelevant": [
+      "Shari'ah Standards listing: SS (21) published in both language editions; no explanatory note, FAQ, implementation guidance, board resolution, amendment or errata linked.",
+      "Shari'ah Standard Progress page: SS (21) appears under none of Redrafting, Review or Development. Redrafting lists SS 2, 6, 17; Review lists SS 18, 19, 20; Development lists seven standards in preparation. No supersession marker.",
+      "Technical Releases: three exist - Al-Wakala Bi Al-Istithmar, and two on illustrative financial statements for Islamic banks. None concerns SS (21), equity screening, corporate objectives or memoranda of association."
+    ]
+  },
+
+  "FactualCorporateLawDossier": {
+    "Purpose": "Establishes DocumentFunctionFact only. Nothing here establishes that AAOIFI accepts any instrument as an equivalent; that is a Shari'ah methodology question and is REVIEW-7.",
+    "Jurisdiction": "Delaware, the dominant jurisdiction in the sealed 400 and the source of the exact statutory formula observed in the held charters.",
+    "Source": "Official Delaware Code, Title 8, Chapter 1 (delcode.delaware.gov).",
+    "Facts": [
+      {
+        "Ref": "8 Del. C. 101(a)",
+        "Fact": "A corporation is formed by filing a certificate of incorporation with the Division of Corporations. The certificate is the instrument whose filing creates the corporation."
+      },
+      {
+        "Ref": "8 Del. C. 102(a)(3)",
+        "Fact": "It is sufficient to state that the purpose of the corporation is to engage in any lawful act or activity for which corporations may be organized under the General Corporation Law of Delaware, and by such statement all lawful acts and activities shall be within the purposes of the corporation, except for express limitations.",
+        "Significance": "This is the literal statutory source of the clause found in 116 of the 119 members holding an objects clause. A general grant of capacity is therefore the statutory default rather than an omission, and the statute affirmatively brings all lawful activities within the corporate purpose."
+      },
+      {
+        "Ref": "8 Del. C. 109",
+        "Fact": "Bylaws are adopted, amended or repealed by the incorporators, initial directors or, after payment for stock, the stockholders. They may contain any provision not inconsistent with law or with the certificate of incorporation, relating to the business of the corporation, the conduct of its affairs and the rights or powers of the corporation and its constituents.",
+        "Significance": "Bylaws are a separate instrument, subordinate to the certificate, and do not form the corporation. This is the factual basis of the invariant SHAR-DATA-1A-DOUBLE-PRIME already enforces: a bylaw cannot satisfy a requirement about the incorporation instrument."
+      }
+    ]
+  },
+
+  "ScenarioMatrix": {
+    "ScenarioMatrixDigest": "803a8b6eac92cac3878c51f21bf624d0cf9346e6ae0e517525aa19031add94c4",
+    "Basis": "Computed from the sealed constitutional content manifest (1,197 documents, each carrying CIK, content-derived document kind and purpose specificity) and the sealed 400-member roster. The historical denominator was reproduced before use: 57 monthly cutoffs over the sealed membership spans give 18,327 cutoff-member pairs, matching SHAR-DATA-1A-DOUBLE-PRIME exactly.",
+    "NotARuling": "Each cell states what would follow from a reading. No cell is marked correct.",
+    "HistoricalUniversePairs": 18327,
+    "SealedMembers": 400,
+    "Cells": [
+      { "Review7": "R7-A", "Review8": "R8-A", "StrictReadyMembers": 119, "HistoricalStrictReadyPairs": 4959 },
+      { "Review7": "R7-A", "Review8": "R8-B", "StrictReadyMembers": 3, "HistoricalStrictReadyPairs": 138 },
+      { "Review7": "R7-A", "Review8": "R8-C", "StrictReadyMembers": 116, "HistoricalStrictReadyPairs": 4833 },
+      { "Review7": "R7-B", "Review8": "R8-A", "StrictReadyMembers": 9, "HistoricalStrictReadyPairs": 414 },
+      { "Review7": "R7-B", "Review8": "R8-B", "StrictReadyMembers": 3, "HistoricalStrictReadyPairs": 138 },
+      { "Review7": "R7-B", "Review8": "R8-C", "StrictReadyMembers": 8, "HistoricalStrictReadyPairs": 357 },
+      { "Review7": "R7-C", "Review8": "R8-A", "StrictReadyMembers": 117, "HistoricalStrictReadyPairs": 4845 },
+      { "Review7": "R7-C", "Review8": "R8-B", "StrictReadyMembers": 3, "HistoricalStrictReadyPairs": 138 },
+      { "Review7": "R7-C", "Review8": "R8-C", "StrictReadyMembers": 114, "HistoricalStrictReadyPairs": 4719 }
+    ],
+    "CeilingObservation": "No combination exceeds 119 members or 4,959 pairs, because only 119 of the 400 hold any objects clause at all. Whatever a reviewer decides, at most 29.75% of the sealed universe and 27.06% of the historical pairs can become strictly ready on this clause without further acquisition."
+  },
+
+  "M7Decomposition": {
+    "Note": "Replaces the single overloaded DataCoverage verdict. The three components have different remedies, and two of the three cannot be reduced by acquiring anything.",
+    "M7A": {
+      "Name": "Corporate-purpose data coverage debt",
+      "Members": 281,
+      "HistoricalPairs": 13368,
+      "ReducibleByAcquisition": true,
+      "ReducibleByReviewAlone": false,
+      "Severity": "Blocks the clause for these members regardless of interpretation."
+    },
+    "M7B": {
+      "Name": "Constitutional-equivalence interpretation debt",
+      "Members": 119,
+      "HistoricalPairs": 4959,
+      "ReducibleByAcquisition": false,
+      "ReducibleByReviewAlone": true,
+      "Severity": "Blocks every member that holds evidence. REVIEW-7 only."
+    },
+    "M7C": {
+      "Name": "Generic-purpose interpretation debt",
+      "Members": 116,
+      "HistoricalPairs": 4821,
+      "ReducibleByAcquisition": false,
+      "ReducibleByReviewAlone": true,
+      "Severity": "Blocks 116 of the 119 that hold evidence. REVIEW-8 only. Nested inside M7B: a member blocked here is also blocked by M7B."
+    },
+    "M7D": {
+      "Name": "Operational business-evidence debt",
+      "Members": 22,
+      "HistoricalPairs": 1426,
+      "ReducibleByAcquisition": false,
+      "ReducibleByReviewAlone": false,
+      "Severity": "Not materially relevant to clause 3/4/1. Recorded because scenario R8-C would make operational evidence an input to the clause, at which point these 22 would matter.",
+      "Note": "22 = 400 - 378. The pair figure is the complement of the operational-ready pairs and is carried from SHAR-DATA-1A-DOUBLE-PRIME rather than recomputed."
+    },
+    "Partition": "M7A and M7B partition the sealed universe exactly: 281 + 119 = 400 members, 13,368 + 4,959 = 18,327 pairs."
+  },
+
+  "ValueOfFurtherAcquisition": {
+    "Question": "If REVIEW-7 and REVIEW-8 stay unresolved, what is acquiring the remaining 281 purpose documents worth?",
+    "MembersWithUsableObjectsClause": 119,
+    "MembersWithoutAnyClause": 281,
+    "DocumentsStatingGenericLawfulPurpose": 150,
+    "DocumentsStatingMixedSpecificAndGeneric": 3,
+    "DocumentsStatingSpecificPurposeOnly": 0,
+    "ObservedGenericFractionAmongDocumentsWithAClause": 0.980,
+    "BestCaseStrictReadyMembers": 0,
+    "WorstCaseStrictReadyMembers": 0,
+    "Conclusion": "Zero in both bounds, and the bounds do not depend on what the documents turn out to say. Strict readiness is a conjunction that includes an active authorised decision, and acquisition does not produce decisions. This is a structural result, not a statistical forecast; the 98.0% generic fraction is reported as a measured observation over the documents already held and is not extrapolated to the 281.",
+    "IfInterpretationsResolvePermissively": "Acquisition becomes worth doing and its target is bounded and derivable with no crawl: the 124 members whose anchor instrument is an amendment stating no objects, and the 85 whose only EX-3 exhibit is bylaws."
+  },
+
+  "SeparationOfAxes": {
+    "Note": "SHAR-REVIEW-1 section 20. These are three independent axes and the current state is the middle one.",
+    "DataAvailable": "YES for 119 members, NO for 281",
+    "InterpretationResolved": "NO for both REVIEW-7 and REVIEW-8",
+    "RuleExecutable": "NO for all 400",
+    "Warning": "The interpretation blocker must not be reported as missing data. SHAR-DATA-1A-DOUBLE-PRIME's M7PrimaryRemainingBlocker of DataCoverage was correct on a member count and misleading on remedy, because the 119 members that do hold evidence are blocked by interpretation alone."
+  },
+
+  "ExternalScholarReviewRequired": true,
+  "Review7Resolved": false,
+  "Review8Resolved": false,
+  "ProductionWrite": false,
+  "ProviderAcquisition": false,
+  "AIUsedForReligiousJudgment": false,
+
+  "NotAsserted": [
+    "That any instrument is or is not an acceptable equivalent of a memorandum of association.",
+    "That a general grant of capacity does or does not satisfy clause 3/4/1.",
+    "That the 2026 draft translation's wording is correct, or that the 2020 official wording is incorrect.",
+    "That any scenario in the matrix is the right one.",
+    "That any company is eligible, permissible, compliant or investable."
+  ]
+}

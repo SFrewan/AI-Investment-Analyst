@@ -1,0 +1,55 @@
+{
+  "Schema": "shariah-interpretation-review@1",
+  "Stage": "SHAR-REVIEW-1",
+  "ReviewId": "REVIEW-8",
+
+  "Disclaimer": "A QUESTION, NOT AN ANSWER. This file records an interpretive question that software may not decide. It contains no religious ruling, classifies no company, and asserts no equivalence. The options below are neutral statements of possible readings with their operational consequences; none is marked correct, recommended or expected.",
+
+  "Question": {
+    "MethodologyKey": "aaoifi.ss21.equity",
+    "MethodologyDigest": "c428cfc03a5eab201d931adab2b15a6a557e468ed03c3a78114b84a2fd59e556",
+    "ClausePath": "3/4/1",
+    "QuestionVersion": 1,
+    "IssueStatement": "Clause 3/4/1 tests what the corporation states as its objectives. Where the constitutional instrument states its objects only as a general grant of capacity, it names no business objective at all: it neither names a prohibited objective nor names a permitted one. In Delaware this is the statutory formula at 8 Del. C. section 102(a)(3), which provides that it is sufficient to state that the purpose is to engage in any lawful act or activity for which corporations may be organized, and that by such statement all lawful acts and activities shall be within the purposes of the corporation except for express limitations. The clause is therefore the statutory default rather than an omission or a drafting failure. Measured over the sealed 400: 119 members hold an objects clause at all, 116 of those state only such a general grant, 3 state a named line of business alongside a general grant, and none states a named line of business alone. Whether a clause of this kind satisfies the memorandum-objectives test of clause 3/4/1 is not established by the standard's text. This question is distinct from REVIEW-7: REVIEW-7 asks whether an instrument counts, and this asks what follows when an instrument that counts says nothing about objectives.",
+    "Options": [
+      {
+        "OptionKey": "R8-A",
+        "Statement": "A general grant of capacity satisfies the requirement, because clause 3/4/1 is a prohibition on stating a forbidden objective and such a clause states none.",
+        "Consequence": "The clause is satisfied by the instrument alone wherever an admissible instrument is held and its objects clause is generic. Combined with a permissive answer to REVIEW-7, the 116 generic-only members become executable on this clause, and acquiring the remaining charters gains value."
+      },
+      {
+        "OptionKey": "R8-B",
+        "Statement": "A general grant of capacity does not satisfy the requirement, because the clause presupposes stated objectives that can be examined and a general grant supplies none.",
+        "Consequence": "The clause cannot be satisfied for the 116 generic-only members by any further document acquisition, because the document they would acquire states the same formula. The blocker becomes interpretive for practically the whole sealed universe and further charter acquisition gains nothing on this clause."
+      },
+      {
+        "OptionKey": "R8-C",
+        "Statement": "A general grant of capacity is neither sufficient nor disqualifying on its own, and the objectives test is to be applied against the corporation's actual disclosed business activity where the instrument states no objective.",
+        "Consequence": "The clause becomes executable only where operational business-activity evidence is also held. Over the sealed 400 that is 378 members with operational evidence, of which the subset also holding an admissible instrument determines the executable population; the rule's inputs change from constitutional evidence alone to constitutional and operational evidence together."
+      }
+    ]
+  },
+  "QuestionDigest": "7d4ffb12a54bcedffea41dd2dc72d628b4cee1cc873c7cc4421dde931c1ac9ee",
+
+  "Decision": {
+    "Status": "Pending",
+    "ChosenOptionKey": null,
+    "Conditions": [],
+    "EffectiveFromUtc": null,
+    "Scope": "AAOIFI SS(21) clause 3/4/1, as applied to the objects clauses of the constitutional instruments of the sealed 400-member United States point-in-time universe over the 2021-09 to 2026-08 window.",
+    "AuthorityKind": "Unstated",
+    "AuthorityReference": null,
+    "DecisionDocumentDigest": null,
+    "RecordedAtUtc": "2026-09-25T00:00:00.0000000Z",
+    "SupersedesDecisionDigest": null,
+    "Notes": "Unanswered. SHAR-REVIEW-1 searched AAOIFI-controlled material and found no official interpretation that resolves this question. Option R8-C is included because clause 3/19 elsewhere in the same standard reasons from 'the objective of the corporation and its usual activity' together; that is recorded as the reason the option is coherent, and is not an argument that it is correct."
+  },
+  "DecisionDigest": "b3116abb6435e763808670c91a81d8e12aae58dcc95dfbf64aca7c58c5af0da3",
+
+  "NotAsserted": [
+    "That a general grant of capacity does or does not satisfy clause 3/4/1.",
+    "That the 3 members stating a named line of business are in a better or worse position than the 116 that do not.",
+    "That any company is eligible, permissible, compliant or investable.",
+    "That any option above is more likely correct than another."
+  ]
+}

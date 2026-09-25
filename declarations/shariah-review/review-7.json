@@ -1,0 +1,54 @@
+{
+  "Schema": "shariah-interpretation-review@1",
+  "Stage": "SHAR-REVIEW-1",
+  "ReviewId": "REVIEW-7",
+
+  "Disclaimer": "A QUESTION, NOT AN ANSWER. This file records an interpretive question that software may not decide. It contains no religious ruling, classifies no company, and asserts no equivalence. The options below are neutral statements of possible readings with their operational consequences; none is marked correct, recommended or expected.",
+
+  "Question": {
+    "MethodologyKey": "aaoifi.ss21.equity",
+    "MethodologyDigest": "c428cfc03a5eab201d931adab2b15a6a557e468ed03c3a78114b84a2fd59e556",
+    "ClausePath": "3/4/1",
+    "QuestionVersion": 1,
+    "IssueStatement": "Clause 3/4/1 of AAOIFI Shari'ah Standard No. (21) requires that the corporation does not state in its memorandum of association that one of its objectives is to deal in interest, or in prohibited goods or materials. The standard does not define 'memorandum of association', and its definitions appendix defines Share, Preference Shares, Tamattu' Shares, Futures Contract, Option Contract, Swap Contract and Bond but no corporate-constitution term. The constitutional instruments actually held for the sealed 400 are United States certificates and articles of incorporation, their restatements and amendments, foreign memoranda and articles of association, foreign articles or statutes, and the governing agreements of non-corporate entities. Whether an instrument that performs the corporate-constitution function under its own jurisdiction is the instrument clause 3/4/1 names is not established by the standard's text, and is not answered by the fact that corporate law treats the instrument as constitutive.",
+    "Options": [
+      {
+        "OptionKey": "R7-A",
+        "Statement": "A jurisdiction-specific constitutional incorporation instrument that performs the corporate-constitution function is acceptable evidence for clause 3/4/1, whatever the instrument is called in its own jurisdiction.",
+        "Consequence": "The 566 incorporation instruments held become admissible evidence for the clause. Whether any given member then satisfies the clause still depends on REVIEW-8, because 116 of the 119 members with an objects clause state only a general grant of capacity."
+      },
+      {
+        "OptionKey": "R7-B",
+        "Statement": "Only an instrument that is a memorandum of association, or the direct equivalent so named in its own jurisdiction, is acceptable evidence for clause 3/4/1.",
+        "Consequence": "Only the 11 foreign memoranda and articles of association and, at most, the 3 foreign articles or statutes remain admissible. Every United States certificate or articles of incorporation is excluded, and the clause becomes unsatisfiable for the overwhelming majority of the sealed 400 regardless of any further acquisition."
+      },
+      {
+        "OptionKey": "R7-C",
+        "Statement": "A jurisdiction-specific constitutional instrument is acceptable only under stated conditions - for example that it is the instrument whose filing forms the corporation, that it is the operative instrument at the assessment date, or that the entity is a corporation rather than a partnership, trust or limited liability company.",
+        "Consequence": "Admissibility is decided per instrument against the stated conditions. The 30 non-corporate governing agreements held separately would be decided by the conditions rather than by the general rule, and the conditions themselves become part of the executable policy."
+      }
+    ]
+  },
+  "QuestionDigest": "f6ffdd7cda608a89ef6d69e40a72d6584062d37058f26c84e0d89be80bde69c7",
+
+  "Decision": {
+    "Status": "Pending",
+    "ChosenOptionKey": null,
+    "Conditions": [],
+    "EffectiveFromUtc": null,
+    "Scope": "AAOIFI SS(21) clause 3/4/1, as applied to the constitutional instruments of the sealed 400-member United States point-in-time universe over the 2021-09 to 2026-08 window.",
+    "AuthorityKind": "Unstated",
+    "AuthorityReference": null,
+    "DecisionDocumentDigest": null,
+    "RecordedAtUtc": "2026-09-25T00:00:00.0000000Z",
+    "SupersedesDecisionDigest": null,
+    "Notes": "Unanswered. SHAR-REVIEW-1 searched AAOIFI-controlled material and found no official interpretation that resolves this question. An answer may come only from an official AAOIFI interpretation, an authorised qualified Shari'ah reviewer, or an authorised Shari'ah board."
+  },
+  "DecisionDigest": "a45c0c8bcb9a55d5ac6baef6c5539110a7d550e1bd8d02c9b03a63818a1a3769",
+
+  "NotAsserted": [
+    "That any instrument is or is not an acceptable equivalent of a memorandum of association.",
+    "That any company is eligible, permissible, compliant or investable.",
+    "That any option above is more likely correct than another."
+  ]
+}
