@@ -1,0 +1,133 @@
+{
+  "Schema": "sec-security-stable-identifiers@1",
+  "Stage": "SHAR-DATA-1B-S",
+  "Parent": "SHAR-DATA-1B-V",
+  "Outcome": "NoUsableStableIdentifierEvidence",
+
+  "Disclaimer": "A MEASUREMENT, NOT A BINDING. This declaration records what stable security identifiers the already-held SEC corpus actually contains for the research population, and why none of them can be used. No binding was created, no identifier row was written to Production, and no network request was made.",
+
+  "Hypothesis": "SHAR-DATA-1B-V recommended mining CUSIP from the durable SEC corpus, because a US ISIN embeds a CUSIP and the provider corpus publishes ISINs. That was a hypothesis about what the filings contain. This stage measured it.",
+
+  "LocalOnly": true,
+  "NetworkDispatches": 0,
+  "CandidateTickerUsedForLookup": false,
+  "NameMatchUsed": false,
+  "ProductionWrite": false,
+
+  "SecCorpusMeasurement": {
+    "DurableObjectsScanned": 6231,
+    "ObjectsContainingCusipToken": 102,
+    "ObjectsContainingIsinFormattedValue": 5,
+    "IsinWordFalsePositiveNote": "A naive search for the letters 'isin' matched 1,323 objects, almost all of them the words raising, comprising, arising and advising. Searching for the identifier format rather than the word gives 5. The difference is recorded because it is exactly the kind of number that would otherwise be reported as coverage.",
+    "CusipObjectsMappedToAKnownFiler": 69,
+    "DistinctFilersWithACusipBearingDocument": 21,
+    "ResearchMembersWithAnyCusipBearingDocument": 2,
+    "ResearchMembersWithUsableEquityCusip": 0,
+    "ResearchMembersWithAnyIsinEvidence": 0,
+    "ResearchMembersWithUsableEquityIsin": 0,
+    "ResearchMembersWithConflictingStableIdentifiers": 0,
+    "ResearchMembersWithNoStableIdentifierEvidence": 112
+  },
+
+  "TheTwoNearMisses": [
+    {
+      "CompanyReference": "0001650696",
+      "Status": "WrongInstrumentType",
+      "InstrumentScope": "Series A Preferred Stock",
+      "Finding": "The filing names a CUSIP in the context of Series A Preferred Stock and book-entry settlement through the Depositary. It is not the common equity the price series represents, and binding it would substitute one instrument for another.",
+      "IsExtractionDefect": false
+    },
+    {
+      "CompanyReference": "0001043000",
+      "Status": "ValueNotStated",
+      "InstrumentScope": "common stock",
+      "Finding": "The filing states that the symbol of the common stock on the New York Stock Exchange changed from CSU to SNDA and that the CUSIP number for the common stock remained unchanged. It refers to the identifier and never states its value.",
+      "IsExtractionDefect": false,
+      "Note": "This is the same issuer the sealed identity declaration already flagged for the CSU-to-SNDA symbol change, reached here independently."
+    }
+  ],
+
+  "WhyBothRefusalsAreCorrect": "Neither failed validation. Both failed scope. A nine-character token in a filing is not evidence about anything until the filing says which instrument it names, and section 4 requires that scope be recorded rather than assumed. A model without a scope field would have counted both as finds and produced two bindings, one of them to a preferred share.",
+
+  "ProviderIsinCorpus": {
+    "Source": "api/exchange-symbol-list/US, acquired and sealed by SHAR-DATA-1B-V",
+    "RawDigest": "2afed18265f45ae57175ffa4e9612d128b3d865ced774aa7130d6e78d75ada20",
+    "Rows": 51077,
+    "RowsWithIsin": 35978,
+    "MissingIsins": 15099,
+    "UniqueIsins": 35933,
+    "DuplicateIsins": 32,
+    "RowsInvolvedInDuplicates": 77,
+    "MalformedIsins": 0,
+    "DuplicateFinding": "32 ISINs are carried by more than one provider row. In one observed case a warrant, GROY-WT, shares an identifier with its common, GROY. One ISIN is therefore not one instrument row, and first-row selection would silently bind the wrong instrument. The matcher reports MultipleRows and resolves nothing.",
+    "UsefulnessNote": "The corpus is in good shape and would support cross-binding immediately. It is not the blocker. The blocker is that there is nothing authoritative to look up in it."
+  },
+
+  "NonCircularityMechanism": {
+    "Rule": "The provider row is located by stable identifier and by nothing else. The provider Code is an output of the match, never an input to it.",
+    "HowItIsEnforced": "ProviderInstrumentIndex.Find accepts a StableSecurityIdentifier and the corpus, and has no parameter through which a ticker or a name could be supplied. Non-circularity is a property of the signature rather than of the caller's discipline, and a test renames the matched row to an unrelated code and requires the same identifier to still find it.",
+    "CusipToIsinBridge": "A US ISIN is the prefix US, the nine-character CUSIP and a check digit over the whole. The bridge is computed and the result is validated by the same routine every other ISIN goes through, so a derivation cannot produce a value the validator would reject."
+  },
+
+  "PositiveControls": {
+    "Population": "the 17 existing formal bindings",
+    "MembersWithUsableStableIdentifierEvidence": 0,
+    "Contradictions": 0,
+    "Interpretation": "The control could not run in the affirmative, because no member of the 17 has a usable identifier in the held corpus either. That is consistent with the overall measurement rather than a separate failure, and critically nothing contradicted an existing binding - so section 43 CASE D does not apply and the Security Master needs no repair."
+  },
+
+  "Populations": {
+    "Candidate87": { "BoundByStableIdentifier": 0, "Refused": 87, "Reason": "NoStableIdentifierEvidence" },
+    "NoPrice3": { "Disposition": "NoStableIdentifierEvidence", "Note": "No identifier exists to look up, so no alternate provider series could be sought." },
+    "MissingIssuer7": { "Disposition": "NoStableIdentifierEvidence", "Note": "Mined by CIK, not by name. None holds security-level identifier evidence." }
+  },
+
+  "IdentityUnchanged": {
+    "IdentityReadyMembersBefore": 17,
+    "IdentityReadyMembersAfter": 17,
+    "IdentityReadyPairsBefore": 821,
+    "IdentityReadyPairsAfter": 821,
+    "OutOfPairs": 4580,
+    "RetrospectiveOnlyPairs": 0,
+    "IdentityMissingPairs": 3759,
+    "IdentityAmbiguousPairs": 0,
+    "IdentityConflictPairs": 0,
+    "ResearchPriceIdentityBindingDefinitionDigest": "2ac907d8603e26f3d358959e2222a100078004471cb29963be1b5ece6536c66f",
+    "ResearchPriceIdentityBindingResultDigest": "1b28975bfc751e3390bbf359f664b0f347dfdafd65e94839cf5bb2852898b6db",
+    "DefinitionDigestUnchanged": true,
+    "ResultDigestUnchanged": true,
+    "Why": "No binding was added, removed or altered, because no usable evidence was found. The binding algorithm was not modified."
+  },
+
+  "RefusalBias": {
+    "Measured": true,
+    "Finding": "Stable-identifier availability is not selective within this population in any interesting way, because it is essentially absent everywhere: 112 of 114 members have no identifier-bearing document at all, and the 2 that do fail on scope. There is no subgroup this source would have favoured, so it introduces no new selection bias. The pre-existing bias recorded by SHAR-DATA-1B-I is unchanged and undiminished: the bound 17 remain exactly those whose securities earlier stages happened to land.",
+    "NoFutureOutcomeLabelsUsed": true
+  },
+
+  "StableIdentifierSourceValue": "NoUsableStableIdentifierEvidence",
+
+  "UnresolvedRequirementForAFutureSource": {
+    "CompaniesNeedingIssuerToSecurityStableIdMapping": 97,
+    "OfWhichAlreadyHaveAnSecAuthoritativeTicker": 90,
+    "OfWhichHaveNoAuthoritativeTicker": 7,
+    "ClassDistinctionNeeded": "Unknown for 97 members; no class evidence is held for any of them.",
+    "ExactIdentifierNeeded": "A security-level CUSIP or ISIN for the issuer's listed common equity, bound to CIK, with enough class context to choose between multiple classes where they exist.",
+    "OptionsNotRanked": [
+      "A: upgrade the market-provider entitlement so the fundamentals endpoint becomes available. Its General block carries CIK and CUSIP directly, which makes the strong tier satisfiable without any new vendor relationship.",
+      "B: an authoritative security-master source that publishes CIK to CUSIP or ISIN mappings.",
+      "C: targeted acquisition of a regulator or issuer document family that is known to state security-level identifiers. This stage did not establish that such a family exists in scope for these filers, so recommending it would be recommending a search rather than a source."
+    ],
+    "Note": "These are stated as options with their trade-offs and are deliberately not ranked into a purchase recommendation. Section 34 forbids selecting a commercial product merely because it exists, and nothing measured here establishes which option is correct for this installation."
+  },
+
+  "M8IdentityStatus": "StableIdentifierEvidenceAbsent",
+  "ShardData1bResumeReady": false,
+
+  "NotAsserted": [
+    "That SEC filings in general do not contain CUSIPs. This measures the corpus this repository holds for these 114 filers, not EDGAR as a whole.",
+    "That either near-miss filing is wrong or defective. Both say exactly what they say.",
+    "That any provider row is or is not the right instrument for any member.",
+    "That any company is eligible, permissible, compliant or investable."
+  ]
+}
