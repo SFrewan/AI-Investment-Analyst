@@ -275,13 +275,61 @@ public sealed class ExternalRawEvidenceStore
         return builder.ToImmutable();
     }
 
+    /// <summary>How many times a read-back is attempted while another handle transiently holds the object.</summary>
+    public const int ReadBackAttempts = 10;
+
+    /// <summary>
+    /// Reads an object back for verification, tolerating only a transient sharing or lock violation.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>Why this exists.</strong> Concurrent writers of identical bytes converge on one object:
+    /// one renames its temporary file into place while the others find the object already there and
+    /// read it back. A rename holds the file with delete access for an instant, and a reader that
+    /// shares only read access collides with it and gets a sharing violation. That is not a failure
+    /// of durability - the bytes are there - but it was reported as one. SHAR-DATA-1D's flake gate
+    /// caught it once in five suite runs; a stress harness reproduced it in 20 of 400 iterations.
+    /// </para>
+    /// <para>
+    /// <strong>What it does not relax.</strong> The object is opened sharing read, write and delete,
+    /// so it does not itself collide; only a sharing or lock violation is retried, a bounded number
+    /// of times with a short growing pause; any other error, or a violation that outlasts the
+    /// attempts, fails closed exactly as before. The bytes read are still hashed and must still match
+    /// their address.
+    /// </para>
+    /// </remarks>
+    private static async Task<byte[]> ReadBackAsync(string path, CancellationToken cancellationToken)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await using var stream = new FileStream(
+                    path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, bufferSize: 81920, useAsync: true);
+                using var buffer = new MemoryStream();
+
+                await stream.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
+
+                return buffer.ToArray();
+            }
+            catch (IOException exception) when (IsTransientSharingViolation(exception) && attempt < ReadBackAttempts)
+            {
+                await Task.Delay(10 * attempt, cancellationToken).ConfigureAwait(false);
+            }
+        }
+    }
+
+    /// <summary>ERROR_SHARING_VIOLATION or ERROR_LOCK_VIOLATION, and nothing else.</summary>
+    public static bool IsTransientSharingViolation(IOException exception) =>
+        (exception.HResult & 0xFFFF) is 32 or 33 && exception is not FileNotFoundException and not DirectoryNotFoundException;
+
     private static async Task VerifyAsync(string path, ContentHash expected, CancellationToken cancellationToken)
     {
         byte[] stored;
 
         try
         {
-            stored = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
+            stored = await ReadBackAsync(path, cancellationToken).ConfigureAwait(false);
         }
         catch (IOException exception)
         {
