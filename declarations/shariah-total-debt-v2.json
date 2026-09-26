@@ -1,0 +1,117 @@
+{
+  "Schema": "shariah-total-debt-v2@1",
+  "Stage": "SHAR-DATA-1C-R",
+  "Parent": "SHAR-DATA-1C",
+  "Outcome": "TotalDebtDefinitionV2CreatedOneCalculatedRuleNoDirectAlias",
+
+  "Disclaimer": "RESEARCH EVIDENCE ONLY. This declaration records a versioned semantic definition of total-debt evidence and the result of one financial screen under it. A pass means one clause of one transcription was satisfied on this evidence under an owner-adopted research interpretation. It is not a Shariah determination and does not mean any company is permissible, compliant or investable.",
+
+  "V1Preserved": {
+    "DefinitionSchema": "shar-data-1c-total-debt-definition@1",
+    "DefinitionDigest": "3d33651d121359e08ae6b43856ce113b170f91be90f74e72869f44a51b66d791",
+    "ResultDigest": "7794d25181574d743df6047a639463f72b9e5685ba2e6408fcf75a9879be4281",
+    "ExtractorId": "TotalDebtExtractor@1",
+    "SelectorId": "research.shariah.latest-knowable-debt@1",
+    "Concepts": ["DebtLongtermAndShorttermCombinedAmount", "LongTermDebt"],
+    "EditedInPlace": false,
+    "ReplayedThisStage": "Both the parent's own V1 bulk test and the V1 replay inside the V2 pass produced a byte-identical 2,076-line receipt hashing to the sealed ResultDigest, in three separate processes."
+  },
+
+  "V2": {
+    "Version": 2,
+    "DefinitionSchema": "shar-data-1c-r-total-debt-definition@2",
+    "DefinitionDigest": "a9e2182a39c62310388e4d55555a9578c9a24952e16ebab8136527ff3c946162",
+    "ResultSchema": "shar-data-1c-r-total-debt-result@2",
+    "ResultDigest": "b25121c557b0cd863f05d4489822079b82d0511dcb74cfe1ac8b74e44e0d5b9c",
+    "PredecessorDigest": "3d33651d121359e08ae6b43856ce113b170f91be90f74e72869f44a51b66d791",
+    "ExtractorId": "TotalDebtExtractor@2",
+    "DefinedIn": "src/AI.Investment.Infrastructure/Normalization/TotalDebtDefinition.cs (V2Lines)",
+    "SemanticDelta": "Where a filing yields no consolidated V1 fact and no V1 conflict, us-gaap:LongTermDebtCurrent + us-gaap:LongTermDebtNoncurrent on the latest undimensioned instant carrying both, in one currency, is admitted as a calculated figure for the V1 fallback concept us-gaap:LongTermDebt. Nothing else changed.",
+    "AcceptedDirectConcepts": ["DebtLongtermAndShorttermCombinedAmount", "LongTermDebt"],
+    "DirectEquivalentAliasesAccepted": [],
+    "CalculatedRules": ["LongTermDebtCurrent+LongTermDebtNoncurrent=>LongTermDebt"],
+    "Provenance": ["DirectReportedTotalDebt", "DirectEquivalentAlias", "CalculatedTotalDebtFromComponents"],
+    "ContextRule": "Both components undimensioned (no explicit and no typed member), same document, same instant, prefix bound to a http://fasb.org/us-gaap/ namespace.",
+    "UnitRule": "Identical ISO 4217 currency on both components; never converted. Each component single-valued and >= 0; the sum > 0.",
+    "FinanceLeaseRule": "Excluded, exactly as SEC defines V1's LongTermDebt and both components.",
+    "SelectionRule": "V1 reading first and unchanged; calculated only where V1 reads nothing; LatestKnowablePeriod selector unchanged.",
+    "PublicationRule": "Accession acceptance instant of the filing that carries both components."
+  },
+
+  "Authority": {
+    "Source": "SEC companyfacts payloads already held in the durable store (label and description fields). No network was used.",
+    "AuthoritySchema": "shar-data-1c-r-total-debt-authority@1",
+    "AuthorityDigest": "6e943fbc9e5a60d0af8ede332e1696516aebfb5073fdbf1af5fa878d3e423728",
+    "PayloadsRead": 414,
+    "PayloadsStatingAReliedOnConcept": 348,
+    "PayloadSetDigest": "46268435930e27ada57c57ee74c39173eca4c21d6e95852ec2d16cbf45328b6f",
+    "VariantsObserved": 0,
+    "WhyItProvesTheFormula": "LongTermDebt, LongTermDebtCurrent and LongTermDebtNoncurrent share one measurement basis (after unamortized discount, premium and debt issuance costs), one inclusion list and one exclusion (capital lease obligations). They differ only in current versus noncurrent classification, which partitions the balance without overlap.",
+    "CalculationLinkbase": "Not held locally; only primary iXBRL documents are in the store. The formula rests on the definitions, not on a calculation arc."
+  },
+
+  "EmpiricalConsistency": {
+    "HeldFilingInstantsReportingAllThree": 90,
+    "IdentityHoldsExactly": 84,
+    "Violations": 6,
+    "ViolatingMembers": 4,
+    "SelectedCalculatedPointsCrossCheckable": 9,
+    "AgreeToTheDollarWithFilersOwnDirectFigure": 6,
+    "Disagree": 3,
+    "DisagreementReading": "In two of the three, the filer's own LongTermDebt equals its noncurrent amount, i.e. the direct tag omitted current maturities; the calculated figure is the one consistent with the definitions."
+  },
+
+  "LongTermDebtNoncurrent": {
+    "Conclusion": "B - only the noncurrent component. Not equivalent to V1's LongTermDebt; never a direct alias.",
+    "Authority": "SEC definition: 'long-term debt classified as noncurrent and excluding amounts to be repaid within one year'."
+  },
+
+  "RejectedConcepts": "src/AI.Investment.Infrastructure/Normalization/TotalDebtDefinition.cs (RejectedConcepts), bound into the V2 digest",
+
+  "Results": {
+    "MarketCapReadyPairs": 2076,
+    "V1": { "Computable": 1539, "Pass": 1033, "Fail": 506, "Refused": 537, "DebtReadyMembers": 43, "AgeOver2Years": 260, "AgeOver5Years": 117 },
+    "V2": { "Computable": 1633, "Pass": 1063, "Fail": 570, "Refused": 443, "DebtReadyMembers": 45, "AgeOver2Years": 192, "AgeOver5Years": 65 },
+    "Transitions": {
+      "PassToPass": 1029, "PassToFail": 4, "PassToRefused": 0,
+      "FailToPass": 0, "FailToFail": 506, "FailToRefused": 0,
+      "RefusedToPass": 34, "RefusedToFail": 60, "RefusedToRefused": 443
+    },
+    "MovedPairs": 250,
+    "EveryMovedPairIsCalculated": true
+  },
+
+  "SealedDenominatorReuse": {
+    "MarketCapitalisationResultDigest": "e09f9c846806720b39e796d7f0d43cf35e4fea854bfbca77877cb931aae76ed2",
+    "HowVerified": "The parent's gated market-capitalisation build was re-executed three times from unchanged code; its receipt hashed byte-identical each time, and the sealed input file hashed identical before and after every run.",
+    "MarketCapDigestUnchanged": true
+  },
+
+  "OpenIntegrityFinding": {
+    "Name": "DirectFigureDefinitionallyContradicted",
+    "Pairs": 64,
+    "AllPass": true,
+    "Members": ["0000814547", "0001057352", "0001116942", "0001442836", "0001626199"],
+    "What": "The selected direct V1 figure is smaller than a same-instant LongTermDebtCurrent or LongTermDebtNoncurrent reported by the same filer, which SEC's definitions make impossible.",
+    "WhyNotFixedHere": "Correcting it needs a rule for what a self-contradicted direct figure means. The sealed methodology states none, and V2 does not override a direct V1 figure. This is an owner decision."
+  },
+
+  "AcquisitionAccounting": {
+    "CompanyDataNetworkDispatches": 0,
+    "TaxonomyNetworkDispatches": 0,
+    "ProviderNetworkDispatches": 0,
+    "RawObjectsAdded": 0
+  },
+
+  "Flags": {
+    "TotalDebtV2Created": true,
+    "MarketCapDigestUnchanged": true,
+    "ProductionWrite": false,
+    "NPIUnchanged": true,
+    "InterestBearingSecuritiesUnchanged": true,
+    "KnownMarketCapBindingSimplification": "OPEN",
+    "Gate6Changed": false,
+    "TotalDebtStatus": "V2SemanticallyRepairedIntegrityReviewRequired",
+    "SHARDATA1DReady": false
+  }
+}
