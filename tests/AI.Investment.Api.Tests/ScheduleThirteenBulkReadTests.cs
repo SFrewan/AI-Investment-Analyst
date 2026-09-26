@@ -32,6 +32,8 @@ public sealed class ScheduleThirteenBulkReadTests
 
     internal const string ProviderVariable = "AIINV_PROVIDER_SYMBOLS";
 
+    internal const string DelistedVariable = "AIINV_PROVIDER_DELISTED";
+
     internal const string ReceiptVariable = "AIINV_SCHED13_RECEIPT";
 
     private readonly ITestOutputHelper _output;
@@ -60,6 +62,25 @@ public sealed class ScheduleThirteenBulkReadTests
                 Text(row, "Code"), Text(row, "Name"), Text(row, "Exchange"),
                 Text(row, "Currency"), Text(row, "Type"), Optional(row, "Isin")))
             .ToList();
+
+        // §5: the two corpora stay distinguishable. Rows keep the source they came from, so an
+        // instrument present in both is reportable rather than silently de-duplicated.
+        if (Environment.GetEnvironmentVariable(DelistedVariable) is { } delistedPath
+            && !string.IsNullOrWhiteSpace(delistedPath) && File.Exists(delistedPath))
+        {
+            var delisted = JsonDocument.Parse(File.ReadAllText(delistedPath)).RootElement
+                .EnumerateArray()
+                .Select(row => new ProviderInstrumentRow(
+                    Text(row, "Code"), Text(row, "Name"), Text(row, "Exchange"),
+                    Text(row, "Currency"), Text(row, "Type"), Optional(row, "Isin"),
+                    ProviderCorpusSource.Delisted))
+                .ToList();
+
+            _output.WriteLine(FormattableString.Invariant(
+                $"delisted corpus {delisted.Count} rows, {delisted.Count(r => !string.IsNullOrWhiteSpace(r.Isin))} with an Isin"));
+
+            providerRows.AddRange(delisted);
+        }
 
         var index = ProviderInstrumentIndex.Build(providerRows);
 

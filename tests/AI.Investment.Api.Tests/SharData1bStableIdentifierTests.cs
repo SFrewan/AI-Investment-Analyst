@@ -225,6 +225,59 @@ public sealed class SharData1bStableIdentifierTests
         Assert.Equal(0, index.DuplicateIsins);
     }
 
+    // ---- active and delisted corpora ---------------------------------------------------------
+
+    /// <summary>
+    /// F: the same identifier in both corpora is reported, never silently resolved to one.
+    /// </summary>
+    /// <remarks>
+    /// A relisting, a provider duplicate and a security transition all look like this, and choosing
+    /// the active row by default would quietly pick one reading of three.
+    /// </remarks>
+    [Fact]
+    public void An_identifier_in_both_corpora_is_reported_not_resolved()
+    {
+        var index = ProviderInstrumentIndex.Build(new[]
+        {
+            Row("POWL", PowellIsin, "Common Stock"),
+            Row("POWL-OLD", PowellIsin, "Common Stock") with { Source = ProviderCorpusSource.Delisted },
+        });
+
+        Assert.True(StableSecurityIdentifier.TryCreate(
+            StableIdentifierScheme.Cusip, PowellCusip, out var cusip));
+
+        Assert.Equal(StableIdentifierMatchOutcome.MultipleRows, index.Find(cusip!, out var rows));
+        Assert.Equal(2, rows.Count);
+
+        // Both sources survive the lookup, so a caller can tell them apart.
+        Assert.Contains(rows, r => r.Source == ProviderCorpusSource.Active);
+        Assert.Contains(rows, r => r.Source == ProviderCorpusSource.Delisted);
+    }
+
+    /// <summary>A delisted row is findable by identifier exactly as an active one is.</summary>
+    [Fact]
+    public void A_delisted_row_binds_on_the_same_terms()
+    {
+        var index = ProviderInstrumentIndex.Build(new[]
+        {
+            Row("GONE", PowellIsin, "Common Stock") with { Source = ProviderCorpusSource.Delisted },
+        });
+
+        Assert.True(StableSecurityIdentifier.TryCreate(
+            StableIdentifierScheme.Cusip, PowellCusip, out var cusip));
+
+        Assert.Equal(StableIdentifierMatchOutcome.SingleRow, index.Find(cusip!, out var rows));
+        Assert.Equal(ProviderCorpusSource.Delisted, rows.Single().Source);
+    }
+
+    /// <summary>The corpus a row came from defaults to active and is never inferred.</summary>
+    [Fact]
+    public void The_default_corpus_source_is_active()
+    {
+        Assert.Equal(ProviderCorpusSource.Active, default);
+        Assert.Equal(ProviderCorpusSource.Active, Row("X", PowellIsin, "Common Stock").Source);
+    }
+
     // ---- evidence scope -------------------------------------------------------------------------
 
     /// <summary>A and C: a refused occurrence never carries a value through.</summary>

@@ -260,7 +260,23 @@ public sealed class StableSecurityIdentifier
 /// assumes them.
 /// </remarks>
 public sealed record ProviderInstrumentRow(
-    string Code, string Name, string Exchange, string Currency, string Type, string? Isin);
+    string Code, string Name, string Exchange, string Currency, string Type, string? Isin,
+    ProviderCorpusSource Source = ProviderCorpusSource.Active);
+
+/// <summary>Which provider reference corpus a row came from.</summary>
+/// <remarks>
+/// Kept on every row because section 5 forbids concatenating the two lists and silently
+/// de-duplicating them. An instrument present in both is a fact worth reporting - a relisting, a
+/// provider duplicate or a security transition - and collapsing them would hide it.
+/// </remarks>
+public enum ProviderCorpusSource
+{
+    /// <summary>The present-tense listed-instrument list.</summary>
+    Active = 0,
+
+    /// <summary>The inactive or delisted instrument list.</summary>
+    Delisted = 1,
+}
 
 /// <summary>
 /// The outcome of looking a stable identifier up in the provider corpus.

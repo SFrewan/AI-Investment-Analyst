@@ -1,0 +1,158 @@
+{
+  "Schema": "provider-delisted-instrument-identity@1",
+  "Stage": "IDENTITY-SOURCE-1A-D",
+  "Parent": "IDENTITY-SOURCE-1A",
+  "Outcome": "SurvivorshipReferenceBiasRepaired",
+
+  "Disclaimer": "IDENTITY EVIDENCE ONLY. This declaration records the provider's delisted instrument reference corpus and what SEC-authoritative CUSIPs bind to across the active and delisted corpora together. No price was acquired, no share count was acquired, no market capitalisation was computed, and no row was written to Production.",
+
+  "EndpointVerification": {
+    "Endpoint": "api/exchange-symbol-list/US?delisted=1&fmt=json",
+    "Entitled": true,
+    "HttpStatus": 200,
+    "SchemaMeasuredNotAssumed": true,
+    "FieldsActuallyPresent": ["Code", "Name", "Country", "Exchange", "Currency", "Type", "Isin"],
+    "Note": "Same field set as the active list. The fundamentals endpoint remains 403 and was not retried."
+  },
+
+  "Acquisition": {
+    "DelistedReferenceTargets": 1,
+    "LocalDurableReuse": 0,
+    "ActualProviderNetworkDispatches": 1,
+    "SuccessfulResponses": 1,
+    "Failures": 0,
+    "Retries": 0,
+    "BytesAdded": 8549519,
+    "RawDigest": "db4e1a989f757954cba98c0d1b4d5ea3306c405ca8ffd5eb38709850a6790a3c",
+    "ReadBackVerified": true,
+    "StoredOutsideRepository": "C:\\AIInvestmentEvidence\\provider\\eodhd-fundamentals\\",
+    "SecNetworkDispatches": 0,
+    "HistoricalPriceAcquisition": 0,
+    "ShareCountAcquisition": 0,
+    "ProviderSymbolChangeDispatches": 0
+  },
+
+  "DelistedCorpusCensus": {
+    "Rows": 60303,
+    "RowsWithIsin": 18761,
+    "RowsWithoutIsin": 41542,
+    "IsinCoverageShare": 0.311,
+    "Note": "ISIN coverage in the delisted corpus is 31 per cent against 70 per cent in the active corpus. That sparsity is the limiting factor on what this source can repair, and it is why 25 members remain unbound rather than zero."
+  },
+
+  "ActiveCorpus": {
+    "Rows": 51077,
+    "RowsWithIsin": 35978,
+    "RawDigest": "2afed18265f45ae57175ffa4e9612d128b3d865ced774aa7130d6e78d75ada20"
+  },
+
+  "UnifiedHistoricalReferenceCorpus": {
+    "Rows": 111380,
+    "RowsWithValidIsin": 54729,
+    "UniqueValidIsins": 53390,
+    "DuplicateIsins": 1259,
+    "CorporaKeptDistinguishable": true,
+    "SourceTagging": "Every row carries ProviderCorpusSource, Active or Delisted. The two lists are unioned for lookup and never concatenated-and-deduplicated, so an instrument present in both is reportable rather than silently collapsed.",
+    "DuplicateRule": "Unchanged from the parent: one ISIN resolving to several rows reports MultipleRows and resolves nothing. No first-row selection, and no automatic preference for the active corpus over the delisted one."
+  },
+
+  "TargetDerivation": {
+    "DerivedMechanically": true,
+    "UnmatchedCusipIntervalsBefore": 98,
+    "DistinctMembersUnmatchedBefore": 74,
+    "Note": "The prompt's approximate figure of 61 was the count of members with no bound interval at all. Recomputed at interval level the unresolved population is 98 intervals across 74 members, because a member whose CUSIP changed may have one interval bound and another not. The larger number was used."
+  },
+
+  "CrossBindingResults": {
+    "DiscoveryKey": "validated ISIN only. The provider Code is an output. No ticker, name or symbol is supplied to the matcher, which has no parameter for one.",
+    "MembersWithUsableCommonEquityCusip": 112,
+    "MembersCrossBoundBefore": 51,
+    "MembersCrossBoundAfter": 87,
+    "MembersStillUnbound": 25,
+    "MembersMatchingMultipleProviderRows": 0,
+    "MembersWhoseCusipChangedOverTime": 31,
+    "TemporalRule": "Interval-specific. A later CUSIP's provider row never binds an earlier security interval."
+  },
+
+  "PriceSeriesAvailability": {
+    "BoundIntervals": 91,
+    "DistinctProviderCodes": 91,
+    "StableIdentityAndExistingPriceSeries": 74,
+    "StableIdentityButPriceSeriesAbsent": 13,
+    "StableIdentitySeriesLocatorMismatch": 0,
+    "MultipleExistingPriceSeries": 0,
+    "Note": "Identity and price coverage are separate blockers and are reported separately. No price was acquired for the 13."
+  },
+
+  "PairLevelReadiness": {
+    "AuthoritativeFrame": 4580,
+    "FrameReproduced": true,
+    "IdentityReadyPairsBefore": 2449,
+    "IdentityReadyPairsAfter": 3184,
+    "RetrospectiveOnlyPairsBefore": 331,
+    "RetrospectiveOnlyPairsAfter": 254,
+    "IdentityMissingPairsBefore": 1800,
+    "IdentityMissingPairsAfter": 1142,
+    "IdentityAmbiguousPairs": 0,
+    "IdentityConflictPairs": 0,
+    "RetrospectiveNotErased": "254 pairs remain excluded because the SEC Schedule stating the identifier was accepted after the cutoff. The provider reference corpus is a data-location source and never converts a later identifier into earlier knowledge."
+  },
+
+  "PerCutoffCoverage": {
+    "Question": "Did adding delisted reference evidence flatten the artificial temporal ramp?",
+    "Answer": "Substantially, yes. The first cutoff nearly doubled and the ramp is now shallow.",
+    "Samples": [
+      { "Cutoff": "2021-09-30", "Eligible": 93, "Before": 28, "After": 54 },
+      { "Cutoff": "2022-03-31", "Eligible": 103, "Before": 39, "After": 71 },
+      { "Cutoff": "2022-09-30", "Eligible": 90, "Before": 41, "After": 62 },
+      { "Cutoff": "2023-03-31", "Eligible": 91, "Before": 42, "After": 63 },
+      { "Cutoff": "2023-09-30", "Eligible": 76, "Before": 42, "After": 51 },
+      { "Cutoff": "2024-03-31", "Eligible": 76, "Before": 44, "After": 52 },
+      { "Cutoff": "2024-09-30", "Eligible": 66, "Before": 44, "After": 48 },
+      { "Cutoff": "2025-03-31", "Eligible": 66, "Before": 48, "After": 49 },
+      { "Cutoff": "2025-09-30", "Eligible": 66, "Before": 48, "After": 49 },
+      { "Cutoff": "2026-03-31", "Eligible": 67, "Before": 48, "After": 49 }
+    ],
+    "RampBefore": "30 per cent at the first cutoff rising to 72 per cent at the last.",
+    "RampAfter": "58 per cent at the first cutoff, around 67 to 69 per cent through the middle, 73 per cent at the last.",
+    "ResidualCause": "The remaining early-window shortfall is SEC Schedule publication timing, which section 29 D accepts as legitimate, rather than active-only provider data."
+  },
+
+  "SurvivorshipBias": {
+    "Measured": true,
+    "Repaired": true,
+    "Finding": "The earlier identity-ready subset WAS selected because currently-active names were easier to map. Adding the delisted corpus lifted first-cutoff coverage from 28 to 54 of 93 eligible pairs and member binding from 51 to 87, and the gains fall disproportionately in the early window where delisted issuers concentrate. The provider-reference component of the bias is materially repaired.",
+    "ResidualBias": "25 members remain unbound, largely because 69 per cent of delisted rows carry no ISIN at all. That residue is a provider data-completeness limit rather than a survivorship effect, and it is explicit.",
+    "NoFutureOutcomeLabelsUsed": true
+  },
+
+  "PositiveControls": {
+    "Population": 51,
+    "Contradicted": 0,
+    "Finding": "No previously bound member was displaced or contradicted by a delisted-corpus row. Section 45 CASE E does not apply."
+  },
+
+  "ProviderCodeSemantics": {
+    "TreatedAs": "ProviderInstrumentCode / VendorSeriesLocator",
+    "NotTreatedAs": "historical exchange ticker",
+    "Reason": "The provider may preserve delisted identifiers differently from exchange history. No provider Code interval was written as a Ticker validity, and the SEC Schedule remains the sole authority for Company-to-Security identity."
+  },
+
+  "BindingDigests": {
+    "ResearchPriceIdentityBindingDefinitionDigest": "2ac907d8603e26f3d358959e2222a100078004471cb29963be1b5ece6536c66f",
+    "DefinitionDigestUnchanged": true,
+    "Note": "The binding algorithm was not modified. This stage supplied a second reference corpus to the same rules."
+  },
+
+  "ProductionWrite": false,
+  "M8IdentityStatus": "MitigatedButOpen",
+  "ShardData1bResumeReady": true,
+  "ResumeScope": "The 74 members that hold both a stable identity and an existing held price series. The 13 with proven identity and no series are a separate, bounded price-repair candidate and must not be silently included.",
+
+  "NotAsserted": [
+    "That the 25 unbound members have no security. Their identity is unproven in this corpus, which lacks an ISIN on 69 per cent of its rows.",
+    "That a provider Code is an issuer's historical exchange ticker.",
+    "That identity readiness implies price availability. 13 members have the first and not the second.",
+    "That any company is eligible, permissible, compliant or investable."
+  ]
+}
