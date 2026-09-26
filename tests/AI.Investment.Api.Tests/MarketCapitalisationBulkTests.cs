@@ -32,9 +32,9 @@ public sealed class MarketCapitalisationBulkTests
 
     internal const string ReceiptVariable = "AIINV_MARKETCAP_RECEIPT";
 
-    private static readonly DateTime WindowStart = new(2021, 9, 1, 0, 0, 0, DateTimeKind.Utc);
+    internal static readonly DateTime WindowStart = new(2021, 9, 1, 0, 0, 0, DateTimeKind.Utc);
 
-    private static readonly DateTime WindowEnd = new(2026, 8, 31, 0, 0, 0, DateTimeKind.Utc);
+    internal static readonly DateTime WindowEnd = new(2026, 8, 31, 0, 0, 0, DateTimeKind.Utc);
 
     private readonly ITestOutputHelper _output;
 
@@ -414,14 +414,14 @@ public sealed class MarketCapitalisationBulkTests
         return map;
     }
 
-    private static List<string> ResearchPopulation() => JsonDocument
+    internal static List<string> ResearchPopulation() => JsonDocument
         .Parse(File.ReadAllText(Universe.RepositoryPath(
             "declarations", "shariah-research-price-identity-bindings.json")))
         .RootElement.GetProperty("Bindings").EnumerateArray()
         .Select(row => row.GetProperty("Cik").GetString()!)
         .ToList();
 
-    private static Dictionary<string, List<DateTime>> OperationalKnowable()
+    internal static Dictionary<string, List<DateTime>> OperationalKnowable()
     {
         var map = new Dictionary<string, List<DateTime>>(StringComparer.Ordinal);
 
@@ -445,7 +445,7 @@ public sealed class MarketCapitalisationBulkTests
         return map;
     }
 
-    private static List<DateTime> MonthlyCutoffs()
+    internal static List<DateTime> MonthlyCutoffs()
     {
         var cutoffs = new List<DateTime>();
         var cursor = new DateTime(2021, 9, 1, 0, 0, 0, DateTimeKind.Utc);
