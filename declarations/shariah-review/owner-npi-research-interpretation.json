@@ -1,0 +1,90 @@
+{
+  "Schema": "shariah-owner-npi-research-interpretation@1",
+  "Stage": "SHAR-REVIEW-NPI-R",
+  "Parent": "SHAR-REVIEW-NPI",
+  "Purpose": "OfflineResearchOnly",
+  "Disclaimer": "This profile is an owner-adopted research interpretation of AAOIFI SS21 clause 3/4/4, used only for offline historical research. It is not an official AAOIFI interpretation, fatwa, qualified scholar decision, Shari'ah board ruling, or authorization for paper trading, live trading or capital deployment.",
+  "WhatThisIsNot": [
+    "Not an official AAOIFI interpretation.",
+    "Not a fatwa.",
+    "Not a qualified Shari'ah scholar decision.",
+    "Not a Shari'ah board ruling.",
+    "Not AAOIFI certification or scholar approval.",
+    "Not a declaration that any company is halal, haram, permissible or investable.",
+    "Not an authorization for paper trading, live trading, broker orders or capital deployment."
+  ],
+  "AuthorityType": "OwnerAdoptedResearchInterpretation",
+  "AdoptedBy": "ProjectOwner",
+  "AdoptionRecord": "The project owner selected each option in-session on 2026-09-26 from the SHAR-REVIEW-NPI-R V2 option matrix, after verifying the Arabic text as ProjectOwnerArabicVerification. Q3-A and Q4-A follow the stage rules §9 and §10 directly. The AI presented the admissible options neutrally and selected none.",
+  "SelectionRationale": "Selected for explicit source support, deterministic implementation and fail-closed handling of unresolved evidence. The option descriptions shown at selection stated each option's refusal behaviour as an operational consequence only; no Pass count, return figure or ranking was shown or used.",
+  "BaseMethodologyKey": "aaoifi.ss21.equity",
+  "BaseMethodologyDigest": "c428cfc03a5eab201d931adab2b15a6a557e468ed03c3a78114b84a2fd59e556",
+  "ArabicHumanVerificationDigest": "41f278a69cb386b41c86443ca22b4613a46bbb8c3c9e94556a709c7e7979fe36",
+  "SourceManifestDigest": "23fa991bd31317609a6b7c119a1be4ddfaa0ddcabbbbd13489b9607a7c64c2bb",
+  "ClauseAlignmentDigest": "48aa4cc3e6741e02773c8634d189e0acd995aa85ca56c0fab000d7936910e159",
+  "QuestionMatrixDigest": "9b9a345145dbea61b19d47c64c2bf511d0ff34a66c4d12f1fec9d1fa3f651856",
+  "OptionMatrixDigest": "f530d60fa618aa4bde9310ae5c67b43ceab65ea74dd5fe4c6e2934e703bdc82c",
+  "PredecessorV1Digests": {
+    "Declaration": "npi-official-source-review.json",
+    "Schema": "shariah-npi-official-source-review@1",
+    "Modified": false,
+    "SourceManifestDigest": "23fa991bd31317609a6b7c119a1be4ddfaa0ddcabbbbd13489b9607a7c64c2bb",
+    "ClauseAlignmentDigest": "f777e609791755355a292cbb545d339ea1fa5bf6c558622690c3b9257c39a788",
+    "QuestionMatrixDigest": "b9640e012b04e2928b4ea9514c45485d5c3b56e39d5604b8d7a10eedd79b80b9",
+    "OptionMatrixDigest": "da57c5499c22321810aabc43a2ad74e223f7764d1fc895a06fa0f5b8873d16bf"
+  },
+  "Selections": {
+    "Q1": "Q1-C",
+    "Q2": "Q2-B",
+    "Q3": "Q3-A",
+    "Q4": "Q4-A",
+    "Q5": "Q5-D2",
+    "Q6": "Q6-A",
+    "Q7": "Q7-B"
+  },
+  "SelectionMeaning": {
+    "Q1": "Numerator categories = interest received (3/4/6/1) plus a residual category 'other prohibited-source revenue' covering activity- and ownership-derived revenue (3/4/4). This category list is a research operationalization; it does not claim that the 3/4/4 universe is exhaustively enumerated. The residual is never assumed zero and is established only by an admissible classification authority.",
+    "Q2": "Lower-bound completeness. The numerator is complete only when every selected category, the residual included, is established by an admissible authority. Until then the disclosed selected categories form a lower bound; for interest the lower bound is the largest single gross single-kind interest-income fact of the period, never a sum, because accounting lines may overlap. A pair is decided only where the lower bound alone already fails the sealed comparison (ResearchFail). No pair can pass while the numerator is incomplete.",
+    "Q3": "A line mixing a selected category with other income refuses the period.",
+    "Q4": "Gross only: a netted line cannot stand for a selected category.",
+    "Q5": "Denominator = annual Revenue + separately reported gross other income (interest, dividend, other nonoperating income) of the same period.",
+    "Q6": "Latest annual (audited, 10-K / 20-F) fiscal period published by the cutoff.",
+    "Q7": "Segment or product revenue is admissible where the segment itself is classified prohibited by a sealed activity authority."
+  },
+  "DenominatorLimitation": "This is an owner research accounting operationalization of the normative Arabic term, not an official AAOIFI accounting definition.",
+  "DenominatorNote": "Q5-D2 maps «إجمالي إيرادات الشركة» to annual revenue plus separately reported gross other income (interest, dividend, other non-operating income) of the same period. Revenue alone was not selected, and the mapping was not chosen for coverage.",
+  "PeriodNote": "Q6-A is a screening period. The purification period of 3/4/6/1 is not copied into screening.",
+  "ImplementationNotes": [
+    "The numerator is never complete under this profile: the residual category has no admissible classification authority (Q7-B requires a sealed activity authority; none exists). Only ResearchFail can be decided, by the interest lower bound; no ResearchPass is possible.",
+    "The interest lower bound is the largest single gross single-kind interest-income fact of the period; facts are never summed.",
+    "The threshold, comparison and scale are the sealed methodology values (0.05, AtOrBelow, 6), unchanged."
+  ],
+  "Sealed": true,
+  "InterpretationVersion": 1,
+  "ExecutionAuthorized": false,
+  "PaperTradingAuthorized": false,
+  "LiveTradingAuthorized": false,
+  "Rule344ExecutionPolicyReady": false,
+  "ExternalQualifiedReviewRequiredForExecution": true,
+  "PermittedActivities": [
+    "evidence-classification-for-research",
+    "historical-screening",
+    "backtesting",
+    "scenario-analysis"
+  ],
+  "ForbiddenActivities": [
+    "shariah-execution-approval",
+    "paper-trading",
+    "live-trading",
+    "capital-deployment",
+    "broker-order-creation",
+    "aaoifi-certification-claim",
+    "scholar-approval-claim",
+    "universal-halal-haram-classification"
+  ],
+  "AuthoritativeState": {
+    "Rule344AuthoritativeComputablePairs": 0,
+    "Note": "The authoritative AAOIFI policy is unchanged; this interpretation creates a separate research state only."
+  },
+  "OwnerNpiResearchInterpretationDigest": "01fe8f4f933586936f1de8e08b5c20f5b805f0cc2d479ac2dd638abb60fe2eff"
+}

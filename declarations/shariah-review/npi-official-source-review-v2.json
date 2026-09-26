@@ -1,0 +1,689 @@
+{
+  "Schema": "shariah-npi-official-source-review@2",
+  "Stage": "SHAR-REVIEW-NPI-R",
+  "Parent": "SHAR-REVIEW-NPI",
+  "Disclaimer": "SOURCE-BOUND REVIEW ONLY. This file separates what AAOIFI's official texts state from what is inferred and from what remains open. It makes no Shari'ah ruling, selects no option, seals no interpretation and authorises nothing.",
+  "Predecessor": {
+    "Declaration": "npi-official-source-review.json",
+    "Schema": "shariah-npi-official-source-review@1",
+    "Modified": false,
+    "SourceManifestDigest": "23fa991bd31317609a6b7c119a1be4ddfaa0ddcabbbbd13489b9607a7c64c2bb",
+    "ClauseAlignmentDigest": "f777e609791755355a292cbb545d339ea1fa5bf6c558622690c3b9257c39a788",
+    "QuestionMatrixDigest": "b9640e012b04e2928b4ea9514c45485d5c3b56e39d5604b8d7a10eedd79b80b9",
+    "OptionMatrixDigest": "da57c5499c22321810aabc43a2ad74e223f7764d1fc895a06fa0f5b8873d16bf"
+  },
+  "HumanVerification": {
+    "Declaration": "npi-arabic-human-verification.json",
+    "Digest": "41f278a69cb386b41c86443ca22b4613a46bbb8c3c9e94556a709c7e7979fe36"
+  },
+  "SemanticChangeAssessment": {
+    "CorrectedClauses": [
+      "3/4/6/1",
+      "3/4/6/4"
+    ],
+    "CorrectionKind": "PunctuationOnly",
+    "LettersIdenticalToTranscription": true,
+    "MaterialFindingChanged": false,
+    "QuestionStatusesChanged": false,
+    "Note": "Both corrections move dashes only; the letter sequence of each corrected clause equals the transcription once dashes, spaces and punctuation are removed. Every finding that rests on the verified clauses is unchanged. The question matrix changes textually only: Q5 now quotes the verified phrase exactly, and Q1 marks its appendix fact as outside the verified set. The option matrix adds Q1-C, Q2-B and Q2-C and records each option's conformance to the SHAR-REVIEW-NPI-R stage rules §7-§13."
+  },
+  "SourceManifest": [
+    {
+      "Id": "SS21-AR",
+      "Tier": "Tier1",
+      "Title": "معيار (21) الأوراق المالية (الأسهم والسندات)",
+      "Language": "ar",
+      "Sha256": "60a525224589f81c2774547c2cb765eb23009d127d6dbed337a2f0befb750ba6",
+      "Bytes": 386393,
+      "Locator": "https://aaoifi.com/wp-content/uploads/2020/08/21.pdf",
+      "Role": "Normative text",
+      "TextExtraction": "No text layer. Pages rendered to PNG with Windows.Data.Pdf at 1500 px (deterministic: two renders byte-identical) and read visually. Visual transcription of printed text only; independent human verification is required before any seal."
+    },
+    {
+      "Id": "SS21-EN",
+      "Tier": "Tier2",
+      "Title": "Shari'ah Standard No. (21): Financial Paper (Shares and Bonds)",
+      "Language": "en",
+      "Sha256": "fca624330c5929421d9d7b2576a6adb0413e492d77b66657f0254244cc782aac",
+      "Bytes": 285271,
+      "Locator": "https://aaoifi.com/wp-content/uploads/2020/08/SS-21-Financial-Paper-Shares-and-Bonds.pdf",
+      "Role": "Approved English edition",
+      "TextExtraction": "pdftotext -layout"
+    },
+    {
+      "Id": "SS35-EN",
+      "Tier": "Tier3",
+      "Title": "Shari'ah Standard No. (35): Zakah",
+      "Language": "en",
+      "Sha256": "9ded679d9ea8f461f45e82099f154aa608117b39564f73c29189700dc959590c",
+      "Bytes": 287962,
+      "Locator": "https://aaoifi.com/wp-content/uploads/2020/08/SS-35-Zakah.pdf",
+      "LastModified": "Wed, 12 Aug 2020 05:42:57 GMT",
+      "RetrievedAtUtc": "2026-09-26",
+      "Role": "Issued standard; scope is an institution's own zakah",
+      "TextExtraction": "pdftotext -layout"
+    },
+    {
+      "Id": "SS6-EN",
+      "Tier": "Tier3",
+      "Title": "Shari'ah Standard No. (6): Conversion of a Conventional Bank to an Islamic Bank",
+      "Language": "en",
+      "Sha256": "32f610620650bbe459188e74ed041e7ed8576cd5a75c22699e5a5c9d544169dd",
+      "Bytes": 271777,
+      "Locator": "https://aaoifi.com/wp-content/uploads/2020/08/SS-6-Conversion-of-a-Conventional-Bank-to-an-Islamic-Bank.pdf",
+      "LastModified": "Wed, 12 Aug 2020 05:42:11 GMT",
+      "RetrievedAtUtc": "2026-09-26",
+      "Role": "Issued standard, listed under Redrafting; scope is bank conversion",
+      "TextExtraction": "pdftotext -layout"
+    },
+    {
+      "Id": "AAOIFI-SS-PROGRESS",
+      "Tier": "Tier4",
+      "Title": "AAOIFI Shari'ah Standard Progress page",
+      "Language": "en",
+      "Sha256": "632333d948920fff0867a84fbab0dbae26ca620b27abd6926d39189ba53c9b59",
+      "Bytes": 104575,
+      "Locator": "https://aaoifi.com/standards-under-review-4/?lang=en",
+      "RetrievedAtUtc": "2026-09-26",
+      "Role": "Development status evidence",
+      "TextExtraction": "HTML tags stripped"
+    },
+    {
+      "Id": "DRAFT-2026-EN",
+      "Tier": "Quarantined",
+      "Title": "AAOIFI Shari'ah Standards 1-61, draft English translation (January 2026)",
+      "Language": "en",
+      "Sha256": "36c7e4a5dd6609fd7a3ff58871f5dc25400c31453d54b0f5eacea33e1d41a80a",
+      "Bytes": 11930029,
+      "Locator": "https://aaoifi.com/wp-content/uploads/2026/01/AAOIFI-SS-1-61-Draft-Eng-2026.pdf",
+      "Role": "Not authoritative; used only to locate translation differences and cross-standard mentions",
+      "TextExtraction": "pdftotext -layout"
+    }
+  ],
+  "ArabicPageImages": {
+    "Renderer": "Windows.Data.Pdf PdfPageRenderOptions DestinationWidth=1500",
+    "Pages": {
+      "8": "0efd63071a5590448d68d5e43feb4a7557408160fbc32b4bdef82ce9e2bf7019",
+      "9": "50ea195919f70398f1cee1c81bcda063fc41832e544bd0bf094ef7330a8672b5",
+      "10": "a259c0260954b96b49904f1454f1f8ec51e414466eda5cb24f4c6b94fe026529",
+      "21": "a5570ebed564a87357109284cba20e73c64a11a6b394a7d123f80f0394fd1aa5",
+      "26": "e6e137be71009242f709f656953e121de3ae1f077d7ef0398c08202d2c5f0f78",
+      "27": "382f7be7809ec53e0ef0f33ca762209002d3711621f4b83baddce86ed5167234",
+      "28": "97bebb9b286af47f0968e66fda8f971c3e713cc85a571c79e002876d5f87c14d"
+    }
+  },
+  "ClauseAlignment": [
+    {
+      "Clause": "3/4",
+      "ArabicPage": "8 (printed 568)",
+      "EnglishPage": "563",
+      "Arabic": "المساهمة أو التعامل (الاستثمار والمتاجرة) في أسهم شركات أصل نشاطها حلال، ولكنها تودع أو تقترض بفائدة",
+      "English": "Participation or trading (for investment and trading) in the shares of corporations whose primary activity is permissible, but they make deposits or borrow on the basis of interest",
+      "Draft2026": "Contributing or dealing (investment and trading) in shares of companies whose original activity is permissible, but they deposit or borrow with interest",
+      "Difference": "None material.",
+      "TextStatus": "NotInHumanVerifiedSet"
+    },
+    {
+      "Clause": "3/4/4",
+      "ArabicPage": "9 (printed 569)",
+      "EnglishPage": "563",
+      "Arabic": "ألَّا يتجاوز مقدار الإيراد الناتج من عنصر محرم نسبة ٥٪ من إجمالي إيرادات الشركة، سواء أكان هذا الإيراد ناتجًا عن ممارسة نشاط محرم أم عن تملك لمحرم. وإذا لم يتم الإفصاح عن بعض الإيرادات فيجتهد في معرفتها ويراعى جانب الاحتياط.",
+      "English": "That the amount of income generated from prohibited component does not exceed 5% of the total income of the corporation irrespective of the income being generated by undertaking a prohibited activity, by ownership of a prohibited asset or in some other way. If a source of income is not properly disclosed then more effort is to be exerted for identification thereof giving due care and caution in this respect.",
+      "Draft2026": "The amount of revenue derived from a prohibited element shall not exceed 5% of the total company's revenues, whether this income results from carrying out a prohibited activity or from holding something prohibited. If some revenues are not disclosed, they should be estimated, and precaution should be observed.",
+      "Difference": "MATERIAL. (1) Denominator: Arabic «إجمالي إيرادات الشركة» (total revenues of the company); approved English 'total income'. (2) Source list: the Arabic names two sources only, a prohibited activity or ownership of the prohibited; the approved English adds 'or in some other way', which has no counterpart in the Arabic. (3) Disclosure: Arabic «فيجتهد في معرفتها» (effort is exerted to know them), consistent with the approved English 'identification'; the draft's 'estimated' is looser. Threshold 5% and 'does not exceed' agree in all three.",
+      "TextStatus": "HumanVerified"
+    },
+    {
+      "Clause": "3/4/5",
+      "ArabicPage": "9 (printed 569)",
+      "EnglishPage": "564",
+      "Arabic": "يرجع في تحديد هذه النسب إلى آخر ميزانية أو مركز مالي مدقق.",
+      "English": "For the determination of these percentages, recourse is to be had to the last budget or verified financial position.",
+      "Draft2026": "These ratios shall be determined based on the last audited balance sheet or audited financial statement.",
+      "Difference": "MATERIAL. «ميزانية» is rendered 'budget' in the approved English; in accounting usage it ordinarily denotes the balance sheet, which the draft uses. «مدقق» is 'verified' in the approved English and 'audited' in the draft. Whether «مدقق» qualifies both nouns or only «مركز مالي» is not settled by the text.",
+      "TextStatus": "HumanVerified"
+    },
+    {
+      "Clause": "3/4/6",
+      "ArabicPage": "9",
+      "EnglishPage": "564",
+      "Arabic": "يجب التخلص مما يخص السهم من الإيراد المحرم الذي خالط عوائد تلك الشركات وفقًا لما يأتي:",
+      "English": "It is obligatory to eliminate prohibited income specific to the share that is mixed up with the earnings of the corporations, and this in accordance with the following:",
+      "Draft2026": "It is required to dispose of the share's portion of the prohibited revenue that mixed with the returns of those companies as follows:",
+      "Difference": "None material.",
+      "TextStatus": "HumanVerified"
+    },
+    {
+      "Clause": "3/4/6/1",
+      "ArabicPage": "9",
+      "EnglishPage": "564",
+      "Arabic": "يجب التخلص من الإيراد المحرم- سواء أكان ناتجًا من النشاط أو التملك المحرم، أم من الفوائد- على من كان مالكًا للأسهم سواء أكان مستثمرًا أم متاجرًا حين نهاية الفترة المالية، ولو وجب الأداء عند صدور القوائم المالية النهائية، سواء أكانت ربعية أم سنوية أم غيرها. وعليه فلا يلزم من باع الأسهم قبل نهاية الفترة المالية التخلص.",
+      "English": "The elimination of prohibited income is obligatory on one who is the owner of the share, whether an investor or a trader, at the end of the financial period, even if the payment is due at the time of issuance of the final financial statements whether quarterly, annual or for other period. Accordingly, elimination is not obligatory for one who sells the shares before the end of the financial period.",
+      "Draft2026": "It is required to dispose of the prohibited revenue - whether resulting from prohibited activity or ownership, or from interests - on the owner of the shares, whether he is an investor or a trader at the end of the financial period, even if the payment is due upon the issuance of the final financial statements, whether they are quarterly, annual, or otherwise. Therefore, disposition is not obligatory upon the one who sold the shares before the end of the financial period.",
+      "Difference": "MATERIAL. The Arabic states that the prohibited revenue subject to elimination arises from prohibited activity or ownership, «أم من الفوائد» (or from interest). The approved English omits the parenthetical source list entirely.",
+      "TextStatus": "HumanVerified"
+    },
+    {
+      "Clause": "3/4/6/2",
+      "ArabicPage": "9",
+      "EnglishPage": "564",
+      "Arabic": "محل التخلص هو ما يخص السهم من الإيراد المحرم، سواء أوزعت أرباح أم لم توزع، وسواء أربحت الشركة أم خسرت.",
+      "English": "The subject-matter of elimination is the prohibited income specific to the share whether or not the profits have been distributed and whether or not the corporation has declared a profit or suffered a loss.",
+      "Draft2026": "The subject of disposal is what concerns the share of the prohibited revenue, whether dividends were distributed or not, and whether the company made profits or incurred losses.",
+      "Difference": "None material.",
+      "TextStatus": "NotInHumanVerifiedSet"
+    },
+    {
+      "Clause": "3/4/6/4",
+      "ArabicPage": "10 (printed 570)",
+      "EnglishPage": "564",
+      "Arabic": "يتم التوصل إلى ما يجب على المتعامل التخلص منه بقسمة مجموع الإيراد المحرم للشركة المتعامل في أسهمها على عدد أسهم تلك الشركة، فيخرج ما يخص كل سهم ثم يضرب الناتج في عدد الأسهم المملوكة لذلك المتعامل -فردًا كان أو مؤسسة أو صندوقًا أو غير ذلك- وما نتج فهو مقدار ما يجب التخلص منه.",
+      "English": "The figure, whose elimination is obligatory on the person dealing in shares, is arrived at by dividing the total prohibited income of the corporation whose shares are traded by the number of shares of the corporation, thus, the figure specific to each share is obtained. Thereafter the result is multiplied by the number of shares owned by the dealer - individual, institution, fund or another - and the result is what is to be eliminated as an obligation.",
+      "Draft2026": "The amount that the trader is required dispose of is reached by dividing the total prohibited income of the company dealing in its shares by the number of shares of that company, then the portion pertaining to each share comes out, then the result is multiplied by the number of shares owned by that dealer - whether individual, institution, fund or otherwise - and the result is the amount that is required to be disposed of.",
+      "Difference": "None material. The Arabic term is «مجموع الإيراد المحرم» (the sum of prohibited revenue).",
+      "TextStatus": "HumanVerified"
+    }
+  ],
+  "PurificationStandardStatus": {
+    "Standard": "Shari'ah Standard on Purification of Impermissible Income",
+    "Status": "Development",
+    "Evidence": "Listed under 'Development:' on AAOIFI's Shari'ah Standard Progress page, alongside five other standards; not under Exposure Drafts; not issued.",
+    "SourceId": "AAOIFI-SS-PROGRESS",
+    "CheckedAtUtc": "2026-09-26",
+    "Reading": "No draft or development text is used as a current SS21 rule. Its presence shows that AAOIFI is still developing operational treatment of purification of impermissible income."
+  },
+  "Questions": [
+    {
+      "Id": "Q1",
+      "Status": "PartiallyResolved",
+      "Facts": [
+        "SS21-AR 3/4/4: the numerator is revenue resulting from a prohibited element, whether from practising a prohibited activity or from ownership of the prohibited.",
+        "SS21-AR 3/4/6/1: prohibited revenue subject to elimination arises from prohibited activity or ownership, or from interest («أم من الفوائد»). The approved English omits this.",
+        "SS21-AR 3/4 heading: the exemption concerns corporations whose primary activity is permissible but which deposit or borrow with interest.",
+        "SS21-AR Appendix (b), bonds basis, and Appendix (c), definition of a bond: interest paid to a bondholder is ribawi («فائدة ربوية»). This appendix text is outside the human-verified clause set.",
+        "SS35-EN 5/1/3/1, 5/1/3/2(b), 5/1/4/1, 5/3/3: interest obtained on current accounts, investment accounts, bonds and treasury bills, and debts is prohibited, and the whole amount is to be donated; scope is an institution's own zakah.",
+        "SS6-EN 8/1, 10: interest and impermissible earnings of a converting bank are to be disposed of; scope is bank conversion."
+      ],
+      "Inferences": [
+        "That interest received by the corporation is part of the 3/4/4 numerator follows from reading 3/4/6/1 (same section, same term «الإيراد المحرم») together with 3/4/4. 3/4/4's own source list does not name interest.",
+        "That accounting lines such as interest on cash, deposits or debt securities are instances of «الفوائد» is an accounting mapping, not stated."
+      ],
+      "Unresolved": [
+        "Which business activities are 'prohibited activities' for this numerator: no list exists; clause 2/1 and 3/4/1 give examples (riba, liquor, swine) only.",
+        "Whether income from ownership of a prohibited asset is identifiable from accounting disclosures at all."
+      ]
+    },
+    {
+      "Id": "Q2",
+      "Status": "Unresolved",
+      "Facts": [
+        "SS21-AR 3/4/4: if some revenues are not disclosed, effort is exerted to know them and the side of precaution («جانب الاحتياط») is observed.",
+        "SS21-AR 3/4/4 names two sources only; the approved English's 'or in some other way' has no Arabic counterpart."
+      ],
+      "Inferences": [
+        "The category universe is bounded by the text to activity-derived and ownership-derived revenue (and interest via 3/4/6/1), but neither category is an enumerated accounting list."
+      ],
+      "Unresolved": [
+        "No mechanical completeness criterion: no enumerated universe, no company declaration, no auditor disclosure, no estimate rule, no maximum assumption.",
+        "What 'observing precaution' requires operationally."
+      ]
+    },
+    {
+      "Id": "Q3",
+      "Status": "Unresolved",
+      "Facts": [
+        "No AAOIFI text held or acquired addresses a line combining permissible and prohibited income."
+      ],
+      "Inferences": [
+        "The precaution instruction in 3/4/4 may bear on it, but it states no allocation or inclusion rule."
+      ],
+      "Unresolved": [
+        "Allocation, proportional allocation, whole-line inclusion, or refusal: none is prescribed."
+      ]
+    },
+    {
+      "Id": "Q4",
+      "Status": "PartiallyResolved",
+      "Facts": [
+        "SS21-AR 3/4/4 and 3/4/6/4 measure «الإيراد» (revenue) and «مجموع الإيراد المحرم» (the sum of prohibited revenue); neither uses profit («ربح») or a net term.",
+        "SS21-AR 3/4/6/2: elimination applies whether or not profits were distributed and whether the company profited or lost.",
+        "SS35-EN: 'the whole amount of the interest' is to be donated (institutional zakah scope)."
+      ],
+      "Inferences": [
+        "The wording points to a revenue (gross) measure rather than a profit measure."
+      ],
+      "Unresolved": [
+        "Whether interest expense may offset interest income, whether costs of a prohibited activity reduce its revenue, and whether prohibited losses offset prohibited gains: no text addresses offsetting."
+      ]
+    },
+    {
+      "Id": "Q5",
+      "Status": "AccountingMappingDependent",
+      "Facts": [
+        "SS21-AR 3/4/4: denominator is «إجمالي إيرادات الشركة» (total revenues of the company).",
+        "SS21-EN 3/4/4: 'total income of the corporation'; DRAFT-2026-EN: 'total company's revenues'.",
+        "SS21-AR and SS21-EN Appendix (c): no income or revenue term is defined."
+      ],
+      "Inferences": [
+        "The Tier 1 term is revenues, not income; that narrows but does not settle the accounting mapping."
+      ],
+      "Unresolved": [
+        "Whether «إجمالي إيرادات الشركة» means operating revenue, revenue plus other (non-operating) revenues and gains, or another measure. REVIEW-5 remains open; the translation difference is additionally recorded under REVIEW-4."
+      ]
+    },
+    {
+      "Id": "Q6",
+      "Status": "TranslationDependent",
+      "Facts": [
+        "SS21-AR 3/4/5: recourse is to the latest «ميزانية» or audited («مدقق») financial position.",
+        "SS21-EN 3/4/5: 'the last budget or verified financial position'.",
+        "SS21-AR 3/4/6/1: elimination is due at the end of the financial period, at the issuance of final financial statements 'whether quarterly, annual or other'."
+      ],
+      "Inferences": [
+        "«ميزانية» in accounting usage is ordinarily the balance sheet."
+      ],
+      "Unresolved": [
+        "Whether 3/4/5 admits an unaudited interim statement, and whether «مدقق» qualifies both nouns.",
+        "Which income period accompanies a balance sheet for an income ratio.",
+        "3/4/6/1 fixes purification timing; no text connects it to the screening period, so it is not copied into screening."
+      ]
+    },
+    {
+      "Id": "Q7",
+      "Status": "Unresolved",
+      "Facts": [
+        "No AAOIFI text held or acquired addresses segment, product-line or geographic revenue as evidence of prohibited revenue."
+      ],
+      "Inferences": [
+        "The 3/4/4 instruction to exert effort to know undisclosed revenues admits further sources in principle but names none."
+      ],
+      "Unresolved": [
+        "Whether segment or product revenue may establish prohibited-element revenue, and whether a segment's revenue equals revenue from the prohibited element."
+      ]
+    }
+  ],
+  "QuoteVerification": [
+    {
+      "Quote": "آخر ميزانية",
+      "Status": "InHumanVerifiedText"
+    },
+    {
+      "Quote": "أم من الفوائد",
+      "Status": "InHumanVerifiedText"
+    },
+    {
+      "Quote": "إجمالي إيرادات",
+      "Status": "InHumanVerifiedText"
+    },
+    {
+      "Quote": "إجمالي إيرادات الشركة",
+      "Status": "InHumanVerifiedText"
+    },
+    {
+      "Quote": "الإيراد",
+      "Status": "InHumanVerifiedText"
+    },
+    {
+      "Quote": "الإيراد المحرم",
+      "Status": "InHumanVerifiedText"
+    },
+    {
+      "Quote": "الفوائد",
+      "Status": "InHumanVerifiedText"
+    },
+    {
+      "Quote": "جانب الاحتياط",
+      "Status": "InHumanVerifiedText"
+    },
+    {
+      "Quote": "ربح",
+      "Status": "InUnverifiedClause"
+    },
+    {
+      "Quote": "فائدة ربوية",
+      "Status": "NotInAlignedText"
+    },
+    {
+      "Quote": "فيجتهد في معرفتها",
+      "Status": "InHumanVerifiedText"
+    },
+    {
+      "Quote": "فيجتهد في معرفتها ويراعى جانب الاحتياط",
+      "Status": "InHumanVerifiedText"
+    },
+    {
+      "Quote": "مجموع الإيراد المحرم",
+      "Status": "InHumanVerifiedText"
+    },
+    {
+      "Quote": "مدقق",
+      "Status": "InHumanVerifiedText"
+    },
+    {
+      "Quote": "مركز مالي",
+      "Status": "InHumanVerifiedText"
+    },
+    {
+      "Quote": "ميزانية",
+      "Status": "InHumanVerifiedText"
+    }
+  ],
+  "Options": [
+    {
+      "Id": "Q1-A",
+      "Question": "Q1",
+      "Semantics": "Numerator categories = interest received (gross interest-income lines) only.",
+      "RelyOn": [
+        "SS21-AR 3/4/6/1",
+        "SS21-AR 3/4 heading",
+        "SS35-EN"
+      ],
+      "AdditionalInference": "3/4/6/1's source list applies to the 3/4/4 numerator; interest-income lines are «الفوائد».",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Activity- and ownership-derived revenue stays unmeasured; see Q2.",
+      "Conformance": "NonConformant:§7 (no residual category; unclassified residual income would not fail closed)"
+    },
+    {
+      "Id": "Q1-B",
+      "Question": "Q1",
+      "Semantics": "Numerator categories = interest received plus revenue of activities classified prohibited by the business-activity evidence.",
+      "RelyOn": [
+        "SS21-AR 3/4/4",
+        "SS21-AR 3/4/6/1"
+      ],
+      "AdditionalInference": "An activity classification authority and a way to quantify activity revenue (see Q7).",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Every pair lacking an activity classification or a quantified activity revenue.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q1-C",
+      "Question": "Q1",
+      "Semantics": "Numerator categories = interest received (3/4/6/1) plus a residual category 'other prohibited-source revenue' covering activity- and ownership-derived revenue (3/4/4). This category list is a research operationalization; it does not claim that the 3/4/4 universe is exhaustively enumerated. The residual is never assumed zero and is established only by an admissible classification authority.",
+      "RelyOn": [
+        "SS21-AR 3/4/4",
+        "SS21-AR 3/4/6/1"
+      ],
+      "AdditionalInference": "The 3/4/6/1 source list («أم من الفوائد») applies to the 3/4/4 numerator, and gross interest-income lines are «الفوائد».",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Numerator completeness for every pair whose residual category is unestablished (see Q2).",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q1-UNRESOLVED",
+      "Question": "Q1",
+      "Semantics": "No category accepted.",
+      "RelyOn": [],
+      "AdditionalInference": "None.",
+      "OwnerResearchInterpretation": false,
+      "Refuses": "Every pair.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q2-A",
+      "Question": "Q2",
+      "Semantics": "Research completeness is declared over the selected Q1 categories only: the numerator is complete when every selected category is disclosed for the period.",
+      "RelyOn": [
+        "SS21-AR 3/4/4"
+      ],
+      "AdditionalInference": "Undisclosed categories outside the selection are out of scope for research, not zero.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Any pair whose period lacks a disclosure of a selected category; absence is never zero.",
+      "Conformance": "NonConformant:§7-§8 (completeness declared over selected categories only; residual income does not fail closed)"
+    },
+    {
+      "Id": "Q2-B",
+      "Question": "Q2",
+      "Semantics": "Lower-bound completeness. The numerator is complete only when every selected category, the residual included, is established by an admissible authority. Until then the disclosed selected categories form a lower bound; for interest the lower bound is the largest single gross single-kind interest-income fact of the period, never a sum, because accounting lines may overlap. A pair is decided only where the lower bound alone already fails the sealed comparison (ResearchFail). No pair can pass while the numerator is incomplete.",
+      "RelyOn": [
+        "SS21-AR 3/4/4 «فيجتهد في معرفتها ويراعى جانب الاحتياط»"
+      ],
+      "AdditionalInference": "A disclosed part of the prohibited revenue that alone exceeds the threshold decides the comparison whatever the undisclosed parts are.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Every pair the lower bound does not decide (NumeratorIncomplete); absence is never zero.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q2-C",
+      "Question": "Q2",
+      "Semantics": "Strict completeness: the numerator is complete only when every selected category, the residual included, is established by an admissible authority; otherwise the pair refuses.",
+      "RelyOn": [
+        "SS21-AR 3/4/4"
+      ],
+      "AdditionalInference": "None.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Every pair whose residual category is unestablished.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q2-UNRESOLVED",
+      "Question": "Q2",
+      "Semantics": "No completeness criterion.",
+      "RelyOn": [],
+      "AdditionalInference": "None.",
+      "OwnerResearchInterpretation": false,
+      "Refuses": "Every pair.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q3-A",
+      "Question": "Q3",
+      "Semantics": "A line mixing a selected category with other income refuses the period.",
+      "RelyOn": [],
+      "AdditionalInference": "None.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Pairs whose only disclosure of a selected category is mixed.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q3-B",
+      "Question": "Q3",
+      "Semantics": "A mixed line containing a selected category is counted whole.",
+      "RelyOn": [
+        "SS21-AR 3/4/4 (precaution)"
+      ],
+      "AdditionalInference": "That observing precaution means taking the whole mixed amount.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "None additional.",
+      "Conformance": "NonConformant:§9 (counts a mixed line whole)"
+    },
+    {
+      "Id": "Q3-UNRESOLVED",
+      "Question": "Q3",
+      "Semantics": "Mixed lines unresolved.",
+      "RelyOn": [],
+      "AdditionalInference": "None.",
+      "OwnerResearchInterpretation": false,
+      "Refuses": "Any pair with a mixed line.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q4-A",
+      "Question": "Q4",
+      "Semantics": "Gross only: a netted line cannot stand for a selected category.",
+      "RelyOn": [
+        "SS21-AR 3/4/4",
+        "SS21-AR 3/4/6/4"
+      ],
+      "AdditionalInference": "Revenue wording implies gross measurement.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Pairs whose only disclosure of a selected category is netted.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q4-B",
+      "Question": "Q4",
+      "Semantics": "A netted line is accepted for its category when positive; a negative netted line refuses.",
+      "RelyOn": [],
+      "AdditionalInference": "That offsetting within the line is admissible.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Negative netted lines.",
+      "Conformance": "NonConformant:§10 (accepts a netted line)"
+    },
+    {
+      "Id": "Q4-UNRESOLVED",
+      "Question": "Q4",
+      "Semantics": "Offsetting unresolved.",
+      "RelyOn": [],
+      "AdditionalInference": "None.",
+      "OwnerResearchInterpretation": false,
+      "Refuses": "Any pair relying on a netted line.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q5-D1",
+      "Question": "Q5",
+      "Semantics": "Denominator = annual Revenue (normalized financials.revenue).",
+      "RelyOn": [
+        "SS21-AR 3/4/4 «إجمالي إيرادات»"
+      ],
+      "AdditionalInference": "Total revenues = operating revenue.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Pairs without a positive annual revenue.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q5-D2",
+      "Question": "Q5",
+      "Semantics": "Denominator = annual Revenue + separately reported gross other income (interest, dividend, other nonoperating income) of the same period.",
+      "RelyOn": [
+        "SS21-AR 3/4/4 «إجمالي إيرادات»"
+      ],
+      "AdditionalInference": "Total revenues include non-operating revenues.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Pairs without a gross other-income disclosure for the period; absence is not zero.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q5-D3",
+      "Question": "Q5",
+      "Semantics": "Denominator = annual gross profit (normalized financials.gross-profit).",
+      "RelyOn": [],
+      "AdditionalInference": "Total revenues = gross income.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Pairs without a positive gross profit.",
+      "Conformance": "NotSourceSupported:§11 (no official-source support for gross profit as total revenues)"
+    },
+    {
+      "Id": "Q5-D4",
+      "Question": "Q5",
+      "Semantics": "Denominator = annual Revenue + total nonoperating income (expense), net, of the same period.",
+      "RelyOn": [],
+      "AdditionalInference": "Total revenues include all non-operating items, net.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Pairs without the nonoperating total for the period, or a non-positive sum.",
+      "Conformance": "NotSourceSupported:§11 (no official-source support; nets non-operating items)"
+    },
+    {
+      "Id": "Q5-UNRESOLVED",
+      "Question": "Q5",
+      "Semantics": "No denominator mapping.",
+      "RelyOn": [],
+      "AdditionalInference": "None.",
+      "OwnerResearchInterpretation": false,
+      "Refuses": "Every pair.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q6-A",
+      "Question": "Q6",
+      "Semantics": "Latest annual (audited, 10-K / 20-F) fiscal period published by the cutoff.",
+      "RelyOn": [
+        "SS21-AR 3/4/5 «مدقق»"
+      ],
+      "AdditionalInference": "Audited applies to both nouns; annual statements are the audited ones.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Pairs before the first annual publication.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q6-B",
+      "Question": "Q6",
+      "Semantics": "Latest published financial period, interim included.",
+      "RelyOn": [
+        "SS21-AR 3/4/5 «آخر ميزانية»"
+      ],
+      "AdditionalInference": "An unaudited interim balance sheet satisfies 'latest balance sheet'.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Pairs whose interim numerator evidence is not held.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q6-UNRESOLVED",
+      "Question": "Q6",
+      "Semantics": "Period unresolved.",
+      "RelyOn": [],
+      "AdditionalInference": "None.",
+      "OwnerResearchInterpretation": false,
+      "Refuses": "Every pair.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q7-A",
+      "Question": "Q7",
+      "Semantics": "Segment or product revenue is not admissible evidence of prohibited revenue.",
+      "RelyOn": [],
+      "AdditionalInference": "None.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Activity-derived revenue that is disclosed only by segment.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q7-B",
+      "Question": "Q7",
+      "Semantics": "Segment or product revenue is admissible where the segment itself is classified prohibited by a sealed activity authority.",
+      "RelyOn": [
+        "SS21-AR 3/4/4 (effort to know revenues)"
+      ],
+      "AdditionalInference": "Segment revenue equals revenue of the prohibited element.",
+      "OwnerResearchInterpretation": true,
+      "Refuses": "Segments without a sealed classification.",
+      "Conformance": "Admissible"
+    },
+    {
+      "Id": "Q7-UNRESOLVED",
+      "Question": "Q7",
+      "Semantics": "Unresolved.",
+      "RelyOn": [],
+      "AdditionalInference": "None.",
+      "OwnerResearchInterpretation": false,
+      "Refuses": "Any reliance on segment disclosure.",
+      "Conformance": "Admissible"
+    }
+  ],
+  "IndustryPracticeAppendix": {
+    "Produced": false,
+    "Reason": "Not needed to classify any question; no secondary source was consulted, so none can have been used as authority."
+  },
+  "EngineeringBoundary": {
+    "IndependentOfInterpretation": [
+      "evidence extraction with provenance",
+      "period alignment",
+      "point-in-time publication",
+      "currency guard",
+      "mixed and netted line detection",
+      "classification-authority enforcement",
+      "completeness states",
+      "absence-is-not-zero",
+      "restatement chronology",
+      "refusal taxonomy"
+    ],
+    "RequiresASealedInterpretation": [
+      "which categories count (Q1)",
+      "completeness universe (Q2)",
+      "mixed-line treatment (Q3)",
+      "offsetting (Q4)",
+      "denominator mapping (Q5)",
+      "screening period (Q6)",
+      "segment evidence (Q7)"
+    ]
+  },
+  "Flags": {
+    "OwnerResearchInterpretationSealed": false,
+    "IndustryPracticeUsedAsAuthority": false,
+    "AIUsedAsReligiousAuthority": false,
+    "ExternalQualifiedReviewRequiredForExecution": true,
+    "ExecutionPolicyReady": false,
+    "Rule344AuthoritativeComputablePairs": 0
+  }
+}

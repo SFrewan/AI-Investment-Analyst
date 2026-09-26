@@ -19,6 +19,9 @@ public enum NpiSelectionStatus
 
     /// <summary>Every question selected and the interpretation sealed. Offline research only.</summary>
     SealedForOfflineResearch = 4,
+
+    /// <summary>A selection names an option the successor matrix marks non-conformant or unsupported. Refused.</summary>
+    NonConformantOption = 5,
 }
 
 /// <summary>The outcome of validating an owner research selection.</summary>
@@ -50,6 +53,8 @@ public static class NpiOfficialSourceReview
 
     private static readonly string[] AlignedFields = ["Arabic", "English", "Draft2026", "Difference"];
 
+    private static readonly string[] AlignedFieldsV2 = ["Arabic", "English", "Draft2026", "Difference", "TextStatus"];
+
     /// <summary>The source manifest digest.</summary>
     public static string SourceManifestDigest(JsonElement review) =>
         Digest("shar-review-npi-source-manifest@1", review.GetProperty("SourceManifest").EnumerateArray().Select(s =>
@@ -63,19 +68,50 @@ public static class NpiOfficialSourceReview
 
     /// <summary>The question-status matrix digest.</summary>
     public static string QuestionMatrixDigest(JsonElement review) =>
-        Digest("shar-review-npi-question-matrix@1", review.GetProperty("Questions").EnumerateArray().SelectMany(q =>
-            new[] { Text(q, "Id") + "|status|" + Text(q, "Status") }
-                .Concat(q.GetProperty("Facts").EnumerateArray().Select(f => Text(q, "Id") + "|fact|" + f.GetString()))
-                .Concat(q.GetProperty("Inferences").EnumerateArray().Select(f => Text(q, "Id") + "|inference|" + f.GetString()))
-                .Concat(q.GetProperty("Unresolved").EnumerateArray().Select(f => Text(q, "Id") + "|unresolved|" + f.GetString()))));
+        Digest("shar-review-npi-question-matrix@1", QuestionLines(review));
 
     /// <summary>The research option matrix digest.</summary>
     public static string OptionMatrixDigest(JsonElement review) =>
-        Digest("shar-review-npi-option-matrix@1", review.GetProperty("Options").EnumerateArray().Select(o =>
-            string.Join('|', Text(o, "Id"), Text(o, "Question"), Text(o, "Semantics"),
-                string.Join(',', o.GetProperty("RelyOn").EnumerateArray().Select(r => r.GetString()).Order(StringComparer.Ordinal)),
-                Text(o, "AdditionalInference"), o.GetProperty("OwnerResearchInterpretation").GetBoolean() ? "owner" : "none",
-                Text(o, "Refuses"))));
+        Digest("shar-review-npi-option-matrix@1", review.GetProperty("Options").EnumerateArray().Select(OptionLine));
+
+    /// <summary>The successor (V2) aligned clause-text digest: binds whether each clause's Arabic is human-verified.</summary>
+    public static string ClauseAlignmentDigestV2(JsonElement review) =>
+        Digest("shar-review-npi-clause-alignment@2", review.GetProperty("ClauseAlignment").EnumerateArray().SelectMany(c =>
+            AlignedFieldsV2.Select(k => Text(c, "Clause") + "|" + k + "|" + Text(c, k))));
+
+    /// <summary>The successor (V2) question-matrix digest: the V1 lines plus the quote-verification lines.</summary>
+    public static string QuestionMatrixDigestV2(JsonElement review) =>
+        Digest("shar-review-npi-question-matrix@2", QuestionLines(review)
+            .Concat(review.GetProperty("QuoteVerification").EnumerateArray().Select(q => "quote|" + Text(q, "Quote") + "|" + Text(q, "Status"))));
+
+    /// <summary>The successor (V2) option-matrix digest: the V1 fields plus each option's conformance.</summary>
+    public static string OptionMatrixDigestV2(JsonElement review) =>
+        Digest("shar-review-npi-option-matrix@2", review.GetProperty("Options").EnumerateArray().Select(o =>
+            OptionLine(o) + "|" + Text(o, "Conformance")));
+
+    /// <summary>
+    /// Validates an owner selection against a successor (V2) matrix: as <see cref="ValidateSelection"/>,
+    /// and additionally refuses any option the matrix does not mark <c>Admissible</c>.
+    /// </summary>
+    public static NpiSelectionResult ValidateSelectionV2(JsonElement review, JsonElement selection)
+    {
+        var result = ValidateSelection(review, selection);
+
+        if (result.Status is NpiSelectionStatus.IncompleteSelection or NpiSelectionStatus.UnknownOption)
+        {
+            return result;
+        }
+
+        var selections = selection.GetProperty("Selections");
+        var nonConformant = QuestionIds
+            .Select(q => selections.GetProperty(q).GetString()!)
+            .Where(id => review.GetProperty("Options").EnumerateArray()
+                .Single(o => Text(o, "Id") == id).GetProperty("Conformance").GetString() != "Admissible")
+            .Select(id => id + " is not admissible under the stage rules")
+            .ToList();
+
+        return nonConformant.Count > 0 ? new NpiSelectionResult(NpiSelectionStatus.NonConformantOption, nonConformant) : result;
+    }
 
     /// <summary>
     /// Validates an owner research selection against the review's options. Refuses unless every
@@ -117,6 +153,19 @@ public static class NpiOfficialSourceReview
             ? new NpiSelectionResult(NpiSelectionStatus.SealedForOfflineResearch, [])
             : new NpiSelectionResult(NpiSelectionStatus.NotSealed, ["the selection is complete but not sealed"]);
     }
+
+    private static IEnumerable<string> QuestionLines(JsonElement review) =>
+        review.GetProperty("Questions").EnumerateArray().SelectMany(q =>
+            new[] { Text(q, "Id") + "|status|" + Text(q, "Status") }
+                .Concat(q.GetProperty("Facts").EnumerateArray().Select(f => Text(q, "Id") + "|fact|" + f.GetString()))
+                .Concat(q.GetProperty("Inferences").EnumerateArray().Select(f => Text(q, "Id") + "|inference|" + f.GetString()))
+                .Concat(q.GetProperty("Unresolved").EnumerateArray().Select(f => Text(q, "Id") + "|unresolved|" + f.GetString())));
+
+    private static string OptionLine(JsonElement o) =>
+        string.Join('|', Text(o, "Id"), Text(o, "Question"), Text(o, "Semantics"),
+            string.Join(',', o.GetProperty("RelyOn").EnumerateArray().Select(r => r.GetString()).Order(StringComparer.Ordinal)),
+            Text(o, "AdditionalInference"), o.GetProperty("OwnerResearchInterpretation").GetBoolean() ? "owner" : "none",
+            Text(o, "Refuses"));
 
     private static string Text(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : string.Empty;
