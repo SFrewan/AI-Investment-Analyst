@@ -1,0 +1,144 @@
+{
+  "Schema": "sec-schedule13-subject-security-identifiers@1",
+  "Stage": "IDENTITY-SOURCE-1A",
+  "Parent": "SHAR-DATA-1B-S",
+  "Outcome": "UsefulButIncomplete",
+
+  "Disclaimer": "IDENTITY EVIDENCE ONLY. This declaration records subject-security CUSIPs read from SEC Schedule 13D/13G filings and what they bind to in the already-held provider corpus. It contains no share count, no market capitalisation, no Shariah determination and no company assessment. No row was written to Production.",
+
+  "SourceFamilyVerification": {
+    "Verified": true,
+    "HowDiscoveryWorks": "The EDGAR submissions feed for a company includes Schedule 13D/13G filings in which that company is the SUBJECT, filed by reporting persons. The feed is keyed by the subject's CIK while the accession prefix is the filer's, so subject and reporting person are mechanically separable with no name matching.",
+    "SubjectVsReportingPersonProved": "Canary accessions carry reporting persons The Vanguard Group, BlackRock Inc., Maurice Zauderer and Thomas W. Powell against four different subject CIKs. Filer prefix never equals the subject CIK.",
+    "FieldsConfirmedPresent": ["Name of Issuer", "Title of Class of Securities", "CUSIP Number", "acceptanceDateTime", "accessionNumber", "primaryDocument"],
+    "CanaryEvidence": [
+      { "SubjectCik": "0001484769", "Class": "Common Stock", "Cusip": "35953D104", "ReportingPerson": "The Vanguard Group" },
+      { "SubjectCik": "0001205922", "Class": "$0.0001 par value", "Cusip": "918640301", "ReportingPerson": "Maurice Zauderer" },
+      { "SubjectCik": "0000931148", "Class": "stated", "Cusip": "384313508", "ReportingPerson": "BlackRock, Inc." },
+      { "SubjectCik": "0000080420", "Class": "par value", "Cusip": "739128106", "ReportingPerson": "Thomas W. Powell" }
+    ],
+    "IndependentCorroboration": "Powell's Schedule states CUSIP 739128106. SHAR-DATA-1B-S derived exactly that CUSIP from the provider's ISIN US7391281067 for POWL. The two were established from independent sources and agree, which is the non-circular confirmation the whole approach needed.",
+    "FormNamingIsNotStable": "Observed form values include SC 13D, SC 13D/A, SC 13G, SC 13G/A and the non-standard SC 13GA, SC 13DA, 'SC 13G AMENDMENT NO. 1' and 'SC 13D AMENDMENT NO. 2'. Matching is by the SC 13 prefix, and the original form string is preserved."
+  },
+
+  "Discovery": {
+    "Mechanism": "already-held durable EDGAR submissions feeds",
+    "NetworkDispatchesForDiscovery": 0,
+    "DurableSubmissionsFeedsParsed": 408,
+    "ResearchMembersWithScheduleEvidence": 113,
+    "ResearchMembersWithoutScheduleEvidence": 1,
+    "CandidateAccessions": 5209,
+    "SelectedAccessions": 329,
+    "SelectionRule": "Per member: the earliest Schedule overall, the earliest within the research window, and the latest within it. This bounds the earliest knowable identifier and exposes identifier transitions without downloading all 5,209."
+  },
+
+  "AcquisitionAccounting": {
+    "Targets": 329,
+    "AlreadyDurableReused": 6,
+    "ActualSecNetworkDispatches": 323,
+    "SuccessfulResponses": 322,
+    "Failures": 1,
+    "Retries": 0,
+    "NoData": 0,
+    "RawBytesAdded": 22854419,
+    "ProviderNetworkDispatches": 0,
+    "ShareCountAcquisition": 0,
+    "PriceAcquisition": 0,
+    "DurableFirst": "Each document was fetched, hashed, written, read back and re-hashed before parsing. Stored outside the repository at C:\\AIInvestmentEvidence\\sec-schedule13\\."
+  },
+
+  "ExtractionResults": {
+    "ExtractorId": "ScheduleThirteenIdentifierExtractor@1",
+    "DocumentsRead": 328,
+    "CusipPresent": 303,
+    "CusipMultiple": 17,
+    "CusipMalformed": 6,
+    "CusipMissing": 2,
+    "ValidationNote": "Every candidate goes through the SHAR-DATA-1B-S CUSIP validator. No second checksum implementation was written. Malformed values are refused, never repaired.",
+    "LocatedByLabelNotShape": "The CUSIP is found by its cover-page label, so a nine-character token in an address, a share count or an exhibit is never picked up."
+  },
+
+  "MemberLevelResults": {
+    "ResearchMembers": 114,
+    "MembersWithUsableCommonEquityCusip": 112,
+    "MembersCrossBoundToExactlyOneProviderRow": 51,
+    "MembersWithCusipButNoProviderRow": 61,
+    "MembersMatchingMultipleProviderRows": 0,
+    "MembersWhoseCusipChangedOverTime": 31,
+    "TemporalTreatment": "A member stating more than one CUSIP over time is a security transition, not a contradiction. Each distinct CUSIP is an interval knowable from the earliest acceptance that states it, per section 23. Flattening them would have lost 13 bindings; refusing them outright would have lost the same 13."
+  },
+
+  "WhyTheRemaining61Fail": "Not at the SEC end. All 61 hold a validated, issuer-filed, common-equity CUSIP. Their derived ISIN is simply absent from the provider's current US symbol list, because the list is a snapshot of presently-listed instruments and these companies delisted within the window. This is the same delisting boundary that stopped SHAR-DATA-1B-V, reached now from the opposite direction and with the SEC side fully solved.",
+
+  "PairLevelReadiness": {
+    "AuthoritativeFrame": 4580,
+    "FrameReproduced": true,
+    "IdentityReadyPairsBefore": 821,
+    "IdentityReadyPairsAfter": 2449,
+    "RetrospectiveOnlyPairs": 331,
+    "IdentityMissingPairs": 1800,
+    "IdentityAmbiguousPairs": 0,
+    "IdentityConflictPairs": 0,
+    "PitRule": "A pair is identity-ready only where the Schedule stating the CUSIP was accepted at or before the cutoff. A later Schedule never makes an earlier pair ready; 331 pairs are retrospective-only for exactly that reason and are excluded."
+  },
+
+  "PerCutoffCoverage": {
+    "Note": "Coverage rises through the window because Schedule acceptance dates are spread through it. Reporting only the 4,580 total would hide this.",
+    "Samples": [
+      { "Cutoff": "2021-09-30", "Eligible": 93, "IdentityReady": 28 },
+      { "Cutoff": "2022-03-31", "Eligible": 103, "IdentityReady": 39 },
+      { "Cutoff": "2022-09-30", "Eligible": 90, "IdentityReady": 41 },
+      { "Cutoff": "2023-03-31", "Eligible": 91, "IdentityReady": 42 },
+      { "Cutoff": "2023-09-30", "Eligible": 76, "IdentityReady": 42 },
+      { "Cutoff": "2024-03-31", "Eligible": 76, "IdentityReady": 44 },
+      { "Cutoff": "2024-09-30", "Eligible": 66, "IdentityReady": 44 },
+      { "Cutoff": "2025-03-31", "Eligible": 66, "IdentityReady": 48 },
+      { "Cutoff": "2025-09-30", "Eligible": 66, "IdentityReady": 48 },
+      { "Cutoff": "2026-03-31", "Eligible": 67, "IdentityReady": 48 }
+    ]
+  },
+
+  "RefusalBias": {
+    "Measured": true,
+    "TemporalBiasIsMaterial": true,
+    "Finding": "Identity readiness rises from roughly 30 per cent at the first cutoff to roughly 72 per cent at the last. The early window is materially less covered than the late window, because a Schedule can only make an identifier knowable from its acceptance date forward. Any historical measurement taken over this population will be better evidenced in its later years than its earlier ones, and that must not be mistaken for a change in the market.",
+    "SecondBias": "The 61 unbound members are concentrated in delisted issuers, because the provider reference corpus is a present-tense snapshot. This selects against exactly the companies a survivorship-aware study most needs.",
+    "NoFutureOutcomeLabelsUsed": true
+  },
+
+  "PositiveControls": {
+    "Population": 17,
+    "WithScheduleEvidence": 17,
+    "Contradicted": 0,
+    "Finding": "No independently-derived Schedule CUSIP contradicted an existing formal binding. Section 55 CASE D does not apply and the Security Master needs no repair."
+  },
+
+  "BindingDigests": {
+    "ResearchPriceIdentityBindingDefinitionDigest": "2ac907d8603e26f3d358959e2222a100078004471cb29963be1b5ece6536c66f",
+    "DefinitionDigestUnchanged": true,
+    "Note": "The binding algorithm was not modified. This stage supplied evidence to the same rules."
+  },
+
+  "ReferenceLandingPlan": {
+    "ProductionWrite": false,
+    "ProposedCompanies": 95,
+    "ProposedSecurities": 95,
+    "ProposedListings": 0,
+    "ProposedCusipIdentifiers": 112,
+    "ProposedIsinIdentifiers": 51,
+    "ProposedVendorSymbolIdentifiers": 51,
+    "ListingNote": "Zero Listings are proposed. Production holds no Venue rows and a Schedule 13D/G does not prove listing temporal semantics. Listing debt is reported separately rather than invented from a provider Exchange string."
+  },
+
+  "ScheduleIdentitySourceValue": "UsefulButIncomplete",
+  "M8IdentityStatus": "MitigatedButOpen",
+  "ShardData1bResumeReady": false,
+  "ResumeGateBlocker": "Section 45 G. Identity expanded materially and non-circularly - 17 to 51 members, 821 to 2,449 pairs - but per-cutoff coverage runs from 30 per cent to 72 per cent across the window, and the unbound remainder is concentrated in delisted issuers. That is a known, measured, temporally-shaped selection effect, and the owner should decide whether it is acceptable for research before financial validation is built on it.",
+
+  "NotAsserted": [
+    "That the 61 members without a provider row have no listed security. They delisted; the provider list is present-tense.",
+    "That absence of a Schedule means anything about a company. It is a limitation of this identity source only.",
+    "That any provider row is the right instrument for any member beyond what the stable identifier proves.",
+    "That any company is eligible, permissible, compliant or investable."
+  ]
+}
