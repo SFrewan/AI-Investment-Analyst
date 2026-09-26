@@ -1,0 +1,87 @@
+{
+  "Schema": "shariah-total-debt-v3@1",
+  "Stage": "SHAR-DATA-1C-G",
+  "Parent": "SHAR-DATA-1C-R",
+  "Outcome": "TotalDebtEvidencePolicyV3CreatedContradictionsRefusedStaleCarryForwardSuperseded",
+
+  "Disclaimer": "RESEARCH EVIDENCE ONLY. This declaration records a point-in-time debt evidence policy and the result of one financial screen under it. A pass means one clause of one transcription was satisfied on this evidence under an owner-adopted research interpretation. It is not a Shariah determination and does not mean any company is permissible, compliant or investable.",
+
+  "Preserved": {
+    "V1DefinitionDigest": "3d33651d121359e08ae6b43856ce113b170f91be90f74e72869f44a51b66d791",
+    "V1ResultDigest": "7794d25181574d743df6047a639463f72b9e5685ba2e6408fcf75a9879be4281",
+    "V2DefinitionDigest": "a9e2182a39c62310388e4d55555a9578c9a24952e16ebab8136527ff3c946162",
+    "V2ResultDigest": "b25121c557b0cd863f05d4489822079b82d0511dcb74cfe1ac8b74e44e0d5b9c",
+    "EditedInPlace": false,
+    "HowVerified": "The V3 bulk pass recomputes V1 and V2 from the same inputs and asserts both sealed result digests before evaluating V3."
+  },
+
+  "V3": {
+    "PolicyId": "research.shariah.debt-evidence-policy@3",
+    "PolicySchema": "shar-data-1c-g-total-debt-evidence-policy@3",
+    "PolicyDigest": "bbc4c3427263fa6e975fb2b67354e70f9f78edd3d89bf361fccc785f5fc1df8a",
+    "PredecessorDigest": "a9e2182a39c62310388e4d55555a9578c9a24952e16ebab8136527ff3c946162",
+    "ResultSchema": "shar-data-1c-g-total-debt-result@3",
+    "ResultDigest": "778e6430dd7e78e6e296e67ce77865b4e15f03495720fb5609bcec0e9c6f6a5b",
+    "ReaderId": "CanonicalDebtEvidenceReader@1",
+    "DefinedIn": "src/AI.Investment.Infrastructure/Normalization/TotalDebtEvidencePolicy.cs (V3Lines); src/AI.Investment.Domain/Compliance/Shariah/DebtEvidencePolicyV3.cs",
+    "Rules": {
+      "G1": "A direct total inconsistent with a contained component, or (long-term) with its own current plus noncurrent, beyond source precision, is CanonicalDebtConflict. Neither figure is chosen.",
+      "G2": "Without a direct total, current plus noncurrent on one filing and date is CalculatedTotalDebtFromComponents.",
+      "G3": "A direct total consistent with its complete components is selected; the calculation is retained as corroboration, never added.",
+      "G4": "If the latest date carrying canonical evidence establishes no total while an older total exists, the pair is SupersededByNewerIncompleteDebtEvidence. A filing without canonical evidence supersedes nothing.",
+      "G5": "A newer complete total, direct or calculated, is selected normally.",
+      "G6_G7": "Only evidence published at or before the cutoff is seen; a later resolution applies from its own publication only."
+    },
+    "Precision": "Stated XBRL decimals define a half-unit interval. Absent decimals, face value is exact and the widest bound is the rounding the written digits could carry (trailing zeros); a contradiction surviving the widest bound is a conflict, one existing only at face value is PrecisionUnresolved. No tolerance was chosen.",
+    "EvidenceUniverse": "Held inline-XBRL filings (undimensioned, US-GAAP namespace, single ISO 4217 unit, instant) and held SEC companyfacts payloads for the four canonical concepts, judged per filing and date.",
+    "CompanyfactsScopeMeasured": "Of 628 companyfacts facts in accessions also held as filings, 615 matched an undimensioned filing fact exactly, 0 matched only a dimensioned one; the remaining 13 are non-parseable held documents or a written 'no'. All 845 undimensioned filing facts appear in companyfacts.",
+    "ZeroTotal": "A stated zero total is refused on every evidence path, as the sealed V1 extractor already refused it on the filing path."
+  },
+
+  "InheritedDefectsFound": {
+    "ContradictionCountTruncated": "SHAR-DATA-1C-R reported 64 pairs / 5 members. Its companyfacts listing printed 40 of 44 records; the full strict-criterion count is 77 positive-direct pairs across 6 members plus 3 zero-direct pairs. The full G1 test (with the complete-sum rule) finds 152 V2 pairs across 9 members.",
+    "NormalizedZeroDebtPasses": "85 V1 and V2 pairs, all Pass, selected a zero total from the normalized layer, which the filing path refused.",
+    "NormalizerCompanyLevelPreference": "The sealed normalizer applies the tag preference once per company payload; 303 positive LongTermDebt facts across 7 members were never normalized."
+  },
+
+  "Results": {
+    "MarketCapReadyPairs": 2076,
+    "V2": { "Computable": 1633, "Pass": 1063, "Fail": 570, "Refused": 443, "AgeOver2Years": 192, "AgeOver5Years": 65 },
+    "V3": { "Computable": 1348, "Pass": 794, "Fail": 554, "Refused": 728, "AgeOver2Years": 103, "AgeOver5Years": 29, "ComputableMembers": 43 },
+    "Transitions": {
+      "PassToPass": 776, "PassToFail": 10, "PassToRefused": 277,
+      "FailToPass": 1, "FailToFail": 544, "FailToRefused": 25,
+      "RefusedToPass": 17, "RefusedToFail": 0, "RefusedToRefused": 426
+    },
+    "V3Refusals": {
+      "CanonicalDebtConflict": 76, "PrecisionUnresolved": 32, "SupersededByNewerIncompleteDebtEvidence": 197,
+      "IncompleteDebtEvidenceOnly": 138, "NoDebtEvidence": 137, "NotYetPublished": 148
+    },
+    "EveryMovedPairExplained": true
+  },
+
+  "SealedDenominatorReuse": {
+    "MarketCapitalisationResultDigest": "e09f9c846806720b39e796d7f0d43cf35e4fea854bfbca77877cb931aae76ed2",
+    "MarketCapDigestUnchanged": true
+  },
+
+  "Bias": {
+    "IdentitySourceComputableShare": { "ActiveBound": "80% -> 71%", "DelistedRecovered": "77% -> 51%" },
+    "Reading": "V3 refuses delisted members disproportionately, because their own filings contradict themselves or stop establishing a total more often. The refusals are correct under G1 and G4; the resulting survivorship-shaped coverage is a disclosed research limitation and was not corrected by weakening any rule."
+  },
+
+  "AcquisitionAccounting": { "CompanyNetworkDispatches": 0, "ProviderNetworkDispatches": 0, "RawObjectsAdded": 0 },
+
+  "Flags": {
+    "V3PolicyCreated": true,
+    "MarketCapDigestUnchanged": true,
+    "ProductionWrite": false,
+    "NPIUnchanged": true,
+    "InterestBearingSecuritiesUnchanged": true,
+    "KnownMarketCapBindingSimplification": "OPEN",
+    "ExecutionPolicyReady": false,
+    "Gate6Changed": false,
+    "TotalDebtStatus": "GovernedSourceLimitedBiasDisclosed",
+    "SHARDATA1DReady": true
+  }
+}
