@@ -1,0 +1,84 @@
+{
+  "Schema": "shariah-npi-arabic-human-verification@1",
+  "Stage": "SHAR-REVIEW-NPI-R",
+  "Purpose": "Neutral template. A human verifies the Arabic TEXT of SS21 clauses against the page images; it carries no religious interpretation and no owner selection. Copy it to npi-arabic-human-verification.json and fill every null field. Nothing here is defaulted.",
+  "Source": {
+    "Id": "SS21-AR",
+    "Sha256": "60a525224589f81c2774547c2cb765eb23009d127d6dbed337a2f0befb750ba6",
+    "Bytes": 386393,
+    "Renderer": "Windows.Data.Pdf PdfPageRenderOptions DestinationWidth=1500"
+  },
+  "Verifier": {
+    "Role": null,
+    "PermittedRoles": ["IndependentArabicTextVerifier", "ProjectOwnerArabicVerification"],
+    "RoleNote": "The verifier attests to the text only. QualifiedShariahScholar is not a permitted role for this record, and an AI or model transcription is never a verifier."
+  },
+  "ResponseRule": "For each clause set Status to VERIFIED (then VerifiedArabic must equal ClaudeTranscription exactly) or CORRECTION (then Correction and VerifiedArabic both carry the exact corrected Arabic).",
+  "Clauses": [
+    {
+      "Clause": "3/4/4",
+      "RequiredForSeal": true,
+      "PdfPage": 9,
+      "PrintedPage": 569,
+      "PageImageSha256": "50ea195919f70398f1cee1c81bcda063fc41832e544bd0bf094ef7330a8672b5",
+      "CropImage": "clause-3-4-4.png",
+      "CropImageSha256": "515dcf7168a6784944e869b90b30254b18294cdcb1d185aab21e59037db026b0",
+      "ClaudeTranscription": "ألَّا يتجاوز مقدار الإيراد الناتج من عنصر محرم نسبة ٥٪ من إجمالي إيرادات الشركة، سواء أكان هذا الإيراد ناتجًا عن ممارسة نشاط محرم أم عن تملك لمحرم. وإذا لم يتم الإفصاح عن بعض الإيرادات فيجتهد في معرفتها ويراعى جانب الاحتياط.",
+      "Status": null,
+      "VerifiedArabic": null,
+      "Correction": null
+    },
+    {
+      "Clause": "3/4/5",
+      "RequiredForSeal": true,
+      "PdfPage": 9,
+      "PrintedPage": 569,
+      "PageImageSha256": "50ea195919f70398f1cee1c81bcda063fc41832e544bd0bf094ef7330a8672b5",
+      "CropImage": "clause-3-4-5.png",
+      "CropImageSha256": "c08743565f54b884e6df2e698fc32ab9aea8a69b5f2c01e1ff858ba6ef68ef09",
+      "ClaudeTranscription": "يرجع في تحديد هذه النسب إلى آخر ميزانية أو مركز مالي مدقق.",
+      "Status": null,
+      "VerifiedArabic": null,
+      "Correction": null
+    },
+    {
+      "Clause": "3/4/6",
+      "RequiredForSeal": true,
+      "PdfPage": 9,
+      "PrintedPage": 569,
+      "PageImageSha256": "50ea195919f70398f1cee1c81bcda063fc41832e544bd0bf094ef7330a8672b5",
+      "CropImage": "clause-3-4-6.png",
+      "CropImageSha256": "8cc733f1c65fc09709242c4ede39503d02c210decfeca2f26b82985422444290",
+      "ClaudeTranscription": "يجب التخلص مما يخص السهم من الإيراد المحرم الذي خالط عوائد تلك الشركات وفقًا لما يأتي:",
+      "Status": null,
+      "VerifiedArabic": null,
+      "Correction": null
+    },
+    {
+      "Clause": "3/4/6/1",
+      "RequiredForSeal": true,
+      "PdfPage": 9,
+      "PrintedPage": 569,
+      "PageImageSha256": "50ea195919f70398f1cee1c81bcda063fc41832e544bd0bf094ef7330a8672b5",
+      "CropImage": "clause-3-4-6-1.png",
+      "CropImageSha256": "ce6a3eb354342cd198e5a49f5b9414cfeabdfb933fd82ca4e70ce48b14d9fd48",
+      "ClaudeTranscription": "يجب التخلص من الإيراد المحرم – سواء أكان ناتجًا من النشاط أو التملك المحرم، أم من الفوائد – على من كان مالكًا للأسهم سواء أكان مستثمرًا أم متاجرًا حين نهاية الفترة المالية، ولو وجب الأداء عند صدور القوائم المالية النهائية، سواء أكانت ربعية أم سنوية أم غيرها. وعليه فلا يلزم من باع الأسهم قبل نهاية الفترة المالية التخلص.",
+      "Status": null,
+      "VerifiedArabic": null,
+      "Correction": null
+    },
+    {
+      "Clause": "3/4/6/4",
+      "RequiredForSeal": true,
+      "PdfPage": 10,
+      "PrintedPage": 570,
+      "PageImageSha256": "a259c0260954b96b49904f1454f1f8ec51e414466eda5cb24f4c6b94fe026529",
+      "CropImage": "clause-3-4-6-4.png",
+      "CropImageSha256": "61f76e30261b4f09972ec877aeb0191ff142b5be471824ae3e346e9db0d1ad00",
+      "ClaudeTranscription": "يتم التوصل إلى ما يجب على المتعامل التخلص منه بقسمة مجموع الإيراد المحرم للشركة المتعامل في أسهمها على عدد أسهم تلك الشركة، فيخرج ما يخص كل سهم ثم يضرب الناتج في عدد الأسهم المملوكة لذلك المتعامل – فردًا كان أو مؤسسة أو صندوقًا أو غير ذلك – وما نتج فهو مقدار ما يجب التخلص منه.",
+      "Status": null,
+      "VerifiedArabic": null,
+      "Correction": null
+    }
+  ]
+}
