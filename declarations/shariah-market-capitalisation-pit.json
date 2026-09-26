@@ -1,0 +1,140 @@
+{
+  "Schema": "shariah-market-capitalisation-pit@1",
+  "Stage": "SHAR-DATA-1B-R",
+  "Parent": "IDENTITY-SOURCE-1A-D",
+  "Outcome": "MarketCapitalisationBuiltForScopedResearchSubset",
+
+  "Disclaimer": "RESEARCH EVIDENCE ONLY. This declaration records point-in-time market capitalisations built from latest-known share counts and prices, and the result of one financial screen. A pass means one clause of one transcription was satisfied on this evidence under an owner-adopted research interpretation. It is not a Shariah determination and does not mean any company is permissible, compliant or investable.",
+
+  "SealedRule": {
+    "Clause": "3/4/2",
+    "RuleKey": "aaoifi.ss21.interest-bearing-debt-over-market-cap",
+    "Numerator": "TotalDebt, LatestKnowablePeriod",
+    "Denominator": "MarketCapitalisation, LatestKnowablePeriod",
+    "Threshold": 0.30,
+    "Comparison": "AtOrBelow",
+    "ResultScale": 6,
+    "ReadFromDeclarationNotParaphrase": true,
+    "MethodologyDigestUnchanged": "c428cfc03a5eab201d931adab2b15a6a557e468ed03c3a78114b84a2fd59e556"
+  },
+
+  "ShareCountSource": {
+    "Concept": "dei:EntityCommonStockSharesOutstanding",
+    "ExtractorId": "SharesOutstandingExtractor@1",
+    "DurableObjectsContainingConcept": 2407,
+    "MappedToAKnownFiling": 1999,
+    "DistinctFilers": 396,
+    "SecNetworkDispatches": 0,
+    "Finding": "The concept was already present in the durable corpus on 2,407 objects and every identity-bound member had filings carrying it. No SEC acquisition was required, and none was made. SHAR-DATA-1B's earlier finding of zero was about normalized observations, not raw evidence.",
+    "EpsSharesNeverUsed": "The weighted-average concepts are period averages, are a different fact, and the extractor cannot read them. Asserted by test.",
+    "SecEdgarCompanyFamilyNotUsed": true
+  },
+
+  "DimensionalScopeRule": {
+    "Rule": "Only an undimensioned context is the issuer total. Facts on the class-of-stock axis are individual classes; facts on any other axis are never an issuer total.",
+    "WhyItMatters": "A real filing in this corpus carries 64,770,730 in an undimensioned context and 689,437 in one dimensioned srt:ConsolidatedEntitiesAxis to srt:SubsidiariesMember. Taking the first match, the largest or the sum would each be wrong and each would be wrong silently.",
+    "LatestInstantWins": "Where several undimensioned facts exist the latest instant is taken; two disagreeing facts on one instant refuse."
+  },
+
+  "CandidateFrameDerivation": {
+    "Note": "Derived mechanically. Neither 74 members nor 3,184 pairs was used as a denominator merely because it existed.",
+    "GlobalBusinessPITPairs": 4580,
+    "IdentityReadyPairs": 3184,
+    "MarketCapCandidatePairs": 2825,
+    "ShareCountReadyPairs": 2104,
+    "MarketCapitalisationReadyPairs": 2076,
+    "MarketCapitalisationReadyMembers": 54,
+    "IdentityBoundMembers": 87,
+    "IdentityBoundMembersWithHeldPriceSeries": 72,
+    "PriceSeriesCountDifference": "The parent measured 74 by distinct bound code. This stage measures 72, because the candidate frame uses each member's EARLIEST knowable binding for the whole window rather than switching to a later interval's code at later cutoffs. That is conservative - it refuses rather than over-claims - and it is recorded as a known simplification with its cost rather than hidden."
+  },
+
+  "Refusals": {
+    "MissingShareCount": 721,
+    "CorporateActionCoverageRefused": 28,
+    "Note": "A split falling between the share-count as-of date and the price session makes the two incompatible in economic units, and the window is specific: a split elsewhere in the series is irrelevant. No refused pair emits a market capitalisation of zero."
+  },
+
+  "ShareCountAgeDays": {
+    "Min": 0,
+    "Median": 183,
+    "P90": 337,
+    "Max": 1177,
+    "NoThresholdInvented": true,
+    "Note": "Age is evidence-quality metadata. No freshness rejection threshold was invented because the sealed methodology states none. A median of 183 days is the ordinary consequence of semi-annual and annual cover-page reporting; the 1,177-day maximum is a member that stopped filing, and a later policy may wish to bound it."
+  },
+
+  "RuleThreeFourTwoResults": {
+    "Basis": "existing held TotalDebt only; no debt was acquired",
+    "PassPairs": 986,
+    "FailPairs": 421,
+    "DebtMissingPairs": 669,
+    "ComputablePairs": 1407,
+    "ComputableMembers": 43,
+    "PassMembers": 31,
+    "FxRequiredPairs": 0,
+    "CurrencyNote": "Every price and every debt figure in scope is USD, so no conversion arose. A mismatch would have refused as FxRequired rather than been compared numerically.",
+    "MeaningOfPass": "One financial screen of one transcription of clause 3/4/2 was satisfied on this evidence. Not halal, not Shariah compliant, not investable."
+  },
+
+  "SurvivorshipCheck": {
+    "Question": "Did share-count availability reintroduce the bias the identity work removed?",
+    "ActiveBoundReady": 29,
+    "ActiveBoundCandidates": 39,
+    "DelistedRecoveredReady": 25,
+    "DelistedRecoveredCandidates": 33,
+    "ActiveShare": 0.744,
+    "DelistedShare": 0.758,
+    "Answer": "No. Market-capitalisation readiness is 74 per cent for actively-listed members and 76 per cent for delisted-recovered members. The share-count layer does not favour survivors, which is the result that matters most in this stage.",
+    "NoFutureOutcomeLabelsUsed": true
+  },
+
+  "PerCutoffWaterfall": {
+    "Columns": "cutoff, business, identity, candidate, shareCount, marketCap",
+    "Samples": [
+      { "Cutoff": "2021-09-30", "Business": 93, "Identity": 54, "Candidate": 48, "Shares": 33, "MarketCap": 33 },
+      { "Cutoff": "2022-03-31", "Business": 103, "Identity": 71, "Candidate": 63, "Shares": 47, "MarketCap": 47 },
+      { "Cutoff": "2022-09-30", "Business": 90, "Identity": 62, "Candidate": 55, "Shares": 42, "MarketCap": 42 },
+      { "Cutoff": "2023-03-31", "Business": 91, "Identity": 63, "Candidate": 56, "Shares": 43, "MarketCap": 43 },
+      { "Cutoff": "2023-09-30", "Business": 76, "Identity": 51, "Candidate": 46, "Shares": 34, "MarketCap": 33 },
+      { "Cutoff": "2024-09-30", "Business": 66, "Identity": 48, "Candidate": 42, "Shares": 30, "MarketCap": 30 },
+      { "Cutoff": "2025-09-30", "Business": 66, "Identity": 49, "Candidate": 43, "Shares": 32, "MarketCap": 31 },
+      { "Cutoff": "2026-03-31", "Business": 67, "Identity": 49, "Candidate": 43, "Shares": 32, "MarketCap": 31 }
+    ],
+    "Reading": "Each layer removes roughly a fixed share rather than concentrating its losses in one era. The 2021 column is no longer the outlier it was two stages ago."
+  },
+
+  "ThirteenPriceMissing": {
+    "Members": 13,
+    "PricesAcquired": 0,
+    "Note": "Excluded cleanly and never counted as MissingShareCount. Their identity is proven; only the held price series is absent."
+  },
+
+  "Digests": {
+    "MarketCapitalisationCalculationId": "research.shariah.market-capitalisation-known-pit@1",
+    "SharesOutstandingExtractorId": "SharesOutstandingExtractor@1",
+    "ResearchPriceIdentityBindingDefinitionDigest": "2ac907d8603e26f3d358959e2222a100078004471cb29963be1b5ece6536c66f",
+    "DefinitionDigestUnchanged": true
+  },
+
+  "Assertions": {
+    "ProviderNetworkDispatches": 0,
+    "HistoricalPriceAcquisition": 0,
+    "ShareCountAcquisition": 0,
+    "AdditionalDebtAcquisition": 0,
+    "NonPermissibleIncomeUnchanged": "0 / 400",
+    "ProductionWrite": false,
+    "AIUsedAsReligiousAuthority": false,
+    "Gate6Changed": false
+  },
+
+  "M8Status": "MitigatedButOpen",
+  "ShardData1cReady": true,
+
+  "NotAsserted": [
+    "That the share count was exactly contemporaneous with the price. It is the latest count knowable at the cutoff, which is what the sealed LatestKnowablePeriod aggregation asks for; issuance and buy-backs between the two dates are not modelled.",
+    "That a clause 3/4/2 pass means a company is permissible, compliant, halal or investable.",
+    "That the 669 debt-missing pairs would pass or fail. They are not computable.",
+    "That any company is eligible for investment."
+  ]
+}
