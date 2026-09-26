@@ -1,0 +1,261 @@
+{
+  "Schema": "shariah-total-debt-pit@1",
+  "Stage": "SHAR-DATA-1C",
+  "Parent": "SHAR-DATA-1B-R",
+  "Outcome": "TotalDebtEvidenceCompletedAsFarAsTheSealedConceptPermits",
+
+  "Disclaimer": "RESEARCH EVIDENCE ONLY. This declaration records point-in-time total-debt evidence and the result of one financial screen. A pass means one clause of one transcription was satisfied on this evidence under an owner-adopted research interpretation. It is not a Shariah determination and does not mean any company is permissible, compliant or investable.",
+
+  "CanonicalDefinition": {
+    "Concept": "financials.total-debt",
+    "ReadFrom": "SecEdgarCompanyFactsNormalizer.Mappings, the sealed mapping for FinancialFigures.TotalDebt",
+    "Tags": ["DebtLongtermAndShorttermCombinedAmount", "LongTermDebt"],
+    "TagSemantics": "Alternatives in preference order, never addends. The first present wins; nothing is summed.",
+    "Unit": "USD money unit; the concept is a monetary balance",
+    "PeriodSemantics": "Instant. A balance-sheet figure, not a duration figure.",
+    "SignConvention": "Positive. A negative or zero value is refused and never made positive.",
+    "PublicationSemantics": "Knowable from the accession acceptance instant, never from the period end.",
+    "NotRedefined": "No component synthesis was performed and no tag was added. LongTermDebt appears here only because the sealed mapping already names it as the second alternative; it was not substituted by this stage.",
+    "BindingEnforcedByTest": "TotalDebtExtractorTests.The_concepts_are_exactly_the_sealed_mapping reads the tag list back out of the normalizer by reflection, so the extractor and the sealed definition cannot drift apart.",
+    "ExtractorId": "TotalDebtExtractor@1",
+    "SelectorId": "research.shariah.latest-knowable-debt@1"
+  },
+
+  "SealedRule": {
+    "Clause": "3/4/2",
+    "RuleKey": "aaoifi.ss21.interest-bearing-debt-over-market-cap",
+    "Numerator": "TotalDebt, LatestKnowablePeriod, TrailingPeriods 1, Subtract false",
+    "Denominator": "MarketCapitalisation, LatestKnowablePeriod",
+    "Threshold": 0.30,
+    "Comparison": "AtOrBelow",
+    "ResultScale": 6,
+    "NumeratorAggregationReadNotAssumed": "The declaration was read: the numerator uses the same LatestKnowablePeriod aggregation as the denominator. This was not inferred from the denominator.",
+    "MethodologyDigestUnchanged": "c428cfc03a5eab201d931adab2b15a6a557e468ed03c3a78114b84a2fd59e556"
+  },
+
+  "SealedDenominatorReuse": {
+    "MarketCapitalisationResultDigest": "e09f9c846806720b39e796d7f0d43cf35e4fea854bfbca77877cb931aae76ed2",
+    "HowVerified": "The parent's gated market-capitalisation build was re-executed from its own unchanged code and its receipt hashed. The result is byte-identical to the parent run, so the denominator is provably untouched by this stage.",
+    "MarketCapDigestUnchanged": true,
+    "DenominatorRecomputed": false,
+    "Pairs": 2076,
+    "Members": 54
+  },
+
+  "DimensionalScopeRule": {
+    "Rule": "Only an undimensioned context is the consolidated issuer balance. A fact on any axis is a component of the capital structure and is never the total.",
+    "WhyItMatters": "A real filing in this corpus reports us-gaap:LongTermDebt twice on 2021-12-31: 748,511 thousand undimensioned, and 1,355,000 thousand on us-gaap:DebtInstrumentAxis to CreditAgreementsAndConvertibleNotesMember. The dimensioned figure is the LARGER of the two, so taking the largest, the first, or the sum would each pick a number the balance sheet does not carry, and each would be wrong silently.",
+    "Consequence": "For four members every canonical-tag occurrence sits on DebtInstrumentAxis - one revolving facility or one convertible note series. Admitting those would have reported a single note series as the issuer's total debt and manufactured a passing ratio. They are refused."
+  },
+
+  "AmendmentAndConflictRules": {
+    "Restatement": "The same balance-sheet date republished later with a new figure is an amendment; the later publication wins, and only from its own acceptance instant. Nothing is projected backwards.",
+    "Conflict": "Two figures for one balance-sheet date published on the same day have equal authority. The sealed methodology states no precedence rule, so the pair refuses rather than have this stage invent one. No averaging, no input-order tie-break.",
+    "EquivalentDuplicate": "One fact carried by both the normalized and the raw family collapses on a deterministic key.",
+    "ConflictsObserved": 0
+  },
+
+  "AcquisitionAccounting": {
+    "DebtAcquisitionTargets": 0,
+    "DebtAlreadyDurable": 276,
+    "ActualSecNetworkDispatches": 0,
+    "SuccessfulResponses": 0,
+    "Retries": 0,
+    "Failures": 0,
+    "NoData": 0,
+    "RawObjectsAdded": 0,
+    "RawBytesAdded": 0,
+    "DurableObjectsBefore": 5841,
+    "DurableObjectsAfter": 5841,
+    "Finding": "SEC network access was authorised for this stage and was not used. The local audit closed the recoverable gap entirely: everything the sealed concept can yield was already held, and the residual gap is not a gap in what was fetched but in what the sealed tags express. Acquiring more filings of the same forms would return the same absence."
+  },
+
+  "EvidenceAudit": {
+    "NormalizedDebtRowsInScope": 1257,
+    "MembersWithAnyNormalizedTotalDebt": 44,
+    "MembersWithPitUsableNormalizedTotalDebt": 43,
+    "DurableFilingsScanned": 276,
+    "DurableBytesRead": 858567818,
+    "RawReadingOutcomes": {
+      "ConsolidatedPresent": 116,
+      "DimensionedOnly": 46,
+      "InvalidValue": 11,
+      "NoFact": 103
+    },
+    "MembersWithRawConsolidatedDebtFacts": 43,
+    "MembersWhoseSelectedDebtCameFromRaw": 7,
+    "PairsServedByRaw": 203,
+    "PairsServedByNormalized": 1336,
+    "PairsRepairedFromExistingRaw": 132,
+    "HypothesisCorrectedByMeasurement": "A tag-presence scan suggested four members with no normalized debt were recoverable from raw filings. The strict reading refuted it: every occurrence for those members is dimensioned on DebtInstrumentAxis. The recoverable set was not four new members but 132 earlier cutoffs for members that already had some debt."
+  },
+
+  "BeforeAfterBridge": {
+    "Before": { "ComputablePairs": 1407, "DebtMissingPairs": 669, "PassPairs": 986, "FailPairs": 421 },
+    "After": { "ComputablePairs": 1539, "DebtMissingPairs": 537, "PassPairs": 1033, "FailPairs": 506 },
+    "Transitions": {
+      "PassToPass": 955,
+      "FailToFail": 421,
+      "DebtMissingToDebtMissing": 537,
+      "DebtMissingToPass": 78,
+      "DebtMissingToFail": 54,
+      "PassToFail": 31
+    },
+    "EveryDeltaExplained": "132 pairs became computable (78 pass, 54 fail), all by extending existing members' coverage to earlier cutoffs from filings already held. 31 pairs moved from Pass to Fail; all 31 belong to one member and are a correction, described under InheritedNumeratorDefectCorrected. No pair disappeared and no pair became less computable.",
+    "NoPairDisappeared": true
+  },
+
+  "InheritedNumeratorDefectCorrected": {
+    "Member": "0001067701",
+    "WhatWasWrong": "The member's entire normalized debt history is one observation: a balance sheet as of 2011-12-31, published 2012-02-07, of 3,044,000,000. The parent stage correctly selected the latest knowable figure, and the latest knowable figure was eleven to fourteen years older than the cutoff. It produced a passing ratio of about 0.12 at every cutoff.",
+    "WhatTheHeldFilingsSay": "Six 10-K filings already in the durable corpus carry the consolidated balance directly: 9,755,000,000 as of 2020-12-31 and 9,754,000,000 as of 2021-12-31, among others.",
+    "Effect": "All 31 of this member's pairs move from Pass to Fail, at a ratio of about 0.37 against the same untouched market capitalisation.",
+    "Reading": "This is not a regression introduced here. It is an inherited numerator defect that the raw audit surfaced and corrected, and it is the clearest evidence that normalized coverage understated what the corpus already held."
+  },
+
+  "DebtEvidenceAgeDays": {
+    "Basis": "cutoff minus balance-sheet date, over the 1,539 computable pairs",
+    "Min": 30,
+    "Median": 123,
+    "P75": 365,
+    "P90": 1400,
+    "P95": 2373,
+    "Max": 4262,
+    "Bands": {
+      "UpTo120Days": 661,
+      "From121To240Days": 328,
+      "From241To365Days": 169,
+      "From1To2Years": 121,
+      "From2To5Years": 143,
+      "Over5Years": 117
+    },
+    "NoThresholdInvented": true,
+    "DataQualityDebt": "260 computable pairs rest on a balance sheet more than two years old and 117 on one more than five years old, including 208 of the 1,033 passing pairs. Six members are served entirely by stale evidence. No freshness threshold was invented to exclude them because the sealed methodology states none; the exposure is recorded instead. A pass resting on a five-year-old balance sheet is a weaker claim than a pass resting on a recent one, and nothing in the ratio itself says which it is."
+  },
+
+  "RuleThreeFourTwoResults": {
+    "ComputablePairs": 1539,
+    "PassPairs": 1033,
+    "FailPairs": 506,
+    "DebtMissingPairs": 537,
+    "DebtConflictPairs": 0,
+    "DebtNotPitReadyPairs": 0,
+    "FxRequiredPairs": 0,
+    "ComputableMembers": 43,
+    "PassMembers": 31,
+    "FailMembers": 25,
+    "MemberSetsOverlap": "PassMembers and FailMembers overlap by design: a member passes at one cutoff and fails at another as its leverage moves. 31 plus 25 exceeding 43 is the expected shape, not a double count.",
+    "MeaningOfPass": "One financial screen of one transcription of clause 3/4/2 was satisfied on this evidence. Not halal, not Shariah compliant, not investable."
+  },
+
+  "MemberLevelCoverage": {
+    "DebtReadyMembersBefore": 43,
+    "DebtReadyMembersAfter": 43,
+    "DebtMissingMembersBefore": 22,
+    "DebtMissingMembersAfter": 20,
+    "MembersFullyCoveredBefore": 32,
+    "MembersFullyCoveredAfter": 34,
+    "MembersWithNoCoverage": 11,
+    "DebtConflictMembers": 0,
+    "FxRequiredMembers": 0,
+    "Note": "No member gained first-time coverage. The eleven members with no debt at all are unchanged, and their canonical tags are genuinely absent as consolidated facts rather than merely unfetched."
+  },
+
+  "CurrencyAndFx": {
+    "FxRequiredPairs": 0,
+    "WhyStructurallyZero": "Every member in the 54 files 10-K or 10-K/A. There is no 20-F or 40-F filer in this frame, so no foreign reporting currency arises. The extractor still reads and preserves the ISO 4217 measure on every fact and would refuse a currency mismatch as FxRequired rather than compare the numbers; that path is exercised by test, not by data.",
+    "NoFxAcquired": true,
+    "CurrencyNormalisedBlindly": false
+  },
+
+  "CoverageBias": {
+    "ActiveBoundMembers": 29,
+    "ActiveBoundDebtReadyMembers": 24,
+    "DelistedRecoveredMembers": 25,
+    "DelistedRecoveredDebtReadyMembers": 19,
+    "ActiveBoundPairShare": 0.743,
+    "DelistedRecoveredPairShare": 0.736,
+    "DelistedFinding": "At pair level the two cohorts are indistinguishable: 74 per cent against 74 per cent. At member level active-bound is 83 per cent against 76 per cent for delisted-recovered, a seven-point gap on 29 and 25 members. The debt layer does not reintroduce the survivorship bias the identity work removed, but the member-level gap is recorded rather than dismissed as noise.",
+    "EraFinding": "Coverage rises monotonically with time: 70 per cent in 2021 and 69 per cent in 2022, against 80 per cent in 2025 and 81 per cent in 2026. The early window is systematically thinner, which matters for any historical study weighting periods equally.",
+    "FormFamily": { "10-K": 0.734, "10-K/A": 0.839 },
+    "NoFutureOutcomeLabelsUsed": true
+  },
+
+  "Reproducibility": {
+    "TotalDebtEvidenceDefinitionDigest": "3d33651d121359e08ae6b43856ce113b170f91be90f74e72869f44a51b66d791",
+    "TotalDebtEvidenceResultDigest": "7794d25181574d743df6047a639463f72b9e5685ba2e6408fcf75a9879be4281",
+    "ReplayIdentical": true,
+    "ReplayEvidence": "The bulk pass was executed twice, once before and once after the selector was promoted from the test into Domain production code. Both runs produced a byte-identical 2,076-line receipt and identical digests.",
+    "OrderInvariance": "Asserted by test at both levels: the extractor over reordered facts and contexts within a document, and the selector over a reversed evidence history including an equivalent duplicate that must collapse to the same accession either way.",
+    "NetworkDuringReplay": 0
+  },
+
+  "PerCutoffWaterfall": {
+    "Columns": "cutoff, business, identity, candidate, shareCount, marketCap, debtReady, computable, pass, fail",
+    "Cutoffs": 57,
+    "ColumnTotals": {
+      "Business": 4580,
+      "Identity": 3184,
+      "Candidate": 2825,
+      "ShareCount": 2104,
+      "MarketCap": 2076,
+      "DebtReady": 1539,
+      "Computable": 1539,
+      "Pass": 1033,
+      "Fail": 506
+    },
+    "EarlierLayersUnchanged": "The first five column totals reproduce the parent's sealed figures exactly. Only debt readiness and rule computability expanded."
+  },
+
+  "KnownMarketCapBindingSimplification": {
+    "Status": "OPEN",
+    "Inherited": "SHAR-DATA-1B-R counted 74 price-covered members at parent identity level and implemented a 72-member frame, because the frame uses each member's earliest knowable binding rather than switching to a later provider-series interval.",
+    "NotRepairedHere": "Out of scope for this stage and deliberately untouched. It is conservative under-coverage, not an overstatement.",
+    "AffectedMembers": 2,
+    "IsItNowTheDominantBlocker": false,
+    "Why": "Two members against 537 debt-missing pairs across 11 uncovered members. Debt remains the larger gap by a wide margin."
+  },
+
+  "NonInterference": {
+    "NonPermissibleIncomeUnchanged": "0 / 400",
+    "NonPermissibleIncomeAcquired": 0,
+    "NpiProxyOrInference": "none",
+    "InterestBearingSecuritiesUnchanged": "unresolved and non-executable per SHAR-1B; clause 3/4/3 denominator remains ambiguous",
+    "InterestBearingSecuritiesAcquired": 0,
+    "ClauseThreeFourThreeTouched": false,
+    "IdentityTouched": false,
+    "ShareCountTouched": false,
+    "PriceTouched": false,
+    "MarketCapSemanticsTouched": false
+  },
+
+  "Assertions": {
+    "ProviderNetworkDispatches": 0,
+    "SecNetworkDispatches": 0,
+    "PriceAcquisition": 0,
+    "ShareCountAcquisition": 0,
+    "IdentityAcquisition": 0,
+    "FxAcquisition": 0,
+    "ProductionWrite": false,
+    "ProductionMigration": false,
+    "AIUsedAsReligiousAuthority": false,
+    "ExecutionPolicyReady": false,
+    "PaperTradingReady": false,
+    "LiveTradingReady": false,
+    "Gate6Changed": false,
+    "ComponentSynthesis": false,
+    "MissingDebtTreatedAsZero": false,
+    "NegativeDebtAbsoluteValued": false
+  },
+
+  "TotalDebtStatus": "CoverageStillMaterial",
+  "ShardData1dReady": false,
+
+  "NotAsserted": [
+    "That the 537 debt-missing pairs would pass or fail. They are not computable and no figure was substituted for them.",
+    "That a clause 3/4/2 pass means a company is permissible, compliant, halal or investable.",
+    "That a passing ratio built on a five-year-old balance sheet is as reliable as one built on a recent filing. The age is recorded per pair precisely because the ratio does not carry it.",
+    "That the eleven uncovered members carry no debt. Their debt is not expressible in the sealed canonical tags, which is a different statement entirely, and treating it as zero would be the worst available error.",
+    "That acquiring more SEC filings would close the residual gap. The measurement says it would not."
+  ]
+}

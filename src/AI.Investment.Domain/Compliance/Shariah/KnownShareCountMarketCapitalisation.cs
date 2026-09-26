@@ -139,6 +139,52 @@ public sealed class KnownShareCountMarketCapitalisation
         => new(status, null, null, null, null, null, null, null, null, reason);
 
     /// <summary>
+    /// A market capitalisation an earlier stage already computed and sealed, reconstituted for reuse.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A later stage that repairs the numerator of a ratio must not also recompute the denominator,
+    /// or it quietly acquires the power to move both sides at once and no before-and-after bridge
+    /// means anything. This factory exists so a sealed amount can be fed to the comparison exactly as
+    /// written.
+    /// </para>
+    /// <para>
+    /// The share count, price and dates are deliberately absent rather than invented: this object
+    /// knows an amount and a currency, and says so. <see cref="ShareCountAgeDays"/> is null here
+    /// because no share count is being asserted, which is why the age statistics of a reusing stage
+    /// must come from its own inputs and not from this.
+    /// </para>
+    /// </remarks>
+    public static KnownShareCountMarketCapitalisation FromSealedAmount(decimal amount, string currency)
+    {
+        if (amount <= 0m)
+        {
+            return Refuse(
+                MarketCapitalisationStatus.OtherExplicitReason,
+                "a sealed market capitalisation of zero or below is not a usable denominator");
+        }
+
+        if (string.IsNullOrWhiteSpace(currency))
+        {
+            return Refuse(
+                MarketCapitalisationStatus.CurrencyUnknown,
+                "a market capitalisation with no currency cannot be compared with a debt figure");
+        }
+
+        return new KnownShareCountMarketCapitalisation(
+            MarketCapitalisationStatus.Ready,
+            amount,
+            currency.Trim().ToUpperInvariant(),
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "a market capitalisation sealed by an earlier stage, reused without recomputation");
+    }
+
+    /// <summary>
     /// A single-class computation from inputs the caller has already proved admissible.
     /// </summary>
     /// <param name="shares">The latest share count knowable at the cutoff, split-adjusted if needed.</param>
