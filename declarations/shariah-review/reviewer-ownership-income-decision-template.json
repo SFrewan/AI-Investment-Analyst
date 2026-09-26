@@ -1,0 +1,52 @@
+{
+  "Schema": "shariah-npi-ownership-reviewer-decision@1",
+  "Stage": "SHAR-REVIEW-NPI-B",
+  "Methodology": "AAOIFI-SS21",
+  "Clause": "3/4/4",
+  "Question": "Ownership-derived prohibited revenue («تملك لمحرم»)",
+  "Reviewer": {
+    "AuthorityType": null,
+    "AuthorityReference": null,
+    "RulingArtifactReference": null,
+    "SignatureReference": null
+  },
+  "Basis": null,
+  "CategoryDecisions": {
+    "A": {
+      "Decision": null,
+      "ConditionText": null
+    },
+    "B": {
+      "Decision": null,
+      "ConditionText": null
+    },
+    "C": {
+      "Decision": null,
+      "ConditionText": null
+    },
+    "D": {
+      "Decision": null,
+      "ConditionText": null
+    },
+    "E": {
+      "Decision": null,
+      "ConditionText": null
+    },
+    "F": {
+      "Decision": null,
+      "ConditionText": null
+    },
+    "G": {
+      "Decision": null,
+      "ConditionText": null
+    }
+  },
+  "OutsideOwnershipRevenue": null,
+  "GrossNetRule": null,
+  "CompletenessRule": null,
+  "ZeroEvidenceRule": null,
+  "UnresolvedFields": null,
+  "EffectiveDate": null,
+  "Version": null,
+  "Instructions": "Each category decision is Included, Excluded, Conditional (with ConditionText) or Unresolved. Any field may remain null, which is recorded as Unresolved. Nothing is preselected."
+}

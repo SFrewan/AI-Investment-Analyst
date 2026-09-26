@@ -1,0 +1,45 @@
+{
+  "Schema": "shariah-npi-arabic-human-verification@1",
+  "Stage": "SHAR-REVIEW-NPI-B",
+  "Purpose": "Neutral template. A human verifies the Arabic TEXT of SS21 clauses 2/1 and 3/4/1 against the page images before any owner research activity taxonomy (RA-Q1) can be sealed. It carries no interpretation and no selection. Copy it to npi-activity-arabic-human-verification.json and fill every null field. Nothing here is defaulted.",
+  "Source": {
+    "Id": "SS21-AR",
+    "Sha256": "60a525224589f81c2774547c2cb765eb23009d127d6dbed337a2f0befb750ba6",
+    "Bytes": 386393,
+    "Renderer": "Windows.Data.Pdf PdfPageRenderOptions DestinationWidth=1500"
+  },
+  "Verifier": {
+    "Role": null,
+    "PermittedRoles": ["IndependentArabicTextVerifier", "ProjectOwnerArabicVerification"],
+    "RoleNote": "The verifier attests to the text only. QualifiedShariahScholar is not a permitted role for this record, and an AI or model transcription is never a verifier."
+  },
+  "ResponseRule": "For each clause set Status to VERIFIED (then VerifiedArabic must equal ClaudeTranscription exactly) or CORRECTION (then Correction and VerifiedArabic both carry the exact corrected Arabic).",
+  "Clauses": [
+    {
+      "Clause": "2/1",
+      "RequiredForSeal": true,
+      "PdfPage": 5,
+      "PrintedPage": 565,
+      "PageImageSha256": "cb2ac8a12cddcacb6c3486614a1e3d8c28db84b6a6d0cf392638b582ec9659f9",
+      "CropImage": "clause-2-1.png",
+      "CropImageSha256": "dd05aefbbbce57364770858ff4a016aff7ae89df284614a81e3dde1d5ca2d114",
+      "ClaudeTranscription": "يجوز إصدار الأسهم إذا كان الغرض الذي أنشئت الشركة من أجله مشروعًا، بألَّا يكون الغرض من إنشائها التعامل في أمور محرمة، مثل تصنيع الخمور، أو الاتجار في الخنازير، أو التعامل بالربا، فإن كان غرضها غير مشروع حرم إنشاء الشركة، وحرم تبعًا لذلك إصدار الأسهم التي تتكون منها هذه الشركة.",
+      "Status": null,
+      "VerifiedArabic": null,
+      "Correction": null
+    },
+    {
+      "Clause": "3/4/1",
+      "RequiredForSeal": true,
+      "PdfPage": 8,
+      "PrintedPage": 568,
+      "PageImageSha256": "0efd63071a5590448d68d5e43feb4a7557408160fbc32b4bdef82ce9e2bf7019",
+      "CropImage": "clause-3-4-1.png",
+      "CropImageSha256": "5570af9a3c073ad7e5ff30444808e3fa2deaa675fa3e2f20af2493f427482c33",
+      "ClaudeTranscription": "ألَّا تنص الشركة في نظامها الأساسي أن من أهدافها التعامل بالربا، أو التعامل بالمحرمات كالخنزير ونحوه.",
+      "Status": null,
+      "VerifiedArabic": null,
+      "Correction": null
+    }
+  ]
+}

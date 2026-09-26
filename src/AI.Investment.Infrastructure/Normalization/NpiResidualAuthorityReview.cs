@@ -63,6 +63,13 @@ public static class NpiResidualAuthorityReview
         return problems;
     }
 
+    /// <summary>
+    /// Whether an owner research activity taxonomy (RA-Q1) may be sealed: only on a complete human
+    /// verification of the Arabic of 2/1 and 3/4/1. A null record - no verification - refuses.
+    /// </summary>
+    public static bool ActivityTaxonomySealable(JsonElement activityTemplate, JsonElement? activityVerification) =>
+        NpiArabicHumanVerification.Validate(activityTemplate, activityVerification).Complete;
+
     private static string Text(JsonElement element, string name) =>
         element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
             ? value.GetString()!

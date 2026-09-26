@@ -19,6 +19,8 @@ public sealed partial class NpiResidualAuthorityBulkTests
 
     internal const string ResultV1Digest = "5f27079795bcfb7e583554cf07a1a44d8b0dd8dc479882c4a2a80989a3ec3ff2";
 
+    internal const string ResultV2Digest = "241dd8e129180de197111989e503732cee9234e98c7acfddf7e166dd48e798a3";
+
     private readonly ITestOutputHelper _output;
 
     public NpiResidualAuthorityBulkTests(ITestOutputHelper output) => _output = output;
@@ -174,6 +176,11 @@ public sealed partial class NpiResidualAuthorityBulkTests
 
         // V1 is preserved exactly.
         Assert.Equal(ResultV1Digest, v1Digest);
+
+        // SHAR-REVIEW-NPI-B: V2 is the canonical research result and is pinned (0 / 55 / 4,525).
+        Assert.Equal(ResultV2Digest, v2Digest);
+        Assert.Equal(55, rows.Count(x => x.T.V2.Outcome == Rule344ResearchOutcome.ResearchFail));
+        Assert.Equal(4525, rows.Count(x => x.T.V2.Outcome == Rule344ResearchOutcome.ResearchRefused));
         Assert.Equal(185, rows.Count(x => x.T.V1.Outcome == Rule344ResearchOutcome.ResearchFail));
 
         // V2 only adds a condition: no Refused->Fail, no Pass, and every surviving Fail has a complete D2.

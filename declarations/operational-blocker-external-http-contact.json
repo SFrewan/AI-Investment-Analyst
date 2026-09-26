@@ -1,0 +1,17 @@
+{
+  "Schema": "operational-blocker@1",
+  "Id": "ExternalHttpPersonalContactConfiguration",
+  "Status": "REQUIRES_REPLACEMENT_BEFORE_NEXT_NETWORK_STAGE",
+  "RecordedInStage": "SHAR-REVIEW-NPI-B",
+  "Finding": "The SEC EDGAR connector sends a User-Agent of ApplicationName plus ContactEmail (SecEdgarOptions.UserAgent). The SEC scripts and gated tests take the contact value from the environment variable AIINV_SEC_CONTACT, which the local, git-ignored operator script scripts/verify.local.ps1 sets to a personal address of the project owner.",
+  "Rule": "No personal identifier of the owner may appear in any User-Agent, HTTP header, URL, query string, remote filename or telemetry.",
+  "Required": "Before any stage that dispatches to an external host, replace the contact value with a non-personal contact configured by the owner, or stop that stage.",
+  "InThisStage": "No external request was made, and the personal value was not read, copied or used.",
+  "PersonalValueStoredHere": false,
+  "Affected": [
+    "src/AI.Investment.Infrastructure/Configuration/SecEdgarOptions.cs (ContactEmail, UserAgent)",
+    "scripts/probe-sec-companyfacts.ps1 (AIINV_SEC_CONTACT)",
+    "scripts/run-sec-backfill.ps1 (AIINV_SEC_CONTACT)",
+    "scripts/verify.local.ps1 (local, git-ignored; sets AIINV_SEC_CONTACT)"
+  ]
+}
