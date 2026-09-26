@@ -1,0 +1,265 @@
+{
+  "Schema": "shariah-npi-residual-authority-review@1",
+  "Stage": "SHAR-REVIEW-NPI-A",
+  "Parent": "SHAR-REVIEW-NPI-R",
+  "Purpose": "Research-only review of whether sealed authorities and held evidence can establish activity- and ownership-derived prohibited revenue. It seals nothing, selects nothing and classifies no revenue.",
+  "Disclaimer": "Not an official AAOIFI interpretation, fatwa, qualified scholar decision or authorization for execution. No option here is selected or ranked.",
+  "Inherited": {
+    "OwnerNpiResearchInterpretationDigest": "01fe8f4f933586936f1de8e08b5c20f5b805f0cc2d479ac2dd638abb60fe2eff",
+    "ArabicHumanVerificationDigest": "41f278a69cb386b41c86443ca22b4613a46bbb8c3c9e94556a709c7e7979fe36",
+    "Selections": {
+      "Q1": "Q1-C",
+      "Q2": "Q2-B",
+      "Q3": "Q3-A",
+      "Q4": "Q4-A",
+      "Q5": "Q5-D2",
+      "Q6": "Q6-A",
+      "Q7": "Q7-B"
+    },
+    "Rule344ResearchResultV1Digest": "5f27079795bcfb7e583554cf07a1a44d8b0dd8dc479882c4a2a80989a3ec3ff2",
+    "Modified": false
+  },
+  "Families": [
+    {
+      "Id": "NPI-INTEREST",
+      "Source": "SS21-AR 3/4/6/1 «أم من الفوائد»",
+      "Status": "LowerBoundExecutable",
+      "Note": "Largest single gross single-kind interest fact; a lower bound, never summed."
+    },
+    {
+      "Id": "NPI-ACTIVITY",
+      "Source": "SS21-AR 3/4/4 «ممارسة نشاط محرم»",
+      "Status": "NoAuthority",
+      "Note": "No sealed authority classifies an activity category or a revenue source."
+    },
+    {
+      "Id": "NPI-OWNERSHIP",
+      "Source": "SS21-AR 3/4/4 «تملك لمحرم»",
+      "Status": "NoAuthority",
+      "Note": "No sealed authority classifies an owned asset or instrument; 3/4/3 is unresolved and not used."
+    }
+  ],
+  "Findings": [
+    {
+      "Id": "BA-1",
+      "Kind": "Fact",
+      "Source": "declarations/shariah-methodology-aaoifi-ss21.json BusinessActivityRules",
+      "Text": "The sealed methodology has exactly two business-activity rules: 3/2 with ActivityCategory 'aaoifi.impermissible-primary-activity' and 3/4/1 with 'aaoifi.memorandum-declares-prohibited-objective'. Both are absolute (ToleratedRevenueShare null) and apply to the corporation, not to an activity category or a revenue source."
+    },
+    {
+      "Id": "BA-2",
+      "Kind": "Fact",
+      "Source": "repository search of src, tests and declarations",
+      "Text": "No producer emits BusinessActivityEvidence with either category, and no file other than the methodology names 'aaoifi.impermissible-primary-activity'. No company is classified permissible or prohibited by the business-activity layer."
+    },
+    {
+      "Id": "BA-3",
+      "Kind": "Fact",
+      "Source": "src/AI.Investment.Infrastructure/Normalization/ShariahResearchScreeningSemantics.cs",
+      "Text": "R8-C returns evidence-readiness outcomes only (ReadyFromConstitutionalPurpose, ReadyFromGenericPurposeWithOperationalEvidence and refusals). Its contract states it is never an eligibility verdict and that whether the described activity is acceptable is not answered there."
+    },
+    {
+      "Id": "BA-4",
+      "Kind": "Fact",
+      "Source": "declarations/shar-data-1a-double-prime-staged-business-evidence.json",
+      "Text": "Operational business-activity evidence records whether the business section of a filing was located (OperationalActivityEvidenceReady and refusals). It carries no activity category, no revenue attribution and no classification."
+    },
+    {
+      "Id": "BA-5",
+      "Kind": "Fact",
+      "Source": "src/AI.Investment.Domain/Compliance/Shariah/ShariahRules.cs BusinessActivityRule",
+      "Text": "The business-activity model is company-scoped: a rule compares a company's evidence category against one rule category. There is no category taxonomy object and no category-level permissibility state."
+    },
+    {
+      "Id": "AS-1",
+      "Kind": "Fact",
+      "Source": "declarations/shariah-methodology-aaoifi-ss21.json FinancialScreenRules 3/4/3",
+      "Text": "Clause 3/4/3 (InterestBearingSecurities) is recorded with Interpretation NeedsInterpretiveReview and is not executable. It is not used as ownership authority."
+    },
+    {
+      "Id": "AS-2",
+      "Kind": "Fact",
+      "Source": "declarations/shariah-methodology-aaoifi-ss21.json TransactionAndInstrumentInventory",
+      "Text": "The instrument inventory classifies the investor's own transactions and instruments (3/5-3/20, 4, 5) as TransactionEligibility or InstrumentEligibility, recorded and not implemented. It classifies no asset a corporation owns."
+    },
+    {
+      "Id": "AS-3",
+      "Kind": "Fact",
+      "Source": "src/AI.Investment.Domain/Compliance/Shariah/NonPermissibleIncome.cs ClassificationAuthorityKind",
+      "Text": "The admissible classification authority kinds are SealedMethodologyLanguage, SealedOwnerResearchInterpretation and ExternalQualifiedShariahRuling. None classifies an owned asset; the owner NPI interpretation classifies only gross interest lines."
+    },
+    {
+      "Id": "SV-1",
+      "Kind": "Inference",
+      "Source": "SS21-AR 3/4/4 (human-verified)",
+      "Text": "Activity-derived and ownership-derived prohibited revenue are separate sources in the verified text; classifying one does not classify the other, and a permissible primary activity does not make incidental prohibited revenue zero."
+    },
+    {
+      "Id": "SV-2",
+      "Kind": "Unresolved",
+      "Source": "SS21 2/1, 3/4/1",
+      "Text": "The only prohibited activities the standard names (liquor manufacture, swine trading, riba transactions, dealing in interest, prohibited goods such as pork) are examples, and the Arabic of 2/1 and 3/4/1 is outside the human-verified clause set."
+    }
+  ],
+  "Questions": [
+    {
+      "Id": "RA-Q1",
+      "Text": "Can an existing prohibited business-activity category serve as revenue-source authority when an amount is explicitly attributed to that exact activity?",
+      "Status": "MechanicallyResolved:NoExistingCategoryAuthority",
+      "Basis": [
+        "BA-1",
+        "BA-2",
+        "BA-3",
+        "BA-4",
+        "BA-5"
+      ]
+    },
+    {
+      "Id": "RA-Q2",
+      "Text": "What constitutes exhaustive revenue disaggregation sufficient to establish zero prohibited-activity residual?",
+      "Status": "OwnerOrExternalChoiceRequired",
+      "Basis": [
+        "SV-1"
+      ]
+    },
+    {
+      "Id": "RA-Q3",
+      "Text": "Is there any existing authority for ownership-derived prohibited revenue beyond interest?",
+      "Status": "MechanicallyResolved:NoExistingOwnershipAuthority",
+      "Basis": [
+        "AS-1",
+        "AS-2",
+        "AS-3"
+      ]
+    },
+    {
+      "Id": "RA-Q4",
+      "Text": "Can explicitly classified permissible segments close the activity residual to zero?",
+      "Status": "DependsOn:RA-Q1,RA-Q2",
+      "Basis": [
+        "SV-1"
+      ]
+    }
+  ],
+  "Options": [
+    {
+      "Id": "RA-Q1-A",
+      "Question": "RA-Q1",
+      "Resolution": "OwnerResearchChoice",
+      "Semantics": "Owner-adopted research activity categories limited to those the standard names (2/1, 3/4/1), applied to a revenue member only through an explicit, digest-bound member-to-category table curated by a human per issuer, axis, member and period. No name, label or text matching.",
+      "RelyOn": [
+        "SS21 2/1",
+        "SS21 3/4/1"
+      ],
+      "Requires": "Human verification of the Arabic of 2/1 and 3/4/1; a curated member-to-category table; a mixed member refuses.",
+      "Refuses": "Every member absent from the table, every mixed member, every member of an unlisted activity."
+    },
+    {
+      "Id": "RA-Q1-EXTERNAL",
+      "Question": "RA-Q1",
+      "Resolution": "ExternalQualifiedAuthority",
+      "Semantics": "Activity-category and revenue-source classification supplied by a qualified external Shari'ah review.",
+      "RelyOn": [],
+      "Requires": "A qualified external ruling artifact.",
+      "Refuses": "Everything until the ruling exists."
+    },
+    {
+      "Id": "RA-Q1-UNRESOLVED",
+      "Question": "RA-Q1",
+      "Resolution": "Unresolved",
+      "Semantics": "No revenue-source authority.",
+      "RelyOn": [],
+      "Requires": "None.",
+      "Refuses": "All activity-derived revenue classification."
+    },
+    {
+      "Id": "RA-Q2-A",
+      "Question": "RA-Q2",
+      "Resolution": "OwnerResearchChoice",
+      "Semantics": "Exhaustive when the members of one activity axis (business segment or product/service), from one filing, reconcile to the consolidated total of the same concept and annual period within the sum of each fact's half-unit of stated precision. No percentage tolerance; no multi-dimensional inference.",
+      "RelyOn": [
+        "SS21-AR 3/4/4 «فيجتهد في معرفتها»"
+      ],
+      "Requires": "Stated precision on every fact.",
+      "Refuses": "Unreconciled, imprecise or multi-dimensional breakdowns."
+    },
+    {
+      "Id": "RA-Q2-UNRESOLVED",
+      "Question": "RA-Q2",
+      "Resolution": "Unresolved",
+      "Semantics": "No exhaustiveness criterion.",
+      "RelyOn": [],
+      "Requires": "None.",
+      "Refuses": "Every explicit-zero activity residual."
+    },
+    {
+      "Id": "RA-Q3-EXTERNAL",
+      "Question": "RA-Q3",
+      "Resolution": "ExternalQualifiedAuthority",
+      "Semantics": "Owned-asset and instrument classification, and ownership-income attribution, supplied by a qualified external Shari'ah review, independent of clause 3/4/3.",
+      "RelyOn": [],
+      "Requires": "A qualified external ruling artifact; asset identity, income amount, period and source relation per amount.",
+      "Refuses": "Everything until the ruling exists."
+    },
+    {
+      "Id": "RA-Q3-UNRESOLVED",
+      "Question": "RA-Q3",
+      "Resolution": "Unresolved",
+      "Semantics": "No ownership authority.",
+      "RelyOn": [],
+      "Requires": "None.",
+      "Refuses": "All ownership-derived revenue classification and completeness."
+    },
+    {
+      "Id": "RA-Q4-A",
+      "Question": "RA-Q4",
+      "Resolution": "OwnerResearchChoice",
+      "Semantics": "The activity residual is an explicit zero only when RA-Q2-A holds and every member of the exhaustive axis is classified permissible under an RA-Q1 authority. It never closes the ownership family.",
+      "RelyOn": [
+        "SS21-AR 3/4/4"
+      ],
+      "Requires": "RA-Q1-A or RA-Q1-EXTERNAL, and RA-Q2-A.",
+      "Refuses": "Any unclassified, mixed or prohibited member."
+    },
+    {
+      "Id": "RA-Q4-UNRESOLVED",
+      "Question": "RA-Q4",
+      "Resolution": "Unresolved",
+      "Semantics": "Permissible segments do not close the activity residual.",
+      "RelyOn": [],
+      "Requires": "None.",
+      "Refuses": "Every explicit-zero activity residual."
+    }
+  ],
+  "ScenarioProfiles": [
+    {
+      "Id": "RA-P0-UNRESOLVED",
+      "Selections": {
+        "RA-Q1": "RA-Q1-UNRESOLVED",
+        "RA-Q2": "RA-Q2-UNRESOLVED",
+        "RA-Q3": "RA-Q3-UNRESOLVED",
+        "RA-Q4": "RA-Q4-UNRESOLVED"
+      }
+    },
+    {
+      "Id": "RA-P1-ACTIVITY-TABLE",
+      "Selections": {
+        "RA-Q1": "RA-Q1-A",
+        "RA-Q2": "RA-Q2-A",
+        "RA-Q3": "RA-Q3-UNRESOLVED",
+        "RA-Q4": "RA-Q4-A"
+      }
+    }
+  ],
+  "SelectionPrinciple": "No option is selected, defaulted or ranked; scenario coverage is an operational consequence only.",
+  "RevenueSourceClassificationAuthority": {
+    "Created": false,
+    "Reason": "No sealed activity category exists to map a revenue source to (RA-Q1), and no ownership authority exists (RA-Q3)."
+  },
+  "Flags": {
+    "ExecutionPolicyReady": false,
+    "AIUsedAsReligiousAuthority": false,
+    "ExternalQualifiedReviewRequiredForExecution": true,
+    "OwnerDecisionRequired": true
+  }
+}

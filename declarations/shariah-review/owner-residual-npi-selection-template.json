@@ -1,0 +1,16 @@
+{
+  "Schema": "shariah-owner-residual-npi-selection@1",
+  "Stage": "SHAR-REVIEW-NPI-A",
+  "Purpose": "Neutral template for a later owner research selection over the residual NPI option matrix (npi-residual-authority-review.json). Nothing is selected, defaulted or ranked. RA-Q3 offers no owner research option: ownership-derived revenue needs a qualified external authority or stays unresolved.",
+  "ReviewDigest": "fe032f8af3124ee93f3953169c044649eeae630924c8e4936ff8eff88c11eeca",
+  "OptionMatrixDigest": "a773a645746a4ec6841c710d5f232d7db55ac8f889bfde13092b51a41b634e7d",
+  "Selections": {
+    "RA-Q1": null,
+    "RA-Q2": null,
+    "RA-Q3": null,
+    "RA-Q4": null
+  },
+  "Sealed": false,
+  "ExecutionAuthorized": false,
+  "ExternalQualifiedReviewRequiredForExecution": true
+}

@@ -59,6 +59,12 @@ public enum Rule344ResearchRefusal
 
     /// <summary>Any other explicitly stated reason.</summary>
     OtherExplicitReason = 12,
+
+    /// <summary>
+    /// SHAR-REVIEW-NPI-A (V2 results only): the lower bound exceeds the threshold, but the Q5-D2
+    /// denominator is not established, so it may be understated. The V1 evaluator never returns it.
+    /// </summary>
+    DenominatorIncompleteForLowerBoundFail = 13,
 }
 
 /// <summary>One pair's evaluation under the sealed profile.</summary>
