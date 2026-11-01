@@ -1,0 +1,265 @@
+{
+  "Schema": "shariah-npi-activity-authority-review@2",
+  "Stage": "SHAR-REVIEW-NPI-B-R",
+  "Parent": "SHAR-REVIEW-NPI-B",
+  "Purpose": "Successor of the RA-Q1 and RA-Q2 options of npi-residual-authority-review.json, re-derived from the human-verified Arabic of SS21 2/1 and 3/4/1. It seals nothing, selects nothing, classifies no revenue member and creates no taxonomy. RA-Q3 and RA-Q4 are not re-derived here.",
+  "Disclaimer": "Not an official AAOIFI interpretation, fatwa, qualified scholar decision or authorization for execution. The text verification it relies on attests to the printed Arabic only and is not a Shari'ah ruling. No option here is selected or ranked.",
+  "Inherited": {
+    "ResidualNpiAuthorityReviewDigest": "fe032f8af3124ee93f3953169c044649eeae630924c8e4936ff8eff88c11eeca",
+    "ResidualNpiOptionMatrixDigest": "a773a645746a4ec6841c710d5f232d7db55ac8f889bfde13092b51a41b634e7d",
+    "ActivityArabicHumanVerificationDigest": "b6306dbb27a128f0497b1891b112009ce0f4dd203f40067a75daeea4c7dac73c",
+    "Modified": false
+  },
+  "VerifiedClauses": [
+    {
+      "Clause": "2/1",
+      "VerifiedArabic": "يجوز إصدار الأسهم إذا كان الغرض الذي أنشئت الشركة من أجله مشروعًا، بألَّا يكون الغرض من إنشائها التعامل في أمور محرمة، مثل تصنيع الخمور، أو الاتجار في الخنازير، أو التعامل بالربا، فإن كان غرضها غير مشروع حرم إنشاء الشركة، وحرم تبعًا لذلك إصدار الأسهم التي تتكون منها هذه الشركة."
+    },
+    {
+      "Clause": "3/4/1",
+      "VerifiedArabic": "ألَّا تنص الشركة في نظامها الأساسي أن من أهدافها التعامل بالربا، أو التعامل بالمحرمات كالخنزير ونحوه."
+    }
+  ],
+  "Findings": [
+    {
+      "Id": "VT-1",
+      "Kind": "Fact",
+      "Source": "SS21-AR 2/1 (human-verified)",
+      "Quote": "مثل تصنيع الخمور، أو الاتجار في الخنازير، أو التعامل بالربا",
+      "Text": "Clause 2/1 names three prohibited matters - liquor manufacture, swine trading and dealing in riba - introduced by «مثل» (such as)."
+    },
+    {
+      "Id": "VT-2",
+      "Kind": "Fact",
+      "Source": "SS21-AR 3/4/1 (human-verified)",
+      "Quote": "التعامل بالربا، أو التعامل بالمحرمات كالخنزير ونحوه",
+      "Text": "Clause 3/4/1 names dealing in riba, and dealing in prohibited things («بالمحرمات») with swine as an example followed by «ونحوه» (and the like)."
+    },
+    {
+      "Id": "VT-3",
+      "Kind": "Fact",
+      "Source": "SS21-AR 2/1 (human-verified)",
+      "Quote": "حرم إنشاء الشركة، وحرم تبعًا لذلك إصدار الأسهم",
+      "Text": "The verified Arabic states that formation and issuance are prohibited when the purpose is unlawful. The approved English 'permissible too' (REVIEW-3) is contradicted by the verified Arabic; the Arabic governs. No category is derived from this sentence."
+    },
+    {
+      "Id": "VT-4",
+      "Kind": "Inference",
+      "Source": "SS21-AR 2/1 «مثل», 3/4/1 «كالخنزير ونحوه»",
+      "Quote": "مثل",
+      "Text": "Both lists are examples, not enumerations. The verified text names some prohibited activities and does not close the set. Absence of an activity from the named examples therefore establishes nothing about it, and in particular not that it is permissible."
+    },
+    {
+      "Id": "VT-5",
+      "Kind": "Inference",
+      "Source": "SS21-AR 2/1 «الغرض الذي أنشئت الشركة من أجله», 3/4/1 «نظامها الأساسي»",
+      "Quote": "نظامها الأساسي",
+      "Text": "Both clauses are addressed to the company: 2/1 to the purpose for which it was established, 3/4/1 to the objectives stated in its basic statute. Neither addresses a revenue member, segment or product line. Applying their named examples to revenue members is an owner research extension, not the clauses' own scope."
+    },
+    {
+      "Id": "VT-6",
+      "Kind": "Fact",
+      "Source": "npi-residual-authority-review.json NPI-INTEREST",
+      "Quote": "التعامل بالربا",
+      "Text": "Dealing in riba is named in both clauses, and interest is already the NPI-INTEREST family, a lower bound that is never summed. An activity member attributed to riba overlaps that family."
+    },
+    {
+      "Id": "VT-7",
+      "Kind": "Inference",
+      "Source": "VT-4",
+      "Quote": "ونحوه",
+      "Text": "A taxonomy built only from the verified text can place a member in a named prohibited category; it cannot place any member in a permissible category. A zero activity residual (RA-Q4-A) therefore needs a permissibility authority that the verified text alone does not supply."
+    }
+  ],
+  "ClassificationStates": [
+    {
+      "Id": "NamedProhibited",
+      "Meaning": "A human-curated table entry places the member in one named prohibited category."
+    },
+    {
+      "Id": "PermissibleByAuthority",
+      "Meaning": "A human-curated table entry places the member in a permissible category under the option's stated authority. Not available where the option names no permissibility authority."
+    },
+    {
+      "Id": "Unclassified",
+      "Meaning": "The member is absent from the table, or its activity is not a named category and no permissibility authority places it. Never permissible and never zero."
+    },
+    {
+      "Id": "Mixed",
+      "Meaning": "The member carries more than one activity. MixedActivityRevenueUnallocatable: never counted whole and never counted as zero."
+    },
+    {
+      "Id": "ResidualOrUnallocated",
+      "Meaning": "The member is curated as a residual, unallocated, corporate, other, reconciling or eliminations member. It carries no activity."
+    }
+  ],
+  "RefusedPrinciples": [
+    {
+      "Id": "NotListedImpliesPermissible",
+      "Text": "An activity that is not among the named examples is permissible.",
+      "Basis": "VT-4"
+    },
+    {
+      "Id": "NameOrLabelMatching",
+      "Text": "A member is classified from its name, label or description text.",
+      "Basis": "RA-Q1-A (SHAR-REVIEW-NPI-A)"
+    },
+    {
+      "Id": "ModelClassification",
+      "Text": "An AI or model places a member in any category or state.",
+      "Basis": "AIUsedAsReligiousAuthority = false"
+    },
+    {
+      "Id": "AnalogicalExtension",
+      "Text": "A member is placed in a named category by extending «ونحوه» to an activity the text does not name.",
+      "Basis": "VT-2, VT-4"
+    }
+  ],
+  "Questions": [
+    {
+      "Id": "RA-Q1",
+      "Text": "What authority may place an activity-axis revenue member in an activity category for SS21 3/4/4 «ممارسة نشاط محرم», given that the verified 2/1 and 3/4/1 name their prohibited activities as open examples?",
+      "Status": "OwnerOrExternalChoiceRequired",
+      "Basis": [
+        "VT-1",
+        "VT-2",
+        "VT-4",
+        "VT-5",
+        "VT-6",
+        "VT-7"
+      ]
+    },
+    {
+      "Id": "RA-Q2",
+      "Text": "What constitutes an exhaustive activity disaggregation, with no residual or unallocated member, sufficient to support a zero activity residual?",
+      "Status": "OwnerOrExternalChoiceRequired",
+      "Basis": [
+        "VT-7"
+      ]
+    }
+  ],
+  "Options": [
+    {
+      "Id": "RA-Q1-A2",
+      "Question": "RA-Q1",
+      "Supersedes": "RA-Q1-A",
+      "Resolution": "OwnerResearchChoice",
+      "Semantics": "OwnerAdoptedResearchActivityTaxonomy (never an official AAOIFI taxonomy) with exactly three named prohibited categories: ACT-LIQUOR-MANUFACTURE («تصنيع الخمور», 2/1), ACT-SWINE («الاتجار في الخنازير», 2/1; «كالخنزير», 3/4/1) and ACT-RIBA («التعامل بالربا», 2/1 and 3/4/1). A member enters a category only through an explicit, digest-bound member-to-category table curated by a human per issuer, axis, member and period. No permissibility authority: every member outside the three categories is Unclassified.",
+      "RelyOn": [
+        "SS21-AR 2/1",
+        "SS21-AR 3/4/1"
+      ],
+      "States": [
+        "NamedProhibited",
+        "Unclassified",
+        "Mixed",
+        "ResidualOrUnallocated"
+      ],
+      "Requires": "The human-verified Arabic of 2/1 and 3/4/1; a curated member-to-category table; an ACT-RIBA member is not summed with the NPI-INTEREST lower bound.",
+      "Refuses": "Every member absent from the table, every Mixed member, every member of an activity the text does not name, and every permissible classification.",
+      "Consequence": "Can establish named prohibited-activity revenue for a member. Cannot classify any member permissible, so RA-Q4-A is unreachable under this option."
+    },
+    {
+      "Id": "RA-Q1-B",
+      "Question": "RA-Q1",
+      "Supersedes": null,
+      "Resolution": "OwnerResearchChoice",
+      "Semantics": "RA-Q1-A2, plus an owner research permissibility classification: the human-curated table may also place a member in PermissibleByAuthority, with the owner research interpretation recorded as the authority and a written basis per entry. It is owner research, never an official, scholar or AAOIFI classification, and the verified text supplies no basis for the permissibility of any activity.",
+      "RelyOn": [
+        "SS21-AR 2/1",
+        "SS21-AR 3/4/1"
+      ],
+      "States": [
+        "NamedProhibited",
+        "PermissibleByAuthority",
+        "Unclassified",
+        "Mixed",
+        "ResidualOrUnallocated"
+      ],
+      "Requires": "Everything RA-Q1-A2 requires; a written basis for every PermissibleByAuthority entry; no entry made by analogical extension of «ونحوه».",
+      "Refuses": "Every member absent from the table, every Mixed member, every permissible entry without a written basis, and every entry inferred from absence from the named examples.",
+      "Consequence": "Can establish named prohibited-activity revenue, and permits RA-Q4-A to be evaluated under an owner research permissibility authority."
+    },
+    {
+      "Id": "RA-Q1-EXTERNAL",
+      "Question": "RA-Q1",
+      "Supersedes": "RA-Q1-EXTERNAL",
+      "Resolution": "ExternalQualifiedAuthority",
+      "Semantics": "Activity-category and permissibility classification of revenue members supplied by a qualified external Shari'ah review under the ShariahReviewAuthority contract.",
+      "RelyOn": [],
+      "States": [
+        "NamedProhibited",
+        "PermissibleByAuthority",
+        "Unclassified",
+        "Mixed",
+        "ResidualOrUnallocated"
+      ],
+      "Requires": "A qualified external ruling artifact.",
+      "Refuses": "Everything until the ruling exists.",
+      "Consequence": "Classification follows the ruling; until then nothing is classified."
+    },
+    {
+      "Id": "RA-Q1-UNRESOLVED",
+      "Question": "RA-Q1",
+      "Supersedes": "RA-Q1-UNRESOLVED",
+      "Resolution": "Unresolved",
+      "Semantics": "No revenue-source authority.",
+      "RelyOn": [],
+      "States": [
+        "Unclassified"
+      ],
+      "Requires": "None.",
+      "Refuses": "All activity-derived revenue classification.",
+      "Consequence": "Every member is Unclassified."
+    },
+    {
+      "Id": "RA-Q2-A2",
+      "Question": "RA-Q2",
+      "Supersedes": "RA-Q2-A",
+      "Resolution": "OwnerResearchChoice",
+      "Semantics": "Exhaustive when the members of one activity axis (business segment or product/service), from one filing, reconcile to the consolidated total of the same concept and annual period within the sum of each fact's half-unit of stated precision, and no member is curated as ResidualOrUnallocated. No percentage tolerance; no multi-dimensional inference; no member identified as residual or unallocated from its name.",
+      "RelyOn": [
+        "SS21-AR 3/4/4 «فيجتهد في معرفتها»"
+      ],
+      "States": [],
+      "Requires": "Stated precision on every fact; every member of the axis present in the RA-Q1 curated table.",
+      "Refuses": "Unreconciled, imprecise or multi-dimensional breakdowns; any breakdown with a ResidualOrUnallocated member; any breakdown with a member absent from the curated table.",
+      "Consequence": "Exhaustiveness alone classifies nothing; a zero residual still needs every member permissible under RA-Q1."
+    },
+    {
+      "Id": "RA-Q2-UNRESOLVED",
+      "Question": "RA-Q2",
+      "Supersedes": "RA-Q2-UNRESOLVED",
+      "Resolution": "Unresolved",
+      "Semantics": "No exhaustiveness criterion.",
+      "RelyOn": [],
+      "States": [],
+      "Requires": "None.",
+      "Refuses": "Every explicit-zero activity residual.",
+      "Consequence": "No activity residual is ever zero."
+    }
+  ],
+  "WithdrawnOptions": [
+    {
+      "Id": "RA-Q1-A",
+      "Reason": "Superseded by RA-Q1-A2: names the categories exactly from the verified Arabic, adds the required states, and states that it supplies no permissibility classification (VT-7)."
+    },
+    {
+      "Id": "RA-Q2-A",
+      "Reason": "Superseded by RA-Q2-A2: reconciliation alone does not exclude a residual or unallocated member that forms part of the sum."
+    }
+  ],
+  "RAQ4Dependency": "RA-Q4-A remains defined in npi-residual-authority-review.json and becomes evaluable only when RA-Q1 is RA-Q1-B or RA-Q1-EXTERNAL and RA-Q2 is RA-Q2-A2, both sealed. It yields an activity residual only and never closes the ownership family.",
+  "SelectionPrinciple": "No option is selected, defaulted or ranked; consequences are stated for each option and are not a preference.",
+  "RevenueSourceClassificationAuthority": {
+    "Created": false,
+    "Reason": "No RA-Q1 or RA-Q2 option is selected, and no member-to-category table exists."
+  },
+  "Flags": {
+    "ExecutionPolicyReady": false,
+    "AIUsedAsReligiousAuthority": false,
+    "TextVerificationIsShariahRuling": false,
+    "ExternalQualifiedReviewRequiredForExecution": true,
+    "OwnerDecisionRequired": true
+  }
+}

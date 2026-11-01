@@ -1,0 +1,14 @@
+{
+  "Schema": "shariah-owner-activity-npi-selection@2",
+  "Stage": "SHAR-REVIEW-NPI-B-R",
+  "Purpose": "Neutral template for a later owner research selection over the re-derived RA-Q1 and RA-Q2 options (npi-activity-authority-review-v2.json). Nothing is selected, defaulted or ranked. The text verification it is bound to is not a Shari'ah ruling.",
+  "ActivityArabicHumanVerificationDigest": "b6306dbb27a128f0497b1891b112009ce0f4dd203f40067a75daeea4c7dac73c",
+  "ActivityOptionMatrixDigest": "0d7068e2eef7616878251b182171dd6216062c52e4a40176121e72c23a3bf1d1",
+  "Selections": {
+    "RA-Q1": null,
+    "RA-Q2": null
+  },
+  "Sealed": false,
+  "ExecutionAuthorized": false,
+  "ExternalQualifiedReviewRequiredForExecution": true
+}

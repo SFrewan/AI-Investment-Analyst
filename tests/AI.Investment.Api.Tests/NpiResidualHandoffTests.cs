@@ -113,11 +113,15 @@ public sealed partial class NpiResidualHandoffTests
         Assert.False(NpiResidualAuthorityReview.ActivityTaxonomySealable(template, E(record)));
     }
 
-    /// <summary>Repository state: with no activity verification record, no RA-Q1/RA-Q2 selection or taxonomy exists.</summary>
+    /// <summary>
+    /// Repository state: the activity verification record now exists (SHAR-REVIEW-NPI-B-R), but no
+    /// RA-Q1/RA-Q2 selection or taxonomy exists.
+    /// </summary>
     [Fact]
     public void No_activity_selection_or_taxonomy_exists_without_verification()
     {
-        Assert.False(File.Exists(Path("npi-activity-arabic-human-verification.json")));
+        Assert.True(NpiResidualAuthorityReview.ActivityTaxonomySealable(
+            Json("npi-activity-arabic-human-verification-template.json"), Json("npi-activity-arabic-human-verification.json")));
         Assert.False(File.Exists(Path("owner-residual-npi-selection.json")));
         Assert.False(File.Exists(Path("owner-research-activity-taxonomy.json")));
         Assert.Null(NpiResidualCompleteness.ActivityRevenueSourceAuthority);
