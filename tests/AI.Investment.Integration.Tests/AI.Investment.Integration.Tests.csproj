@@ -16,6 +16,14 @@
     </PackageReference>
     <PackageReference Include="Xunit.SkippableFact" />
     <PackageReference Include="Testcontainers.PostgreSql" />
+    <!-- Security servicing only: lifts the SSH.NET Testcontainers 3.10 brings out of two High
+         advisories. Not used by this project's code. See Directory.Packages.props. -->
+    <PackageReference Include="SSH.NET" />
+    <!-- SSH.NET 2026.0.0 requires Microsoft.Extensions.Logging.Abstractions >= 8.0.3, and the
+         central 8.0.2 would pin it down (NU1109). Overridden here only, so the production projects
+         keep resolving 8.0.2. Both 8.0.2 and 8.0.3 carry assembly version 8.0.0.0, so no binding
+         conflict arises. Remove together with the SSH.NET reference above. -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" VersionOverride="8.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" />
     <PackageReference Include="coverlet.collector">
       <PrivateAssets>all</PrivateAssets>

@@ -131,11 +131,11 @@ public sealed class SplitAdjustmentStructuredRefusalTests
 
     /// <summary>The explanation is written from the same values the structured step carries.</summary>
     [Theory]
-    [InlineData(new[] { 400.0, 404.0, 101.0, 102.0 })]
-    [InlineData(new[] { 10.0, 15.01 })]
-    [InlineData(new[] { 100.0, 49.9 })]
-    [InlineData(new[] { 100.0, 100.0, 20.0, 20.0, 100.0 })]
-    public void The_explanation_agrees_with_the_structured_step(double[] closes)
+    [InlineData(400.0, 404.0, 101.0, 102.0)]
+    [InlineData(10.0, 15.01)]
+    [InlineData(100.0, 49.9)]
+    [InlineData(100.0, 100.0, 20.0, 20.0, 100.0)]
+    public void The_explanation_agrees_with_the_structured_step(params double[] closes)
     {
         var result = Apply([.. closes.Select(c => (decimal)c)], -1, 0m);
 
