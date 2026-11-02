@@ -1,0 +1,42 @@
+{
+  "Schema": "semantic-replay-manifest@1",
+  "Receipt": "TotalDebtV1V2V3",
+  "HistoricalStage": "SHAR-DATA-1C / SHAR-DATA-1C-R / SHAR-DATA-1C-G",
+  "SealedBy": "REPRO-SEAL-1",
+  "ProcedureId": "repro-seal-1/semantic-replay@1",
+  "Purpose": "Binds the Total Debt V1, V2 and V3 replays to the sealed MarketCap receipt, the rebuilt debt export and the sealed definitions. V1 and V2 result digests are asserted inside TotalDebtV2BulkTests and TotalDebtV3BulkTests; V3 is asserted by the NPI bulk tests and by the receipt below.",
+  "DependsOn": ["market-cap-replay-manifest.json"],
+  "Definitions": {
+    "TotalDebtV1DefinitionDigest": "3d33651d121359e08ae6b43856ce113b170f91be90f74e72869f44a51b66d791",
+    "TotalDebtV2DefinitionDigest": "a9e2182a39c62310388e4d55555a9578c9a24952e16ebab8136527ff3c946162",
+    "TotalDebtEvidencePolicyV3Digest": "bbc4c3427263fa6e975fb2b67354e70f9f78edd3d89bf361fccc785f5fc1df8a"
+  },
+  "Declarations": [
+    { "Path": "declarations/shar-data-1a-business-evidence-acquisition.json", "Sha256": "df7d4074db5f409c590d447276c38baaedf4356b9c2f8d359fa31a6aafa786d5" },
+    { "Path": "declarations/shariah-methodology-aaoifi-ss21.json", "Sha256": "d9dc3765f15125341a3807714aa1079ab75875e665aa51c5172d1d49a2408967" }
+  ],
+  "Evidence": [],
+  "Inputs": [
+    { "Name": "debt", "File": "debt.txt", "Source": "Production read-only: SemanticReplay.ProductionSql[debt]", "Rows": 25044, "CanonicalDigest": "f2e02c3607928de986fdf910f076e7e9d4dcfbdeb45a442bf1f07d2ed37e79aa" }
+  ],
+  "ConsumesReceipts": [
+    { "Name": "marketcap", "Sha256": "e09f9c846806720b39e796d7f0d43cf35e4fea854bfbca77877cb931aae76ed2" },
+    { "Name": "sched-crossbind", "CanonicalDigest": "68de6adf79d6300cdb5d7708818496f0cdc5289edeccbd58393cf7792442f54b" }
+  ],
+  "Receipts": [
+    { "Name": "debt-v1-receipt", "File": "v2/debt-v1-receipt.txt", "Producer": "TotalDebtV2BulkTests", "Sha256": "0cb46e313d9ea76ebc05dd16dd29e5b815b47be45d631a753a901ca819f4745d" },
+    { "Name": "debt-v2-receipt", "File": "v2/debt-v2-receipt.txt", "Producer": "TotalDebtV2BulkTests", "Sha256": "bafff5e0a2bf95c9492f68c1c6d931854559abf589ef6f12d08019f99d4f7221", "HistoricalCopy": "artifacts/verify/shar-data-1c-r-v2-receipt.txt (byte-identical)" },
+    { "Name": "debt-v2-moved", "File": "v2/debt-v2-moved.txt", "Producer": "TotalDebtV2BulkTests", "Sha256": "872818c42172a0587d82b7473f428803cb6b1b71422b3dcc9552942906205a1b", "HistoricalCopy": "artifacts/verify/shar-data-1c-r-v1-v2-moved-pairs.txt (byte-identical)" },
+    { "Name": "debt-v3-receipt", "File": "v3/debt-v3-receipt.txt", "Producer": "TotalDebtV3BulkTests", "Sha256": "d20aca1c81af8eedb982820e69c2c3da22164098468139902b98819cedb260e9", "HistoricalCopy": "artifacts/verify/shar-data-1c-g-v3-receipt.txt (byte-identical)" },
+    { "Name": "debt-v3-moved", "File": "v3/debt-v3-moved.txt", "Producer": "TotalDebtV3BulkTests", "Sha256": "eee438d2690e41a0ff8c109ea5dfdf32f13fb14c9653d8fb1468bd3b12ff0137", "HistoricalCopy": "artifacts/verify/shar-data-1c-g-v2-v3-moved-pairs.txt (byte-identical)" }
+  ],
+  "ExpectedResults": {
+    "TotalDebtV1ResultDigest": "7794d25181574d743df6047a639463f72b9e5685ba2e6408fcf75a9879be4281",
+    "TotalDebtV2ResultDigest": "b25121c557b0cd863f05d4489822079b82d0511dcb74cfe1ac8b74e44e0d5b9c",
+    "TotalDebtV3ResultDigest": "778e6430dd7e78e6e296e67ce77865b4e15f03495720fb5609bcec0e9c6f6a5b",
+    "V1": { "Computable": 1539, "Pass": 1033, "Fail": 506, "Refused": 537 },
+    "V2": { "Computable": 1633, "Pass": 1063, "Fail": 570, "Refused": 443 },
+    "V3": { "Computable": 1348, "Pass": 794, "Fail": 554, "Refused": 728 }
+  },
+  "SemanticExclusions": ["evidence-root location", "repository location", "timestamp text rendering and session time zone", "line order", "line endings", "workspace file names"]
+}

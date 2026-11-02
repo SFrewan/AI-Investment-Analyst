@@ -1,0 +1,56 @@
+{
+  "Schema": "semantic-replay-manifest@1",
+  "Receipt": "Rule344ResearchV1V2",
+  "HistoricalStage": "SHAR-DATA-1D / SHAR-REVIEW-NPI-R / SHAR-REVIEW-NPI-A",
+  "SealedBy": "REPRO-SEAL-1",
+  "ProcedureId": "repro-seal-1/semantic-replay@1",
+  "Purpose": "Binds the Rule 3/4/4 research V1 and V2 replays to the rebuilt revenue export, the sealed owner NPI interpretation and its declarations. V1 and V2 result digests and the V2 counts are asserted inside NpiResidualAuthorityBulkTests. No V3 exists or is created.",
+  "DependsOn": ["total-debt-v3-replay-manifest.json"],
+  "DependencyNote": "Rule 3/4/4 does not use the MarketCap or Debt results. The NPI bulk tests read the Debt V3 receipt only to assert its digest and for the later cross-matrix report; no Rule 3/4/4 outcome depends on it.",
+  "Definitions": {
+    "NonPermissibleIncomeDefinitionDigest": "128dcb686f25d4ad45fb18989931059e1508c051dd688ad7926ff290e691725c",
+    "TotalIncomeDefinitionDigest": "a50925315b5d6a72731dc02a9c6f68752753426033fbd14428292c2a63faa176",
+    "Rule344DefinitionDigest": "a2afbf495f2684d8228ad58b9c4e4ca7d1f7ddab3d01888c378811bc18ba7a28",
+    "NpiCompletenessDefinitionDigest": "8185850e3093063273e33ff2cb69da03154acef21e4bf0c75711d5c4731c482a",
+    "DenominatorIntegrityDefinitionDigest": "362d0115de0016d8364eca4e66076ecf29cf0f5a2c14a646d0565dcb6ef66ba4"
+  },
+  "Declarations": [
+    { "Path": "declarations/shar-data-1a-business-evidence-acquisition.json", "Sha256": "df7d4074db5f409c590d447276c38baaedf4356b9c2f8d359fa31a6aafa786d5" },
+    { "Path": "declarations/shariah-methodology-aaoifi-ss21.json", "Sha256": "d9dc3765f15125341a3807714aa1079ab75875e665aa51c5172d1d49a2408967" },
+    { "Path": "declarations/shariah-review/npi-arabic-human-verification-template.json", "Sha256": "85d0d53ca1209324849a5cd2921ffa8e6470ee794ca8a6d26e3b1fac08cbe0fc" },
+    { "Path": "declarations/shariah-review/npi-arabic-human-verification.json", "Sha256": "bb37681c4e3ec8f25c471021ec8065245b7950cd74376a463b49819fae443800" },
+    { "Path": "declarations/shariah-review/npi-official-source-review.json", "Sha256": "9e030f3a987695d47a41541d39ecadb06a0931060e3fd08c6979adfa8c1df45b" },
+    { "Path": "declarations/shariah-review/npi-official-source-review-v2.json", "Sha256": "63e751313aa02d467d67b92f287c6c9eb2173c0834c2f197a4cc9165059f0a40" },
+    { "Path": "declarations/shariah-review/owner-npi-research-interpretation.json", "Sha256": "db91b9ecf0f62a21ec5be3ed0525d3804260fc0fcaeb386a39b02e242c6b4723" },
+    { "Path": "declarations/shariah-review/owner-research-interpretation.json", "Sha256": "30059b59f7fd8cafc0d52f606cbaa572e1d6d05ecbd55108292b81abf7f2aa1b" },
+    { "Path": "declarations/shariah-review/npi-residual-authority-review.json", "Sha256": "51cd35d5b6cd7a5d0a527f081d09061231d1d79001389bd3486262b9d5f05684" }
+  ],
+  "Evidence": [
+    { "Id": "income-concept-inventory", "Root": "Repository", "Locator": "artifacts/verify/shar-data-1d-income-concept-inventory.json", "Sha256": "f11436c082eddc1a69f65473e45174ba296ad2be3fbfbc86b56bc81d87fada47", "Tracked": false, "Note": "Read by NpiResidualAuthorityBulkTests for the extension-income keys. Untracked (artifacts/ is ignored); first content-pinned here, from the bytes that reproduce the sealed V2 digest." }
+  ],
+  "Inputs": [
+    { "Name": "revenue", "File": "revenue.txt", "Source": "Production read-only: SemanticReplay.ProductionSql[revenue], the 114 research members", "Rows": 1888, "CanonicalDigest": "5a2c2ff1472dc6b67c42f875642cd987576ecbd49d3f12a1d9cf99ae5d2b4d19" }
+  ],
+  "ConsumesReceipts": [
+    { "Name": "debt-v3-receipt", "Sha256": "d20aca1c81af8eedb982820e69c2c3da22164098468139902b98819cedb260e9" },
+    { "Name": "sched-crossbind", "CanonicalDigest": "68de6adf79d6300cdb5d7708818496f0cdc5289edeccbd58393cf7792442f54b" }
+  ],
+  "Receipts": [
+    { "Name": "npi-denominator", "File": "npi/npi-denominator.txt", "Producer": "NonPermissibleIncomeBulkTests", "Sha256": "e0059238b6286cd174cc0312aa9dd44d051e1d91c360d0144fd79908712e70bf", "HistoricalCopy": "artifacts/verify/shar-data-1d-denominator-receipt.txt (byte-identical)" },
+    { "Name": "npi-rule344", "File": "npi/npi-rule344.txt", "Producer": "NonPermissibleIncomeBulkTests", "Sha256": "99e085afed7da2d42ea900f65ab3c837c6289b13a612e97efb8300cab7a7a7a5", "HistoricalCopy": "artifacts/verify/shar-data-1d-rule344-receipt.txt (byte-identical)" },
+    { "Name": "npi-r-rule344-research-v1", "File": "npi/npi-r-rule344-research.txt", "Producer": "NpiResearchInterpretationBulkTests", "Sha256": "99115fa95f57c8a295ecbb097bac39f39859127317ca76e57345028c4d98deda" },
+    { "Name": "npi-a-rule344-v2", "File": "npi/npi-a-rule344-v2.txt", "Producer": "NpiResidualAuthorityBulkTests", "Sha256": "0defe2593797a07a01397769dcf3b3b8376d62131aa2ea0e5861381395ab9c6c" }
+  ],
+  "ExpectedResults": {
+    "OwnerNpiResearchInterpretationDigest": "01fe8f4f933586936f1de8e08b5c20f5b805f0cc2d479ac2dd638abb60fe2eff",
+    "Rule344ResearchResultV1Digest": "5f27079795bcfb7e583554cf07a1a44d8b0dd8dc479882c4a2a80989a3ec3ff2",
+    "Rule344ResearchResultV2Digest": "241dd8e129180de197111989e503732cee9234e98c7acfddf7e166dd48e798a3",
+    "V1": { "Pass": 0, "Fail": 185, "FailMembers": 7, "Refused": 4395 },
+    "V2": { "Pass": 0, "Fail": 55, "Refused": 4525 }
+  },
+  "HistoricalReconstructionNotes": [
+    "The historical revenue export's byte digest ce90ff29... is not reproduced: its column text form and ordering were never recorded, and over 100 plausible renderings were tried. Its row set is reproduced (1,888 annual observations, 114 members) and its semantics are proven by the V1 and V2 result digests.",
+    "The historical period end was rendered with ::date in the server's session zone; the recipe uses the UTC date. For financials.revenue the two differ on 0 of 17,756 rows (measured read-only)."
+  ],
+  "SemanticExclusions": ["evidence-root location", "repository location", "timestamp text rendering and session time zone", "line order", "line endings", "workspace file names"]
+}

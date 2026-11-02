@@ -1,0 +1,61 @@
+{
+  "Schema": "semantic-replay-manifest@1",
+  "Receipt": "MarketCapitalisation",
+  "HistoricalStage": "SHAR-DATA-1B-R",
+  "SealedBy": "REPRO-SEAL-1",
+  "ProcedureId": "repro-seal-1/semantic-replay@1",
+  "Purpose": "Rebuilds the SHAR-DATA-1B-R market-capitalisation replay inputs from durable evidence, tracked declarations and read-only Production, and binds the receipt they must reproduce. Content identities only: no machine path enters any digest.",
+  "Definitions": {
+    "ResearchPriceIdentityBindingDefinitionDigest": "2ac907d8603e26f3d358959e2222a100078004471cb29963be1b5ece6536c66f"
+  },
+  "Declarations": [
+    { "Path": "declarations/shar-data-1a-business-evidence-acquisition.json", "Sha256": "df7d4074db5f409c590d447276c38baaedf4356b9c2f8d359fa31a6aafa786d5" },
+    { "Path": "declarations/shariah-methodology-aaoifi-ss21.json", "Sha256": "d9dc3765f15125341a3807714aa1079ab75875e665aa51c5172d1d49a2408967" },
+    { "Path": "declarations/shariah-research-price-identity-bindings.json", "Sha256": "fe64e21fd50cdbcdda2e2501cee2199612c50f8f792fb61cd9bc981abc1fc80f" },
+    { "Path": "declarations/universe-sample400-2021-2026.json", "Sha256": "6d04865177842a506d6af42c3d57e9e1f24cbd8c943bf59235b64d5c7819fe86" }
+  ],
+  "DeclarationDigestRule": "SHA-256 of the file text with CRLF normalised to LF.",
+  "Evidence": [
+    { "Id": "provider-active-symbol-list", "Root": "Evidence", "Locator": "provider/eodhd-fundamentals/2afed18265f45ae57175ffa4e9612d128b3d865ced774aa7130d6e78d75ada20.json", "Sha256": "2afed18265f45ae57175ffa4e9612d128b3d865ced774aa7130d6e78d75ada20" },
+    { "Id": "provider-delisted-symbol-list", "Root": "Evidence", "Locator": "provider/eodhd-fundamentals/db4e1a989f757954cba98c0d1b4d5ea3306c405ca8ffd5eb38709850a6790a3c.json", "Sha256": "db4e1a989f757954cba98c0d1b4d5ea3306c405ca8ffd5eb38709850a6790a3c" },
+    { "Id": "gate6-membership-identity-table", "Root": "Repository", "Locator": "artifacts/universe/identity-sample400.json", "Sha256": "af047f60af49bc99eaaac601aa075ac765f168a866ffd7fa6910ee2b87dfba50", "Tracked": false, "Note": "Read by GateSixMembership. Untracked (artifacts/ is ignored) but content-pinned here, in GateSixMembershipEquivalenceTests and in declarations/int1c-prime-pre-acquisition.json." }
+  ],
+  "EvidenceRoot": "Operator-supplied (AIINV_EVIDENCE_ROOT). Locators are relative to it; Repository locators are relative to the repository root.",
+  "ObjectSets": [
+    { "Id": "sec-schedule13-documents", "Store": "sec-schedule13", "Count": 322, "SetDigest": "6382fa4e30a723a93e6f7b06a9c0c32f1220f31cf16d373b6d24759537242b68", "Rule": "Digests named by the store's idx-{accession}.txt sidecars; every object re-hashed against its name." },
+    { "Id": "sec-schedule13-index", "Store": "sec-schedule13", "Count": 322, "SetDigest": "aea0b037ba2c639304d2b9ad70fb3366596b8ada96335f1faabd7d70052280fc", "Rule": "accession|digest pairs from the idx sidecars." },
+    { "Id": "sec-submissions-feeds", "Store": "sha256", "Count": 420, "SetDigest": "29a32defd08ade925d9b62cafb09a72307253296bf9a3be12209681246ab5a4a", "Rule": "Every durable object whose JSON root carries cik and filings.recent (408 CIKs). Every object re-hashed." },
+    { "Id": "declared-filings", "Store": "sha256", "Count": 2130, "SetDigest": "2a2b0658692830c7d75573d97ff86e1790b9c8355970cd4dd2ce1214ebf765a1", "Rule": "Every filing digest listed in declarations/shar-data-1a-business-evidence-acquisition.json. All required: the share-count reader's silent skip of an absent file is pre-empted here." }
+  ],
+  "SetDigestRule": "TotalDebtDefinition.Digest over 'repro-seal-1-set@1|{Id}' and the distinct members, sorted ordinally.",
+  "Inputs": [
+    { "Name": "sched13-manifest", "File": "sched13-manifest.txt", "Source": "SemanticReplay.SelectSchedules over the held submissions feeds; document digests from the Schedule 13 idx sidecars", "Rows": 324, "CanonicalDigest": "d56dc127e9539e6c889e5a67c31110837188382008be7c817c043aef9ad64110" },
+    { "Name": "px", "File": "px.txt", "Source": "Production read-only: SemanticReplay.ProductionSql[px]", "Rows": 405898, "CanonicalDigest": "4d76a3d93e9b7736247cec336e78ae311d8d560c7d880468e768fcd9a5fb24b2" },
+    { "Name": "splits", "File": "splits.txt", "Source": "Production read-only: SemanticReplay.ProductionSql[splits]", "Rows": 95, "CanonicalDigest": "290d0dcb727ce3b34f306f0497a229e226abdd078d0d38e102960ac60ba1d864" },
+    { "Name": "debt", "File": "debt.txt", "Source": "Production read-only: SemanticReplay.ProductionSql[debt]", "Rows": 25044, "CanonicalDigest": "f2e02c3607928de986fdf910f076e7e9d4dcfbdeb45a442bf1f07d2ed37e79aa" }
+  ],
+  "CanonicalInputRule": "TotalDebtDefinition.Digest over 'repro-seal-1-input@1|{Name}' and the non-empty lines sorted ordinally. Instants are UTC ISO 8601.",
+  "Receipts": [
+    { "Name": "sched-crossbind", "File": "sched-crossbind.txt", "Producer": "ScheduleThirteenBulkReadTests (active provider corpus)", "CanonicalDigest": "68de6adf79d6300cdb5d7708818496f0cdc5289edeccbd58393cf7792442f54b" },
+    { "Name": "sched-crossbind-unified", "File": "sched-crossbind-unified.txt", "Producer": "ScheduleThirteenBulkReadTests (active and delisted provider corpora)", "CanonicalDigest": "16fbad2fe2e7330df0ebc1e4206eb67926dba7bfa412bc920ca0ce1cc373326c" },
+    { "Name": "marketcap", "File": "marketcap.sealed.txt", "Producer": "MarketCapitalisationBulkTests", "Sha256": "e09f9c846806720b39e796d7f0d43cf35e4fea854bfbca77877cb931aae76ed2" }
+  ],
+  "ExpectedCounts": {
+    "BusinessPITPairs": 4580,
+    "IdentityReadyPairs": 3184,
+    "MarketCapReadyPairs": 2076,
+    "MarketCapReadyMembers": 54,
+    "CorporateActionCoverageRefused": 28,
+    "ScheduleMembersWithUsableCusip": 112,
+    "ScheduleMembersBoundActive": 51,
+    "ScheduleMembersBoundUnified": 87,
+    "ScheduleMembersWhoseCusipChanged": 31
+  },
+  "HistoricalReconstructionNotes": [
+    "The historical scratch inputs (sched-crossbind*.txt, px.txt, splits.txt, debt.txt) were written by unrecorded ad-hoc exports and deleted with their session directories. They are implementation history; this recipe replaces them.",
+    "marketcap.sealed.txt is the MarketCap receipt (AIINV_MARKETCAP_RECEIPT), not an input. Its historical digest e09f9c84... is reproduced byte-for-byte.",
+    "The historical Schedule 13 manifest had 329 lines and read 328 documents: 324 selected accessions plus 5 canary-run lines (4 duplicating selected accessions, 1 extra Powell document). The recipe reproduces the 324 selected; the canary lines change no binding (all member-level results and every downstream receipt reproduce).",
+    "debt.txt's historical digest was recorded only as the prefix 76924f74; its text form is not reproducible and is not claimed."
+  ],
+  "SemanticExclusions": ["evidence-root location", "repository location", "timestamp text rendering and session time zone", "line order", "line endings", "workspace file names"]
+}

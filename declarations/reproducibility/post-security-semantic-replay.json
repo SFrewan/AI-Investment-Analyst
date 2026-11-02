@@ -1,0 +1,67 @@
+{
+  "Schema": "post-security-semantic-replay@1",
+  "Stage": "REPRO-SEAL-1",
+  "Parent": "SEC-HOTFIX-1-R",
+  "SecurityBaselineCommit": "e6b8eaffdf5ce66ad8ca5f145e567927df6d0753",
+  "Purpose": "Records that the MarketCap, Debt V1/V2/V3 and Rule 3/4/4 V1/V2 receipts reproduce exactly on the settled security and toolchain baseline, from inputs rebuilt by a permanent recipe rather than from deleted scratch files.",
+  "SdkSemanticPolicy": {
+    "GlobalJson": { "Version": "8.0.100", "RollForward": "latestFeature" },
+    "ResolvedSdk": "8.0.417",
+    "Note": "Every receipt below was sealed historically under SDK 9.0.200 and reproduces unchanged under SDK 8.0.417."
+  },
+  "ProcedureId": "repro-seal-1/semantic-replay@1",
+  "Entrypoint": "scripts/run-semantic-replay.ps1",
+  "ReplayManifests": [
+    { "Path": "declarations/reproducibility/market-cap-replay-manifest.json" },
+    { "Path": "declarations/reproducibility/total-debt-v3-replay-manifest.json" },
+    { "Path": "declarations/reproducibility/rule344-v2-replay-manifest.json" }
+  ],
+  "MarketCap": {
+    "Inputs": {
+      "sched13-manifest": "d56dc127e9539e6c889e5a67c31110837188382008be7c817c043aef9ad64110",
+      "px": "4d76a3d93e9b7736247cec336e78ae311d8d560c7d880468e768fcd9a5fb24b2",
+      "splits": "290d0dcb727ce3b34f306f0497a229e226abdd078d0d38e102960ac60ba1d864",
+      "debt": "f2e02c3607928de986fdf910f076e7e9d4dcfbdeb45a442bf1f07d2ed37e79aa"
+    },
+    "HistoricalInputDigest": null,
+    "HistoricalInputDigestNote": "No historical MarketCap input digest was ever recorded; e09f9c84... is the receipt (output).",
+    "ExpectedReceiptSha256": "e09f9c846806720b39e796d7f0d43cf35e4fea854bfbca77877cb931aae76ed2",
+    "ActualReceiptSha256": "e09f9c846806720b39e796d7f0d43cf35e4fea854bfbca77877cb931aae76ed2",
+    "MarketCapReadyPairs": { "Expected": 2076, "Actual": 2076 },
+    "MarketCapReadyMembers": { "Expected": 54, "Actual": 54 },
+    "IdentityReadyPairs": { "Expected": 3184, "Actual": 3184 }
+  },
+  "TotalDebt": {
+    "V1": { "DefinitionDigest": "3d33651d121359e08ae6b43856ce113b170f91be90f74e72869f44a51b66d791", "ExpectedResultDigest": "7794d25181574d743df6047a639463f72b9e5685ba2e6408fcf75a9879be4281", "ActualResultDigest": "7794d25181574d743df6047a639463f72b9e5685ba2e6408fcf75a9879be4281" },
+    "V2": { "DefinitionDigest": "a9e2182a39c62310388e4d55555a9578c9a24952e16ebab8136527ff3c946162", "ExpectedResultDigest": "b25121c557b0cd863f05d4489822079b82d0511dcb74cfe1ac8b74e44e0d5b9c", "ActualResultDigest": "b25121c557b0cd863f05d4489822079b82d0511dcb74cfe1ac8b74e44e0d5b9c" },
+    "V3": { "DefinitionDigest": "bbc4c3427263fa6e975fb2b67354e70f9f78edd3d89bf361fccc785f5fc1df8a", "ExpectedResultDigest": "778e6430dd7e78e6e296e67ce77865b4e15f03495720fb5609bcec0e9c6f6a5b", "ActualResultDigest": "778e6430dd7e78e6e296e67ce77865b4e15f03495720fb5609bcec0e9c6f6a5b", "Rule342": { "Computable": 1348, "Pass": 794, "Fail": 554, "Refused": 728 } },
+    "V3ReceiptSha256": { "Expected": "d20aca1c81af8eedb982820e69c2c3da22164098468139902b98819cedb260e9", "Actual": "d20aca1c81af8eedb982820e69c2c3da22164098468139902b98819cedb260e9" }
+  },
+  "Rule344": {
+    "V1": { "ExpectedResultDigest": "5f27079795bcfb7e583554cf07a1a44d8b0dd8dc479882c4a2a80989a3ec3ff2", "ActualResultDigest": "5f27079795bcfb7e583554cf07a1a44d8b0dd8dc479882c4a2a80989a3ec3ff2", "Pass": 0, "Fail": 185, "Refused": 4395 },
+    "V2": { "ExpectedResultDigest": "241dd8e129180de197111989e503732cee9234e98c7acfddf7e166dd48e798a3", "ActualResultDigest": "241dd8e129180de197111989e503732cee9234e98c7acfddf7e166dd48e798a3", "Pass": 0, "Fail": 55, "Refused": 4525 },
+    "RevenueInput": { "CanonicalDigest": "5a2c2ff1472dc6b67c42f875642cd987576ecbd49d3f12a1d9cf99ae5d2b4d19", "Rows": 1888, "HistoricalByteDigest": "ce90ff29881c8d607afca9474fcd4d228e26b37d2c71e3ba8381cd526136feb0", "HistoricalByteDigestReproduced": false, "SemanticsReproduced": true },
+    "V3Created": false
+  },
+  "HistoricalCopiesByteIdentical": [
+    "artifacts/verify/shar-data-1c-r-v2-receipt.txt",
+    "artifacts/verify/shar-data-1c-r-v1-v2-moved-pairs.txt",
+    "artifacts/verify/shar-data-1c-g-v3-receipt.txt",
+    "artifacts/verify/shar-data-1c-g-v2-v3-moved-pairs.txt",
+    "artifacts/verify/shar-data-1d-rule344-receipt.txt",
+    "artifacts/verify/shar-data-1d-denominator-receipt.txt"
+  ],
+  "ReplayConfirmations": [
+    { "Run": 1, "Workspace": "fresh, empty", "InputOrder": "canonical", "AllReceiptsReproduced": true },
+    { "Run": 2, "Workspace": "fresh, empty", "InputOrder": "canonical", "AllReceiptsReproduced": true, "ByteIdenticalToRun1": "all 22 generated files" },
+    { "Run": 3, "Workspace": "fresh, empty", "InputOrder": "every input reversed", "AllReceiptsReproduced": true, "ByteIdenticalToRun1": "every derived receipt; only the 5 reversed inputs differ" }
+  ],
+  "UntrackedLocalDependencies": [
+    { "Locator": "artifacts/universe/identity-sample400.json", "Sha256": "af047f60af49bc99eaaac601aa075ac765f168a866ffd7fa6910ee2b87dfba50", "PinnedElsewhere": true },
+    { "Locator": "artifacts/verify/shar-data-1d-income-concept-inventory.json", "Sha256": "f11436c082eddc1a69f65473e45174ba296ad2be3fbfbc86b56bc81d87fada47", "PinnedElsewhere": false }
+  ],
+  "Network": { "SecNetworkDispatches": 0, "ProviderNetworkDispatches": 0, "OutboundHttpProxy": "closed local port during replay" },
+  "Production": { "Reads": "read-only session (transaction_read_only = on, checked server-side): four SELECTs on observations - security.close, security.split-ratio, financials.total-debt, financials.revenue (114 members)", "Write": false },
+  "Gate6Changed": false,
+  "SemanticBaselineReSealed": true
+}
