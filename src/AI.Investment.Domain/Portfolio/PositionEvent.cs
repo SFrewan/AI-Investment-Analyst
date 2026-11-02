@@ -1,6 +1,7 @@
 using System.Globalization;
 using AI.Investment.Domain.Exceptions;
 using AI.Investment.Domain.Opportunities;
+using AI.Investment.Domain.Securities;
 using AI.Investment.Domain.ValueObjects;
 
 namespace AI.Investment.Domain.Portfolio;
@@ -127,8 +128,55 @@ public sealed class PositionEvent
 
     public DateTime OccurredAtUtc { get; private set; }
 
+    /// <summary>
+    /// PAPER-FOUNDATION-1-R: the authoritative security this event moved, when it is known. Null on an
+    /// event recorded through <see cref="Record"/>, whose only identity is the free <see cref="Instrument"/>
+    /// label; such an event is <c>LegacyIdentityUnresolved</c> and is never bound to a SecurityId by its
+    /// label. Not persisted yet: persisting it needs a migration under deployment governance.
+    /// </summary>
+    public SecurityId? SecurityId { get; private set; }
+
+    /// <summary>An explicit ordering key within one instant, so two fills at the same time replay in sequence.</summary>
+    public long? Sequence { get; private set; }
+
+    /// <summary>True when the event carries an authoritative SecurityId.</summary>
+    public bool IdentityResolved => SecurityId is not null;
+
     /// <summary>Consideration before fees.</summary>
     public Money Notional => Price.MultiplyBy(Quantity);
+
+    /// <summary>
+    /// Records a fill against an authoritative SecurityId, with an explicit sequence. The instrument is a
+    /// display label only. Everything else is validated exactly as <see cref="Record"/> validates it.
+    /// </summary>
+    public static PositionEvent RecordForSecurity(
+        SecurityId securityId,
+        string displayInstrument,
+        PositionChange change,
+        decimal quantity,
+        Money price,
+        Money fees,
+        string venueReference,
+        OpportunityId opportunityId,
+        DateTime occurredAtUtc,
+        long sequence)
+    {
+        if (securityId.Value == Guid.Empty)
+        {
+            throw new DomainValidationException(nameof(securityId), "A SecurityId-bound position event needs a SecurityId.");
+        }
+
+        if (sequence < 0)
+        {
+            throw new DomainValidationException(nameof(sequence), "A sequence is never negative.");
+        }
+
+        var recorded = Record(displayInstrument, change, quantity, price, fees, venueReference, opportunityId, occurredAtUtc);
+        recorded.SecurityId = securityId;
+        recorded.Sequence = sequence;
+
+        return recorded;
+    }
 
     public static PositionEvent Record(
         string instrument,

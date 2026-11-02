@@ -1,5 +1,6 @@
 using System.Globalization;
 using AI.Investment.Domain.Exceptions;
+using AI.Investment.Domain.Securities;
 using AI.Investment.Domain.ValueObjects;
 
 namespace AI.Investment.Domain.Portfolio;
@@ -40,15 +41,20 @@ public sealed record Position
         string instrument,
         decimal quantity,
         Money costBasis,
-        Money realisedPnL)
+        Money realisedPnL,
+        SecurityId? securityId = null)
     {
         Instrument = instrument;
         Quantity = quantity;
         CostBasis = costBasis;
         RealisedPnL = realisedPnL;
+        SecurityId = securityId;
     }
 
     public string Instrument { get; }
+
+    /// <summary>The authoritative security, when known. The instrument is then a display label only.</summary>
+    public SecurityId? SecurityId { get; }
 
     /// <summary>Units held. Zero for a position that has been fully closed.</summary>
     public decimal Quantity { get; }
@@ -84,6 +90,19 @@ public sealed record Position
         return new Position(Name(instrument), 0m, Money.Zero(currency), Money.Zero(currency));
     }
 
+    /// <summary>A security with no events. The display label may be empty; the SecurityId is the identity.</summary>
+    public static Position Flat(SecurityId securityId, string? displayInstrument, Currency currency)
+    {
+        ArgumentNullException.ThrowIfNull(currency);
+
+        return new Position(
+            string.IsNullOrWhiteSpace(displayInstrument) ? securityId.Value.ToString("D") : displayInstrument.Trim(),
+            0m,
+            Money.Zero(currency),
+            Money.Zero(currency),
+            securityId);
+    }
+
     /// <summary>Applies an acquisition.</summary>
     public Position Acquire(decimal quantity, Money notional)
     {
@@ -96,7 +115,8 @@ public sealed record Position
             Instrument,
             Quantity + quantity,
             CostBasis.Add(notional),
-            RealisedPnL);
+            RealisedPnL,
+            SecurityId);
     }
 
     /// <summary>
@@ -132,7 +152,8 @@ public sealed record Position
             Instrument,
             Quantity - quantity,
             CostBasis.Subtract(relieved),
-            RealisedPnL.Add(proceeds.Subtract(relieved)));
+            RealisedPnL.Add(proceeds.Subtract(relieved)),
+            SecurityId);
     }
 
     private void EnsureCurrency(Money amount)

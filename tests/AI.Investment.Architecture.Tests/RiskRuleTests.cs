@@ -96,12 +96,17 @@ public sealed class RiskRuleTests
     [Fact]
     public void W_risk_assessment_cannot_execute()
     {
-        var execution = Types.InAssembly(ApplicationAssembly)
+        // PAPER-FOUNDATION-1-R is the risk assessment's first and only consumer on the execution path; the
+        // opportunity executor and every other execution type still do not depend on it.
+        var consumers = Types.InAssembly(ApplicationAssembly)
             .That().ResideInNamespaceStartingWith("AI.Investment.Application.Execution")
-            .ShouldNot().HaveDependencyOn(DomainRisk)
-            .GetResult();
+            .And().HaveDependencyOn(DomainRisk)
+            .GetTypes()
+            .Select(t => t.FullName!)
+            .ToList();
 
-        Assert.True(execution.IsSuccessful, "Found: " + string.Join(", ", execution.FailingTypeNames ?? []));
+        Assert.All(consumers, c => Assert.StartsWith("AI.Investment.Application.Execution.Paper", c, StringComparison.Ordinal));
+        Assert.DoesNotContain(typeof(OpportunityExecutor).FullName, consumers);
         Assert.DoesNotContain(
             DomainAssembly.GetTypes().Where(t => t.Namespace == DomainRisk).SelectMany(t => t.GetMethods()),
             m => m.ReturnType.Namespace?.StartsWith("AI.Investment.Application", StringComparison.Ordinal) == true);

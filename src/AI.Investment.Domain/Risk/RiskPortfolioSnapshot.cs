@@ -9,7 +9,7 @@ using AI.Investment.Domain.ValueObjects;
 namespace AI.Investment.Domain.Risk;
 
 /// <summary>One held exposure, keyed by SecurityId. The ticker is a display label and decides nothing.</summary>
-public sealed record RiskPosition(SecurityId SecurityId, Money Exposure, string? Sector, string? DisplayTicker = null);
+public sealed record RiskPosition(SecurityId SecurityId, Money Exposure, string? Sector, string? DisplayTicker = null, decimal? HeldQuantity = null);
 
 /// <summary>
 /// An immutable, SecurityId-keyed view of the book a risk assessment reads. It is built by the
@@ -129,7 +129,7 @@ public sealed class RiskPortfolioSnapshot
         "grossNotionalToday=" + (GrossNotionalToday is { } g ? Amount(g) : "unsupplied"),
         "lastRealisedLoss=" + (LastRealisedLossAtUtc?.ToString("O", CultureInfo.InvariantCulture) ?? "none"),
         .. ActionsToday.Select(kv => "actions|" + kv.Key + "=" + kv.Value.ToString(CultureInfo.InvariantCulture)),
-        .. Positions.Select(p => "position|" + Key(p.SecurityId) + "|" + Amount(p.Exposure) + "|" + (p.Sector ?? "unclassified")),
+        .. Positions.Select(p => "position|" + Key(p.SecurityId) + "|" + Amount(p.Exposure) + "|" + (p.Sector ?? "unclassified") + "|held=" + (p.HeldQuantity?.ToString(CultureInfo.InvariantCulture) ?? "-")),
     ]);
 
     internal static string Amount(Money m) => m.Currency + ":" + m.Amount.ToString(CultureInfo.InvariantCulture);

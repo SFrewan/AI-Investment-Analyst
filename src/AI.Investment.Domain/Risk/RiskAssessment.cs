@@ -114,7 +114,12 @@ public static class RiskAssessor
                 evaluatedAtUtc,
                 new LimitOrderContext(request.Quantity, request.EvaluationPrice, request.MarketDataObservedAtUtc, request.AverageDailyVolume, request.Sector));
 
-            results.AddRange(evaluation.Results);
+            results.AddRange(IsVerifiedReduction(request)
+                ? evaluation.Results.Select(r => ExposureIncreasing.Contains(r.Kind)
+                    ? new LimitCheckResult(r.Kind, LimitCheckStatus.Pass, null, r.LimitValue, r.Unit, RiskReasonCode.None,
+                        "a sell no larger than the held long position reduces this exposure and cannot breach it.")
+                    : r)
+                : evaluation.Results);
 
             if (!policy.Limits.RefusesEverything)
             {
@@ -144,6 +149,21 @@ public static class RiskAssessor
             request.MarketSnapshotDigest(),
             inputDigest);
     }
+
+    /// <summary>The exposure limits a verified reduction cannot breach. Per-order, daily, liquidity and data-age limits still apply.</summary>
+    private static readonly LimitKind[] ExposureIncreasing = [LimitKind.MaxTotalExposure, LimitKind.MaxConcentration, LimitKind.MaxSectorExposure];
+
+    /// <summary>
+    /// PAPER-FOUNDATION-1-R: a sell is a verified reduction when the book states a held quantity for the same
+    /// SecurityId that is at least the sell quantity. The limit engine still treats every exposure as additive
+    /// (unchanged); only the assessment recognises that such a sell lowers total, single-name and sector
+    /// exposure. A sell of unknown or insufficient holdings is assessed exactly as before.
+    /// </summary>
+    internal static bool IsVerifiedReduction(RiskAssessmentRequest request) =>
+        request.Side == RiskSide.Sell
+        && request.Quantity > 0m
+        && request.Portfolio.Positions.FirstOrDefault(p => p.SecurityId == request.SecurityId) is { HeldQuantity: { } held }
+        && held >= request.Quantity;
 
     /// <summary>Any Fail refuses; otherwise any NotEvaluable is NotEvaluable; otherwise Accepted. No vote, no weighting.</summary>
     public static RiskDecision Decide(IReadOnlyCollection<LimitCheckResult> results)

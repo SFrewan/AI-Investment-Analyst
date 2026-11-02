@@ -261,81 +261,13 @@ public sealed class OpportunityExecutor
     /// realised result only when the caller knew what the position cost - inventing a basis would put
     /// a fabricated profit into the one ledger that must not contain one.
     /// </remarks>
-    private static List<LedgerEntry> Postings(ExecutionRequest request, VenueFill fill)
-    {
-        var entries = new List<LedgerEntry>();
-        var opportunityId = request.Opportunity.OpportunityId;
-        var notional = fill.Notional;
-
-        if (request.Order.Side == OrderSide.Buy)
-        {
-            entries.Add(LedgerEntry.Post(
-                LedgerAccount.Positions,
-                LedgerAccount.Cash,
-                notional,
-                fill.FilledAtUtc,
-                $"Bought {request.Order.Instrument}",
-                opportunityId));
-        }
-        else
-        {
-            entries.Add(LedgerEntry.Post(
-                LedgerAccount.Cash,
-                LedgerAccount.Positions,
-                notional,
-                fill.FilledAtUtc,
-                $"Sold {request.Order.Instrument}",
-                opportunityId));
-
-            if (request.CostBasis is { } basis)
-            {
-                AddRealisedResult(entries, basis, notional, fill.FilledAtUtc, request);
-            }
-        }
-
-        if (fill.Fees.IsPositive)
-        {
-            entries.Add(LedgerEntry.Post(
-                LedgerAccount.Fees,
-                LedgerAccount.Cash,
-                fill.Fees,
-                fill.FilledAtUtc,
-                $"Fees on {request.Order.Instrument}",
-                opportunityId));
-        }
-
-        return entries;
-    }
-
-    private static void AddRealisedResult(
-        List<LedgerEntry> entries,
-        Money basis,
-        Money proceeds,
-        DateTime filledAtUtc,
-        ExecutionRequest request)
-    {
-        if (proceeds.IsGreaterThan(basis))
-        {
-            entries.Add(LedgerEntry.Post(
-                LedgerAccount.Positions,
-                LedgerAccount.RealisedGains,
-                proceeds.Subtract(basis),
-                filledAtUtc,
-                $"Realised gain on {request.Order.Instrument}",
-                request.Opportunity.OpportunityId));
-
-            return;
-        }
-
-        if (basis.IsGreaterThan(proceeds))
-        {
-            entries.Add(LedgerEntry.Post(
-                LedgerAccount.RealisedLosses,
-                LedgerAccount.Positions,
-                basis.Subtract(proceeds),
-                filledAtUtc,
-                $"Realised loss on {request.Order.Instrument}",
-                request.Opportunity.OpportunityId));
-        }
-    }
+    private static List<LedgerEntry> Postings(ExecutionRequest request, VenueFill fill) =>
+        FillPostings.For(
+            request.Order.Side == OrderSide.Buy ? PositionChange.Acquired : PositionChange.Disposed,
+            request.Order.Instrument,
+            fill.Notional,
+            fill.Fees,
+            request.Order.Side == OrderSide.Buy ? null : request.CostBasis,
+            fill.FilledAtUtc,
+            request.Opportunity.OpportunityId);
 }

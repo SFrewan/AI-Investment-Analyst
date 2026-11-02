@@ -88,8 +88,52 @@ public static class PositionCalculator
                 $"A position event carries an unrecognised change: {change.Change}."),
         };
 
+    /// <summary>
+    /// PAPER-FOUNDATION-1-R: positions keyed authoritatively by SecurityId. An event without a SecurityId is
+    /// returned as <see cref="SecurityPositions.LegacyIdentityUnresolved"/> and is never folded into a
+    /// position by its instrument label - one ticker on two securities stays two positions, and a renamed
+    /// ticker on one security stays one.
+    /// </summary>
+    public static SecurityPositions ReplayBySecurity(IEnumerable<PositionEvent> events)
+    {
+        ArgumentNullException.ThrowIfNull(events);
+
+        var materialised = events.ToList();
+        var bySecurity = new SortedDictionary<Guid, Position>();
+
+        foreach (var change in Ordered(materialised.Where(e => e.SecurityId is not null)))
+        {
+            var id = change.SecurityId!.Value;
+            var current = bySecurity.TryGetValue(id.Value, out var existing)
+                ? existing
+                : Position.Flat(id, change.Instrument, change.Price.Currency);
+
+            bySecurity[id.Value] = Apply(current, change);
+        }
+
+        return new SecurityPositions(
+            bySecurity.Values.ToList(),
+            materialised.Where(e => e.SecurityId is null).ToList());
+    }
+
+    /// <summary>
+    /// Replay order: the instant, then the explicit sequence (absent on legacy events, which therefore keep
+    /// exactly their previous order), then the venue reference as a stable final tie-break.
+    /// </summary>
     private static IEnumerable<PositionEvent> Ordered(IEnumerable<PositionEvent> events) =>
         events
             .OrderBy(e => e.OccurredAtUtc)
+            .ThenBy(e => e.Sequence ?? long.MinValue)
             .ThenBy(e => e.VenueReference, StringComparer.Ordinal);
+}
+
+/// <summary>
+/// Positions keyed by SecurityId, and the events that could not be keyed because they carry no SecurityId.
+/// The legacy events are surfaced, never discarded and never guessed.
+/// </summary>
+public sealed record SecurityPositions(IReadOnlyList<Position> Positions, IReadOnlyList<PositionEvent> LegacyIdentityUnresolved)
+{
+    /// <summary>The position for a security, or a flat one when none has been held.</summary>
+    public Position For(AI.Investment.Domain.Securities.SecurityId securityId, Currency currency) =>
+        Positions.FirstOrDefault(p => p.SecurityId == securityId) ?? Position.Flat(securityId, string.Empty, currency);
 }

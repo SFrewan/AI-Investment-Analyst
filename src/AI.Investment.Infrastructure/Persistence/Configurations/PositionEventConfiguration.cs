@@ -55,6 +55,13 @@ public sealed class PositionEventConfiguration : IEntityTypeConfiguration<Positi
 
         builder.Property(e => e.OccurredAtUtc).HasColumnName("occurred_at_utc").IsRequired();
 
+        // PAPER-FOUNDATION-1-R: SecurityId and Sequence exist only on the in-memory paper path. Persisting
+        // them needs a migration, and a migration here ships only with its own deployment manifest
+        // (ProductionDeploymentDom5cTests pins the migration graph). Until then they are not mapped, and an
+        // architecture rule keeps the paper path free of persistence so no SecurityId is silently dropped.
+        builder.Ignore(e => e.SecurityId);
+        builder.Ignore(e => e.Sequence);
+
         // An explicit converter over the non-nullable type, as on the ledger: EF composes the
         // nullability itself, whereas a lambda written against the nullable form binds to the
         // wrong overload.

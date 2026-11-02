@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using AI.Investment.Application.Abstractions;
 using AI.Investment.Application.Execution;
+using AI.Investment.Domain.Execution;
 using AI.Investment.Domain.ValueObjects;
 using AI.Investment.Infrastructure.Configuration;
 using Microsoft.Extensions.Options;
@@ -32,7 +33,7 @@ namespace AI.Investment.Infrastructure.Execution;
 /// an exchange rate nobody recorded in the middle of a fill.
 /// </para>
 /// </remarks>
-public sealed class SimulatedVenue : IExecutionVenue
+public sealed class SimulatedVenue : IExecutionVenue, IPaperVenue
 {
     public const string Id = "simulated";
 
@@ -76,6 +77,27 @@ public sealed class SimulatedVenue : IExecutionVenue
                 order.Price,
                 fees,
                 _clock.UtcNow)));
+    }
+
+    /// <summary>
+    /// PAPER-FOUNDATION-1-R: the order-lifecycle path. One deterministic fill attempt under
+    /// <see cref="PaperFillPolicyV1"/> - partial fills, slippage, the zero-fee model and the stale-snapshot guard
+    /// all live in the policy, so the same order and snapshot always give the same result. No network, no
+    /// randomness, no test hook: ambiguity is injected by a test double of <see cref="IPaperVenue"/>, never here.
+    /// </summary>
+    public PaperVenueOutcome Execute(PaperOrder order, PaperMarketSnapshot snapshot, PaperFillPolicyV1 policy, DateTime nowUtc)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentNullException.ThrowIfNull(policy);
+
+        if (snapshot.ReferencePrice.Currency != Currency.Create(_options.Value.CurrencyCode))
+        {
+            return new PaperVenueOutcome(PaperVenueOutcomeKind.Rejected, null,
+                $"This venue settles in {_options.Value.CurrencyCode}; no conversion is assumed.");
+        }
+
+        return new PaperVenueOutcome(PaperVenueOutcomeKind.Attempted, policy.Attempt(order, snapshot, nowUtc), string.Empty);
     }
 
     /// <summary>
