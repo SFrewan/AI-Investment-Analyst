@@ -1,0 +1,63 @@
+{
+  "Schema": "shariah-owner-activity-npi-research-interpretation@1",
+  "Stage": "SHAR-REVIEW-NPI-B-R-SEAL",
+  "Parent": "SHAR-REVIEW-NPI-B-R",
+  "SelectionTemplate": "declarations/shariah-review/owner-activity-npi-selection-template.json",
+  "Purpose": "OfflineResearchOnly",
+  "Disclaimer": "This is an owner-adopted research selection for the activity side of AAOIFI SS21 clause 3/4/4, used only for offline historical research. It is not an official AAOIFI interpretation, fatwa, qualified scholar decision, Shari'ah board ruling, or authorization for paper trading, live trading or capital deployment. It never classifies any activity as permissible.",
+  "WhatThisIsNot": [
+    "Not an official AAOIFI interpretation.",
+    "Not a fatwa.",
+    "Not a qualified Shari'ah scholar decision.",
+    "Not a Shari'ah board ruling.",
+    "Not a permissibility classification of any activity.",
+    "Not evidence that any activity residual is zero.",
+    "Not an authorization for paper trading, live trading, broker orders or capital deployment."
+  ],
+  "AuthorityType": "OwnerAdoptedResearchInterpretation",
+  "AdoptedBy": "ProjectOwner",
+  "AdoptionRecord": "The project owner selected RA-Q1-A2 and RA-Q2-A2 in the SHAR-REVIEW-NPI-B-R-SEAL stage brief (2026-11-02), from the re-derived option matrix npi-activity-authority-review-v2.json, after verifying the Arabic of 2/1 and 3/4/1 as ProjectOwnerArabicVerification. The AI presented the options neutrally and selected none.",
+  "BaseMethodologyKey": "aaoifi.ss21.equity",
+  "BaseMethodologyDigest": "c428cfc03a5eab201d931adab2b15a6a557e468ed03c3a78114b84a2fd59e556",
+  "ParentOwnerNpiResearchInterpretationDigest": "01fe8f4f933586936f1de8e08b5c20f5b805f0cc2d479ac2dd638abb60fe2eff",
+  "ActivityArabicHumanVerificationDigest": "b6306dbb27a128f0497b1891b112009ce0f4dd203f40067a75daeea4c7dac73c",
+  "ActivityOptionMatrixDigest": "0d7068e2eef7616878251b182171dd6216062c52e4a40176121e72c23a3bf1d1",
+  "Selections": {
+    "RA-Q1": "RA-Q1-A2",
+    "RA-Q2": "RA-Q2-A2"
+  },
+  "InterpretationVersion": 1,
+  "Sealed": true,
+  "ExecutionAuthorized": false,
+  "PaperTradingAuthorized": false,
+  "LiveTradingAuthorized": false,
+  "ExternalQualifiedReviewRequiredForExecution": true,
+  "NamedProhibitedCategories": [
+    { "Id": "LiquorManufacture", "Arabic": "تصنيع الخمور", "Clause": "2/1" },
+    { "Id": "Swine", "Arabic": "الاتجار في الخنازير / كالخنزير", "Clause": "2/1, 3/4/1" },
+    { "Id": "Riba", "Arabic": "التعامل بالربا", "Clause": "2/1, 3/4/1" }
+  ],
+  "Rules": {
+    "Classification": "A revenue member is ProhibitedNamedCategory only through a human-curated entry keyed exactly by issuer, axis, member and period end, naming one category, with an explicit source amount. No name, label, similarity, model judgement, company primary activity or analogy from «ونحوه».",
+    "NoPermissible": "No state for permissible revenue exists. Absence from the named categories establishes nothing.",
+    "Mixed": "A member curated Mixed is MixedActivityRevenueUnallocatable: never counted whole, never counted zero.",
+    "InterestDeduplication": "A riba-attributed amount and the NPI-INTEREST lower bound contribute once: the larger of the two. Liquor and swine are added.",
+    "BreakdownCompleteness": "RA-Q2-A2: the axis reconciles to the consolidated total within source precision, every member carries a curated entry, and none is curated residual or unallocated. Residual status comes only from the curated entry, never from a label. Breakdown completeness is not classification completeness.",
+    "RaQ4": "RA-Q4-A is not executable under RA-Q1-A2; no explicit zero activity residual can be established."
+  },
+  "CuratedMemberTable": {
+    "Exists": false,
+    "Entries": 0,
+    "Note": "No member-to-category table has been curated. Until a human curates entries, every member is Unclassified and no named prohibited amount is established."
+  },
+  "RuleThreeFourFourResearchV2": {
+    "Preserved": true,
+    "ResultDigest": "241dd8e129180de197111989e503732cee9234e98c7acfddf7e166dd48e798a3",
+    "Pass": 0,
+    "Fail": 55,
+    "Refused": 4525,
+    "Note": "This selection is not wired into the V2 evaluator. Applying it to outcomes would be a new versioned result; none is created."
+  },
+  "OwnershipFamily": "ExternalQualifiedReviewRequired",
+  "OwnerActivityNpiResearchInterpretationDigest": "2cd8d039f8dc68396e4ff94029b0ec0635cea9ba0f50a39651420542d88dd5c1"
+}

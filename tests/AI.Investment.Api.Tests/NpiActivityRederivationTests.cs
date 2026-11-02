@@ -253,7 +253,12 @@ public sealed class NpiActivityRederivationTests
         Assert.False(NpiActivityAuthorityReview.SelectionSealable(Template(), E(unverified), Review(), E(Selected("RA-Q1-UNRESOLVED", "RA-Q2-UNRESOLVED"))));
     }
 
-    /// <summary>Repository state: verified text, but no selection, no taxonomy, no revenue-source authority.</summary>
+    /// <summary>
+    /// Repository state: no selection file, no curated taxonomy and no revenue-source authority in the V2
+    /// pipeline. The owner's RA-Q1/RA-Q2 selection is sealed separately, in
+    /// owner-activity-npi-research-interpretation.json (SHAR-REVIEW-NPI-B-R-SEAL), and classifies nothing
+    /// until a human curates a member table.
+    /// </summary>
     [Fact]
     public void Nothing_is_selected_or_classified()
     {
