@@ -24,6 +24,7 @@ public sealed record ExposureSnapshot
 {
     private readonly Dictionary<Capability, int> _actionsToday;
     private readonly Dictionary<string, Money> _exposureByInstrument;
+    private readonly Dictionary<string, string> _sectorByInstrument;
 
     private ExposureSnapshot(
         Currency currency,
@@ -34,8 +35,12 @@ public sealed record ExposureSnapshot
         Money cycleCost,
         Dictionary<Capability, int> actionsToday,
         Dictionary<string, Money> exposureByInstrument,
-        DateTime? lastRealisedLossAtUtc)
+        DateTime? lastRealisedLossAtUtc,
+        Money? grossNotionalToday = null,
+        Dictionary<string, string>? sectorByInstrument = null)
     {
+        GrossNotionalToday = grossNotionalToday;
+        _sectorByInstrument = sectorByInstrument ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         Currency = currency;
         TotalExposure = totalExposure;
         PeakEquity = peakEquity;
@@ -76,6 +81,24 @@ public sealed record ExposureSnapshot
         instrument is not null && _exposureByInstrument.TryGetValue(instrument, out var exposure)
             ? exposure
             : Money.Zero(Currency);
+
+    /// <summary>
+    /// Gross notional already traded today - buys and sells both counted, never netted. Null when the
+    /// day's activity was not supplied, which a daily-notional limit reads as "cannot be measured".
+    /// </summary>
+    public Money? GrossNotionalToday { get; }
+
+    /// <summary>The exposure held in instruments whose stated sector is <paramref name="sector"/>, compared ordinally.</summary>
+    public Money ExposureToSector(string sector) =>
+        _exposureByInstrument
+            .Where(entry => _sectorByInstrument.TryGetValue(entry.Key, out var s) && string.Equals(s, sector, StringComparison.Ordinal))
+            .Aggregate(Money.Zero(Currency), (sum, entry) => sum.Add(entry.Value));
+
+    /// <summary>
+    /// True when every held instrument states a sector. A sector total is only measurable over a book
+    /// whose every position is classified; an unclassified position could belong to any sector.
+    /// </summary>
+    public bool EverySectorKnown => _exposureByInstrument.Keys.All(_sectorByInstrument.ContainsKey);
 
     /// <summary>
     /// The same snapshot, with what the operating cycle in hand has already spent.
@@ -125,7 +148,9 @@ public sealed record ExposureSnapshot
             cycleCost,
             _actionsToday,
             _exposureByInstrument,
-            LastRealisedLossAtUtc);
+            LastRealisedLossAtUtc,
+            GrossNotionalToday,
+            _sectorByInstrument);
     }
 
     /// <summary>Nothing at stake, nothing spent, nothing lost. The starting state.</summary>
@@ -145,7 +170,9 @@ public sealed record ExposureSnapshot
         Money cycleCost,
         IReadOnlyDictionary<Capability, int>? actionsToday = null,
         IReadOnlyDictionary<string, Money>? exposureByInstrument = null,
-        DateTime? lastRealisedLossAtUtc = null)
+        DateTime? lastRealisedLossAtUtc = null,
+        Money? grossNotionalToday = null,
+        IReadOnlyDictionary<string, string>? sectorByInstrument = null)
     {
         ArgumentNullException.ThrowIfNull(totalExposure);
         ArgumentNullException.ThrowIfNull(peakEquity);
@@ -172,6 +199,18 @@ public sealed record ExposureSnapshot
             DateRange.EnsureUtc(lastLoss, nameof(lastRealisedLossAtUtc));
         }
 
+        if (grossNotionalToday is not null)
+        {
+            EnsureCurrency(currency, grossNotionalToday, nameof(grossNotionalToday));
+
+            if (grossNotionalToday.IsNegative)
+            {
+                throw new DomainValidationException(
+                    nameof(grossNotionalToday),
+                    "Gross notional is a sum of magnitudes and cannot be negative.");
+            }
+        }
+
         var byInstrument = new Dictionary<string, Money>(StringComparer.OrdinalIgnoreCase);
 
         if (exposureByInstrument is not null)
@@ -194,7 +233,28 @@ public sealed record ExposureSnapshot
                 ? []
                 : new Dictionary<Capability, int>(actionsToday),
             byInstrument,
-            lastRealisedLossAtUtc);
+            lastRealisedLossAtUtc,
+            grossNotionalToday,
+            Sectors(sectorByInstrument));
+    }
+
+    private static Dictionary<string, string> Sectors(IReadOnlyDictionary<string, string>? sectorByInstrument)
+    {
+        var sectors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (instrument, sector) in sectorByInstrument ?? new Dictionary<string, string>())
+        {
+            if (string.IsNullOrWhiteSpace(sector))
+            {
+                throw new DomainValidationException(
+                    nameof(sectorByInstrument),
+                    $"'{instrument}' is given an empty sector. An unclassified position is left out of the map, not given a blank name.");
+            }
+
+            sectors[instrument] = sector.Trim();
+        }
+
+        return sectors;
     }
 
     public override string ToString() =>

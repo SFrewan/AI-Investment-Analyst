@@ -59,7 +59,8 @@ public sealed record Limit
         EnsureKind(kind);
 
         if (kind is not (LimitKind.MaxPositionSize or LimitKind.MaxTotalExposure or
-            LimitKind.MaxDailyLoss or LimitKind.MaxDrawdown or LimitKind.MaxCostPerCycle))
+            LimitKind.MaxDailyLoss or LimitKind.MaxDrawdown or LimitKind.MaxCostPerCycle or
+            LimitKind.MaxDailyGrossNotional))
         {
             throw new DomainValidationException(
                 nameof(kind),
@@ -100,7 +101,7 @@ public sealed record Limit
     {
         EnsureKind(kind);
 
-        if (kind != LimitKind.CooldownAfterLoss)
+        if (kind is not (LimitKind.CooldownAfterLoss or LimitKind.MaxMarketDataAge))
         {
             throw new DomainValidationException(
                 nameof(kind),
@@ -121,7 +122,7 @@ public sealed record Limit
         ArgumentNullException.ThrowIfNull(ratio);
         EnsureKind(kind);
 
-        if (kind != LimitKind.MaxConcentration)
+        if (kind is not (LimitKind.MaxConcentration or LimitKind.MaxSectorExposure or LimitKind.MaxLiquidityParticipation))
         {
             throw new DomainValidationException(
                 nameof(kind),

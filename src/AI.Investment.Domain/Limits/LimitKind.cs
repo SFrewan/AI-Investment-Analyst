@@ -39,4 +39,18 @@ public enum LimitKind
 
     /// <summary>Only instruments on the list may be acted on.</summary>
     InstrumentAllowList = 9,
+
+    // RK-1 (master architecture §9.3, §19, §23 gate 11). Appended only; the values above never move.
+
+    /// <summary>The largest gross notional - buys and sells both counted, never netted - in one UTC day.</summary>
+    MaxDailyGrossNotional = 10,
+
+    /// <summary>The share of equity any single sector may represent.</summary>
+    MaxSectorExposure = 11,
+
+    /// <summary>The largest share of a security's average daily volume one action may trade.</summary>
+    MaxLiquidityParticipation = 12,
+
+    /// <summary>How old the market data an action is evaluated on may be.</summary>
+    MaxMarketDataAge = 13,
 }
