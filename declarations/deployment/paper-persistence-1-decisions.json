@@ -1,0 +1,49 @@
+{
+  "Schema": "technical-decisions@1",
+  "Stage": "PAPER-DEPLOY-REVIEW-1",
+  "DecidedBy": "ProjectOwner (stage brief, fixed decisions 1-3)",
+  "Decisions": [
+    {
+      "Id": "PaperSecurityIdForeignKey",
+      "Value": "DEFERRED_UNTIL_REAL_PAPER_ENABLEMENT",
+      "Decision": "Migration 16 adds no database foreign key from paper_orders.security_id, paper_fills.security_id, position_events.security_id or risk_assessments.security_id to securities.",
+      "Reason": "Test-only synthetic compliance fixtures use reserved synthetic SecurityIds (prefix 5e5e5e5e) that are deliberately not Security Master members. A foreign key now would couple test mechanics to production identity persistence. Application and domain guards already enforce SecurityId semantics.",
+      "Invariant": "SecurityId remains the required semantic identity of every paper order, fill and position event (NOT NULL and the ck_position_events_paper_identity check). Real paper execution must still validate SecurityId through execution-grade application identity checks. There is no ticker fallback.",
+      "RevisitBefore": "PAPER-ENABLEMENT-1 for any real security",
+      "RevisitOptions": [
+        "A: isolate synthetic fixtures from the persisted real-paper tables, then add the foreign key",
+        "B: another deterministic referential-integrity mechanism"
+      ],
+      "VerifiedAbsentBy": "PaperDeployRehearsalTests (no foreign key from those columns to securities after migration 16)"
+    },
+    {
+      "Id": "LegacyNumericPrecisionExpansion",
+      "Value": "DEFERRED_SEPARATE_MIGRATION_IF_REQUIRED",
+      "Decision": "The existing fixed-precision columns are unchanged: ledger_entries.amount numeric(18,4); position_events.quantity numeric(18,8), price and fees numeric(18,4).",
+      "Behaviour": "EfPaperAccountStore refuses (PrecisionExceeded) any paper value those columns would round, and any timestamp finer than a microsecond, before writing anything. No silent rounding, no coercion.",
+      "FutureWideningRequires": ["a measured real need", "a compatibility review", "a migration rehearsal", "before/after digest and accounting proof"]
+    },
+    {
+      "Id": "PaperRuntimeWriterWired",
+      "Value": "NO",
+      "Decision": "No runtime code calls IPaperAccountStore.SaveAsync or IRiskAssessmentStore.AppendAsync; no hosted service writes paper state. The stores exist and are registered; nothing invokes them.",
+      "Reason": "Schema readiness is separate from execution enablement. RuntimeExecutionMode stays Disabled and persistence availability does not enable Paper.",
+      "FutureStage": "PAPER-ENABLEMENT-1",
+      "FutureStageRequires": [
+        "the schema deployed to a controlled target environment",
+        "the final Shari'ah execution eligibility gate",
+        "explicit Paper mode authorisation",
+        "the kill switch",
+        "an account and risk policy",
+        "a startup preflight",
+        "reconciliation readiness"
+      ],
+      "VerifiedBy": "PaperDeployReviewRuleTests (no shipping caller of either write method; no hosted service references a paper store)"
+    },
+    {
+      "Id": "PerStrategyCapStatus",
+      "Value": "DEFERRED_IDENTITY_PREREQUISITE",
+      "Decision": "Unchanged. No StrategyId exists and none is invented."
+    }
+  ]
+}

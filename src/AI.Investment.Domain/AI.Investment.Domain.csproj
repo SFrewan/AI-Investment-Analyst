@@ -13,6 +13,8 @@
          is internal, so only these test assemblies can mark a security paper-eligible.
          No production assembly can. -->
     <InternalsVisibleTo Include="AI.Investment.Safety.Tests" />
+    <!-- PAPER-DEPLOY-REVIEW-1: the deployment rehearsal drives the real paper service with a test-only compliance fixture. -->
+    <InternalsVisibleTo Include="AI.Investment.Integration.Tests" />
   </ItemGroup>
 
   <!--

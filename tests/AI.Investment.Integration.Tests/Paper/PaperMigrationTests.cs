@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 using AI.Investment.Application.Abstractions;
 using AI.Investment.Domain.Actions;
 using AI.Investment.Infrastructure.Persistence;
@@ -16,7 +15,7 @@ namespace AI.Investment.Integration.Tests.Paper;
 /// A throwaway database for one migration test: created with a name that can only be a disposable one, and dropped
 /// afterwards. It refuses any other name - in particular the evidence database - before it connects to anything.
 /// </summary>
-internal sealed partial class DisposableDatabase : IAsyncDisposable
+internal sealed class DisposableDatabase : IAsyncDisposable
 {
     private readonly string _maintenance;
 
@@ -34,15 +33,15 @@ internal sealed partial class DisposableDatabase : IAsyncDisposable
     /// <summary>A: only names this helper mints are acceptable targets. Throws for anything else, including ai_investment.</summary>
     public static void EnsureDisposable(string database)
     {
-        if (!DisposableName().IsMatch(database ?? string.Empty))
+        if (!PaperDeploymentPreflight.IsDisposableName(database ?? string.Empty))
         {
             throw new InvalidOperationException($"REFUSED: '{database}' is not a disposable PAPER-PERSISTENCE-1 test database. Migrations are never applied to it from a test.");
         }
     }
 
-    public static async Task<DisposableDatabase> CreateAsync(string baseConnectionString)
+    public static async Task<DisposableDatabase> CreateAsync(string baseConnectionString, string prefix = "pp1")
     {
-        var name = "ai_investment_pp1_" + Guid.NewGuid().ToString("N")[..12] + "_disposable";
+        var name = "ai_investment_" + prefix + "_" + Guid.NewGuid().ToString("N")[..12] + "_disposable";
 
         EnsureDisposable(name);
 
@@ -100,9 +99,6 @@ internal sealed partial class DisposableDatabase : IAsyncDisposable
         await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{Name}\" WITH (FORCE)", connection);
         await drop.ExecuteNonQueryAsync();
     }
-
-    [GeneratedRegex("^ai_investment_pp1_[0-9a-f]{12}_disposable$")]
-    private static partial Regex DisposableName();
 
     private sealed class NeverAuthorized : IWriteAuthorization
     {

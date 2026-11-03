@@ -1,0 +1,71 @@
+{
+  "Schema": "deployment-runbook@1",
+  "Stage": "PAPER-DEPLOY-REVIEW-1",
+  "Governs": "declarations/paper-persistence-1-deployment-manifest.json",
+  "MigrationId": "20261103075910_PaperPersistence1",
+  "ProductionApplyAuthorized": false,
+  "AuthorizationModel": "This runbook authorises nothing. Applying migration 16 to any target other than a disposable rehearsal clone requires a separate, explicit approval stage naming that target (PAPER-ROLLOUT-1 for a controlled paper environment; a further stage for Production). Passing tests do not self-authorise a deployment.",
+
+  "TargetClasses": [
+    { "Class": "Production", "Database": "ai_investment", "Authorization": "NOT AUTHORIZED" },
+    { "Class": "ControlledPaperEnvironment", "Database": "none exists (PAPER-DEPLOY-REVIEW-1 survey)", "Authorization": "REHEARSAL ONLY until a rollout is separately authorised" },
+    { "Class": "TestDatabase", "Database": "*_tests", "Authorization": "AUTHORIZED FOR TESTS: migrated by its own fixtures, never by a deployment" },
+    { "Class": "DisposableClone", "Database": "ai_investment_(pp1|pdr1)_<12 hex>_disposable", "Authorization": "AUTHORIZED" }
+  ],
+  "TargetClassRule": "The class is declared by the operator and checked by PaperDeploymentPreflight; it is never inferred from a database name. A name that contradicts the declared class refuses (TargetNameContradictsClass).",
+
+  "MigrationScript": {
+    "Path": "declarations/deployment/paper-persistence-1-migration-15-to-16.sql",
+    "From": "20260918135130_DOM5BCorporateActionSecurityFk",
+    "To": "20261103075910_PaperPersistence1",
+    "Sha256": "ad48f08b7bd68f5663a537089e53603bb2fcc65af64381435ac7e18027545286",
+    "DigestRule": "SHA-256 over UTF-8, no byte-order mark, LF line endings. Equal to IMigrator.GenerateScript(15, 16) normalised the same way (pinned by test).",
+    "Review": "Additive only: 5 ADD COLUMN (all nullable, no default), 8 CREATE TABLE, 7 CREATE INDEX, 2 CHECK and 2 FOREIGN KEY on existing tables, the legacy-identity guard block, one history INSERT. No DROP, DELETE, TRUNCATE, UPDATE, ALTER COLUMN or RENAME; no statement derives a SecurityId. Reviewed mechanically by MigrationSqlReview."
+  },
+
+  "Steps": [
+    { "Order": 1, "Step": "ConfirmApplicationVersion", "Detail": "The deployed build is the commit that adds this runbook or a later one whose migration set is exactly manifest + 16. Record the commit." },
+    { "Order": 2, "Step": "ConfirmTarget", "Detail": "Declare the target class explicitly. Production is refused while ProductionApplyAuthorized = false." },
+    { "Order": 3, "Step": "QuietWriters", "Detail": "Stop the API host and its hosted services (operating cycle, outbox, retention, source seeding) so no write races the DDL." },
+    { "Order": 4, "Step": "ReadOnlyPreflightCensus", "Detail": "Read-only session: migrations = 15 and last = DOM5B; every row count in the manifest pre-state; SELECT count(*) FROM position_events = 0; ledger rows valid." },
+    { "Order": 5, "Step": "Backup", "Detail": "pg_dump --format=custom --no-owner --no-privileges of the target, in a read-only session. Production only through scripts/backup-production.ps1 and its acknowledgement token. Record the artifact SHA-256 and size." },
+    { "Order": 6, "Step": "RestoreVerification", "Detail": "pg_restore the backup into a disposable clone; verify 15 migrations, 33 tables and per-table row fingerprints equal to the source. A backup never restored is not a backup." },
+    { "Order": 7, "Step": "LegacyIdentityPrecondition", "Detail": "If any position_events row exists: STOP with LegacyPositionIdentityMigrationRequired. No ticker or label is mapped to a SecurityId. (The migration's own first statement raises the same error.)" },
+    { "Order": 8, "Step": "PreflightPolicy", "Detail": "PaperDeploymentPreflight.Refusals(evidence) must be empty: class, authorisation, manifest digests, prior count and id, legacy rows, ledger, backup and restore verification." },
+    { "Order": 9, "Step": "ApplyMigration16", "Detail": "Apply exactly the reviewed script (or dotnet ef database update 20261103075910_PaperPersistence1) in one transaction. Never through application startup: no host calls Migrate." },
+    { "Order": 10, "Step": "VerifySchema", "Detail": "16 migrations; 41 tables; the 5 columns, 8 tables, 8 primary keys, 8 foreign keys, 6 checks and 6 unique indexes; no foreign key from security_id to securities." },
+    { "Order": 11, "Step": "VerifyCounts", "Detail": "Per-table row fingerprints over the pre-existing columns equal the pre-migration census; the 8 new tables are empty; no position or ledger row has a paper account or SecurityId." },
+    { "Order": 12, "Step": "StartApplicationDisabled", "Detail": "Start the API with no PaperExecution configuration (runtime mode Disabled) and, optionally, PaperPersistence:ObservedAccountId. No paper writer is wired." },
+    { "Order": 13, "Step": "HealthChecks", "Detail": "GET /health/ready answers; the migration history is still 16 (nothing applied at startup)." },
+    { "Order": 14, "Step": "DashboardReadChecks", "Detail": "GET api/observability/status, /paper and /risk answer 200; paper reads NotConfigured, NoAccount or Persisted; risk reads Available; ExecutionMode Disabled; RealSecurityPaper Blocked." },
+    { "Order": 15, "Step": "SemanticAndGate6Checks", "Detail": "scripts/run-semantic-replay.ps1 reproduces every receipt; Gate 6 reads 400/350/108/109/102/5/0 in all three modes." },
+    { "Order": 16, "Step": "RollbackDecision", "Detail": "Apply the rollback decision matrix below." }
+  ],
+
+  "RollbackDecisionMatrix": [
+    { "Condition": "Migration applied; no paper or risk row exists; any later check failed or the application is incompatible", "Decision": "RollbackAllowed", "Action": "dotnet ef database update 20260918135130_DOM5BCorporateActionSecurityFk (Down) - or restore the step-5 backup. Rehearsed: succeeds and the source fingerprints are restored exactly." },
+    { "Condition": "Migration applied and any paper or risk row exists", "Decision": "RollbackRefused", "Action": "Down raises PaperPersistenceRollbackRefused and changes nothing (rehearsed). Do not weaken the guard; do not delete paper history to make a rollback possible." },
+    { "Condition": "Migration applied, real persisted paper or risk data exists, and a defect is found", "Decision": "ForwardFixRequired", "Action": "A new, reviewed migration and stage. Restoring the pre-deployment backup would discard recorded paper history and is a separate owner decision." },
+    { "Condition": "Migration failed part way", "Decision": "NothingToRollBack", "Action": "PostgreSQL DDL is transactional and the script runs in one transaction; the target remains at 15 (rehearsed with the legacy guard)." }
+  ],
+
+  "LockAnalysis": [
+    { "Statement": "ALTER TABLE position_events / ledger_entries ADD <column> (nullable, no default)", "Lock": "ACCESS EXCLUSIVE, brief", "Rewrite": "none - catalogue-only change in PostgreSQL 11+", "Risk": "low; waits behind any open transaction on the table" },
+    { "Statement": "CREATE UNIQUE INDEX ... ON position_events / ledger_entries (not CONCURRENTLY)", "Lock": "SHARE: blocks writes, allows reads, for the build", "Rewrite": "index build scans the table", "Risk": "proportional to rows; Production holds 0 rows in both today" },
+    { "Statement": "ALTER TABLE ... ADD CONSTRAINT ... CHECK", "Lock": "ACCESS EXCLUSIVE while the existing rows are validated", "Rewrite": "full scan, no rewrite", "Risk": "proportional to rows; 0 today. For a large future target, ADD ... NOT VALID then VALIDATE CONSTRAINT would avoid the long exclusive lock - a separate reviewed change" },
+    { "Statement": "ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY (paper_account_id) REFERENCES paper_accounts", "Lock": "SHARE ROW EXCLUSIVE on both tables while validating", "Rewrite": "scan of the referencing table", "Risk": "proportional to rows; every value is NULL, so validation is trivial" },
+    { "Statement": "CREATE TABLE (8) and their indexes and foreign keys", "Lock": "on the new tables only", "Rewrite": "none", "Risk": "none for existing tables" },
+    { "Statement": "DO block: SELECT 1 FROM position_events", "Lock": "ACCESS SHARE", "Rewrite": "none", "Risk": "none" }
+  ],
+  "AvailabilityRequirement": "A short write-quiet window on position_events and ledger_entries (step 3). No table is rewritten. Duration is proportional to the rows in those two tables, not to observations.",
+
+  "BackupProcedure": {
+    "Tool": "PostgreSQL 16 client tools (pg_dump, pg_restore)",
+    "Dump": "pg_dump --format=custom --no-owner --no-privileges --file <artifact> --host <h> --port <p> --username <u> --dbname <db>   (password via PGPASSWORD only)",
+    "Restore": "pg_restore --no-owner --no-privileges --exit-on-error --dbname <disposable clone> <artifact>",
+    "Digest": "SHA-256 of the artifact. pg_dump embeds a timestamp, so the artifact digest identifies one backup; equality of content is proven by per-table row fingerprints after restore, not by the artifact digest.",
+    "Production": "Only through scripts/backup-production.ps1 (ProductionBackupPolicy, read-only session, explicit acknowledgement token). Not run in PAPER-DEPLOY-REVIEW-1."
+  },
+
+  "Secrets": "none"
+}
