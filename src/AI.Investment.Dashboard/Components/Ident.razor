@@ -1,0 +1,16 @@
+@*
+    An identifier, digest or version: always left-to-right and isolated, so a GUID or a hex digest is
+    never reordered inside an Arabic sentence. Shortening is display only; the full value is in the title.
+*@
+<bdi dir="ltr" class="mono" title="@Value">@Shown</bdi>
+
+@code {
+    [Parameter, EditorRequired] public string? Value { get; set; }
+
+    /// <summary>Characters to show; zero shows everything.</summary>
+    [Parameter] public int Show { get; set; }
+
+    private string Shown => Value is null ? "—"
+        : Show > 0 && Value.Length > Show ? Value[..Show] + "…"
+        : Value;
+}

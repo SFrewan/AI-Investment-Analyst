@@ -1,0 +1,51 @@
+@inject LocalizationState L
+
+@*
+    The operational status header. Read only: it states the platform's own codes and offers no control.
+    There is deliberately no "ready to trade" rendering anywhere - ReadyToTrade is stated as "No" whatever
+    the rest of the header says, and every blocked dimension is shown in the negative tone.
+*@
+@if (Status is { } s)
+{
+    @if (s.KillSwitchState != "Disengaged")
+    {
+        <div class="banner alert" role="alert" data-panel="kill-switch">
+            <strong>@L["ops.killSwitchActive"]</strong>
+            <span>@L["ops.killSwitchActiveNote"]</span>
+        </div>
+    }
+
+    <section class="panel" data-panel="status-header">
+        <div class="panel-head"><h2>@L["ops.statusTitle"]</h2></div>
+        <div class="status-grid">
+            @Row("ops.systemMode", s.SystemMode)
+            @Row("ops.executionMode", s.ExecutionMode)
+            @Row("ops.accountState", s.ExecutionAccountState)
+            @Row("ops.killSwitch", s.KillSwitchState)
+            @Row("ops.paperReadiness", s.PaperReadiness)
+            @Row("ops.realSecurityPaper", s.RealSecurityPaperEligibility)
+            @Row("ops.liveReadiness", s.LiveReadiness)
+            @Row("ops.finalShariah", s.FinalShariahExecutionEligibility)
+            @Row("ops.semanticReplay", s.SemanticReplayHealth)
+            @Row("ops.riskFoundation", s.RiskFoundationHealth)
+            @Row("ops.securityBaseline", s.SecurityBaselineHealth)
+            @Row("ops.productionWrite", s.ProductionWriteState)
+            @Row("ops.paperPersistence", s.PaperPersistence)
+            <div class="status-item">
+                <span class="status-label">@L["ops.readyToTrade"]</span>
+                <span class="chip bad" data-code="ReadyToTrade">@L["ops.readyToTradeNo"]</span>
+            </div>
+        </div>
+        <p class="panel-note">@L.Format("ops.asOf", L.Instant(s.AsOfUtc))</p>
+    </section>
+}
+
+@code {
+    [Parameter] public OperationalStatusDto? Status { get; set; }
+
+    private RenderFragment Row(string labelKey, string? value) =>
+        @<div class="status-item">
+            <span class="status-label">@L[labelKey]</span>
+            <Code Value="@value" />
+        </div>;
+}

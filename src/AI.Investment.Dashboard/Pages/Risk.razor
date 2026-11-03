@@ -50,7 +50,76 @@
     </DataState>
 </section>
 
+@*
+    DASHBOARD-OPS-1: RK-1 risk assessments, exactly as the platform recorded them. A missing assessment
+    is "Unavailable", never a pass; an accepted one authorises nothing; sizing is analysis and never an
+    executable quantity. No limit is computed, edited or overridden here.
+*@
+<section class="panel" data-panel="rk1" dir="@L.Current.Direction">
+    <div class="panel-head"><h2>@L["risk.assessments"]</h2><Code Value="@(_risk?.State ?? "Unavailable")" /></div>
+    <div class="banner alert" role="note" data-note="sizing"><strong>@L["risk.sizingDoesNotAuthorize"]</strong> <span>@L["risk.acceptedAuthorizesNothing"]</span></div>
+
+    <DataState Loading="@_loading" Failure="@_riskFailure" OnRetry="@(() => Refresh.RequestAsync())">
+        @if (_risk is { Assessments.Count: > 0 })
+        {
+            @foreach (var a in _risk.Assessments!)
+            {
+                <article class="assessment" data-assessment="@a.AssessmentId">
+                    <h3>
+                        <Code Value="@a.Decision" />
+                        <Ident Value="@a.SecurityId.ToString()" />
+                    </h3>
+                    <p class="panel-note">
+                        @L["risk.proposal"] <Ident Value="@a.ProposalId.ToString()" Show="8" /> ·
+                        @L["risk.policy"] <Ident Value="@a.PolicyVersion" /> <Ident Value="@a.PolicyDigest" Show="12" /> ·
+                        @L.Instant(a.EvaluatedAtUtc)
+                    </p>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">@L["risk.limitKind"]</th>
+                                    <th scope="col">@L["risk.result"]</th>
+                                    <th scope="col" class="num">@L["risk.observed"]</th>
+                                    <th scope="col" class="num">@L["risk.limit"]</th>
+                                    <th scope="col">@L["risk.reason"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var limit in a.Limits ?? [])
+                                {
+                                    <tr data-limit="@limit.LimitKind">
+                                        <td><Ident Value="@limit.LimitKind" /></td>
+                                        <td><Code Value="@(limit.Status is "Pass" or "Fail" ? limit.Status : "NotEvaluable")" /></td>
+                                        <td class="num">@L.Number(limit.ObservedValue, 4) <Ident Value="@limit.Unit" /></td>
+                                        <td class="num">@L.Number(limit.LimitValue, 4)</td>
+                                        <td><Ident Value="@limit.ReasonCode" /></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (a.Sizing is { } sizing)
+                    {
+                        <p class="panel-note" data-sizing="@sizing.Status">
+                            <span class="chip warn" data-code="Analysis">@L["risk.analysis"]</span>
+                            @L["risk.sizingMaximum"] @L.Number(sizing.MaximumAllowedQuantity, 4) ·
+                            @L["risk.binding"] <Ident Value="@sizing.BindingConstraint" /> · <Code Value="@sizing.Status" />
+                        </p>
+                    }
+                </article>
+            }
+        }
+        else
+        {
+            <p class="empty" data-state="@(_risk?.State ?? "Unavailable")">@L["risk.noAssessments"]</p>
+        }
+    </DataState>
+</section>
+
 @code {
+    private RiskPanelDto? _risk;
+    private ApiFailure? _riskFailure;
     private PortfolioDto? _portfolio;
     private IReadOnlyList<PositionDto> _open = [];
     private ApiFailure? _failure;
@@ -74,7 +143,12 @@
 
         _portfolio = result.Value;
         _failure = result.Failure;
-        _open = result.Value?.Positions.Where(p => p.IsOpen).ToList() ?? [];
+        _open = result.Value?.Positions?.Where(p => p.IsOpen).ToList() ?? [];
+
+        var risk = await Client.GetAsync<RiskPanelDto>("api/observability/risk");
+
+        _risk = risk.Value;
+        _riskFailure = risk.Failure;
         _loading = false;
 
         await InvokeAsync(StateHasChanged);

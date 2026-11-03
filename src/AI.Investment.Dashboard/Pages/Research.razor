@@ -1,0 +1,70 @@
+@page "/research"
+@inherits ReadPage
+
+@*
+    The research overview. Research only: the opportunity score is a research ordering, and nothing on
+    this page is, or links to, an execution recommendation.
+*@
+<PageTitle>@L["research.title"] · @L["app.name"]</PageTitle>
+
+<div class="ops" dir="@L.Current.Direction" data-page="research">
+    <h1>@L["research.title"]</h1>
+
+    <div class="banner" role="note"><span class="chip warn" data-code="ResearchOnly">@L["research.researchOnly"]</span><span>@L["research.researchOnlyNote"]</span></div>
+
+    <DataState Loading="@Loading" Failure="@_failure" OnRetry="@(() => Refresh.RequestAsync())">
+        @if (_research is { } r)
+        {
+            <section class="panel">
+                <div class="panel-head"><h2>@L["research.universe"]</h2></div>
+                <div class="tiles">
+                    <Tile Label="@L["research.sealedUniverse"]" Value="@L.Number(r.SealedUniverseMembers, 0)" />
+                    <Tile Label="@L["research.universeAtCutoff"]" Value="@L.Number(r.UniverseAtCanonicalCutoff, 0)" />
+                    <Tile Label="@L["research.rankingEligible"]" Value="@L.Number(r.RankingEligibleAtCanonicalCutoff, 0)" />
+                    <Tile Label="@L["research.rankingDates"]" Value="@L.Number(r.HistoricalRankingDates, 0)" />
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head"><h2>@L["research.score"]</h2></div>
+                <table>
+                    <tbody>
+                        <tr><th scope="row">@L["research.scoreId"]</th><td><Ident Value="@r.ScoreId" /> · <Ident Value="@r.ScoreVersion" /></td></tr>
+                        <tr><th scope="row">@L["research.scoreStatus"]</th><td><Code Value="@r.ScoreStatus" /></td></tr>
+                        <tr><th scope="row">@L["research.canonicalCutoff"]</th><td>@L.Date(r.CanonicalCutoffUtc)</td></tr>
+                        <tr><th scope="row">@L["research.latestCutoff"]</th><td>@L.Date(r.LatestHistoricalRankingCutoffUtc)</td></tr>
+                        <tr><th scope="row">@L["research.predictive"]</th><td><Code Value="@r.PredictiveValidation" /></td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head"><h2>@L["research.limitations"]</h2></div>
+                <ul>
+                    @foreach (var limitation in r.Limitations ?? [])
+                    {
+                        <li data-limitation="@limitation">@L.Label("limitation", limitation)</li>
+                    }
+                </ul>
+                <p class="panel-note"><Ident Value="@r.Source" /></p>
+            </section>
+        }
+        else
+        {
+            <p class="empty">@L["state.unavailable"]</p>
+        }
+    </DataState>
+</div>
+
+@code {
+    private ResearchOverviewDto? _research;
+    private ApiFailure? _failure;
+
+    protected override async Task LoadAsync()
+    {
+        var status = await Client.GetAsync<OperationalStatusDto>("api/observability/status");
+
+        _research = status.Value?.Research;
+        _failure = status.Failure;
+    }
+}

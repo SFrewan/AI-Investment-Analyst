@@ -1,0 +1,269 @@
+@page "/paper"
+@inherits ReadPage
+
+@*
+    Paper operations, observed. There is no order-entry form, no buy or sell control, no cancel, reset,
+    fund, start or limit control, and no repair action on reconciliation: those are governed commands, not
+    observability. When paper persistence is not configured the page says so and shows no history - it
+    never fabricates one.
+
+    Positions are keyed by SecurityId. The ticker is a display label, and an event without a SecurityId is
+    listed as identity-unresolved, never merged into a position by its label.
+*@
+<PageTitle>@L["paper.title"] · @L["app.name"]</PageTitle>
+
+<div class="ops" dir="@L.Current.Direction" data-page="paper">
+    <h1>@L["paper.title"]</h1>
+
+    <DataState Loading="@Loading" Failure="@_failure" OnRetry="@(() => Refresh.RequestAsync())">
+        @if (_paper is { } p)
+        {
+            @if (p.KillSwitchState != "Disengaged")
+            {
+                <div class="banner alert" role="alert" data-panel="kill-switch">
+                    <strong>@L["ops.killSwitchActive"]</strong>
+                    <span>@L["ops.killSwitchActiveNote"]</span>
+                </div>
+            }
+
+            <section class="panel" data-panel="account-safety">
+                <div class="panel-head"><h2>@L["paper.safetyState"]</h2></div>
+                <div class="status-grid">
+                    <div class="status-item"><span class="status-label">@L["ops.executionMode"]</span><Code Value="@p.ExecutionMode" /></div>
+                    <div class="status-item"><span class="status-label">@L["ops.accountState"]</span><Code Value="@p.ExecutionAccountState" /></div>
+                    <div class="status-item"><span class="status-label">@L["ops.killSwitch"]</span><Code Value="@p.KillSwitchState" /></div>
+                    <div class="status-item"><span class="status-label">@L["ops.paperPersistence"]</span><Code Value="@p.PersistenceState" /></div>
+                </div>
+                <p class="panel-note" data-explain="@p.ExecutionAccountState">@L.Label("accountStateNote", p.ExecutionAccountState)</p>
+                <p class="panel-note">@L["paper.noControls"]</p>
+            </section>
+
+            @if (!p.Configured)
+            {
+                <section class="panel" data-panel="persistence">
+                    <p class="empty" data-state="NotConfigured">@L["paper.notConfigured"]</p>
+                    <p class="empty-why">@L["paper.notConfiguredWhy"]</p>
+                </section>
+            }
+            else
+            {
+                @if (p.Account is { } a)
+                {
+                    <section class="panel" data-panel="account">
+                        <div class="panel-head"><h2>@L["paper.account"]</h2><Ident Value="@a.AccountId" /></div>
+                        <div class="tiles">
+                            <Tile Label="@L["overview.cash"]" Value="@L.Money(a.Cash, a.Currency)" />
+                            <Tile Label="@L["paper.reservedCash"]" Value="@L.Money(a.ReservedCash, a.Currency)" />
+                            <Tile Label="@L["paper.positionsAtCost"]" Value="@L.Money(a.PositionsAtCost, a.Currency)" />
+                            <Tile Label="@L["paper.equityAtCost"]" Value="@L.Money(a.Equity, a.Currency)" />
+                            <Tile Label="@L["paper.realisedNet"]" Value="@L.Money(a.RealisedPnLNetOfFees, a.Currency)" />
+                            <Tile Label="@L["paper.fees"]" Value="@L.Money(a.Fees, a.Currency)" />
+                        </div>
+                    </section>
+                }
+
+                <section class="panel" data-panel="orders">
+                    <div class="panel-head"><h2>@L["paper.orders"]</h2></div>
+                    @if ((p.Orders ?? []).Count == 0)
+                    {
+                        <p class="empty">@L["paper.noOrders"]</p>
+                    }
+                    else
+                    {
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">@L["paper.orderId"]</th>
+                                        <th scope="col">@L["paper.securityId"]</th>
+                                        <th scope="col">@L["paper.side"]</th>
+                                        <th scope="col" class="num">@L["paper.quantity"]</th>
+                                        <th scope="col" class="num">@L["paper.filled"]</th>
+                                        <th scope="col" class="num">@L["paper.remaining"]</th>
+                                        <th scope="col">@L["paper.state"]</th>
+                                        <th scope="col">@L["paper.createdAt"]</th>
+                                        <th scope="col">@L["paper.riskAssessmentId"]</th>
+                                        <th scope="col">@L["paper.policyDecisionId"]</th>
+                                        <th scope="col">@L["ops.executionMode"]</th>
+                                        <th scope="col">@L["paper.idempotency"]</th>
+                                        <th scope="col">@L["paper.reconciliation"]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var o in p.Orders!)
+                                    {
+                                        <tr data-order="@o.OrderIntentId" data-security="@o.SecurityId">
+                                            <td><Ident Value="@o.OrderIntentId.ToString()" Show="8" /></td>
+                                            <td><Ident Value="@o.SecurityId.ToString()" /> <span class="label">@o.DisplayInstrument</span></td>
+                                            <td><Code Value="@o.Side" /></td>
+                                            <td class="num">@L.Number(o.Quantity, 4)</td>
+                                            <td class="num">@L.Number(o.FilledQuantity, 4)</td>
+                                            <td class="num">@L.Number(o.RemainingQuantity, 4)</td>
+                                            <td><Code Value="@o.State" /></td>
+                                            <td>@L.Instant(o.CreatedAtUtc)</td>
+                                            <td><Ident Value="@o.RiskAssessmentId.ToString()" Show="8" /></td>
+                                            <td><Ident Value="@o.PolicyDecisionId.ToString()" Show="8" /></td>
+                                            <td><Code Value="@o.ExecutionMode" /></td>
+                                            <td><Ident Value="@o.IdempotencyKeyDigest" /></td>
+                                            <td><Code Value="@o.ReconciliationState" /></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        @foreach (var o in p.Orders!)
+                        {
+                            <details class="order-detail" data-order-detail="@o.OrderIntentId">
+                                <summary><Ident Value="@o.OrderIntentId.ToString()" /> · @L.Format("paper.fillCount", o.FillCount)</summary>
+                                <ol>
+                                    @foreach (var t in o.Transitions ?? [])
+                                    {
+                                        <li><Ident Value="@Invariant(t.Sequence)" /> <Code Value="@t.From" /> → <Code Value="@t.To" /> @L.Instant(t.AtUtc)</li>
+                                    }
+                                </ol>
+                            </details>
+                        }
+                    }
+                </section>
+
+                <section class="panel" data-panel="positions">
+                    <div class="panel-head"><h2>@L["paper.positions"]</h2></div>
+                    <p class="panel-note">@L["paper.identityNote"]</p>
+                    @if ((p.Positions ?? []).Count == 0 && (p.UnresolvedIdentities ?? []).Count == 0)
+                    {
+                        <p class="empty">@L["paper.noPositions"]</p>
+                    }
+                    else
+                    {
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">@L["paper.securityId"]</th>
+                                        <th scope="col">@L["paper.displayInstrument"]</th>
+                                        <th scope="col" class="num">@L["paper.quantity"]</th>
+                                        <th scope="col" class="num">@L["portfolio.averageCost"]</th>
+                                        <th scope="col" class="num">@L["paper.costBasis"]</th>
+                                        <th scope="col" class="num">@L["paper.unrealised"]</th>
+                                        <th scope="col">@L["paper.identity"]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var position in p.Positions ?? [])
+                                    {
+                                        <tr data-position="@position.SecurityId">
+                                            <td><Ident Value="@position.SecurityId.ToString()" /></td>
+                                            <td>@position.DisplayInstrument</td>
+                                            <td class="num">@L.Number(position.Quantity, 4)</td>
+                                            <td class="num">@L.Number(position.AverageCost, 4)</td>
+                                            <td class="num">@L.Number(position.CostBasis, 2)</td>
+                                            <td class="num">@(position.UnrealisedPnL is { } u ? L.Number(u, 2) : L["paper.noMark"])</td>
+                                            <td><Code Value="@position.IdentityState" /></td>
+                                        </tr>
+                                    }
+                                    @foreach (var legacy in p.UnresolvedIdentities ?? [])
+                                    {
+                                        <tr data-unresolved="@legacy.DisplayInstrument">
+                                            <td><Code Value="IdentityUnresolved" /></td>
+                                            <td>@legacy.DisplayInstrument</td>
+                                            <td class="num">@L.Number(legacy.Quantity, 4)</td>
+                                            <td class="num">@L["state.notApplicable"]</td>
+                                            <td class="num">@L["state.notApplicable"]</td>
+                                            <td class="num">@L["state.notApplicable"]</td>
+                                            <td><Code Value="@legacy.IdentityState" /></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </section>
+
+                <section class="panel" data-panel="fills">
+                    <div class="panel-head"><h2>@L["paper.fills"]</h2></div>
+                    @if ((p.Fills ?? []).Count == 0)
+                    {
+                        <p class="empty">@L["paper.noFills"]</p>
+                    }
+                    else
+                    {
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">@L["paper.fillId"]</th>
+                                        <th scope="col">@L["paper.orderId"]</th>
+                                        <th scope="col">@L["paper.securityId"]</th>
+                                        <th scope="col" class="num">@L["paper.quantity"]</th>
+                                        <th scope="col" class="num">@L["paper.referencePrice"]</th>
+                                        <th scope="col" class="num">@L["paper.fillPrice"]</th>
+                                        <th scope="col">@L["paper.slippage"]</th>
+                                        <th scope="col" class="num">@L["paper.fees"]</th>
+                                        <th scope="col">@L["paper.filledAt"]</th>
+                                        <th scope="col" class="num">@L["paper.sequence"]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var f in p.Fills!)
+                                    {
+                                        <tr data-fill="@f.FillId">
+                                            <td><Ident Value="@f.FillId" /></td>
+                                            <td><Ident Value="@f.OrderIntentId.ToString()" Show="8" /></td>
+                                            <td><Ident Value="@f.SecurityId.ToString()" /></td>
+                                            <td class="num">@L.Number(f.Quantity, 4)</td>
+                                            <td class="num">@(f.ReferencePrice is { } rp ? L.Number(rp, 4) : L["paper.notRecorded"])</td>
+                                            <td class="num">@L.Number(f.FillPrice, 4)</td>
+                                            <td><Ident Value="@f.SlippageModel" /></td>
+                                            <td class="num">@L.Number(f.Fees, 2)</td>
+                                            <td>@L.Instant(f.FilledAtUtc)</td>
+                                            <td class="num">@L.Number(f.Sequence, 0)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="panel-note">@L["paper.fillsNote"]</p>
+                    }
+                </section>
+            }
+
+            <section class="panel" data-panel="reconciliation">
+                <div class="panel-head"><h2>@L["paper.reconciliation"]</h2><Code Value="@(p.Reconciliation?.State ?? "Unavailable")" /></div>
+                @if (p.Reconciliation is { } rec)
+                {
+                    <p class="panel-note">@L.Format("paper.awaitingReconciliation", rec.OrdersAwaitingReconciliation) · @L.Instant(rec.LastReconciledAtUtc)</p>
+                    @if ((rec.Items ?? []).Count > 0)
+                    {
+                        <ul>
+                            @foreach (var item in rec.Items!)
+                            {
+                                <li data-reconciliation="@item.Subject"><Ident Value="@item.Subject" /> <Code Value="@item.Status" /></li>
+                            }
+                        </ul>
+                    }
+                }
+                <p class="panel-note">@L["paper.noRepair"]</p>
+            </section>
+        }
+        else
+        {
+            <p class="empty">@L["state.unavailable"]</p>
+        }
+    </DataState>
+</div>
+
+@code {
+    private PaperOperationsDto? _paper;
+    private ApiFailure? _failure;
+
+    private static string Invariant(long value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    protected override async Task LoadAsync()
+    {
+        var paper = await Client.GetAsync<PaperOperationsDto>("api/observability/paper");
+
+        _paper = paper.Value;
+        _failure = paper.Failure;
+    }
+}

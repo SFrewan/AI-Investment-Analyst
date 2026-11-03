@@ -61,6 +61,12 @@ public sealed class TestHost : Bunit.TestContext
 
         public List<string> SentKeys { get; } = [];
 
+        /// <summary>The HTTP method of every request, in order (DASHBOARD-OPS-1: GET only).</summary>
+        public List<HttpMethod> Methods { get; } = [];
+
+        /// <summary>The host of every request: only the platform's own.</summary>
+        public List<string> Hosts { get; } = [];
+
         /// <summary>Every path answers 404 unless a fixture says otherwise.</summary>
         public HttpStatusCode Default { get; set; } = HttpStatusCode.NotFound;
 
@@ -82,6 +88,8 @@ public sealed class TestHost : Bunit.TestContext
             var path = request.RequestUri?.PathAndQuery.TrimStart('/') ?? string.Empty;
 
             Requested.Add(path);
+            Methods.Add(request.Method);
+            Hosts.Add(request.RequestUri?.Host ?? string.Empty);
 
             if (request.Headers.TryGetValues(OperatorSession.HeaderName, out var keys))
             {

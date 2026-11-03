@@ -1,0 +1,181 @@
+@page "/health"
+@inherits ReadPage
+
+@*
+    Audit and health: system health as the sealed stages recorded it, data freshness, and a read-only
+    provenance drill-down (risk assessments, paper orders, fills, ledger and position effects,
+    reconciliation) by id, digest and version.
+
+    Nothing here refreshes data from a provider or a broker. A stale source is shown stale; an unrecorded
+    input is shown unrecorded. No connection string, key, token or contact detail is served to this page.
+*@
+<PageTitle>@L["health.title"] · @L["app.name"]</PageTitle>
+
+<div class="ops" dir="@L.Current.Direction" data-page="health">
+    <h1>@L["health.title"]</h1>
+
+    <section class="panel" data-panel="system-health">
+        <div class="panel-head"><h2>@L["health.system"]</h2><Code Value="@ConnectivityCode" /></div>
+        <DataState Loading="@Loading" Failure="@_statusFailure" OnRetry="@(() => Refresh.RequestAsync())">
+            @if (_status?.Health is { } h)
+            {
+                <table>
+                    <tbody>
+                        <tr><th scope="row">@L["ops.semanticReplay"]</th><td><Code Value="@h.SemanticReplay" /> <Ident Value="@h.SemanticReplaySealedBy" /></td></tr>
+                        <tr><th scope="row">@L["health.rule344V3"]</th><td>@(h.Rule344V3Created ? L["health.yes"] : L["health.no"])</td></tr>
+                        <tr><th scope="row">@L["health.critical"]</th><td class="num">@L.Number(h.CriticalVulnerabilities, 0)</td></tr>
+                        <tr><th scope="row">@L["health.high"]</th><td class="num">@L.Number(h.HighVulnerabilities, 0)</td></tr>
+                        <tr><th scope="row">@L["health.moderate"]</th><td>@foreach (var a in h.TrackedModerateAdvisories ?? []) { <Ident Value="@a" /> }</td></tr>
+                        <tr><th scope="row">@L["health.gate6"]</th><td><Ident Value="@h.Gate6Counts" /> <Code Value="@h.Gate6State" /></td></tr>
+                        <tr><th scope="row">@L["ops.paperPersistence"]</th><td><Code Value="@h.PaperPersistence" /></td></tr>
+                        <tr><th scope="row">@L["ops.productionWrite"]</th><td><Code Value="@h.ProductionWrite" /></td></tr>
+                        <tr><th scope="row">@L["health.externalReview"]</th><td>@foreach (var b in h.ExternalReviewBlockers ?? []) { <span class="chip bad">@L.Label("blocker", b)</span> }</td></tr>
+                    </tbody>
+                </table>
+                <p class="panel-note">@L["health.provenanceNote"]</p>
+                <ul class="digests">
+                    @foreach (var d in h.SemanticReceipts ?? [])
+                    {
+                        <li><span>@d.Name</span> <Ident Value="@d.Digest" Show="12" /></li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="empty">@L["state.unavailable"]</p>
+            }
+        </DataState>
+    </section>
+
+    <section class="panel" data-panel="freshness">
+        <div class="panel-head"><h2>@L["health.freshness"]</h2></div>
+        <p class="panel-note">@L["health.freshnessNote"]</p>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["health.input"]</th>
+                        <th scope="col">@L["shariah.state"]</th>
+                        <th scope="col">@L["health.at"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in _status?.Freshness ?? [])
+                    {
+                        <tr data-freshness="@item.Input">
+                            <td>@L.Label("input", item.Input)</td>
+                            <td><Code Value="@item.State" /></td>
+                            <td>@L.Instant(item.AtUtc)</td>
+                        </tr>
+                    }
+                    @foreach (var source in _sources ?? [])
+                    {
+                        <tr data-freshness="@source.SourceId">
+                            <td>@source.Name</td>
+                            <td><Code Value="@source.State" /></td>
+                            <td>@L.Instant(source.LastRefreshedAtUtc)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (_sourcesFailure is { } sf && sf != ApiFailure.None)
+        {
+            <p class="failure">@L[sf.MessageKey()]</p>
+        }
+    </section>
+
+    <section class="panel" data-panel="provenance">
+        <div class="panel-head"><h2>@L["health.provenance"]</h2></div>
+
+        <h3>@L["health.riskProvenance"]</h3>
+        @if (_risk is { Assessments.Count: > 0 })
+        {
+            <ul>
+                @foreach (var a in _risk.Assessments!)
+                {
+                    <li data-provenance-risk="@a.AssessmentId">
+                        <Ident Value="@a.AssessmentId.ToString()" Show="8" /> · <Ident Value="@a.PolicyVersion" /> ·
+                        @L["health.policyDigest"] <Ident Value="@a.PolicyDigest" Show="12" /> ·
+                        @L["health.assessmentDigest"] <Ident Value="@a.AssessmentDigest" Show="12" />
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="empty"><Code Value="@(_risk?.State ?? "Unavailable")" /></p>
+        }
+
+        <h3>@L["health.paperProvenance"]</h3>
+        @if (_paper is { Configured: true } p)
+        {
+            <p class="panel-note">@L["health.stateDigest"] <Ident Value="@p.StateDigest" Show="16" /> · @L["health.auditDigest"] <Ident Value="@p.AuditDigest" Show="16" /></p>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="num">@L["paper.sequence"]</th>
+                            <th scope="col">@L["health.at"]</th>
+                            <th scope="col">@L["health.kind"]</th>
+                            <th scope="col">@L["health.subject"]</th>
+                            <th scope="col">@L["health.detail"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var e in p.Audit ?? [])
+                        {
+                            <tr data-audit="@e.Sequence">
+                                <td class="num">@L.Number(e.Sequence, 0)</td>
+                                <td>@L.Instant(e.AtUtc)</td>
+                                <td><Ident Value="@e.Kind" /></td>
+                                <td><Ident Value="@e.Subject" Show="12" /></td>
+                                <td><Ident Value="@e.Detail" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="empty"><Code Value="@(_paper?.PersistenceState ?? "Unavailable")" /></p>
+        }
+    </section>
+</div>
+
+@code {
+    private OperationalStatusDto? _status;
+    private ApiFailure? _statusFailure;
+    private IReadOnlyList<FreshnessDto>? _sources;
+    private ApiFailure? _sourcesFailure;
+    private RiskPanelDto? _risk;
+    private PaperOperationsDto? _paper;
+    private ApiFailure? _probe;
+
+    /// <summary>The platform's own readiness answer, never a client-side guess.</summary>
+    private string ConnectivityCode => _probe switch
+    {
+        ApiFailure.None => "Reachable",
+        null => "Unknown",
+        _ => "Unavailable",
+    };
+
+    protected override async Task LoadAsync()
+    {
+        _probe = await Client.ProbeAsync("health/ready");
+
+        var status = await Client.GetAsync<OperationalStatusDto>("api/observability/status");
+
+        _status = status.Value;
+        _statusFailure = status.Failure;
+
+        var sources = await Client.GetAsync<List<FreshnessDto>>("api/data-plane/freshness");
+
+        _sources = sources.Value;
+        _sourcesFailure = sources.Failure;
+
+        _risk = (await Client.GetAsync<RiskPanelDto>("api/observability/risk")).Value;
+        _paper = (await Client.GetAsync<PaperOperationsDto>("api/observability/paper")).Value;
+    }
+}

@@ -1,0 +1,88 @@
+@page "/shariah"
+@inherits ReadPage
+
+@*
+    Shari'ah status, one dimension at a time, with the final execution-grade answer kept apart.
+
+    This page never states that a company is halal, compliant or investable. Research dimensions are
+    "research policy results"; the final execution answer is rendered as eligible only if the platform
+    says, consistently, that final execution-grade eligibility exists - and today no such policy exists, so
+    every unresolved, pending or contradictory answer renders as blocked or unresolved.
+*@
+<PageTitle>@L["shariah.title"] · @L["app.name"]</PageTitle>
+
+<div class="ops" dir="@L.Current.Direction" data-page="shariah">
+    <h1>@L["shariah.title"]</h1>
+
+    <DataState Loading="@Loading" Failure="@_failure" OnRetry="@(() => Refresh.RequestAsync())">
+        @if (_shariah is { } s)
+        {
+            <div class="banner alert" role="note" data-panel="final-eligibility">
+                <strong>@L["shariah.finalEligibility"]:</strong>
+                <Code Value="@FinalCode(s)" />
+                <span>@L["shariah.finalNote"]</span>
+            </div>
+
+            <section class="panel">
+                <div class="panel-head"><h2>@L["shariah.dimensions"]</h2></div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">@L["shariah.dimension"]</th>
+                                <th scope="col">@L["shariah.state"]</th>
+                                <th scope="col" class="num">@L["shariah.researchPass"]</th>
+                                <th scope="col" class="num">@L["shariah.researchFail"]</th>
+                                <th scope="col" class="num">@L["shariah.refused"]</th>
+                                <th scope="col">@L["shariah.version"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in s.Dimensions ?? [])
+                            {
+                                <tr data-dimension="@d.Dimension">
+                                    <td>@L.Label("dimension", d.Dimension)</td>
+                                    <td><Code Value="@(d.Dimension == "FinalExecutionEligibility" ? Guard(s, d.State) : d.State)" /></td>
+                                    <td class="num">@L.Number(d.Pass, 0)</td>
+                                    <td class="num">@L.Number(d.Fail, 0)</td>
+                                    <td class="num">@L.Number(d.Refused, 0)</td>
+                                    <td><Ident Value="@d.PolicyVersion" /> <Ident Value="@d.ResultDigest" Show="12" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="panel-note">@L["shariah.countsNote"]</p>
+            </section>
+        }
+        else
+        {
+            <p class="empty">@L["shariah.unresolved"]</p>
+        }
+    </DataState>
+</div>
+
+@code {
+    private ShariahStatusDto? _shariah;
+    private ApiFailure? _failure;
+
+    /// <summary>
+    /// The final execution answer to display. Eligible only when the platform says so consistently;
+    /// anything else that is not an explicit blocked or pending code is "Unresolved". Never inferred from
+    /// a research dimension, a risk result or a score.
+    /// </summary>
+    internal static string FinalCode(ShariahStatusDto s) => Guard(s, s.FinalExecutionEligibility);
+
+    internal static string Guard(ShariahStatusDto s, string? code) =>
+        s.FinalExecutionEligible && code == "Eligible" ? "Eligible"
+        : code is "Blocked" or "PendingExternalReview" ? code
+        : "Unresolved";
+
+    protected override async Task LoadAsync()
+    {
+        var status = await Client.GetAsync<OperationalStatusDto>("api/observability/status");
+
+        _shariah = status.Value?.Shariah;
+        _failure = status.Failure;
+    }
+}

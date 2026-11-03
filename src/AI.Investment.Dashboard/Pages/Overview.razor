@@ -8,6 +8,12 @@
 
 <h1>@L["overview.title"]</h1>
 
+@* DASHBOARD-OPS-1: the operational status header and the standing blockers, before anything else. *@
+<DataState Loading="@_loading" Failure="@_statusFailure" OnRetry="@(() => Refresh.RequestAsync())">
+    <OperationalStatusHeader Status="@_status" />
+    <BlockersPanel Blockers="@_status?.Blockers" />
+</DataState>
+
 <div class="banner">
     <span><strong>@L["overview.autonomy"]:</strong> @L["safety.l3"]</span>
     <span><strong>@L["overview.liveExecution"]:</strong> @L["safety.liveExecutionUnavailable"]</span>
@@ -48,6 +54,8 @@
 </DataState>
 
 @code {
+    private OperationalStatusDto? _status;
+    private ApiFailure? _statusFailure;
     private PortfolioDto? _portfolio;
     private IReadOnlyList<OpportunityDto>? _opportunities;
     private IReadOnlyList<EscalationDto>? _escalations;
@@ -69,6 +77,11 @@
         _loading = true;
 
         await InvokeAsync(StateHasChanged);
+
+        var status = await Client.GetAsync<OperationalStatusDto>("api/observability/status");
+
+        _status = status.Value;
+        _statusFailure = status.Failure;
 
         var portfolio = await Client.GetAsync<PortfolioDto>("api/portfolio");
 

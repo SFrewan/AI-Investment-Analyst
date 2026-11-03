@@ -1,0 +1,325 @@
+using System.Security.Cryptography;
+using System.Text;
+using AI.Investment.Application.Abstractions;
+using AI.Investment.Application.Execution;
+using AI.Investment.Domain.Enums;
+using AI.Investment.Domain.Execution;
+using AI.Investment.Domain.Research.Ranking;
+using AI.Investment.Domain.Securities;
+
+namespace AI.Investment.Application.Observability;
+
+/// <summary>
+/// DASHBOARD-OPS-1: the Application query facade the operations dashboard reads through.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <strong>It reads.</strong> Its dependencies are a kill-switch <em>reader</em>, a paper-state source, a
+/// risk-assessment source and a clock. It holds no gateway, venue, unit of work, write authorisation,
+/// kill-switch administration or provider, and <c>DashboardOpsRuleTests</c> keeps it that way. It cannot
+/// propose, approve, submit, cancel, enable, fund or reset anything.
+/// </para>
+/// <para>
+/// <strong>Missing is never green.</strong> No paper state is "NotConfigured", no risk store is
+/// "Unavailable", an unreadable kill switch is "Unknown", and the final Shari'ah execution answer comes from
+/// the one shipping eligibility gate, which blocks every security.
+/// </para>
+/// <para>
+/// <strong>Bounded.</strong> Every list is capped. Nothing here touches observations or evidence payloads;
+/// the status view is built from the sealed baseline and two in-memory reads.
+/// </para>
+/// </remarks>
+public sealed class OperationsObservatory
+{
+    public const int MaxRows = 200;
+
+    /// <summary>A fixed identifier used only to ask the eligibility gate its standing answer.</summary>
+    private static readonly SecurityId EligibilityProbe = new(Guid.Parse("00000000-0000-4000-8000-0000000000d1"));
+
+    private readonly IKillSwitch _killSwitch;
+    private readonly IPaperExecutionStateSource _paper;
+    private readonly IRiskAssessmentSource _risk;
+    private readonly IClock _clock;
+
+    public OperationsObservatory(IKillSwitch killSwitch, IPaperExecutionStateSource paper, IRiskAssessmentSource risk, IClock clock)
+    {
+        _killSwitch = killSwitch ?? throw new ArgumentNullException(nameof(killSwitch));
+        _paper = paper ?? throw new ArgumentNullException(nameof(paper));
+        _risk = risk ?? throw new ArgumentNullException(nameof(risk));
+        _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+    }
+
+    /// <summary>The operational header, research, Shari'ah, health, freshness and blockers.</summary>
+    public async Task<OperationalStatusView> ReadStatusAsync(CancellationToken cancellationToken = default)
+    {
+        var killSwitch = await _killSwitch.ReadAsync(null, cancellationToken).ConfigureAwait(false);
+        var paper = _paper.Current();
+        var gateBlocks = !new FinalShariahExecutionEligibilityGate().Evaluate(EligibilityProbe).Eligible;
+        var recentRisk = _risk.IsConfigured ? _risk.Recent(1) : [];
+        var latestRisk = recentRisk.Count > 0 ? recentRisk[0].Assessment.EvaluatedAtUtc : (DateTime?)null;
+        var persistence = paper is null ? "NotConfigured" : "InMemoryReadModel";
+
+        var shariah = Shariah(gateBlocks);
+
+        return new OperationalStatusView(
+            _clock.UtcNow,
+            SystemMode: "ResearchAndObservation",
+            ExecutionMode: (paper?.Mode ?? ExecutionMode.Disabled).ToString(),
+            ExecutionAccountState: paper?.Account.State.ToString() ?? "NotConfigured",
+            KillSwitchState: killSwitch.ToString(),
+            PaperReadiness: gateBlocks ? "Blocked" : "Unresolved",
+            RealSecurityPaperEligibility: gateBlocks ? "Blocked" : "Unresolved",
+            LiveReadiness: "Blocked",
+            FinalShariahExecutionEligibility: shariah.FinalExecutionEligibility,
+            SemanticReplayHealth: "GreenAtLastSeal",
+            RiskFoundationHealth: "ReadyAnalysisOnly",
+            SecurityBaselineHealth: SealedObservabilityBaseline.CriticalVulnerabilities == 0 && SealedObservabilityBaseline.HighVulnerabilities == 0
+                ? "NoCriticalOrHigh"
+                : "AttentionRequired",
+            ProductionWriteState: "None",
+            PaperPersistence: persistence,
+            ReadyToTrade: false,
+            Research(),
+            shariah,
+            Health(persistence),
+            [
+                new FreshnessItemView("MarketSnapshot", "NotConfigured", null, "no runtime market snapshot source; nothing is fetched to refresh one"),
+                new FreshnessItemView("LatestResearchCutoff", "Recorded", SealedObservabilityBaseline.LatestHistoricalRankingCutoffUtc, SealedObservabilityBaseline.ResearchValidationReport),
+                new FreshnessItemView("LastSemanticReplay", "RecordedAtSeal", null, SealedObservabilityBaseline.SemanticReplaySealedBy + "; re-run with scripts/run-semantic-replay.ps1"),
+                new FreshnessItemView("LastRiskEvaluation", !_risk.IsConfigured ? "NotConfigured" : latestRisk is null ? "NotRecorded" : "Recorded", latestRisk, "RK-1 assessments"),
+            ],
+            Blockers(gateBlocks, paper, killSwitch));
+    }
+
+    /// <summary>Recorded RK-1 assessments, or Unavailable when none are recorded.</summary>
+    public RiskPanelView ReadRisk(int limit = 50)
+    {
+        if (!_risk.IsConfigured)
+        {
+            return new RiskPanelView("Unavailable", AuthorizesExecution: false, []);
+        }
+
+        var recent = _risk.Recent(Clamp(limit));
+
+        return new RiskPanelView(recent.Count == 0 ? "NoAssessmentsRecorded" : "Available", AuthorizesExecution: false, [.. recent.Select(Project)]);
+    }
+
+    /// <summary>The paper account, or a not-configured view with empty lists.</summary>
+    public async Task<PaperOperationsView> ReadPaperAsync(CancellationToken cancellationToken = default)
+    {
+        var killSwitch = await _killSwitch.ReadAsync(null, cancellationToken).ConfigureAwait(false);
+        var now = _clock.UtcNow;
+
+        return _paper.Current() is { } state
+            ? Project(state, killSwitch, now)
+            : new PaperOperationsView(now, "NotConfigured", Configured: false, ExecutionMode.Disabled.ToString(), "NotConfigured", killSwitch.ToString(),
+                null, [], [], [], [], new PaperReconciliationView("NotConfigured", false, 0, null, []), [], null, null);
+    }
+
+    // ---- projections --------------------------------------------------------------------------------------
+
+    /// <summary>Projects one RK-1 assessment. Pure; the decision is reported, never re-derived.</summary>
+    public static RiskAssessmentView Project(RecordedRiskAssessment recorded)
+    {
+        ArgumentNullException.ThrowIfNull(recorded);
+
+        var a = recorded.Assessment;
+        var s = recorded.Sizing;
+
+        return new RiskAssessmentView(
+            a.AssessmentId, a.ProposalId, a.SecurityId.Value, a.EvaluatedAtUtc, a.Decision.ToString(), a.PolicyVersion, a.PolicyDigest, a.Digest(),
+            a.InputDigest, a.PortfolioDigest, a.MarketSnapshotDigest,
+            [.. a.LimitResults.Select(r => new LimitResultView(r.Kind.ToString(), r.Status.ToString(), r.ObservedValue, r.LimitValue, r.Unit, r.Reason.ToString()))],
+            s is null ? null : new RiskSizingView("Analysis", s.Status.ToString(), s.MaximumAllowedQuantity, s.MaximumAllowedNotional?.Amount,
+                s.MaximumAllowedNotional?.Currency.ToString(), s.BindingConstraint?.ToString(), s.Reason.ToString()));
+    }
+
+    /// <summary>
+    /// Projects a paper account. Pure: the account's digests are unchanged by projecting. Reuses
+    /// <see cref="PaperExecutionReadModel"/> for the account summary and positions.
+    /// </summary>
+    public static PaperOperationsView Project(PaperExecutionState state, KillSwitchState killSwitch, DateTime projectedAtUtc)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+
+        var account = state.Account;
+        var view = PaperExecutionReadModel.Project(account, state.Mode, killSwitch, projectedAtUtc, recentFills: MaxRows);
+        var summary = view.Account;
+        var lastReconciliation = account.Audit.LastOrDefault(e => e.Kind == PaperAuditKind.Reconciled);
+        var reconciled = lastReconciliation is null ? [] : ParseReconciliation(lastReconciliation.Detail);
+        var byOrder = OrderStatuses(reconciled);
+        var orders = account.Orders;
+        var awaiting = orders.Count(o => o.NeedsReconciliation);
+
+        return new PaperOperationsView(
+            projectedAtUtc,
+            "InMemoryReadModel",
+            Configured: true,
+            state.Mode.ToString(),
+            account.State.ToString(),
+            killSwitch.ToString(),
+            new PaperAccountView(summary.AccountId, summary.Currency, summary.Cash, summary.ReservedCash, summary.PositionsAtCost, summary.Equity,
+                summary.RealisedPnLBeforeFees, summary.Fees, summary.RealisedPnLNetOfFees, summary.State.ToString(), summary.ReconciliationRequired),
+            [.. orders.OrderByDescending(o => o.Intent.CreatedAtUtc).ThenBy(o => o.Intent.OrderIntentId).Take(MaxRows).Select(o => new PaperOrderView(
+                o.Intent.OrderIntentId, o.Intent.ProposalId, o.Intent.SecurityId.Value, o.Intent.DisplayInstrument, o.Intent.Side.ToString(), o.Intent.Quantity,
+                o.FilledQuantity, o.RemainingQuantity, o.Intent.OrderType.ToString(), o.Intent.LimitPrice?.Amount, o.Intent.TimeInForce.ToString(), o.State.ToString(),
+                o.Intent.CreatedAtUtc, o.Intent.RiskAssessmentId, o.Intent.PolicyDecisionId, o.Intent.ExecutionMode.ToString(), KeyDigest(o.Intent.IdempotencyKey),
+                o.State switch
+                {
+                    PaperOrderState.Ambiguous => "Ambiguous",
+                    PaperOrderState.ReconciliationRequired => "ReconciliationRequired",
+                    _ => byOrder.GetValueOrDefault(o.Intent.OrderIntentId.ToString("D"), "NotReconciled"),
+                },
+                o.Fills.Count,
+                [.. o.Transitions.Select(t => new PaperTransitionView(t.Sequence, t.From.ToString(), t.To.ToString(), t.AtUtc, t.Reason))]))],
+            [.. view.Positions.Select(p => new PaperPositionView(p.SecurityId, p.DisplayInstrument, p.Quantity, p.AverageCost, p.CostBasis, p.RealisedPnL, p.UnrealisedPnL, "Resolved"))],
+            [.. account.Positions.LegacyIdentityUnresolved.Take(MaxRows).Select(e => new UnresolvedIdentityView(e.Instrument, e.Change.ToString(), e.Quantity, e.OccurredAtUtc, "IdentityUnresolved"))],
+            [.. orders.SelectMany(o => o.Fills)
+                .OrderByDescending(f => f.FilledAtUtc).ThenBy(f => f.OrderIntentId).ThenByDescending(f => f.FillNumber).Take(MaxRows)
+                .Select(f => new PaperFillView(f.FillId, f.OrderIntentId, f.SecurityId.Value, f.Side.ToString(), f.Quantity,
+                    ReferencePrice: null, f.Price.Amount, f.SlippageModel, f.Fees.Amount, f.FeeModel, f.FilledAtUtc, f.FillNumber, f.FillPolicyVersion, f.MarketSnapshotDigest))],
+            new PaperReconciliationView(
+                account.ReconciliationRequired || awaiting > 0 ? "ReconciliationRequired"
+                    : lastReconciliation is null ? "NotReconciled"
+                    : reconciled.All(i => i.Status == nameof(ReconciliationStatus.Matched)) ? "Matched"
+                    : "ReconciliationRequired",
+                account.ReconciliationRequired,
+                awaiting,
+                lastReconciliation?.AtUtc,
+                reconciled),
+            [.. account.Audit.Skip(Math.Max(0, account.Audit.Count - MaxRows)).Select(e => new PaperAuditView(e.Sequence, e.AtUtc, e.Kind.ToString(), e.Subject, e.Detail))],
+            account.StateDigest(),
+            account.AuditDigest());
+    }
+
+    /// <summary>A safe, shortened stand-in for an idempotency key: the first 16 hex digits of its SHA-256.</summary>
+    public static string KeyDigest(string idempotencyKey)
+    {
+        ArgumentNullException.ThrowIfNull(idempotencyKey);
+
+        return "sha256:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(idempotencyKey)))[..16].ToLowerInvariant();
+    }
+
+    /// <summary>Order id → last reconciliation status. A repeated subject never throws; the last record wins.</summary>
+    internal static Dictionary<string, string> OrderStatuses(IReadOnlyList<ReconciliationItemView> items) =>
+        items.Where(i => i.Subject.StartsWith("order:", StringComparison.Ordinal))
+            .GroupBy(i => i.Subject["order:".Length..], StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.Last().Status, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Reads the account's own reconciliation record (<c>subject=Status;…</c>). An unknown status stays "Unknown".</summary>
+    internal static IReadOnlyList<ReconciliationItemView> ParseReconciliation(string detail) =>
+        [.. (detail ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries).Select(part =>
+        {
+            var at = part.LastIndexOf('=');
+            var subject = at < 0 ? part : part[..at];
+            var status = at < 0 ? string.Empty : part[(at + 1)..];
+
+            return new ReconciliationItemView(subject, Enum.TryParse<ReconciliationStatus>(status, out var parsed) && Enum.IsDefined(parsed)
+                ? parsed.ToString()
+                : nameof(ReconciliationStatus.Unknown));
+        })];
+
+    // ---- composed sections --------------------------------------------------------------------------------
+
+    private static ResearchOverviewView Research()
+    {
+        var score = ResearchScoreCatalogue.V1;
+
+        return new ResearchOverviewView(
+            ResearchOnly: true,
+            SealedObservabilityBaseline.SealedUniverseMembers,
+            SealedObservabilityBaseline.UniverseAtCanonicalCutoff,
+            SealedObservabilityBaseline.RankingEligibleAtCanonicalCutoff,
+            score.Key,
+            score.Version.ToString(),
+            "ResearchOrderingUnvalidatedWeights",
+            SealedObservabilityBaseline.CanonicalCutoffUtc,
+            SealedObservabilityBaseline.LatestHistoricalRankingCutoffUtc,
+            SealedObservabilityBaseline.HistoricalRankingDates,
+            SealedObservabilityBaseline.PredictiveValidation,
+            SealedObservabilityBaseline.ResearchLimitations,
+            SealedObservabilityBaseline.ResearchValidationReport);
+    }
+
+    private static ShariahStatusView Shariah(bool gateBlocks) => new(
+        [
+            new ShariahDimensionView("BusinessActivity", "SealedResearchOnly", "owner-activity-npi-research-interpretation", null, null, null,
+                SealedObservabilityBaseline.ActivityInterpretationDigest, SealedObservabilityBaseline.ActivityInterpretationDeclaration),
+            new ShariahDimensionView("Rule342", "ResearchPolicyResult", "TotalDebtV3", SealedObservabilityBaseline.Rule342Pass, SealedObservabilityBaseline.Rule342Fail,
+                SealedObservabilityBaseline.Rule342Refused, SealedObservabilityBaseline.DebtV3Result, SealedObservabilityBaseline.SemanticReplayDeclaration),
+            new ShariahDimensionView("Rule344", "ResearchPolicyResult", "Rule344V2", SealedObservabilityBaseline.Rule344V2Pass, SealedObservabilityBaseline.Rule344V2Fail,
+                SealedObservabilityBaseline.Rule344V2Refused, SealedObservabilityBaseline.Rule344V2Result, SealedObservabilityBaseline.SemanticReplayDeclaration),
+            new ShariahDimensionView("OwnershipNpiAuthority", "PendingQualifiedExternalReview", "npi-ownership-external-review-package", null, null, null,
+                SealedObservabilityBaseline.OwnershipReviewPackageDigest, SealedObservabilityBaseline.OwnershipReviewPackageDeclaration),
+            new ShariahDimensionView("FinalExecutionEligibility", gateBlocks ? "Blocked" : "Unresolved", nameof(FinalShariahExecutionEligibilityGate), null, null, null,
+                string.Empty, "src/AI.Investment.Domain/Execution/PaperExecutionEligibility.cs"),
+        ],
+        FinalExecutionEligible: false,
+        gateBlocks ? "PendingExternalReview" : "Unresolved",
+        gateBlocks ? nameof(PaperEligibilityBasis.BlockedFinalShariahExecutionEligibilityUnresolved) : nameof(PaperEligibilityBasis.Unknown));
+
+    private static SystemHealthView Health(string paperPersistence) => new(
+        "GreenAtLastSeal",
+        SealedObservabilityBaseline.SemanticReplaySealedBy,
+        [
+            new DigestView("MarketCap", SealedObservabilityBaseline.MarketCapReceipt),
+            new DigestView("DebtV1", SealedObservabilityBaseline.DebtV1Result),
+            new DigestView("DebtV2", SealedObservabilityBaseline.DebtV2Result),
+            new DigestView("DebtV3", SealedObservabilityBaseline.DebtV3Result),
+            new DigestView("Rule344V1", SealedObservabilityBaseline.Rule344V1Result),
+            new DigestView("Rule344V2", SealedObservabilityBaseline.Rule344V2Result),
+        ],
+        SealedObservabilityBaseline.Rule344V3Created,
+        SealedObservabilityBaseline.CriticalVulnerabilities,
+        SealedObservabilityBaseline.HighVulnerabilities,
+        SealedObservabilityBaseline.TrackedModerateAdvisories,
+        SealedObservabilityBaseline.SecurityAuditCommand,
+        SealedObservabilityBaseline.Gate6Counts,
+        "UnchangedAtLastVerification",
+        paperPersistence,
+        "None",
+        "RecordedBySealedStages",
+        [SealedObservabilityBaseline.OwnershipShariahReviewPending]);
+
+    private static List<BlockerView> Blockers(bool gateBlocks, PaperExecutionState? paper, KillSwitchState killSwitch)
+    {
+        var blockers = new List<BlockerView>
+        {
+            new(SealedObservabilityBaseline.OwnershipShariahReviewPending,
+                "ownership-derived non-permissible income authority awaits a qualified external reviewer", SealedObservabilityBaseline.OwnershipReviewPackageDeclaration),
+        };
+
+        if (gateBlocks)
+        {
+            blockers.Add(new(SealedObservabilityBaseline.FinalShariahExecutionGateBlocked,
+                "the only shipping eligibility source blocks every security", nameof(FinalShariahExecutionEligibilityGate)));
+            blockers.Add(new(SealedObservabilityBaseline.RealSecurityPaperEligibilityBlocked,
+                "no real security may be paper-traded until final execution-grade Shari'ah eligibility exists", nameof(FinalShariahExecutionEligibilityGate)));
+        }
+
+        if (paper is null)
+        {
+            blockers.Add(new(SealedObservabilityBaseline.PaperPersistenceDeferred,
+                "paper persistence is a separate governed stage; no paper history is stored", "PAPER-FOUNDATION-1-R"));
+        }
+
+        blockers.Add(new(SealedObservabilityBaseline.PerStrategyCapIdentityPrerequisite,
+            "no strategy identity exists, so no per-strategy cap can be configured", "PAPER-FOUNDATION-1-R"));
+
+        if (killSwitch != KillSwitchState.Disengaged)
+        {
+            blockers.Add(new(SealedObservabilityBaseline.KillSwitchNotDisengaged,
+                "the kill switch is " + killSwitch.ToString() + "; Unknown is read as engaged", nameof(IKillSwitch)));
+        }
+
+        if (paper is not null && (paper.Account.ReconciliationRequired || paper.Account.Orders.Any(o => o.NeedsReconciliation)))
+        {
+            blockers.Add(new(SealedObservabilityBaseline.PaperReconciliationRequired,
+                "internal and external records disagree, or an order outcome is ambiguous; nothing is auto-corrected", paper.Account.AccountId));
+        }
+
+        return blockers;
+    }
+
+    private static int Clamp(int limit) => limit < 1 ? 1 : Math.Min(limit, MaxRows);
+}

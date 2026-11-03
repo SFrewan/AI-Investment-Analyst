@@ -220,5 +220,5 @@ public static class EnglishResources
         ["safety.l3"] = "L3 — prepare for approval",
         ["safety.l3Note"] =
             "The platform prepares proposals for a person to approve. It does not act on its own.",
-    };
+    }.WithOperations(OperationsResources.English);
 }

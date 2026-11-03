@@ -1,0 +1,61 @@
+@page "/shadow"
+@inherits ReadPage
+
+@*
+    Shadow mode is decide-and-record only (master architecture §11.1): the shadow path has no execution
+    surface, so there is no order and no fill to show, and this page shows none. It reads only the shadow
+    decision record - never the paper endpoint - and it does not synthesise a hypothetical fill.
+*@
+<PageTitle>@L["shadow.title"] · @L["app.name"]</PageTitle>
+
+<div class="ops" dir="@L.Current.Direction" data-page="shadow">
+    <h1>@L["shadow.title"]</h1>
+
+    <div class="banner" role="note"><span>@L["shadow.note"]</span></div>
+
+    <DataState Loading="@Loading" Failure="@_failure" IsEmpty="@(_shadow is { Count: 0 })" EmptyKey="shadow.empty" OnRetry="@(() => Refresh.RequestAsync())">
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["shadow.record"]</th>
+                        <th scope="col">@L["shadow.proposal"]</th>
+                        <th scope="col">@L["operations.capability"]</th>
+                        <th scope="col">@L["shadow.policyResult"]</th>
+                        <th scope="col">@L["shadow.decision"]</th>
+                        <th scope="col">@L["shadow.riskTier"]</th>
+                        <th scope="col">@L["shadow.recordedAt"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in _shadow ?? [])
+                    {
+                        <tr data-shadow="@d.ShadowDecisionId">
+                            <td><Ident Value="@d.ShadowDecisionId.ToString()" Show="8" /></td>
+                            <td><Ident Value="@d.ProposalId.ToString()" Show="8" /></td>
+                            <td>@d.Capability</td>
+                            <td><Ident Value="@d.ActualMode" /> · <Ident Value="@d.ActualOutcome" /></td>
+                            <td><Ident Value="@d.ShadowMode" /> · <Ident Value="@d.ShadowOutcome" /> · @(d.Agreed ? L["shadow.agreed"] : L["shadow.diverged"])</td>
+                            <td>@d.RiskTier</td>
+                            <td>@L.Instant(d.RecordedAtUtc)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="panel-note">@L["shadow.nothingExecuted"]</p>
+    </DataState>
+</div>
+
+@code {
+    private IReadOnlyList<ShadowDecisionDto>? _shadow;
+    private ApiFailure? _failure;
+
+    protected override async Task LoadAsync()
+    {
+        var shadow = await Client.GetAsync<List<ShadowDecisionDto>>("api/operations/shadow");
+
+        _shadow = shadow.Value;
+        _failure = shadow.Failure;
+    }
+}

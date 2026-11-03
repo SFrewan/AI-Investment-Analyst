@@ -7,6 +7,7 @@ using AI.Investment.Application.Companies.SearchCompanies;
 using AI.Investment.Application.Freshness;
 using AI.Investment.Application.Ingestion;
 using AI.Investment.Application.Normalization;
+using AI.Investment.Application.Observability;
 using AI.Investment.Application.Abstractions;
 using AI.Investment.Application.Operations;
 using AI.Investment.Application.Operators;
@@ -20,6 +21,7 @@ using AI.Investment.Application.Sources.ReconcileSourceCoverage;
 using AI.Investment.Domain.Actions;
 using AI.Investment.Domain.Opportunities;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace AI.Investment.Application;
 
@@ -80,6 +82,14 @@ public static class DependencyInjection
         // 404 - and a 500 satisfies all three. CompositionTests now constructs every controller
         // from the real container, so the next one of these fails a test that names it.
         services.AddScoped<PortfolioReader>();
+
+        // DASHBOARD-OPS-1: the operations dashboard's read facade. Read only - no gateway, venue, unit of work or
+        // kill-switch administration. Paper persistence is deferred and RK-1 assessments are not stored, so the
+        // shipping sources answer "not configured" and "unavailable"; a test or a governed persistence stage may
+        // register real ones first, which is why these are TryAdd.
+        services.TryAddSingleton<IPaperExecutionStateSource, PaperExecutionStateNotConfigured>();
+        services.TryAddSingleton<IRiskAssessmentSource, RiskAssessmentsNotRecorded>();
+        services.AddScoped<OperationsObservatory>();
 
         // The second half of ingesting: what the archived bytes mean. Scoped, and constructable
         // with no normalisers registered at all - an installation with none quarantines every

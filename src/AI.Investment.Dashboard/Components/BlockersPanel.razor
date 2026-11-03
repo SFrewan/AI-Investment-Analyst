@@ -1,0 +1,30 @@
+@inject LocalizationState L
+
+@* Every standing blocker, always visible. An empty list is stated as unavailable, never as "all clear". *@
+<section class="panel" data-panel="blockers">
+    <div class="panel-head"><h2>@L["ops.blockers"]</h2></div>
+    @if (Blockers is null)
+    {
+        <p class="empty">@L["state.unavailable"]</p>
+    }
+    else if (Blockers.Count == 0)
+    {
+        <p class="empty">@L["ops.noBlockersReported"]</p>
+    }
+    else
+    {
+        <ul class="blockers">
+            @foreach (var blocker in Blockers)
+            {
+                <li data-blocker="@blocker.Code">
+                    <span class="chip bad">@L.Label("blocker", blocker.Code)</span>
+                    <span class="panel-note"><Ident Value="@blocker.Source" /></span>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter] public IReadOnlyList<BlockerDto>? Blockers { get; set; }
+}

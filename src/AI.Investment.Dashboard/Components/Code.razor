@@ -1,0 +1,12 @@
+@inject LocalizationState L
+
+@*
+    One platform status code, as a localized chip. The stored value is never translated or changed: it
+    selects a label (code.{value}) and a presentation tone, and an unmapped value shows the visible
+    missing-key marker rather than the raw identifier.
+*@
+<span class="chip @StatusTone.For(Value)" data-code="@Value">@L.Label("code", Value)</span>
+
+@code {
+    [Parameter, EditorRequired] public string? Value { get; set; }
+}

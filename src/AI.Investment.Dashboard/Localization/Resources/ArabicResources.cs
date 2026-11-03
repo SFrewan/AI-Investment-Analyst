@@ -207,5 +207,5 @@ public static class ArabicResources
         ["safety.noWarrant"] = "لا يوجد أمر ترقية.",
         ["safety.l3"] = "L3 — التحضير للموافقة",
         ["safety.l3Note"] = "تُعدّ المنصة المقترحات ليوافق عليها شخص. وهي لا تتصرف من تلقاء نفسها.",
-    };
+    }.WithOperations(OperationsResources.Arabic);
 }
