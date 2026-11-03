@@ -33,14 +33,14 @@ public sealed class OperationsObservatoryTests
 
     private sealed class FixedPaper(PaperExecutionState state) : IPaperExecutionStateSource
     {
-        public PaperExecutionState? Current() => state;
+        public Task<PaperExecutionRead> ReadAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(new PaperExecutionRead(PaperPersistenceState.InMemory, state));
     }
 
     private sealed class FixedRisk(params RecordedRiskAssessment[] recorded) : IRiskAssessmentSource
     {
-        public bool IsConfigured => true;
-
-        public IReadOnlyList<RecordedRiskAssessment> Recent(int limit) => [.. recorded.Take(limit)];
+        public Task<RiskAssessmentRead> RecentAsync(int limit, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new RiskAssessmentRead(RiskRecordState.Available, [.. recorded.Take(limit)]));
     }
 
     private static OperationsObservatory Observatory(
@@ -55,7 +55,7 @@ public sealed class OperationsObservatoryTests
 
     private static PaperFill Fill(PaperOrder order, decimal quantity, int number, decimal price = 100.1m) => new(
         PaperFillPolicyV1.FillId(order.Intent.OrderIntentId, number), order.Intent.OrderIntentId, order.Intent.SecurityId, order.Intent.Side,
-        quantity, M(price), M(0m), T0.AddMinutes(number), number, PaperFillPolicyV1.Version, "FixedBasisPointsSlippageV1(10bp)", ZeroFeeSimulationV1.Version, "snapshot-digest");
+        quantity, M(price), M(0m), T0.AddMinutes(number), number, PaperFillPolicyV1.Version, "FixedBasisPointsSlippageV1(10bp)", ZeroFeeSimulationV1.Version, "snapshot-digest", M(100m));
 
     private static PaperOrder Admit(PaperAccount account, OrderIntent intent)
     {
@@ -156,9 +156,9 @@ public sealed class OperationsObservatoryTests
     // ---- N: risk ------------------------------------------------------------------------------------------
 
     [Fact]
-    public void N_no_risk_store_is_unavailable_never_a_pass()
+    public async Task N_no_risk_store_is_unavailable_never_a_pass()
     {
-        var risk = Observatory().ReadRisk();
+        var risk = await Observatory().ReadRiskAsync();
 
         Assert.Equal("Unavailable", risk.State);
         Assert.False(risk.AuthorizesExecution);
@@ -166,9 +166,9 @@ public sealed class OperationsObservatoryTests
     }
 
     [Fact]
-    public void A_configured_but_empty_store_says_nothing_was_recorded()
+    public async Task A_configured_but_empty_store_says_nothing_was_recorded()
     {
-        Assert.Equal("NoAssessmentsRecorded", Observatory(risk: new FixedRisk()).ReadRisk().State);
+        Assert.Equal("NoAssessmentsRecorded", (await Observatory(risk: new FixedRisk()).ReadRiskAsync()).State);
     }
 
     [Fact]
@@ -183,7 +183,7 @@ public sealed class OperationsObservatoryTests
         var sizing = new RiskSizingResult(RiskSizingStatus.Sized, 499m, M(49_949.9m), LimitKind.MaxPositionSize, RiskReasonCode.None);
         var observatory = Observatory(risk: new FixedRisk(new RecordedRiskAssessment(assessment, sizing)));
 
-        var risk = observatory.ReadRisk();
+        var risk = await observatory.ReadRiskAsync();
         var view = Assert.Single(risk.Assessments);
 
         Assert.Equal("Available", risk.State);
@@ -234,7 +234,7 @@ public sealed class OperationsObservatoryTests
         Assert.Equal(2, after.Fills.Count);
         Assert.Equal(2, after.Fills.Select(f => f.FillId).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal([2, 1], after.Fills.Select(f => f.Sequence));
-        Assert.All(after.Fills, f => Assert.Null(f.ReferencePrice));
+        Assert.All(after.Fills, f => Assert.Equal(100m, f.ReferencePrice));
 
         var row = Assert.Single(after.Orders);
         Assert.Equal(("Filled", 100m, 0m, 2), (row.State, row.FilledQuantity, row.RemainingQuantity, row.FillCount));
@@ -342,10 +342,10 @@ public sealed class OperationsObservatoryTests
     }
 
     [Fact]
-    public void Lists_are_bounded()
+    public async Task Lists_are_bounded()
     {
         Assert.Equal(200, OperationsObservatory.MaxRows);
-        Assert.Single(Observatory(risk: new FixedRisk(Enumerable.Range(0, 3).Select(_ => new RecordedRiskAssessment(
-            new RiskAssessment(Guid.NewGuid(), Guid.NewGuid(), A, T0, RiskDecision.Refused, [], "v", "p", "o", "m", "i"), null)).ToArray())).ReadRisk(limit: 1).Assessments);
+        Assert.Single((await Observatory(risk: new FixedRisk(Enumerable.Range(0, 3).Select(_ => new RecordedRiskAssessment(
+            new RiskAssessment(Guid.NewGuid(), Guid.NewGuid(), A, T0, RiskDecision.Refused, [], "v", "p", "o", "m", "i"), null)).ToArray())).ReadRiskAsync(limit: 1)).Assessments);
     }
 }

@@ -31,6 +31,7 @@ using AI.Investment.Infrastructure.Validation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 namespace AI.Investment.Infrastructure;
@@ -82,6 +83,17 @@ public static class DependencyInjection
         // where an operator can see it, rather than not come up at all.
         services.AddOptions<SafetyOptions>()
             .Bind(configuration.GetSection(SafetyOptions.SectionName));
+
+        // PAPER-PERSISTENCE-1. The paper store and the RK-1 assessment store, and the read sources the operations
+        // dashboard uses in place of the Application's "not configured" defaults (registered with TryAdd, so these replace
+        // them). Reading a stored account enables nothing; the sources report the runtime mode, which is Disabled, and
+        // answer "schema not deployed" on a database without migration 16 - Production, today.
+        services.AddOptions<Persistence.Paper.PaperPersistenceOptions>()
+            .Bind(configuration.GetSection(Persistence.Paper.PaperPersistenceOptions.SectionName));
+        services.AddScoped<IPaperAccountStore, Persistence.Paper.EfPaperAccountStore>();
+        services.AddScoped<IRiskAssessmentStore, Persistence.Paper.EfRiskAssessmentStore>();
+        services.Replace(ServiceDescriptor.Scoped<AI.Investment.Application.Observability.IPaperExecutionStateSource, Persistence.Paper.EfPaperExecutionStateSource>());
+        services.Replace(ServiceDescriptor.Scoped<AI.Investment.Application.Observability.IRiskAssessmentSource, Persistence.Paper.EfRiskAssessmentSource>());
 
         // Same reasoning as SafetyOptions: a misconfigured connector should leave the platform
         // running with that connector absent - which the ingestion gateway reports as a named

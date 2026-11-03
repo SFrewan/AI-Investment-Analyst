@@ -4,6 +4,7 @@ using AI.Investment.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using AI.Investment.Infrastructure.Persistence.Paper;
 
 namespace AI.Investment.Infrastructure.Persistence.Configurations;
 
@@ -27,7 +28,11 @@ public sealed class LedgerEntryConfiguration : IEntityTypeConfiguration<LedgerEn
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        builder.ToTable("ledger_entries");
+        // PAPER-PERSISTENCE-1: a paper account's entries are rows of this same ledger, scoped by paper_account_id and
+        // ordered by paper_ordinal. No second cash table exists. Both columns are set together or not at all.
+        builder.ToTable("ledger_entries", table => table.HasCheckConstraint(
+            "ck_ledger_entries_paper_scope",
+            "(paper_account_id IS NULL) = (paper_ordinal IS NULL)"));
 
         builder.HasKey(e => e.LedgerEntryId);
 
@@ -108,5 +113,15 @@ public sealed class LedgerEntryConfiguration : IEntityTypeConfiguration<LedgerEn
 
         builder.HasIndex(e => e.OccurredAtUtc).HasDatabaseName("ix_ledger_entries_occurred_at_utc");
         builder.HasIndex(e => e.OpportunityId).HasDatabaseName("ix_ledger_entries_opportunity");
+
+        builder.Property<string?>(PaperShadow.AccountId).HasColumnName("paper_account_id").HasMaxLength(100);
+        builder.Property<int?>(PaperShadow.Ordinal).HasColumnName("paper_ordinal");
+        builder.HasOne<PaperAccountRecord>().WithMany().HasForeignKey(PaperShadow.AccountId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(PaperShadow.AccountId, PaperShadow.Ordinal)
+            .IsUnique()
+            .HasDatabaseName("ux_ledger_entries_paper_account_ordinal");
+
+        // The platform's own capital report never sees a paper entry; only the paper store reads them.
+        builder.HasQueryFilter(e => EF.Property<string?>(e, PaperShadow.AccountId) == null);
     }
 }

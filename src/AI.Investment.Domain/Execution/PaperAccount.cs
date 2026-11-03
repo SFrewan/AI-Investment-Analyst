@@ -59,7 +59,7 @@ public sealed record PaperAdmission(PaperRefusalCode Refusal, PaperOrder? Order,
 /// In memory and deterministic. Persisting it needs a migration under deployment governance.
 /// </para>
 /// </remarks>
-public sealed class PaperAccount
+public sealed partial class PaperAccount
 {
     private readonly List<LedgerEntry> _ledger = [];
     private readonly List<PositionEvent> _positionEvents = [];
@@ -67,6 +67,7 @@ public sealed class PaperAccount
     private readonly Dictionary<string, Guid> _byIdempotencyKey = new(StringComparer.Ordinal);
     private readonly HashSet<string> _appliedFills = new(StringComparer.Ordinal);
     private readonly List<PaperAuditEntry> _audit = [];
+    private readonly List<PaperReconciliationRecord> _reconciliations = [];
     private long _sequence;
 
     public PaperAccount(string accountId, Currency currency, AccountExecutionState state = AccountExecutionState.Normal, IEnumerable<PositionEvent>? existingPositionEvents = null)
@@ -336,6 +337,14 @@ public sealed class PaperAccount
     {
         ArgumentNullException.ThrowIfNull(fill);
 
+        // PAPER-PERSISTENCE-1: the reference price is part of the fill's record, stated by the policy that made it.
+        // A fill without one, or with one in another currency, is malformed rather than reconstructable.
+        if (fill.ReferencePrice is null || !fill.ReferencePrice.IsPositive || fill.ReferencePrice.Currency != fill.Price.Currency)
+        {
+            throw new DomainValidationException(nameof(fill),
+                $"Fill {fill.FillId} must state the positive reference price it was priced from, in the fill's currency.");
+        }
+
         if (!_appliedFills.Add(fill.FillId))
         {
             Record(fill.FilledAtUtc, PaperAuditKind.FillDuplicateIgnored, fill.FillId, "already applied; nothing changed");
@@ -367,7 +376,7 @@ public sealed class PaperAccount
 
         Record(fill.FilledAtUtc, PaperAuditKind.FillApplied, fill.FillId, string.Join('|',
             "order=" + fill.OrderIntentId.ToString("D"), fill.Side, fill.Quantity.ToString(CultureInfo.InvariantCulture), Amount(fill.Price),
-            "fees=" + Amount(fill.Fees), fill.FillPolicyVersion, fill.SlippageModel, fill.FeeModel, "snapshot=" + fill.MarketSnapshotDigest));
+            "fees=" + Amount(fill.Fees), "reference=" + Amount(fill.ReferencePrice), fill.FillPolicyVersion, fill.SlippageModel, fill.FeeModel, "snapshot=" + fill.MarketSnapshotDigest));
         Record(fill.FilledAtUtc, PaperAuditKind.CashEffect, fill.FillId, "cash=" + Amount(Cash));
         Record(fill.FilledAtUtc, PaperAuditKind.PositionEffect, fill.FillId,
             "held=" + Held(fill.SecurityId).ToString(CultureInfo.InvariantCulture) + "|relieved=" + (relieved is { } r ? Amount(r) : "-"));
@@ -442,6 +451,7 @@ public sealed class PaperAccount
 
         Record(atUtc, PaperAuditKind.Reconciled, AccountId,
             string.Join(';', result.Items.Select(i => i.Subject + "=" + i.Status)));
+        _reconciliations.Add(new PaperReconciliationRecord(_sequence, atUtc, result));
 
         return result;
     }
@@ -481,16 +491,22 @@ public sealed class PaperAccount
         "positionsAtCost=" + Amount(PositionsAtCost),
         "fees=" + Amount(Fees),
         "realised=" + Amount(RealisedPnL),
-        .. Positions.Positions.Select(p => "position|" + p.SecurityId!.Value.Value.ToString("D") + "|" + p.Quantity.ToString(CultureInfo.InvariantCulture)
+        .. Positions.Positions.Select(p => "position|" + p.SecurityId!.Value.Value.ToString("D") + "|" + Canonical(p.Quantity)
             + "|" + Amount(p.CostBasis) + "|" + Amount(p.RealisedPnL)),
-        .. Orders.Select(o => "order|" + o.Intent.OrderIntentId.ToString("D") + "|" + o.State + "|" + o.FilledQuantity.ToString(CultureInfo.InvariantCulture)),
-        .. Orders.SelectMany(o => o.Fills).Select(f => "fill|" + f.FillId + "|" + f.Quantity.ToString(CultureInfo.InvariantCulture) + "|" + Amount(f.Price) + "|" + Amount(f.Fees)),
+        .. Orders.Select(o => "order|" + o.Intent.OrderIntentId.ToString("D") + "|" + o.State + "|" + Canonical(o.FilledQuantity)),
+        .. Orders.SelectMany(o => o.Fills).Select(f => "fill|" + f.FillId + "|" + Canonical(f.Quantity) + "|" + Amount(f.Price) + "|" + Amount(f.Fees) + "|" + Amount(f.ReferencePrice)),
         .. _ledger.Select(e => "ledger|" + e.Debit + "|" + e.Credit + "|" + Amount(e.Amount) + "|" + e.OccurredAtUtc.ToString("O", CultureInfo.InvariantCulture) + "|" + e.Description),
     ]);
 
     /// <summary>The audit digest over every record, in sequence.</summary>
-    public string AuditDigest() => SemanticDigest.Of("paper-account-audit@1",
-        [.. _audit.Select(a => string.Join('|', a.Sequence.ToString(CultureInfo.InvariantCulture), a.AtUtc.ToString("O", CultureInfo.InvariantCulture), a.Kind, a.Subject, a.Detail))]);
+    public string AuditDigest() => AuditDigest(long.MaxValue);
+
+    /// <summary>
+    /// PAPER-PERSISTENCE-1: the audit digest over the records up to and including a sequence. A store uses it to prove an
+    /// account continues the history it holds before appending to it.
+    /// </summary>
+    public string AuditDigest(long throughSequence) => SemanticDigest.Of("paper-account-audit@1",
+        [.. _audit.Where(a => a.Sequence <= throughSequence).Select(a => string.Join('|', a.Sequence.ToString(CultureInfo.InvariantCulture), a.AtUtc.ToString("O", CultureInfo.InvariantCulture), a.Kind, a.Subject, a.Detail))]);
 
     private void Transition(PaperOrder order, PaperOrderState to, DateTime atUtc, string reason)
     {
@@ -520,5 +536,11 @@ public sealed class PaperAccount
         }
     }
 
-    private static string Amount(Money m) => m.Currency + ":" + m.Amount.ToString(CultureInfo.InvariantCulture);
+    private static string Amount(Money m) => m.Currency + ":" + Canonical(m.Amount);
+
+    /// <summary>
+    /// PAPER-PERSISTENCE-1: a decimal without its trailing zeros. A digest is a statement about value, and 100 and 100.0000
+    /// are the same amount - a database column with a fixed scale returns the second for the first.
+    /// </summary>
+    internal static string Canonical(decimal value) => value.ToString("0.############################", CultureInfo.InvariantCulture);
 }

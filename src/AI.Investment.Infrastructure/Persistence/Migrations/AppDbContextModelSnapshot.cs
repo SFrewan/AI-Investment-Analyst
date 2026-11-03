@@ -504,6 +504,15 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("opportunity_id");
 
+                    b.Property<string>("PaperAccountId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("paper_account_id");
+
+                    b.Property<int?>("PaperOrdinal")
+                        .HasColumnType("integer")
+                        .HasColumnName("paper_ordinal");
+
                     b.HasKey("LedgerEntryId");
 
                     b.HasIndex("OccurredAtUtc")
@@ -512,7 +521,14 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                     b.HasIndex("OpportunityId")
                         .HasDatabaseName("ix_ledger_entries_opportunity");
 
-                    b.ToTable("ledger_entries", (string)null);
+                    b.HasIndex("PaperAccountId", "PaperOrdinal")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ledger_entries_paper_account_ordinal");
+
+                    b.ToTable("ledger_entries", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ledger_entries_paper_scope", "(paper_account_id IS NULL) = (paper_ordinal IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("AI.Investment.Domain.Companies.Company", b =>
@@ -1285,10 +1301,23 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("opportunity_id");
 
+                    b.Property<string>("PaperAccountId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("paper_account_id");
+
                     b.Property<decimal>("Quantity")
                         .HasPrecision(18, 8)
                         .HasColumnType("numeric(18,8)")
                         .HasColumnName("quantity");
+
+                    b.Property<Guid?>("SecurityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("security_id");
+
+                    b.Property<long?>("Sequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
 
                     b.Property<string>("VenueReference")
                         .IsRequired()
@@ -1308,7 +1337,14 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_position_events_venue_reference");
 
-                    b.ToTable("position_events", (string)null);
+                    b.HasIndex("PaperAccountId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ux_position_events_paper_account_sequence");
+
+                    b.ToTable("position_events", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_position_events_paper_identity", "paper_account_id IS NULL OR (security_id IS NOT NULL AND sequence IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("AI.Investment.Domain.Retention.UnreplayableEvidence", b =>
@@ -1923,6 +1959,565 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                     b.ToTable("outbox_messages", (string)null);
                 });
 
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountRecord", b =>
+                {
+                    b.Property<string>("AccountId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("AuditDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_digest");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<int>("LedgerEntryCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("ledger_entry_count");
+
+                    b.Property<bool>("ReconciliationRequired")
+                        .HasColumnType("boolean")
+                        .HasColumnName("reconciliation_required");
+
+                    b.Property<long>("Sequence")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("state");
+
+                    b.Property<string>("StateDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("state_digest");
+
+                    b.HasKey("AccountId");
+
+                    b.ToTable("paper_accounts", (string)null);
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperAuditEntryRecord", b =>
+                {
+                    b.Property<string>("AccountId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("account_id");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
+
+                    b.Property<DateTime>("AtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at_utc");
+
+                    b.Property<string>("Detail")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("detail");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("subject");
+
+                    b.HasKey("AccountId", "Sequence");
+
+                    b.ToTable("paper_audit_entries", (string)null);
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperFillRecord", b =>
+                {
+                    b.Property<string>("FillId")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("fill_id");
+
+                    b.Property<string>("AccountId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("FeeModel")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("fee_model");
+
+                    b.Property<decimal>("Fees")
+                        .HasColumnType("numeric")
+                        .HasColumnName("fees");
+
+                    b.Property<int>("FillNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("fill_number");
+
+                    b.Property<string>("FillPolicyVersion")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("fill_policy_version");
+
+                    b.Property<DateTime>("FilledAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("filled_at_utc");
+
+                    b.Property<string>("MarketSnapshotDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("market_snapshot_digest");
+
+                    b.Property<Guid>("OrderIntentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_intent_id");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric")
+                        .HasColumnName("fill_price");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric")
+                        .HasColumnName("quantity");
+
+                    b.Property<decimal>("ReferencePrice")
+                        .HasColumnType("numeric")
+                        .HasColumnName("reference_price");
+
+                    b.Property<Guid>("SecurityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("security_id");
+
+                    b.Property<string>("Side")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("side");
+
+                    b.Property<string>("SlippageModel")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("slippage_model");
+
+                    b.Property<decimal>("SlippagePerUnit")
+                        .HasColumnType("numeric")
+                        .HasColumnName("slippage_per_unit");
+
+                    b.HasKey("FillId");
+
+                    b.HasIndex("OrderIntentId", "FillNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ux_paper_fills_order_fill_number");
+
+                    b.ToTable("paper_fills", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_paper_fills_quantity_positive", "quantity > 0");
+
+                            t.HasCheckConstraint("ck_paper_fills_reference_price_positive", "reference_price > 0");
+                        });
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperOrderRecord", b =>
+                {
+                    b.Property<Guid>("OrderIntentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_intent_id");
+
+                    b.Property<string>("AccountId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("DisplayInstrument")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("display_instrument");
+
+                    b.Property<string>("ExecutionMode")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("execution_mode");
+
+                    b.Property<decimal>("FilledQuantity")
+                        .HasColumnType("numeric")
+                        .HasColumnName("filled_quantity");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<long>("LastTransitionSequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_transition_sequence");
+
+                    b.Property<decimal?>("LimitPrice")
+                        .HasColumnType("numeric")
+                        .HasColumnName("limit_price");
+
+                    b.Property<bool>("NeedsReconciliation")
+                        .HasColumnType("boolean")
+                        .HasColumnName("needs_reconciliation");
+
+                    b.Property<Guid>("OpportunityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("opportunity_id");
+
+                    b.Property<string>("OrderType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("order_type");
+
+                    b.Property<Guid>("PolicyDecisionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("policy_decision_id");
+
+                    b.Property<Guid>("ProposalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("proposal_id");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric")
+                        .HasColumnName("quantity");
+
+                    b.Property<decimal>("RemainingQuantity")
+                        .HasColumnType("numeric")
+                        .HasColumnName("remaining_quantity");
+
+                    b.Property<decimal>("ReservationPrice")
+                        .HasColumnType("numeric")
+                        .HasColumnName("reservation_price");
+
+                    b.Property<Guid>("RiskAssessmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("risk_assessment_id");
+
+                    b.Property<Guid>("SecurityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("security_id");
+
+                    b.Property<string>("Side")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("side");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("state");
+
+                    b.Property<string>("TimeInForce")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("time_in_force");
+
+                    b.HasKey("OrderIntentId");
+
+                    b.HasIndex("AccountId", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_paper_orders_account_idempotency_key");
+
+                    b.ToTable("paper_orders", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_paper_orders_execution_mode_paper", "execution_mode = 'Paper'");
+
+                            t.HasCheckConstraint("ck_paper_orders_quantity_positive", "quantity > 0");
+                        });
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperOrderTransitionRecord", b =>
+                {
+                    b.Property<Guid>("OrderIntentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_intent_id");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
+
+                    b.Property<string>("AccountId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTime>("AtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at_utc");
+
+                    b.Property<string>("FromState")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("from_state");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("ToState")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("to_state");
+
+                    b.HasKey("OrderIntentId", "Sequence");
+
+                    b.HasIndex("AccountId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ux_paper_order_transitions_account_sequence");
+
+                    b.ToTable("paper_order_transitions", (string)null);
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperReconciliationItemRecord", b =>
+                {
+                    b.Property<Guid>("ReconciliationItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AccountId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("Detail")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("detail");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at_utc");
+
+                    b.Property<Guid?>("OrderIntentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_intent_id");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("integer")
+                        .HasColumnName("ordinal");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("subject");
+
+                    b.HasKey("ReconciliationItemId");
+
+                    b.HasIndex("AccountId", "Sequence", "Ordinal")
+                        .IsUnique()
+                        .HasDatabaseName("ux_paper_reconciliation_items_account_sequence_ordinal");
+
+                    b.ToTable("paper_reconciliation_items", (string)null);
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.RiskAssessmentRecord", b =>
+                {
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assessment_id");
+
+                    b.Property<string>("AssessmentDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("assessment_digest");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("decision");
+
+                    b.Property<DateTime>("EvaluatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("evaluated_at_utc");
+
+                    b.Property<string>("InputDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("input_digest");
+
+                    b.Property<string>("MarketSnapshotDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("market_snapshot_digest");
+
+                    b.Property<string>("PolicyDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("policy_digest");
+
+                    b.Property<string>("PolicyVersion")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("policy_version");
+
+                    b.Property<string>("PortfolioDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("portfolio_digest");
+
+                    b.Property<Guid>("ProposalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("proposal_id");
+
+                    b.Property<Guid>("SecurityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("security_id");
+
+                    b.Property<string>("SizingBindingConstraint")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("sizing_binding_constraint");
+
+                    b.Property<string>("SizingCurrency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("sizing_currency");
+
+                    b.Property<decimal?>("SizingMaximumNotional")
+                        .HasColumnType("numeric")
+                        .HasColumnName("sizing_maximum_notional");
+
+                    b.Property<decimal?>("SizingMaximumQuantity")
+                        .HasColumnType("numeric")
+                        .HasColumnName("sizing_maximum_quantity");
+
+                    b.Property<string>("SizingReason")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("sizing_reason");
+
+                    b.Property<string>("SizingStatus")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("sizing_status");
+
+                    b.HasKey("AssessmentId");
+
+                    b.HasIndex("EvaluatedAtUtc")
+                        .HasDatabaseName("ix_risk_assessments_evaluated_at_utc");
+
+                    b.ToTable("risk_assessments", (string)null);
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.RiskLimitResultRecord", b =>
+                {
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assessment_id");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("integer")
+                        .HasColumnName("ordinal");
+
+                    b.Property<string>("Explanation")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("explanation");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("kind");
+
+                    b.Property<decimal?>("LimitValue")
+                        .HasColumnType("numeric")
+                        .HasColumnName("limit_value");
+
+                    b.Property<decimal?>("ObservedValue")
+                        .HasColumnType("numeric")
+                        .HasColumnName("observed_value");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("unit");
+
+                    b.HasKey("AssessmentId", "Ordinal");
+
+                    b.ToTable("risk_limit_results", (string)null);
+                });
+
             modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.ProcessedAction", b =>
                 {
                     b.Property<string>("IdempotencyKey")
@@ -2068,6 +2663,11 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("AI.Investment.Domain.Capital.LedgerEntry", b =>
                 {
+                    b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PaperAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.OwnsOne("AI.Investment.Domain.ValueObjects.Money", "Amount", b1 =>
                         {
                             b1.Property<Guid>("LedgerEntryId")
@@ -2491,6 +3091,11 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("AI.Investment.Domain.Portfolio.PositionEvent", b =>
                 {
+                    b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PaperAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.OwnsOne("AI.Investment.Domain.ValueObjects.Money", "Fees", b1 =>
                         {
                             b1.Property<Guid>("PositionEventId")
@@ -2829,6 +3434,60 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Target")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperAuditEntryRecord", b =>
+                {
+                    b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperFillRecord", b =>
+                {
+                    b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperOrderRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OrderIntentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperOrderRecord", b =>
+                {
+                    b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperOrderTransitionRecord", b =>
+                {
+                    b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperOrderRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OrderIntentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperReconciliationItemRecord", b =>
+                {
+                    b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.RiskLimitResultRecord", b =>
+                {
+                    b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.RiskAssessmentRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

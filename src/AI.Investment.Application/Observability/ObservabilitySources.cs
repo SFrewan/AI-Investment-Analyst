@@ -6,44 +6,80 @@ namespace AI.Investment.Application.Observability;
 /// <summary>The paper account a dashboard may observe, with the mode it runs under.</summary>
 public sealed record PaperExecutionState(PaperAccount Account, ExecutionMode Mode);
 
+/// <summary>Why paper state is, or is not, available to observe.</summary>
+public enum PaperPersistenceState
+{
+    /// <summary>No paper store and no observed account are configured.</summary>
+    NotConfigured = 0,
+
+    /// <summary>A store is configured, but the paper schema is not deployed to this database (migration not applied).</summary>
+    SchemaNotDeployed = 1,
+
+    /// <summary>The schema is deployed and an account is named, but no such account has been persisted.</summary>
+    NoAccount = 2,
+
+    /// <summary>The account was reloaded from its persisted record and reproduced its stored digests.</summary>
+    Persisted = 3,
+
+    /// <summary>An in-memory account supplied directly (tests and future in-process hosts); nothing is persisted.</summary>
+    InMemory = 4,
+
+    /// <summary>The persisted history is larger than a dashboard read may load; it is refused, never truncated silently.</summary>
+    TooLargeToProject = 5,
+}
+
+/// <summary>One read of paper state: why it is or is not available, and the state when it is.</summary>
+public sealed record PaperExecutionRead(PaperPersistenceState Persistence, PaperExecutionState? State)
+{
+    public static PaperExecutionRead NotConfigured { get; } = new(PaperPersistenceState.NotConfigured, null);
+}
+
 /// <summary>
-/// Where the operations dashboard reads paper state from. Read only: it hands out the current account, and
-/// the observatory only projects it.
+/// Where the operations dashboard reads paper state from. Read only: it hands out the current account, and the
+/// observatory only projects it.
 /// </summary>
 /// <remarks>
-/// Paper persistence is deferred (PAPER-FOUNDATION-1-R), so the only shipping implementation is
-/// <see cref="PaperExecutionStateNotConfigured"/>. A test or a future governed persistence stage supplies a
-/// real one; nothing creates persistence to make the dashboard look populated.
+/// The Application default is <see cref="PaperExecutionStateNotConfigured"/>. PAPER-PERSISTENCE-1's Infrastructure source
+/// reads a persisted account through <c>IPaperAccountStore.LoadAsync</c>, which verifies the account reproduces its stored
+/// digests. Reading never writes and never enables paper execution.
 /// </remarks>
 public interface IPaperExecutionStateSource
 {
-    /// <summary>The current paper state, or null when none is configured.</summary>
-    PaperExecutionState? Current();
+    Task<PaperExecutionRead> ReadAsync(CancellationToken cancellationToken = default);
 }
 
-/// <summary>Paper persistence is not configured. Answers null, which every panel renders as "not configured".</summary>
+/// <summary>No paper state is configured. Every panel renders this as "not configured".</summary>
 public sealed class PaperExecutionStateNotConfigured : IPaperExecutionStateSource
 {
-    public PaperExecutionState? Current() => null;
+    public Task<PaperExecutionRead> ReadAsync(CancellationToken cancellationToken = default) => Task.FromResult(PaperExecutionRead.NotConfigured);
 }
 
 /// <summary>A recorded RK-1 assessment, with its sizing analysis when one was made.</summary>
 public sealed record RecordedRiskAssessment(RiskAssessment Assessment, RiskSizingResult? Sizing);
 
-/// <summary>Where the dashboard reads recorded risk assessments from.</summary>
-public interface IRiskAssessmentSource
+/// <summary>Why recorded risk assessments are, or are not, available.</summary>
+public enum RiskRecordState
 {
-    /// <summary>False when no assessment store exists; the panel then says the results are unavailable.</summary>
-    bool IsConfigured { get; }
-
-    /// <summary>The most recent assessments, newest first, at most <paramref name="limit"/>.</summary>
-    IReadOnlyList<RecordedRiskAssessment> Recent(int limit);
+    NotConfigured = 0,
+    SchemaNotDeployed = 1,
+    Available = 2,
 }
 
-/// <summary>RK-1 assessments are not persisted. Unavailable, never a pass.</summary>
+/// <summary>One bounded read of recorded assessments, newest first.</summary>
+public sealed record RiskAssessmentRead(RiskRecordState State, IReadOnlyList<RecordedRiskAssessment> Assessments)
+{
+    public static RiskAssessmentRead NotConfigured { get; } = new(RiskRecordState.NotConfigured, []);
+}
+
+/// <summary>Where the dashboard reads recorded risk assessments from. Read only.</summary>
+public interface IRiskAssessmentSource
+{
+    /// <summary>The most recent assessments, newest first, at most <paramref name="limit"/>.</summary>
+    Task<RiskAssessmentRead> RecentAsync(int limit, CancellationToken cancellationToken = default);
+}
+
+/// <summary>No assessment store is configured. Unavailable, never a pass.</summary>
 public sealed class RiskAssessmentsNotRecorded : IRiskAssessmentSource
 {
-    public bool IsConfigured => false;
-
-    public IReadOnlyList<RecordedRiskAssessment> Recent(int limit) => [];
+    public Task<RiskAssessmentRead> RecentAsync(int limit, CancellationToken cancellationToken = default) => Task.FromResult(RiskAssessmentRead.NotConfigured);
 }

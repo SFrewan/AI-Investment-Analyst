@@ -1,0 +1,138 @@
+{
+  "Schema": "deployment-manifest@2",
+  "Stage": "PAPER-PERSISTENCE-1",
+  "Parent": "DASHBOARD-OPS-1",
+  "ParentCommit": "dcdfae1d575e8a6e536eb87b72b7a00e902277c4",
+  "Classification": "CREATED_NOT_DEPLOYED",
+  "ProductionApplyAuthorized": false,
+  "ProductionApplyAuthorizationNote": "Nothing in this stage applies the migration to Production. Deployment is a separate decision (PAPER-DEPLOY-REVIEW-1). There is no startup auto-migration; the API host never calls Migrate.",
+
+  "Migration": {
+    "Order": 16,
+    "MigrationId": "20261103075910_PaperPersistence1",
+    "File": "src/AI.Investment.Infrastructure/Persistence/Migrations/20261103075910_PaperPersistence1.cs",
+    "FileSha256": "d7aeb8fb2af7ea350c3420ed2c3a05410520f6f5f7f7c4117e16e6eeb7ebe1c7",
+    "DesignerFile": "src/AI.Investment.Infrastructure/Persistence/Migrations/20261103075910_PaperPersistence1.Designer.cs",
+    "DesignerFileSha256": "f4883fce2048301a1443d9577d9fc9ccad1b4a04caa61eb0296e356124f02254",
+    "DigestRule": "SHA-256, lower-case hex, over the file's UTF-8 bytes (including any byte-order mark) with CRLF normalised to LF.",
+    "Reversible": "Down drops only what Up created, and refuses (PaperPersistenceRollbackRefused) while any paper or risk record exists.",
+    "AltersExistingTables": ["position_events", "ledger_entries"],
+    "ExistingColumnsChanged": 0,
+    "ExistingRowsChanged": 0,
+    "AddsColumns": {
+      "position_events": ["security_id uuid NULL", "sequence bigint NULL", "paper_account_id varchar(100) NULL"],
+      "ledger_entries": ["paper_account_id varchar(100) NULL", "paper_ordinal integer NULL"]
+    },
+    "CreatesTables": [
+      "paper_accounts",
+      "paper_orders",
+      "paper_order_transitions",
+      "paper_fills",
+      "paper_audit_entries",
+      "paper_reconciliation_items",
+      "risk_assessments",
+      "risk_limit_results"
+    ],
+    "CreatesCheckConstraints": [
+      "ck_position_events_paper_identity: paper_account_id IS NULL OR (security_id IS NOT NULL AND sequence IS NOT NULL)",
+      "ck_ledger_entries_paper_scope: (paper_account_id IS NULL) = (paper_ordinal IS NULL)",
+      "ck_paper_orders_quantity_positive",
+      "ck_paper_orders_execution_mode_paper",
+      "ck_paper_fills_quantity_positive",
+      "ck_paper_fills_reference_price_positive"
+    ],
+    "CreatesUniqueIndexes": [
+      "ux_position_events_paper_account_sequence",
+      "ux_ledger_entries_paper_account_ordinal",
+      "ux_paper_orders_account_idempotency_key",
+      "ux_paper_order_transitions_account_sequence",
+      "ux_paper_fills_order_fill_number",
+      "ux_paper_reconciliation_items_account_sequence_ordinal"
+    ],
+    "CreatesForeignKeys": [
+      "FK_position_events_paper_accounts_paper_account_id",
+      "FK_ledger_entries_paper_accounts_paper_account_id",
+      "FK_paper_orders_paper_accounts_account_id",
+      "FK_paper_order_transitions_paper_orders_order_intent_id",
+      "FK_paper_fills_paper_orders_order_intent_id",
+      "FK_paper_audit_entries_paper_accounts_account_id",
+      "FK_paper_reconciliation_items_paper_accounts_account_id",
+      "FK_risk_limit_results_risk_assessments_assessment_id"
+    ],
+    "NoSecurityForeignKey": "security_id is the authoritative identity but carries no foreign key to securities in this migration: test-only synthetic compliance fixtures are deliberately absent from the security master, and real securities cannot reach paper execution while the final Shari'ah gate blocks. Adding the FK is a PAPER-DEPLOY-REVIEW-1 decision.",
+    "NoTickerKey": "No ticker or instrument column is a key or a join for authoritative state. display_instrument and position_events.instrument are labels.",
+    "NoEligibilityColumn": "No table stores an eligibility flag. Eligibility is answered only by FinalShariahExecutionEligibilityGate."
+  },
+
+  "ExpectedProductionPreState": {
+    "Migrations": 15,
+    "LastMigrationId": "20260918135130_DOM5BCorporateActionSecurityFk",
+    "Tables": 33,
+    "Companies": 55,
+    "Securities": 55,
+    "SecurityIdentifiers": 94,
+    "CorporateActions": 68,
+    "Determinations": 0,
+    "Observations": 1514464,
+    "PositionEvents": 0,
+    "LedgerEntries": 0,
+    "ActionExecutions": 4608,
+    "ProcessedActions": 4609
+  },
+  "CurrentExpectedProductionMigrationCount": 15,
+  "ExpectedPostDeploymentMigrationCount": 16,
+  "ExpectedProductionPostState": {
+    "Migrations": 16,
+    "LastMigrationId": "20261103075910_PaperPersistence1",
+    "Tables": 41,
+    "RowCountsUnchanged": true,
+    "NewTablesEmpty": true
+  },
+
+  "BaselineCorrection": {
+    "Statement": "The PAPER-FOUNDATION-1-R report stated that Production held 0 action_executions and 0 processed_actions. That statement was a reporting error.",
+    "AuthoritativeMeasurement": { "ActionExecutions": 4608, "ProcessedActions": 4609 },
+    "MeasuredBy": "read-only census (transaction_read_only = on), DASHBOARD-OPS-1 before and after, and PAPER-PERSISTENCE-1 preflight",
+    "UnchangedThrough": ["DASHBOARD-OPS-1", "PAPER-PERSISTENCE-1"],
+    "Composition": "Every row is a governed DataIngestion or ReferenceDataManagement action dated 2026-08-29 to 2026-09-19 (ingestion.fetch 2,461 incl. 90 Failed; normalization.* 1,995; corporate-action.land 68; security-master.materialize-identity 55; operator.create-watch 20; source.* 8; operator.reschedule-watch 1). None is a trading, execution or paper action, and all predate PAPER-FOUNDATION-1-R.",
+    "CompositionCounts": {
+      "DataIngestion|ingestion.fetch|Succeeded": 2371,
+      "DataIngestion|ingestion.fetch|Failed": 90,
+      "DataIngestion|normalization.record|Succeeded": 1990,
+      "DataIngestion|normalization.remove-duplicates|Succeeded": 1,
+      "DataIngestion|normalization.remove-price-duplicates|Succeeded": 2,
+      "DataIngestion|normalization.restamp-session-close|Succeeded": 2,
+      "ReferenceDataManagement|corporate-action.land|Succeeded": 68,
+      "ReferenceDataManagement|operator.create-watch|Succeeded": 20,
+      "ReferenceDataManagement|operator.reschedule-watch|Succeeded": 1,
+      "ReferenceDataManagement|security-master.materialize-identity|Succeeded": 55,
+      "ReferenceDataManagement|source.activate|Succeeded": 3,
+      "ReferenceDataManagement|source.reconcile-coverage|Succeeded": 2,
+      "ReferenceDataManagement|source.register|Succeeded": 3
+    },
+    "HistoricalReportEdited": false
+  },
+
+  "Preconditions": [
+    { "Id": "P1", "Check": "SELECT count(*) FROM \"__EFMigrationsHistory\" = 15 and the last MigrationId is 20260918135130_DOM5BCorporateActionSecurityFk", "OnFailure": "STOP: pending migration set differs from this manifest" },
+    { "Id": "P2", "Check": "The portable schema fingerprint equals the DOM-6A baseline (3ce506ae786cc62fc4822ba15dc590a52254ad9b98044b15a8c43fc5c91047db)", "OnFailure": "STOP: schema drift" },
+    { "Id": "P3", "Check": "SELECT count(*) FROM position_events = 0", "OnFailure": "STOP: LegacyPositionIdentityMigrationRequired. No ticker or instrument label is mapped to a SecurityId - not by lookup, fuzzy match or model. The migration's own guard raises the same error inside its transaction." },
+    { "Id": "P4", "Check": "ledger_entries balance (debits equal credits per currency) and every row count in ExpectedProductionPreState matches", "OnFailure": "STOP: ledger or event inconsistency" },
+    { "Id": "P5", "Check": "A verified backup of ai_investment taken immediately before (scripts/backup-production.ps1, ProductionBackupPolicy)", "OnFailure": "STOP: no backup" },
+    { "Id": "P6", "Check": "The deployed application build is the commit that adds this manifest or a later one whose migration set is exactly this manifest's", "OnFailure": "STOP: application/migration mismatch" },
+    { "Id": "P7", "Check": "An explicit, separate deployment authorisation exists (this manifest has ProductionApplyAuthorized = false)", "OnFailure": "STOP: not authorised" }
+  ],
+  "Postconditions": [
+    { "Id": "Q1", "Check": "16 migrations; the 8 new tables and 5 new columns exist; every constraint and index above exists" },
+    { "Id": "Q2", "Check": "Every new table is empty; position_events and ledger_entries have no row with paper_account_id or security_id set" },
+    { "Id": "Q3", "Check": "Every row count in ExpectedProductionPreState is unchanged" },
+    { "Id": "Q4", "Check": "Gate 6 reproduces 400/350/108/109/102/5/0 in CurrentLegacy, HybridShadow and NewOnly" },
+    { "Id": "Q5", "Check": "Runtime execution mode is Disabled, no paper account is observed unless configured, and RealSecurityPaperEligibility stays BLOCKED" }
+  ],
+  "Rollback": {
+    "Primary": "Restore the pre-deployment backup.",
+    "MigrationDown": "dotnet ef database update 20260918135130_DOM5BCorporateActionSecurityFk drops exactly what Up created. It refuses with PaperPersistenceRollbackRefused while any paper or risk record exists, so it can never discard paper history silently.",
+    "MigrationDownSufficient": true
+  },
+  "Secrets": "none"
+}

@@ -263,6 +263,10 @@ internal static class OperationsResources
         ["code.Resolved"] = "Resolved",
         ["code.IdentityUnresolved"] = "Identity unresolved",
         ["code.Reachable"] = "Platform ready",
+        ["code.Persisted"] = "Persisted (reloaded and verified)",
+        ["code.SchemaNotDeployed"] = "Paper schema not deployed here",
+        ["code.NoAccount"] = "No such paper account",
+        ["code.TooLargeToProject"] = "History too large to project",
 
         // ---- blockers --------------------------------------------------------------------
         ["blocker.OwnershipShariahReviewPending"] = "Ownership-derived income authority: pending qualified external review",
@@ -529,6 +533,10 @@ internal static class OperationsResources
         ["code.Resolved"] = "محسومة",
         ["code.IdentityUnresolved"] = "الهوية غير محسومة",
         ["code.Reachable"] = "المنصة جاهزة",
+        ["code.Persisted"] = "محفوظ (أعيد تحميله وتم التحقق منه)",
+        ["code.SchemaNotDeployed"] = "مخطط التداول الورقي غير منشور هنا",
+        ["code.NoAccount"] = "لا يوجد حساب ورقي بهذا المعرّف",
+        ["code.TooLargeToProject"] = "السجل أكبر من أن يُعرض",
 
         ["blocker.OwnershipShariahReviewPending"] = "مرجعية الدخل الناشئ عن الملكية: بانتظار مراجعة خارجية مؤهلة",
         ["blocker.FinalShariahExecutionGateBlocked"] = "البوابة الشرعية النهائية للتنفيذ: محظورة",

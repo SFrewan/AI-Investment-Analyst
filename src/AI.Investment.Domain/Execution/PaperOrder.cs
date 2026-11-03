@@ -9,6 +9,10 @@ namespace AI.Investment.Domain.Execution;
 public sealed record PaperOrderTransition(long Sequence, PaperOrderState From, PaperOrderState To, DateTime AtUtc, string Reason);
 
 /// <summary>One fill. Its id is deterministic, so applying it twice is detectable rather than merely unlikely.</summary>
+/// <remarks>
+/// PAPER-PERSISTENCE-1: <see cref="ReferencePrice"/> is the exact reference input <see cref="PaperFillPolicyV1"/> priced from,
+/// before slippage. It is recorded when the fill is made and never reconstructed from <see cref="Price"/> afterwards.
+/// </remarks>
 public sealed record PaperFill(
     string FillId,
     Guid OrderIntentId,
@@ -22,7 +26,8 @@ public sealed record PaperFill(
     string FillPolicyVersion,
     string SlippageModel,
     string FeeModel,
-    string MarketSnapshotDigest)
+    string MarketSnapshotDigest,
+    Money ReferencePrice)
 {
     public Money Notional => Price.MultiplyBy(Quantity);
 }
@@ -31,7 +36,7 @@ public sealed record PaperFill(
 /// A paper order and its explicit state machine. Every transition is checked against a fixed table and
 /// recorded; an illegal one throws. Fills accumulate until the remaining quantity is zero.
 /// </summary>
-public sealed class PaperOrder
+public sealed partial class PaperOrder
 {
     private static readonly FrozenDictionary<PaperOrderState, PaperOrderState[]> Legal = new Dictionary<PaperOrderState, PaperOrderState[]>
     {

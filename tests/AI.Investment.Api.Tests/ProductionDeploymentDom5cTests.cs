@@ -173,6 +173,24 @@ public sealed class ProductionDeploymentDom5cTests
         var applied = manifest.GetProperty("ExpectedProductionPreState").GetProperty("Migrations").GetInt32();
         var last = manifest.GetProperty("ExpectedProductionPreState").GetProperty("LastMigrationId").GetString();
 
+        // PAPER-PERSISTENCE-1: this manifest's graph is the first fifteen migrations. Any migration after them must be
+        // declared, in order, by a later deployment manifest - so a migration added without one still fails here, which
+        // is what this test exists for. Later manifests are not authorised to deploy by being declared.
+        Assert.True(onDisk.Count >= 15, "the DOM-5C migration graph is incomplete");
+
+        using (var later = JsonDocument.Parse(File.ReadAllText(Path_("declarations/paper-persistence-1-deployment-manifest.json"))))
+        {
+            var migration = later.RootElement.GetProperty("Migration");
+
+            Assert.Equal(
+                [migration.GetProperty("MigrationId").GetString()!],
+                onDisk.Skip(15).ToList());
+            Assert.Equal(16, migration.GetProperty("Order").GetInt32());
+            Assert.False(later.RootElement.GetProperty("ProductionApplyAuthorized").GetBoolean());
+        }
+
+        onDisk = [.. onDisk.Take(15)];
+
         Assert.Equal(15, onDisk.Count);
         Assert.Equal(13, applied);
         Assert.Equal(onDisk[applied - 1], last);

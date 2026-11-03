@@ -1,0 +1,225 @@
+using AI.Investment.Application.Abstractions;
+using AI.Investment.Application.Observability;
+using AI.Investment.Domain.Execution;
+using AI.Investment.Domain.Limits;
+using AI.Investment.Domain.Risk;
+using AI.Investment.Domain.Securities;
+using AI.Investment.Domain.ValueObjects;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Npgsql;
+
+namespace AI.Investment.Infrastructure.Persistence.Paper;
+
+/// <summary>PAPER-PERSISTENCE-1 configuration. Which paper account, if any, the operations dashboard observes.</summary>
+/// <remarks>
+/// There is deliberately no setting here that enables paper execution, chooses an execution mode, or marks anything
+/// eligible. Observing an account is reading it.
+/// </remarks>
+public sealed class PaperPersistenceOptions
+{
+    public const string SectionName = "PaperPersistence";
+
+    /// <summary>The account to observe. Unset means the dashboard reports paper state as not configured.</summary>
+    public string? ObservedAccountId { get; set; }
+}
+
+/// <summary>The migration that creates the paper schema, and whether a database has applied it.</summary>
+public static class PaperPersistenceMigration
+{
+    /// <summary>Migration 16. Created, tested, and not deployed to Production.</summary>
+    public const string Id = "20261103075910_PaperPersistence1";
+
+    internal static async Task<bool> IsDeployedAsync(AppDbContext db, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var applied = await db.Database.GetAppliedMigrationsAsync(cancellationToken).ConfigureAwait(false);
+
+            return applied.Contains(Id, StringComparer.Ordinal);
+        }
+        catch (NpgsqlException)
+        {
+            // An unreachable database has deployed nothing this host can see. The status endpoint must still answer.
+            return false;
+        }
+    }
+}
+
+/// <summary>
+/// The persisted paper account the dashboard observes. Read only: it loads through <see cref="IPaperAccountStore.LoadAsync"/>
+/// and never saves. The mode it reports is the runtime's, which is Disabled - a stored account enables nothing.
+/// </summary>
+public sealed class EfPaperExecutionStateSource : IPaperExecutionStateSource
+{
+    private readonly AppDbContext _db;
+    private readonly IPaperAccountStore _store;
+    private readonly IOptions<PaperPersistenceOptions> _options;
+
+    public EfPaperExecutionStateSource(AppDbContext db, IPaperAccountStore store, IOptions<PaperPersistenceOptions> options)
+    {
+        _db = db ?? throw new ArgumentNullException(nameof(db));
+        _store = store ?? throw new ArgumentNullException(nameof(store));
+        _options = options ?? throw new ArgumentNullException(nameof(options));
+    }
+
+    public async Task<PaperExecutionRead> ReadAsync(CancellationToken cancellationToken = default)
+    {
+        var accountId = _options.Value.ObservedAccountId;
+
+        if (string.IsNullOrWhiteSpace(accountId))
+        {
+            return PaperExecutionRead.NotConfigured;
+        }
+
+        if (!await PaperPersistenceMigration.IsDeployedAsync(_db, cancellationToken).ConfigureAwait(false))
+        {
+            return new(PaperPersistenceState.SchemaNotDeployed, null);
+        }
+
+        try
+        {
+            var account = await _store.LoadAsync(accountId, cancellationToken).ConfigureAwait(false);
+
+            return account is null
+                ? new(PaperPersistenceState.NoAccount, null)
+                : new(PaperPersistenceState.Persisted, new PaperExecutionState(account, ExecutionMode.Disabled));
+        }
+        catch (PaperHistoryTooLargeException)
+        {
+            return new(PaperPersistenceState.TooLargeToProject, null);
+        }
+    }
+}
+
+/// <summary>Appends RK-1 assessments. See <see cref="IRiskAssessmentStore"/>.</summary>
+public sealed class EfRiskAssessmentStore : IRiskAssessmentStore
+{
+    private const string UniqueViolation = "23505";
+
+    private readonly AppDbContext _db;
+
+    public EfRiskAssessmentStore(AppDbContext db) => _db = db ?? throw new ArgumentNullException(nameof(db));
+
+    public async Task<bool> AppendAsync(RecordedRiskAssessment recorded, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(recorded);
+
+        var a = recorded.Assessment;
+        var s = recorded.Sizing;
+
+        _db.RiskAssessments.Add(new RiskAssessmentRecord
+        {
+            AssessmentId = a.AssessmentId,
+            ProposalId = a.ProposalId,
+            SecurityId = a.SecurityId.Value,
+            EvaluatedAtUtc = a.EvaluatedAtUtc,
+            Decision = a.Decision.ToString(),
+            PolicyVersion = a.PolicyVersion,
+            PolicyDigest = a.PolicyDigest,
+            PortfolioDigest = a.PortfolioDigest,
+            MarketSnapshotDigest = a.MarketSnapshotDigest,
+            InputDigest = a.InputDigest,
+            AssessmentDigest = a.Digest(),
+            SizingStatus = s?.Status.ToString(),
+            SizingMaximumQuantity = s?.MaximumAllowedQuantity,
+            SizingMaximumNotional = s?.MaximumAllowedNotional?.Amount,
+            SizingCurrency = s?.MaximumAllowedNotional?.Currency.Code,
+            SizingBindingConstraint = s?.BindingConstraint?.ToString(),
+            SizingReason = s?.Reason.ToString(),
+        });
+
+        for (var ordinal = 0; ordinal < a.LimitResults.Count; ordinal++)
+        {
+            var r = a.LimitResults[ordinal];
+
+            _db.RiskLimitResults.Add(new RiskLimitResultRecord
+            {
+                AssessmentId = a.AssessmentId,
+                Ordinal = ordinal,
+                Kind = r.Kind.ToString(),
+                Status = r.Status.ToString(),
+                ObservedValue = r.ObservedValue,
+                LimitValue = r.LimitValue,
+                Unit = r.Unit,
+                Reason = r.Reason.ToString(),
+                Explanation = r.Explanation,
+            });
+        }
+
+        try
+        {
+            await _db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+            return true;
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: UniqueViolation })
+        {
+            return false;
+        }
+        finally
+        {
+            _db.ChangeTracker.Clear();
+        }
+    }
+}
+
+/// <summary>
+/// Recorded RK-1 assessments, newest first and bounded. Each is rebuilt and must reproduce its stored digest; nothing is
+/// fabricated, and a missing store is Unavailable.
+/// </summary>
+public sealed class EfRiskAssessmentSource : IRiskAssessmentSource
+{
+    private readonly AppDbContext _db;
+
+    public EfRiskAssessmentSource(AppDbContext db) => _db = db ?? throw new ArgumentNullException(nameof(db));
+
+    public async Task<RiskAssessmentRead> RecentAsync(int limit, CancellationToken cancellationToken = default)
+    {
+        if (!await PaperPersistenceMigration.IsDeployedAsync(_db, cancellationToken).ConfigureAwait(false))
+        {
+            return new(RiskRecordState.SchemaNotDeployed, []);
+        }
+
+        var take = Math.Clamp(limit, 1, OperationsObservatory.MaxRows);
+
+        var rows = await _db.RiskAssessments.AsNoTracking()
+            .OrderByDescending(r => r.EvaluatedAtUtc).ThenBy(r => r.AssessmentId)
+            .Take(take)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+        var ids = rows.Select(r => r.AssessmentId).ToList();
+
+        var limits = (await _db.RiskLimitResults.AsNoTracking()
+            .Where(l => ids.Contains(l.AssessmentId))
+            .OrderBy(l => l.AssessmentId).ThenBy(l => l.Ordinal)
+            .ToListAsync(cancellationToken).ConfigureAwait(false)).ToLookup(l => l.AssessmentId);
+
+        return new(RiskRecordState.Available, [.. rows.Select(r => Rebuild(r, limits[r.AssessmentId]))]);
+    }
+
+    internal static RecordedRiskAssessment Rebuild(RiskAssessmentRecord r, IEnumerable<RiskLimitResultRecord> limits)
+    {
+        var assessment = new RiskAssessment(
+            r.AssessmentId, r.ProposalId, new SecurityId(r.SecurityId), r.EvaluatedAtUtc, Enum.Parse<RiskDecision>(r.Decision),
+            [.. limits.OrderBy(l => l.Ordinal).Select(l => new LimitCheckResult(
+                Enum.Parse<LimitKind>(l.Kind), Enum.Parse<LimitCheckStatus>(l.Status), l.ObservedValue, l.LimitValue, l.Unit,
+                Enum.Parse<RiskReasonCode>(l.Reason), l.Explanation))],
+            r.PolicyVersion, r.PolicyDigest, r.PortfolioDigest, r.MarketSnapshotDigest, r.InputDigest);
+
+        if (assessment.Digest() != r.AssessmentDigest)
+        {
+            throw new InvalidOperationException($"Risk assessment {r.AssessmentId:D} does not reproduce its stored digest; it is not presented.");
+        }
+
+        var sizing = r.SizingStatus is null
+            ? null
+            : new RiskSizingResult(
+                Enum.Parse<RiskSizingStatus>(r.SizingStatus), r.SizingMaximumQuantity,
+                r.SizingMaximumNotional is { } notional && r.SizingCurrency is { } currency ? Money.Create(notional, Currency.Create(currency)) : null,
+                r.SizingBindingConstraint is null ? null : Enum.Parse<LimitKind>(r.SizingBindingConstraint),
+                Enum.Parse<RiskReasonCode>(r.SizingReason!));
+
+        return new RecordedRiskAssessment(assessment, sizing);
+    }
+}

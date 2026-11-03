@@ -1,0 +1,25 @@
+{
+  "Schema": "technical-debt@1",
+  "Id": "ResearchDashboardFiguresNotFullyPinned",
+  "Value": "YES",
+  "RecordedBy": "PAPER-PERSISTENCE-1",
+  "RaisedBy": "DASHBOARD-OPS-1",
+  "Blocking": false,
+  "Summary": "Some research figures the operations dashboard shows are copied from the INT-1D stage report, which lives under the gitignored artifacts/ directory. They have no tracked declaration anchor, so no test can fail if they drift. No replacement value has been invented; each figure keeps the value its stage measured.",
+  "SourceOfUnanchoredFigures": "artifacts/verify/int-1d-historical-ranking-validation.md (untracked, local only)",
+  "CodeLocation": "src/AI.Investment.Application/Observability/SealedObservabilityBaseline.cs",
+  "Unanchored": [
+    { "Constant": "UniverseAtCanonicalCutoff", "Value": 308, "ReportLocator": "INT-1D section 2: 'UniverseAtCutoff 308'" },
+    { "Constant": "RankingEligibleAtCanonicalCutoff", "Value": 282, "ReportLocator": "INT-1D section 2: 'RankingEligible 282'" },
+    { "Constant": "CanonicalCutoffUtc", "Value": "2024-06-30", "ReportLocator": "INT-1D: 'INT-1C ScoreResult @ 2024-06-30'" },
+    { "Constant": "LatestHistoricalRankingCutoffUtc", "Value": "2026-05-31", "ReportLocator": "INT-1D backtest schedule: 'Latest supported ... 2026-05-31'" },
+    { "Constant": "HistoricalRankingDates", "Value": 57, "ReportLocator": "INT-1D summary: 'ranked at 57 monthly historical cutoffs'" },
+    { "Constant": "PredictiveValidation", "Value": "SignalObservedNotValidated", "ReportLocator": "INT-1D verdict: 'SIGNAL OBSERVED, NOT VALIDATED'" },
+    { "Constant": "ResearchLimitations", "Value": ["ResearchOrderingNotRecommendation", "WeightsUnvalidated", "QuintileOrderingNonMonotone", "HoldoutMagnitudeBelowDevelopment", "OutcomeCoverageVariesByQuintile", "SingleUniverseMarketAndWindow"], "ReportLocator": "INT-1D section 26 (codes paraphrase the report's four reasons plus the research-only and unvalidated-weights statements)" }
+  ],
+  "Anchored": [
+    { "Constant": "SealedUniverseMembers", "Value": 400, "Anchor": "declarations/universe-sample400-2021-2026.json Members length (DashboardOpsRuleTests)" },
+    { "Constant": "ScoreId / ScoreVersion", "Value": "research.opportunity-score / 1.0", "Anchor": "ResearchScoreCatalogue.V1 (code)" }
+  ],
+  "Remedy": "Seal the INT-1D validation receipt (cutoff schedule digest 02c6bf19..., populations, verdict) as a tracked declaration, and pin these constants against it. Not done here: inventing or re-deriving the figures is out of scope."
+}

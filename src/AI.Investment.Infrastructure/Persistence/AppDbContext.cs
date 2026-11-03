@@ -213,6 +213,23 @@ public sealed class AppDbContext : DbContext
     /// </remarks>
     public DbSet<PositionEvent> PositionEvents => Set<PositionEvent>();
 
+    // PAPER-PERSISTENCE-1. Written only by EfPaperAccountStore and EfRiskAssessmentStore; see GuardWrites for their rules.
+    public DbSet<Paper.PaperAccountRecord> PaperAccounts => Set<Paper.PaperAccountRecord>();
+
+    public DbSet<Paper.PaperOrderRecord> PaperOrders => Set<Paper.PaperOrderRecord>();
+
+    public DbSet<Paper.PaperOrderTransitionRecord> PaperOrderTransitions => Set<Paper.PaperOrderTransitionRecord>();
+
+    public DbSet<Paper.PaperFillRecord> PaperFills => Set<Paper.PaperFillRecord>();
+
+    public DbSet<Paper.PaperAuditEntryRecord> PaperAuditEntries => Set<Paper.PaperAuditEntryRecord>();
+
+    public DbSet<Paper.PaperReconciliationItemRecord> PaperReconciliationItems => Set<Paper.PaperReconciliationItemRecord>();
+
+    public DbSet<Paper.RiskAssessmentRecord> RiskAssessments => Set<Paper.RiskAssessmentRecord>();
+
+    public DbSet<Paper.RiskLimitResultRecord> RiskLimitResults => Set<Paper.RiskLimitResultRecord>();
+
     /// <summary>
     /// Commits domain changes. Throws <see cref="UnauthorizedWriteException"/> unless the
     /// Action/Policy seam has opened an authorisation window.
@@ -492,6 +509,28 @@ public sealed class AppDbContext : DbContext
                 $"aggregate; there is no operation for these. Attempted: {string.Join(", ", rewrittenReferenceIdentity)}.");
         }
 
+        // PAPER-PERSISTENCE-1. A paper account's history - transitions, fills, audit, reconciliations - and every RK-1
+        // assessment are append-only: a fill once recorded is a fact, and a reconciliation that disagreed is evidence,
+        // never something to edit into agreement. The two headers (paper_accounts, paper_orders) may only advance their
+        // progress columns, and nothing paper may be deleted. Like the position events beside them, these rules hold
+        // whether or not a write is authorised; creating a paper record still needs an authorisation (risk assessments
+        // excepted, as decision records - see IsOperationsRecord).
+        var rewrittenPaper = ChangeTracker
+            .Entries()
+            .Where(IsPaperRecord)
+            .Where(e => e.State == EntityState.Deleted || (e.State == EntityState.Modified && !IsPaperProgressUpdate(e)))
+            .Select(Describe)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        if (rewrittenPaper.Count > 0)
+        {
+            throw new UnauthorizedWriteException(
+                "Paper order history, fills, audit, reconciliations and risk assessments are append-only, and paper " +
+                "accounts and orders may only advance their state. Nothing paper is ever deleted. " +
+                $"Attempted: {string.Join(", ", rewrittenPaper)}.");
+        }
+
         if (_writeAuthorization.IsAuthorized)
         {
             return;
@@ -629,7 +668,8 @@ public sealed class AppDbContext : DbContext
     /// </para>
     /// </remarks>
     private static bool IsOperationsRecord(EntityEntry entry) =>
-        entry.Entity is OperatingCycle or Escalation or ShadowDecision or OutboxMessage ||
+        entry.Entity is OperatingCycle or Escalation or ShadowDecision or OutboxMessage
+            or Paper.RiskAssessmentRecord or Paper.RiskLimitResultRecord ||
         IsOperationsType(RootOwnerType(entry));
 
     /// <summary>
@@ -952,6 +992,32 @@ public sealed class AppDbContext : DbContext
         nameof(Watch.LastFiredAtUtc),
         nameof(Watch.FireCount),
     ];
+
+    /// <summary>A PAPER-PERSISTENCE-1 record.</summary>
+    private static bool IsPaperRecord(EntityEntry entry) =>
+        entry.Entity is Paper.PaperAccountRecord or Paper.PaperOrderRecord or Paper.PaperOrderTransitionRecord or Paper.PaperFillRecord
+            or Paper.PaperAuditEntryRecord or Paper.PaperReconciliationItemRecord or Paper.RiskAssessmentRecord or Paper.RiskLimitResultRecord;
+
+    /// <summary>The progress a paper header may record. Everything else about an account or an order is fixed at creation.</summary>
+    private static bool IsPaperProgressUpdate(EntityEntry entry)
+    {
+        string[] permitted = entry.Entity switch
+        {
+            Paper.PaperAccountRecord =>
+            [
+                nameof(Paper.PaperAccountRecord.State), nameof(Paper.PaperAccountRecord.ReconciliationRequired), nameof(Paper.PaperAccountRecord.Sequence),
+                nameof(Paper.PaperAccountRecord.LedgerEntryCount), nameof(Paper.PaperAccountRecord.StateDigest), nameof(Paper.PaperAccountRecord.AuditDigest),
+            ],
+            Paper.PaperOrderRecord =>
+            [
+                nameof(Paper.PaperOrderRecord.State), nameof(Paper.PaperOrderRecord.FilledQuantity), nameof(Paper.PaperOrderRecord.RemainingQuantity),
+                nameof(Paper.PaperOrderRecord.NeedsReconciliation), nameof(Paper.PaperOrderRecord.LastTransitionSequence),
+            ],
+            _ => [],
+        };
+
+        return entry.Properties.Where(p => p.IsModified).All(p => permitted.Contains(p.Metadata.Name, StringComparer.Ordinal));
+    }
 
     private static string Describe(EntityEntry entry)
     {

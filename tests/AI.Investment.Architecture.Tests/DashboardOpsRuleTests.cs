@@ -63,22 +63,35 @@ public sealed partial class DashboardOpsRuleTests
         var methods = typeof(OperationsObservatory).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
             .Select(m => m.Name).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
 
-        Assert.Equal(["KeyDigest", "Project", "ReadPaperAsync", "ReadRisk", "ReadStatusAsync"], methods);
+        Assert.Equal(["Code", "KeyDigest", "Project", "ReadPaperAsync", "ReadRiskAsync", "ReadStatusAsync"], methods);
 
         Assert.All(new[] { typeof(IPaperExecutionStateSource), typeof(IRiskAssessmentSource) }, source =>
             Assert.All(source.GetMethods(), m => Assert.Matches(ReadMember(), m.Name)));
     }
 
-    /// <summary>Nothing in a shipping assembly fabricates paper state or risk results for the dashboard.</summary>
+    /// <summary>
+    /// Nothing in a shipping assembly fabricates paper state or risk results for the dashboard. PAPER-PERSISTENCE-1 adds
+    /// exactly one persisted source of each, and neither can write: each reads, and reports the runtime mode (Disabled).
+    /// </summary>
     [Fact]
-    public void M_the_only_shipping_sources_answer_not_configured()
+    public async Task M_the_shipping_sources_are_the_defaults_and_the_persisted_readers()
     {
-        static List<Type> Implementations(Type contract) => [.. Shipping.SelectMany(a => a.GetTypes()).Where(t => !t.IsAbstract && !t.IsInterface && contract.IsAssignableFrom(t))];
+        static List<Type> Implementations(Type contract) => [.. Shipping.SelectMany(a => a.GetTypes()).Where(t => !t.IsAbstract && !t.IsInterface && contract.IsAssignableFrom(t)).OrderBy(t => t.Name, StringComparer.Ordinal)];
 
-        Assert.Equal([typeof(PaperExecutionStateNotConfigured)], Implementations(typeof(IPaperExecutionStateSource)));
-        Assert.Equal([typeof(RiskAssessmentsNotRecorded)], Implementations(typeof(IRiskAssessmentSource)));
-        Assert.Null(new PaperExecutionStateNotConfigured().Current());
-        Assert.False(new RiskAssessmentsNotRecorded().IsConfigured);
+        Assert.Equal([typeof(AI.Investment.Infrastructure.Persistence.Paper.EfPaperExecutionStateSource), typeof(PaperExecutionStateNotConfigured)], Implementations(typeof(IPaperExecutionStateSource)));
+        Assert.Equal([typeof(AI.Investment.Infrastructure.Persistence.Paper.EfRiskAssessmentSource), typeof(RiskAssessmentsNotRecorded)], Implementations(typeof(IRiskAssessmentSource)));
+        Assert.Null((await new PaperExecutionStateNotConfigured().ReadAsync()).State);
+        Assert.Equal(RiskRecordState.NotConfigured, (await new RiskAssessmentsNotRecorded().RecentAsync(1)).State);
+
+        // The persisted readers call no write: neither SaveChanges, a store's SaveAsync/AppendAsync, nor Add.
+        foreach (var file in new[] { "EfPaperSources.cs" })
+        {
+            var source = Read(Path.Combine("src", "AI.Investment.Infrastructure", "Persistence", "Paper", file));
+            var readers = ReaderBodies().Matches(source).Select(m => m.Value).ToList();
+
+            Assert.Equal(2, readers.Count);
+            Assert.All(readers, body => Assert.DoesNotMatch(WriteCall(), body));
+        }
     }
 
     [Fact]
@@ -234,6 +247,13 @@ public sealed partial class DashboardOpsRuleTests
     [GeneratedRegex(@"(?i)password|secret|token|apikey|api_key|connectionstring|credential|email|useragent|privatekey|bearer|contact")]
     private static partial Regex SecretName();
 
-    [GeneratedRegex(@"^(Current|Recent|get_IsConfigured|Equals|GetHashCode|GetType|ToString)$")]
+    [GeneratedRegex(@"^(ReadAsync|RecentAsync|Equals|GetHashCode|GetType|ToString)$")]
     private static partial Regex ReadMember();
+
+    /// <summary>The two reader classes, each from its declaration to the next class declaration or end of file.</summary>
+    [GeneratedRegex(@"public sealed class Ef(PaperExecutionStateSource|RiskAssessmentSource)\b.*?(?=\n/// <summary>|\z)", RegexOptions.Singleline)]
+    private static partial Regex ReaderBodies();
+
+    [GeneratedRegex(@"SaveChanges|SaveAsync|AppendAsync|\.Add\(|\.Attach\(|\.Remove\(|ExecuteSql|ExecuteUpdate|ExecuteDelete")]
+    private static partial Regex WriteCall();
 }

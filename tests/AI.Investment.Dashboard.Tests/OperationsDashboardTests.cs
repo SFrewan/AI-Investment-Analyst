@@ -541,7 +541,7 @@ public sealed class OperationsDashboardTests
             "Overdue", "NeverIngested", "NotScheduled", "Unavailable", "NoAssessmentsRecorded", "Available", "Accepted", "Refused", "NotEvaluable", "Pass",
             "Fail", "Sized", "Buy", "Sell", "Created", "RiskAccepted", "PolicyAccepted", "Submitted", "PartiallyFilled", "Filled", "Cancelled", "Rejected",
             "Expired", "Ambiguous", "ReconciliationRequired", "Matched", "MissingInternal", "MissingExternal", "QuantityMismatch", "CashMismatch",
-            "NotReconciled", "Resolved", "IdentityUnresolved", "Reachable",
+            "NotReconciled", "Resolved", "IdentityUnresolved", "Reachable", "Persisted", "SchemaNotDeployed", "NoAccount", "TooLargeToProject",
         };
 
         foreach (var language in Language.All)

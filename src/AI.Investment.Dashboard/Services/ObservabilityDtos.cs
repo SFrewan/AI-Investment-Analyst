@@ -230,13 +230,13 @@ public static class StatusTone
     {
         "Blocked", "Killed", "Engaged", "Unknown", "Fail", "Refused", "ReconciliationRequired", "Ambiguous", "Stale",
         "QuantityMismatch", "CashMismatch", "MissingInternal", "MissingExternal", "IdentityUnresolved", "Unavailable",
-        "Rejected", "AttentionRequired", "Overdue",
+        "Rejected", "AttentionRequired", "Overdue", "TooLargeToProject",
     };
 
     private static readonly HashSet<string> Neutral = new(StringComparer.Ordinal)
     {
         "Disengaged", "Normal", "Recorded", "RecordedAtSeal", "InMemoryReadModel", "Submitted", "Filled", "PartiallyFilled",
-        "Cancelled", "Expired", "Created", "RiskAccepted", "PolicyAccepted", "Buy", "Sell", "ResearchAndObservation",
+        "Cancelled", "Expired", "Created", "RiskAccepted", "PolicyAccepted", "Buy", "Sell", "ResearchAndObservation", "Persisted",
     };
 
     public static string For(string? code) =>

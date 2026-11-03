@@ -53,11 +53,12 @@ public sealed class OperationsObservatory
     public async Task<OperationalStatusView> ReadStatusAsync(CancellationToken cancellationToken = default)
     {
         var killSwitch = await _killSwitch.ReadAsync(null, cancellationToken).ConfigureAwait(false);
-        var paper = _paper.Current();
+        var read = await _paper.ReadAsync(cancellationToken).ConfigureAwait(false);
+        var paper = read.State;
         var gateBlocks = !new FinalShariahExecutionEligibilityGate().Evaluate(EligibilityProbe).Eligible;
-        var recentRisk = _risk.IsConfigured ? _risk.Recent(1) : [];
-        var latestRisk = recentRisk.Count > 0 ? recentRisk[0].Assessment.EvaluatedAtUtc : (DateTime?)null;
-        var persistence = paper is null ? "NotConfigured" : "InMemoryReadModel";
+        var risk = await _risk.RecentAsync(1, cancellationToken).ConfigureAwait(false);
+        var latestRisk = risk.Assessments.Count > 0 ? risk.Assessments[0].Assessment.EvaluatedAtUtc : (DateTime?)null;
+        var persistence = Code(read.Persistence);
 
         var shariah = Shariah(gateBlocks);
 
@@ -86,20 +87,22 @@ public sealed class OperationsObservatory
                 new FreshnessItemView("MarketSnapshot", "NotConfigured", null, "no runtime market snapshot source; nothing is fetched to refresh one"),
                 new FreshnessItemView("LatestResearchCutoff", "Recorded", SealedObservabilityBaseline.LatestHistoricalRankingCutoffUtc, SealedObservabilityBaseline.ResearchValidationReport),
                 new FreshnessItemView("LastSemanticReplay", "RecordedAtSeal", null, SealedObservabilityBaseline.SemanticReplaySealedBy + "; re-run with scripts/run-semantic-replay.ps1"),
-                new FreshnessItemView("LastRiskEvaluation", !_risk.IsConfigured ? "NotConfigured" : latestRisk is null ? "NotRecorded" : "Recorded", latestRisk, "RK-1 assessments"),
+                new FreshnessItemView("LastRiskEvaluation", risk.State != RiskRecordState.Available ? risk.State.ToString() : latestRisk is null ? "NotRecorded" : "Recorded", latestRisk, "RK-1 assessments"),
             ],
-            Blockers(gateBlocks, paper, killSwitch));
+            Blockers(gateBlocks, paper, persistence, killSwitch));
     }
 
     /// <summary>Recorded RK-1 assessments, or Unavailable when none are recorded.</summary>
-    public RiskPanelView ReadRisk(int limit = 50)
+    public async Task<RiskPanelView> ReadRiskAsync(int limit = 50, CancellationToken cancellationToken = default)
     {
-        if (!_risk.IsConfigured)
+        var read = await _risk.RecentAsync(Clamp(limit), cancellationToken).ConfigureAwait(false);
+
+        if (read.State != RiskRecordState.Available)
         {
             return new RiskPanelView("Unavailable", AuthorizesExecution: false, []);
         }
 
-        var recent = _risk.Recent(Clamp(limit));
+        var recent = read.Assessments.Take(Clamp(limit)).ToList();
 
         return new RiskPanelView(recent.Count == 0 ? "NoAssessmentsRecorded" : "Available", AuthorizesExecution: false, [.. recent.Select(Project)]);
     }
@@ -110,10 +113,12 @@ public sealed class OperationsObservatory
         var killSwitch = await _killSwitch.ReadAsync(null, cancellationToken).ConfigureAwait(false);
         var now = _clock.UtcNow;
 
-        return _paper.Current() is { } state
-            ? Project(state, killSwitch, now)
-            : new PaperOperationsView(now, "NotConfigured", Configured: false, ExecutionMode.Disabled.ToString(), "NotConfigured", killSwitch.ToString(),
-                null, [], [], [], [], new PaperReconciliationView("NotConfigured", false, 0, null, []), [], null, null);
+        var read = await _paper.ReadAsync(cancellationToken).ConfigureAwait(false);
+
+        return read.State is { } state
+            ? Project(state, killSwitch, now, Code(read.Persistence))
+            : new PaperOperationsView(now, Code(read.Persistence), Configured: false, ExecutionMode.Disabled.ToString(), "NotConfigured", killSwitch.ToString(),
+                null, [], [], [], [], new PaperReconciliationView(Code(read.Persistence), false, 0, null, []), [], null, null);
     }
 
     // ---- projections --------------------------------------------------------------------------------------
@@ -138,22 +143,24 @@ public sealed class OperationsObservatory
     /// Projects a paper account. Pure: the account's digests are unchanged by projecting. Reuses
     /// <see cref="PaperExecutionReadModel"/> for the account summary and positions.
     /// </summary>
-    public static PaperOperationsView Project(PaperExecutionState state, KillSwitchState killSwitch, DateTime projectedAtUtc)
+    public static PaperOperationsView Project(PaperExecutionState state, KillSwitchState killSwitch, DateTime projectedAtUtc, string persistence = "InMemoryReadModel")
     {
         ArgumentNullException.ThrowIfNull(state);
 
         var account = state.Account;
         var view = PaperExecutionReadModel.Project(account, state.Mode, killSwitch, projectedAtUtc, recentFills: MaxRows);
         var summary = view.Account;
-        var lastReconciliation = account.Audit.LastOrDefault(e => e.Kind == PaperAuditKind.Reconciled);
-        var reconciled = lastReconciliation is null ? [] : ParseReconciliation(lastReconciliation.Detail);
+        var lastReconciliation = account.Reconciliations.Count > 0 ? account.Reconciliations[^1] : null;
+        IReadOnlyList<ReconciliationItemView> reconciled = lastReconciliation is null
+            ? []
+            : [.. lastReconciliation.Result.Items.Select(i => new ReconciliationItemView(i.Subject, i.Status.ToString()))];
         var byOrder = OrderStatuses(reconciled);
         var orders = account.Orders;
         var awaiting = orders.Count(o => o.NeedsReconciliation);
 
         return new PaperOperationsView(
             projectedAtUtc,
-            "InMemoryReadModel",
+            persistence,
             Configured: true,
             state.Mode.ToString(),
             account.State.ToString(),
@@ -177,7 +184,7 @@ public sealed class OperationsObservatory
             [.. orders.SelectMany(o => o.Fills)
                 .OrderByDescending(f => f.FilledAtUtc).ThenBy(f => f.OrderIntentId).ThenByDescending(f => f.FillNumber).Take(MaxRows)
                 .Select(f => new PaperFillView(f.FillId, f.OrderIntentId, f.SecurityId.Value, f.Side.ToString(), f.Quantity,
-                    ReferencePrice: null, f.Price.Amount, f.SlippageModel, f.Fees.Amount, f.FeeModel, f.FilledAtUtc, f.FillNumber, f.FillPolicyVersion, f.MarketSnapshotDigest))],
+                    f.ReferencePrice.Amount, f.Price.Amount, f.SlippageModel, f.Fees.Amount, f.FeeModel, f.FilledAtUtc, f.FillNumber, f.FillPolicyVersion, f.MarketSnapshotDigest))],
             new PaperReconciliationView(
                 account.ReconciliationRequired || awaiting > 0 ? "ReconciliationRequired"
                     : lastReconciliation is null ? "NotReconciled"
@@ -281,7 +288,7 @@ public sealed class OperationsObservatory
         "RecordedBySealedStages",
         [SealedObservabilityBaseline.OwnershipShariahReviewPending]);
 
-    private static List<BlockerView> Blockers(bool gateBlocks, PaperExecutionState? paper, KillSwitchState killSwitch)
+    private static List<BlockerView> Blockers(bool gateBlocks, PaperExecutionState? paper, string persistence, KillSwitchState killSwitch)
     {
         var blockers = new List<BlockerView>
         {
@@ -300,7 +307,7 @@ public sealed class OperationsObservatory
         if (paper is null)
         {
             blockers.Add(new(SealedObservabilityBaseline.PaperPersistenceDeferred,
-                "paper persistence is a separate governed stage; no paper history is stored", "PAPER-FOUNDATION-1-R"));
+                "no persisted paper account is available to this host (" + persistence + "); nothing is fabricated", "PAPER-PERSISTENCE-1"));
         }
 
         blockers.Add(new(SealedObservabilityBaseline.PerStrategyCapIdentityPrerequisite,
@@ -320,6 +327,9 @@ public sealed class OperationsObservatory
 
         return blockers;
     }
+
+    /// <summary>The stable code a persistence state travels as. InMemory keeps its DASHBOARD-OPS-1 code.</summary>
+    public static string Code(PaperPersistenceState state) => state == PaperPersistenceState.InMemory ? "InMemoryReadModel" : state.ToString();
 
     private static int Clamp(int limit) => limit < 1 ? 1 : Math.Min(limit, MaxRows);
 }

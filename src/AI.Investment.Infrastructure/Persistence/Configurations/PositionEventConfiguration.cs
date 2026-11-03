@@ -4,6 +4,7 @@ using AI.Investment.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using AI.Investment.Infrastructure.Persistence.Paper;
 
 namespace AI.Investment.Infrastructure.Persistence.Configurations;
 
@@ -26,7 +27,12 @@ public sealed class PositionEventConfiguration : IEntityTypeConfiguration<Positi
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        builder.ToTable("position_events");
+        // PAPER-PERSISTENCE-1: a paper position event carries its account, its SecurityId and its sequence; a row of the
+        // platform's own book (paper_account_id NULL) is unchanged and may predate SecurityId. The check makes it
+        // impossible to persist a paper event without an authoritative identity - nothing is inferred from a label.
+        builder.ToTable("position_events", table => table.HasCheckConstraint(
+            "ck_position_events_paper_identity",
+            "paper_account_id IS NULL OR (security_id IS NOT NULL AND sequence IS NOT NULL)"));
 
         builder.HasKey(e => e.PositionEventId);
 
@@ -55,12 +61,22 @@ public sealed class PositionEventConfiguration : IEntityTypeConfiguration<Positi
 
         builder.Property(e => e.OccurredAtUtc).HasColumnName("occurred_at_utc").IsRequired();
 
-        // PAPER-FOUNDATION-1-R: SecurityId and Sequence exist only on the in-memory paper path. Persisting
-        // them needs a migration, and a migration here ships only with its own deployment manifest
-        // (ProductionDeploymentDom5cTests pins the migration graph). Until then they are not mapped, and an
-        // architecture rule keeps the paper path free of persistence so no SecurityId is silently dropped.
-        builder.Ignore(e => e.SecurityId);
-        builder.Ignore(e => e.Sequence);
+        // PAPER-PERSISTENCE-1 (migration 16, created and not deployed): SecurityId and Sequence are persisted.
+        builder.Property(e => e.SecurityId)
+            .HasColumnName("security_id")
+            .HasConversion(new ValueConverter<AI.Investment.Domain.Securities.SecurityId, Guid>(id => id.Value, value => new AI.Investment.Domain.Securities.SecurityId(value)));
+
+        builder.Property(e => e.Sequence).HasColumnName("sequence");
+
+        builder.Property<string?>(PaperShadow.AccountId).HasColumnName("paper_account_id").HasMaxLength(100);
+        builder.HasOne<PaperAccountRecord>().WithMany().HasForeignKey(PaperShadow.AccountId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(PaperShadow.AccountId, nameof(PositionEvent.Sequence))
+            .IsUnique()
+            .HasDatabaseName("ux_position_events_paper_account_sequence");
+
+        // The platform's own book never sees a paper row: every query on this table excludes them unless it asks
+        // explicitly (only the paper store does).
+        builder.HasQueryFilter(e => EF.Property<string?>(e, PaperShadow.AccountId) == null);
 
         // An explicit converter over the non-nullable type, as on the ledger: EF composes the
         // nullability itself, whereas a lambda written against the nullable form binds to the

@@ -39,7 +39,8 @@ public sealed class ObservabilityController : ControllerBase
     /// <summary>Recorded RK-1 assessments. Acceptance authorises nothing.</summary>
     [HttpGet("risk")]
     [ProducesResponseType(typeof(RiskPanelView), StatusCodes.Status200OK)]
-    public IActionResult GetRisk([FromQuery] int limit = 50) => Ok(_observatory.ReadRisk(limit));
+    public async Task<IActionResult> GetRiskAsync([FromQuery] int limit = 50, CancellationToken cancellationToken = default) =>
+        Ok(await _observatory.ReadRiskAsync(limit, cancellationToken).ConfigureAwait(false));
 
     /// <summary>Paper orders, fills, positions, reconciliation and audit, or "not configured".</summary>
     [HttpGet("paper")]

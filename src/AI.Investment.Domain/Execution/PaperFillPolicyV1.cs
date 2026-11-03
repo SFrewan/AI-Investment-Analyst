@@ -149,7 +149,8 @@ public sealed record PaperFillPolicyV1(FixedBasisPointsSlippageV1 Slippage, int 
                 Version,
                 Slippage.Describe(),
                 ZeroFeeSimulationV1.Version,
-                snapshot.Digest()),
+                snapshot.Digest(),
+                snapshot.ReferencePrice),
             string.Empty);
     }
 
