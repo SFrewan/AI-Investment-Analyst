@@ -12,10 +12,39 @@
   "PaperRuntimeWriterEnabled": false,
   "RealSecurityPaperEnabled": false,
   "LiveVenueEnabled": false,
-  "Created": false,
+  "Created": true,
   "OwnerApprovalRequired": true,
-  "OwnerApprovalStatus": "PENDING",
+  "OwnerApprovalStatus": "APPROVED",
   "ApprovalMarker": "PAPER_ENVIRONMENT_CREATION_APPROVAL_REQUIRED",
+  "OwnerApproval": "Approved 2026-11-03 for exactly this target, with conditions: loopback-only listener (127.0.0.1, optionally ::1), no firewall rule, SCRAM-SHA-256 and no trust, paper_runtime and paper_migrator NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS, no UPDATE where not required, paper_admin never an application credential, migration 16 not applied, execution switches off.",
+
+  "Creation": {
+    "CreatedBy": "scripts/create-paper-environment.ps1",
+    "VerifiedBy": "scripts/verify-paper-environment.ps1 (40 checks, 0 failed; log artifacts/verify/paper-env-1-verification.log, local)",
+    "ServerIdentityDiffersFromProduction": true,
+    "ProductionServerUnchanged": "postgresql-x64-16, port 5432, C:/Program Files/PostgreSQL/16/data; no paper role or database on it",
+    "ListenerObserved": "127.0.0.1:5433 and [::1]:5433 only; not reachable on the host's non-loopback address",
+    "HbaObserved": "host all all 127.0.0.1/32 scram-sha-256; host all all ::1/128 scram-sha-256 (nothing else)",
+    "ServiceAccount": "NT AUTHORITY\\NetworkService (as the Production service); access to the data directory only",
+    "DirectoryAcls": "data: current user, NetworkService, SYSTEM, Administrators; backups and credentials: the current user only",
+    "DatabaseState": "ai_investment_paper exists and is empty: no tables, no __EFMigrationsHistory",
+    "CredentialStores": {
+      "paper_runtime": "the API's user-secrets, key PaperEnvironment:DatabaseConnection (used only when Environment:Class = ControlledPaperEnvironment)",
+      "paper_migrator": "user environment variable AIINV_PAPER_MIGRATION_DB (scripts only; not in the application's configuration sources)",
+      "paper_admin": "C:\\PostgreSQL\\paper-16\\credentials\\paper_admin.dpapi (DPAPI, current user only); never in user-secrets, environment, appsettings, repository, dashboard or logs"
+    },
+    "AdminMaintenanceModel": "paper_admin is retained as the paper cluster's only superuser for controlled maintenance and recovery (it is the one role that can repair roles, privileges or the database). It is loopback-only, SCRAM-only, and its credential is DPAPI-protected for this user. Disabling its login would leave no recovery path short of reinitialising the cluster, so it is kept and never used by the application.",
+    "UpdateGrantsDeferred": {
+      "Reason": "No table exists yet. UPDATE is granted per table and, where PostgreSQL allows, per column in PAPER-ROLLOUT-1, after migration 16 creates the tables - never as a schema-wide default.",
+      "KnownRequiredByCurrentPersistence": [
+        "paper_accounts: state, reconciliation_required, sequence, ledger_entry_count, state_digest, audit_digest (EfPaperAccountStore header advance)",
+        "paper_orders: state, filled_quantity, remaining_quantity, needs_reconciliation, last_transition_sequence (EfPaperAccountStore order progress)",
+        "operating_cycles, outbox_messages, watches, escalations: their progress columns (AppDbContext.IsProgressUpdate)"
+      ],
+      "ToConfirmInRollout": ["opportunities", "approval_tokens", "autonomy_grants", "promotion_warrants", "live_venue_authorizations", "data_sources", "companies", "securities", "kill_switch"],
+      "NeverRequired": "Every table GuardWrites treats as append-only (for example paper_order_transitions, paper_fills, paper_audit_entries, ledger_entries, audit_records). The list is enumerated mechanically in rollout; a table on no list gets SELECT, INSERT only."
+    }
+  },
 
   "Inventory": {
     "PostgreSqlInstances": "one: PostgreSQL 16.15, Windows service postgresql-x64-16, port 5432, listen_addresses '*' with pg_hba admitting only 127.0.0.1/::1 (scram-sha-256)",
@@ -39,7 +68,7 @@
   "Proposal": {
     "Host": "localhost (this development host)",
     "Port": 5433,
-    "ListenAddresses": "localhost",
+    "ListenAddresses": "127.0.0.1,::1",
     "Hba": "local, 127.0.0.1/32 and ::1/128 only, scram-sha-256",
     "Service": "postgresql-x64-16-paper (automatic start)",
     "DataDirectory": "C:\\PostgreSQL\\paper-16\\data",
@@ -47,7 +76,7 @@
     "Roles": [
       { "Role": "paper_admin", "Purpose": "cluster bootstrap superuser of the paper cluster only; not used by the application" },
       { "Role": "paper_migrator", "Purpose": "owns ai_investment_paper; applies approved migrations (PAPER-ROLLOUT-1)", "Privileges": "database owner; NOCREATEDB NOCREATEROLE NOSUPERUSER" },
-      { "Role": "paper_runtime", "Purpose": "the application", "Privileges": "CONNECT on ai_investment_paper; USAGE on schema public; SELECT, INSERT, UPDATE on tables and USAGE on sequences (granted after migrations); no DELETE, TRUNCATE, CREATE, DROP; NOCREATEDB NOCREATEROLE NOSUPERUSER" }
+      { "Role": "paper_runtime", "Purpose": "the application", "Privileges": "CONNECT on ai_investment_paper only; USAGE on schema public; default privileges SELECT, INSERT on tables and USAGE, SELECT on sequences; UPDATE granted per table and column in PAPER-ROLLOUT-1 (see Creation.UpdateGrantsDeferred); never DELETE, TRUNCATE, CREATE, DROP; NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS" }
     ],
     "Credentials": "generated locally with a cryptographic random generator, written only to Windows DPAPI-protected user-secrets / user environment variables named in ConfigurationContract, never printed, never committed, never in a file name",
     "NetworkExposure": "none beyond loopback; no firewall rule is created",
@@ -61,24 +90,14 @@
     "MigrationState": "empty database after creation; PAPER-ROLLOUT-1 applies migrations 1-16 under its own authorisation"
   },
 
-  "ProposedCommands": [
-    "$bin = 'C:\\Program Files\\PostgreSQL\\16\\bin'; $root = 'C:\\PostgreSQL\\paper-16'; $data = Join-Path $root 'data'",
-    "New-Item -ItemType Directory -Force $root | Out-Null",
-    "# a random superuser password, written to a temporary file readable only by this user, deleted after initdb",
-    "& \"$bin\\initdb.exe\" -D $data -U paper_admin --auth=scram-sha-256 --pwfile=<temporary password file> -E UTF8 --locale=C",
-    "Add-Content (Join-Path $data 'postgresql.conf') \"listen_addresses = 'localhost'`nport = 5433\"",
-    "& \"$bin\\pg_ctl.exe\" register -N postgresql-x64-16-paper -D $data -S auto",
-    "Start-Service postgresql-x64-16-paper",
-    "psql -h localhost -p 5433 -U paper_admin -d postgres: CREATE ROLE paper_migrator LOGIN PASSWORD '<generated>' NOSUPERUSER NOCREATEDB NOCREATEROLE; CREATE ROLE paper_runtime LOGIN PASSWORD '<generated>' NOSUPERUSER NOCREATEDB NOCREATEROLE; CREATE DATABASE ai_investment_paper OWNER paper_migrator; REVOKE ALL ON DATABASE ai_investment_paper FROM PUBLIC; GRANT CONNECT ON DATABASE ai_investment_paper TO paper_migrator, paper_runtime; REVOKE ALL ON DATABASE postgres FROM PUBLIC",
-    "psql -h localhost -p 5433 -U paper_migrator -d ai_investment_paper: REVOKE CREATE ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public TO paper_runtime; ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE ON TABLES TO paper_runtime; ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE ON SEQUENCES TO paper_runtime",
-    "store the two application connection strings (paper_runtime, paper_migrator) in user-secrets / user environment under the ConfigurationContract keys; print nothing"
-  ],
+  "ProposedCommands": "Superseded by the executed, reviewed scripts/create-paper-environment.ps1. Differences from the pre-approval draft, all in the direction of the owner's conditions: listen_addresses '127.0.0.1,::1' rather than 'localhost'; pg_hba with no local line (Windows has no Unix socket); NOREPLICATION NOBYPASSRLS added to both roles; REVOKE ALL (not only CREATE) on schema public and on postgres and template1 from PUBLIC; default privileges SELECT, INSERT only (UPDATE deferred to per-table grants); the service runs as NetworkService with access to the data directory only.",
   "CleanupCommands": [
+    "PRECONDITION: (Get-CimInstance Win32_Service -Filter \"Name='postgresql-x64-16-paper'\").PathName contains -D \"C:\\PostgreSQL\\paper-16\\data\"; otherwise stop",
     "Stop-Service postgresql-x64-16-paper",
     "& 'C:\\Program Files\\PostgreSQL\\16\\bin\\pg_ctl.exe' unregister -N postgresql-x64-16-paper",
     "Remove-Item -Recurse -Force 'C:\\PostgreSQL\\paper-16'",
-    "remove the PaperEnvironment user-secrets / environment keys",
-    "the Production cluster (port 5432) is never touched by creation or cleanup"
+    "remove the user-secret PaperEnvironment:DatabaseConnection and the user environment variable AIINV_PAPER_MIGRATION_DB",
+    "the Production cluster (service postgresql-x64-16, port 5432, database ai_investment) is never touched by creation or cleanup"
   ],
   "ExpectedRuntimeEffect": "one more local PostgreSQL service on port 5433 (loopback), about 50 MB on disk and a small idle memory footprint. No application behaviour changes until a host is started with Environment:Class = ControlledPaperEnvironment.",
 
@@ -135,7 +154,7 @@
     "PaperSecurityIdForeignKey": "DEFERRED_UNTIL_REAL_PAPER_ENABLEMENT",
     "LegacyNumericPrecisionExpansion": "DEFERRED_SEPARATE_MIGRATION_IF_REQUIRED",
     "PerStrategyCapStatus": "DEFERRED_IDENTITY_PREREQUISITE",
-    "LeastPrivilegeVerification": "planned (paper_runtime without DELETE/CREATE/DROP); verified only once the environment is created"
+    "LeastPrivilegeVerification": "VERIFIED at creation (scripts/verify-paper-environment.ps1); per-table UPDATE grants remain for PAPER-ROLLOUT-1"
   },
 
   "ShariahWall": "Synthetic, test-authorised data only until a final execution-grade Shari'ah gate exists. No real-security paper eligibility; no owner research interpretation authorises this environment.",

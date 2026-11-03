@@ -6,7 +6,7 @@ using Xunit;
 namespace AI.Investment.Architecture.Tests;
 
 /// <summary>
-/// PAPER-ENV-1: the environment declaration records an uncreated, unapproved environment with every execution switch
+/// PAPER-ENV-1: the environment declaration records the approved, created environment with every execution switch
 /// off, committed configuration carries no paper connection and no credential, and the configuration contract's defaults
 /// are the safe values.
 /// </summary>
@@ -27,7 +27,7 @@ public sealed partial class PaperEnvironmentRuleTests
     private static string Read(string relative) => File.ReadAllText(Path.Combine(Root(), relative));
 
     [Fact]
-    public void The_declaration_records_an_unapproved_uncreated_non_production_environment_with_execution_off()
+    public void The_declaration_records_an_approved_created_non_production_environment_with_execution_off()
     {
         var text = Read("declarations/deployment/paper-environment-1.json");
         using var declaration = JsonDocument.Parse(text);
@@ -42,12 +42,41 @@ public sealed partial class PaperEnvironmentRuleTests
         Assert.False(root.GetProperty("PaperRuntimeWriterEnabled").GetBoolean());
         Assert.False(root.GetProperty("RealSecurityPaperEnabled").GetBoolean());
         Assert.False(root.GetProperty("LiveVenueEnabled").GetBoolean());
-        Assert.False(root.GetProperty("Created").GetBoolean());
+        Assert.True(root.GetProperty("Created").GetBoolean());
         Assert.True(root.GetProperty("OwnerApprovalRequired").GetBoolean());
-        Assert.Equal("PENDING", root.GetProperty("OwnerApprovalStatus").GetString());
+        Assert.Equal("APPROVED", root.GetProperty("OwnerApprovalStatus").GetString());
         Assert.Equal(5433, root.GetProperty("Proposal").GetProperty("Port").GetInt32());
-        Assert.Equal("localhost", root.GetProperty("Proposal").GetProperty("ListenAddresses").GetString());
+        Assert.Equal("127.0.0.1,::1", root.GetProperty("Proposal").GetProperty("ListenAddresses").GetString());
+        Assert.Equal("none", root.GetProperty("Secrets").GetString());
         Assert.DoesNotMatch(Secret(), text);
+    }
+
+    [Fact]
+    public void The_cleanup_procedure_can_target_only_the_paper_environment()
+    {
+        using var declaration = JsonDocument.Parse(Read("declarations/deployment/paper-environment-1.json"));
+        var commands = declaration.RootElement.GetProperty("CleanupCommands").EnumerateArray().Select(c => c.GetString()!).ToArray();
+
+        // The first step proves the service is the paper one before anything is stopped or removed.
+        Assert.StartsWith("PRECONDITION:", commands[0], StringComparison.Ordinal);
+        Assert.Contains(@"C:\PostgreSQL\paper-16\data", commands[0], StringComparison.Ordinal);
+
+        // Every acting step names the paper service or directory; the closing statement is the only mention of Production.
+        foreach (var command in commands[1..^1])
+        {
+            Assert.True(
+                command.Contains("postgresql-x64-16-paper", StringComparison.Ordinal)
+                || command.Contains(@"C:\PostgreSQL\paper-16", StringComparison.Ordinal)
+                || command.Contains("PaperEnvironment:DatabaseConnection", StringComparison.Ordinal),
+                command);
+            Assert.DoesNotMatch(@"postgresql-x64-16(?!-paper)|\b5432\b|\bai_investment\b(?!_paper)|Program Files\\PostgreSQL\\16\\data", command);
+        }
+
+        Assert.Contains("never touched", commands[^1], StringComparison.Ordinal);
+
+        // A reset acts on port 5433 only.
+        var reset = declaration.RootElement.GetProperty("ResetPlan").EnumerateArray().Select(c => c.GetString()!).ToArray();
+        Assert.Contains(reset, r => r.Contains("DROP DATABASE ai_investment_paper", StringComparison.Ordinal) && r.Contains("5433", StringComparison.Ordinal));
     }
 
     [Fact]
