@@ -1,0 +1,143 @@
+{
+  "Schema": "controlled-environment@1",
+  "Stage": "PAPER-ENV-1",
+  "Parent": "PAPER-DEPLOY-REVIEW-1",
+  "EnvironmentClass": "ControlledPaperEnvironment",
+  "Production": false,
+  "TargetType": "DedicatedPostgreSqlClusterOnDevelopmentHost",
+  "DatabaseLogicalName": "ai_investment_paper",
+  "MigrationTarget": 16,
+  "MigrationApplied": false,
+  "ExecutionMode": "Disabled",
+  "PaperRuntimeWriterEnabled": false,
+  "RealSecurityPaperEnabled": false,
+  "LiveVenueEnabled": false,
+  "Created": false,
+  "OwnerApprovalRequired": true,
+  "OwnerApprovalStatus": "PENDING",
+  "ApprovalMarker": "PAPER_ENVIRONMENT_CREATION_APPROVAL_REQUIRED",
+
+  "Inventory": {
+    "PostgreSqlInstances": "one: PostgreSQL 16.15, Windows service postgresql-x64-16, port 5432, listen_addresses '*' with pg_hba admitting only 127.0.0.1/::1 (scram-sha-256)",
+    "Roles": "one: postgres (superuser). Every database, Production included, is owned by it",
+    "Databases": "ai_investment (Production); seven *_tests databases; postgres",
+    "ExistingControlledPaperEnvironment": "none",
+    "ContainerCapability": "no Docker; WSL present but unused",
+    "OtherServers": "none known to the repository",
+    "Disk": "about 69 GB free on C:"
+  },
+
+  "Candidates": [
+    { "Option": "A", "Target": "existing dedicated non-production PostgreSQL database", "Available": false, "Recommendation": "NotApplicable" },
+    { "Option": "B", "Target": "new database ai_investment_paper on the existing 5432 cluster", "Isolation": "shared cluster, shared superuser and catalogue with Production; the paper roles could CONNECT to ai_investment unless Production's database privileges were changed (a Production modification)", "Risk": "highest confusion with Production of the viable options", "Recommendation": "NotRecommended" },
+    { "Option": "C", "Target": "new PostgreSQL 16 cluster on this host, port 5433, localhost only", "Isolation": "separate process, data directory, port, roles and catalogue; no shared superuser; Production's cluster is not modified", "Complexity": "moderate (initdb, register a Windows service)", "Risk": "low", "Recommendation": "Recommended" },
+    { "Option": "D", "Target": "existing non-production VM or server", "Available": false, "Recommendation": "NotApplicable" },
+    { "Option": "E", "Target": "new VM or container", "Isolation": "strongest", "Complexity": "high: no Docker installed; cloud or VM provisioning is out of scope without infrastructure approval", "Recommendation": "NotRecommended now" },
+    { "Option": "F", "Target": "PostgreSQL inside WSL", "Isolation": "good", "Complexity": "high: a second toolchain and service lifecycle for no gain over C", "Recommendation": "NotRecommended" }
+  ],
+
+  "Proposal": {
+    "Host": "localhost (this development host)",
+    "Port": 5433,
+    "ListenAddresses": "localhost",
+    "Hba": "local, 127.0.0.1/32 and ::1/128 only, scram-sha-256",
+    "Service": "postgresql-x64-16-paper (automatic start)",
+    "DataDirectory": "C:\\PostgreSQL\\paper-16\\data",
+    "Database": "ai_investment_paper",
+    "Roles": [
+      { "Role": "paper_admin", "Purpose": "cluster bootstrap superuser of the paper cluster only; not used by the application" },
+      { "Role": "paper_migrator", "Purpose": "owns ai_investment_paper; applies approved migrations (PAPER-ROLLOUT-1)", "Privileges": "database owner; NOCREATEDB NOCREATEROLE NOSUPERUSER" },
+      { "Role": "paper_runtime", "Purpose": "the application", "Privileges": "CONNECT on ai_investment_paper; USAGE on schema public; SELECT, INSERT, UPDATE on tables and USAGE on sequences (granted after migrations); no DELETE, TRUNCATE, CREATE, DROP; NOCREATEDB NOCREATEROLE NOSUPERUSER" }
+    ],
+    "Credentials": "generated locally with a cryptographic random generator, written only to Windows DPAPI-protected user-secrets / user environment variables named in ConfigurationContract, never printed, never committed, never in a file name",
+    "NetworkExposure": "none beyond loopback; no firewall rule is created",
+    "StorageEstimate": {
+      "Initial": "about 50 MB (cluster template plus an empty schema; the seeded migration-16 clone measured 9.6 MB)",
+      "Growth": "paper records are small: about 2 to 5 KB per order including transitions, fills, ledger, position and audit rows; 10,000 orders is under 50 MB",
+      "BackupHeadroom": "custom-format dumps are a fraction of the database; keep 10 dumps",
+      "Recommended": "reserve 2 GB, which also covers a later, separately governed Production-shaped reference copy (694 MB measured, 66 MB dump)"
+    },
+    "Seed": "schema only; synthetic test-authorised fixtures only; no Production data copy",
+    "MigrationState": "empty database after creation; PAPER-ROLLOUT-1 applies migrations 1-16 under its own authorisation"
+  },
+
+  "ProposedCommands": [
+    "$bin = 'C:\\Program Files\\PostgreSQL\\16\\bin'; $root = 'C:\\PostgreSQL\\paper-16'; $data = Join-Path $root 'data'",
+    "New-Item -ItemType Directory -Force $root | Out-Null",
+    "# a random superuser password, written to a temporary file readable only by this user, deleted after initdb",
+    "& \"$bin\\initdb.exe\" -D $data -U paper_admin --auth=scram-sha-256 --pwfile=<temporary password file> -E UTF8 --locale=C",
+    "Add-Content (Join-Path $data 'postgresql.conf') \"listen_addresses = 'localhost'`nport = 5433\"",
+    "& \"$bin\\pg_ctl.exe\" register -N postgresql-x64-16-paper -D $data -S auto",
+    "Start-Service postgresql-x64-16-paper",
+    "psql -h localhost -p 5433 -U paper_admin -d postgres: CREATE ROLE paper_migrator LOGIN PASSWORD '<generated>' NOSUPERUSER NOCREATEDB NOCREATEROLE; CREATE ROLE paper_runtime LOGIN PASSWORD '<generated>' NOSUPERUSER NOCREATEDB NOCREATEROLE; CREATE DATABASE ai_investment_paper OWNER paper_migrator; REVOKE ALL ON DATABASE ai_investment_paper FROM PUBLIC; GRANT CONNECT ON DATABASE ai_investment_paper TO paper_migrator, paper_runtime; REVOKE ALL ON DATABASE postgres FROM PUBLIC",
+    "psql -h localhost -p 5433 -U paper_migrator -d ai_investment_paper: REVOKE CREATE ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public TO paper_runtime; ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE ON TABLES TO paper_runtime; ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE ON SEQUENCES TO paper_runtime",
+    "store the two application connection strings (paper_runtime, paper_migrator) in user-secrets / user environment under the ConfigurationContract keys; print nothing"
+  ],
+  "CleanupCommands": [
+    "Stop-Service postgresql-x64-16-paper",
+    "& 'C:\\Program Files\\PostgreSQL\\16\\bin\\pg_ctl.exe' unregister -N postgresql-x64-16-paper",
+    "Remove-Item -Recurse -Force 'C:\\PostgreSQL\\paper-16'",
+    "remove the PaperEnvironment user-secrets / environment keys",
+    "the Production cluster (port 5432) is never touched by creation or cleanup"
+  ],
+  "ExpectedRuntimeEffect": "one more local PostgreSQL service on port 5433 (loopback), about 50 MB on disk and a small idle memory footprint. No application behaviour changes until a host is started with Environment:Class = ControlledPaperEnvironment.",
+
+  "ConfigurationContract": {
+    "Environment:Class": "ControlledPaperEnvironment (declared, never inferred)",
+    "PaperEnvironment:DatabaseConnection": "the paper_runtime connection. Required; there is no fallback to Database:ConnectionString",
+    "PaperEnvironment:ExpectedDatabaseName": "ai_investment_paper (default)",
+    "PaperEnvironment:ExecutionMode": "Disabled (default; any other value refuses start)",
+    "PaperEnvironment:PaperRuntimeWriterEnabled": "false (default; true refuses start)",
+    "PaperEnvironment:LiveVenueEnabled": "false (default; true refuses start)",
+    "PaperEnvironment:RealSecurityPaperEnabled": "false (default; true refuses start)",
+    "PaperPersistence:ObservedAccountId": "optional; which persisted account the dashboard observes",
+    "AIINV_PAPER_MIGRATION_DB": "the paper_migrator connection, for PAPER-ROLLOUT-1 only; never read by the application"
+  },
+
+  "ProductionGuard": [
+    "A ControlledPaperEnvironment host resolves its database only from PaperEnvironment:DatabaseConnection; missing refuses start (PaperEnvironmentUnavailable) - the user-secrets Database:ConnectionString, which names ai_investment on this machine, is never used",
+    "A paper connection naming ai_investment refuses (ProductionDatabaseName); one whose host, port and database equal Database:ConnectionString refuses (ProductionIdentity); a name other than ai_investment_paper (or a rehearsal clone) refuses (UnexpectedPaperDatabase)",
+    "At start the server is asked current_database(); ai_investment refuses (ServerReportsProduction), anything but the expected name refuses (ServerReportsUnexpectedDatabase), unreachable refuses (PaperDatabaseUnreachable)",
+    "Environment:Class = Production with any PaperEnvironment:DatabaseConnection refuses (PaperSettingsOnProductionHost)",
+    "With option C the paper cluster is a different port and process, so no connection string can address Production by accident"
+  ],
+
+  "BackupPlan": {
+    "Location": "C:\\PostgreSQL\\paper-16\\backups (separate from Production backups and from the repository)",
+    "Naming": "ai_investment_paper-<yyyyMMddTHHmmssZ>-<short commit>.dump; no credentials in names",
+    "Retention": "keep the last 10 dumps",
+    "RestoreTest": "each backup is restored into a disposable clone and verified by per-table fingerprints, as in PAPER-DEPLOY-REVIEW-1"
+  },
+  "ResetPlan": [
+    "stop any host using the paper environment",
+    "back up if the current paper state is worth keeping",
+    "DROP DATABASE ai_investment_paper WITH (FORCE); CREATE DATABASE ai_investment_paper OWNER paper_migrator (on port 5433 only)",
+    "apply the approved migrations",
+    "seed only approved synthetic state",
+    "never run against port 5432 or ai_investment"
+  ],
+
+  "Runbook": [
+    { "Order": 1, "Step": "IdentifyEnvironment", "Detail": "Environment:Class = ControlledPaperEnvironment; this declaration's DatabaseLogicalName" },
+    { "Order": 2, "Step": "VerifyNotProduction", "Detail": "the host starts only if the guard passes; GET status shows environmentClass ControlledPaperEnvironment" },
+    { "Order": 3, "Step": "VerifyCredentialsAndRole", "Detail": "the runtime connects as paper_runtime; CREATE DATABASE and DROP refuse for it" },
+    { "Order": 4, "Step": "TestConnection", "Detail": "SELECT current_database() answers ai_investment_paper on port 5433" },
+    { "Order": 5, "Step": "VerifyBackupPath", "Detail": "the backup directory exists outside the repository and is writable" },
+    { "Order": 6, "Step": "VerifyExecutionDisabled", "Detail": "status executionMode Disabled" },
+    { "Order": 7, "Step": "VerifyRuntimeWriterDisabled", "Detail": "status environment.paperRuntimeWriter NotWired" },
+    { "Order": 8, "Step": "VerifyLiveDisabled", "Detail": "status liveReadiness Blocked" },
+    { "Order": 9, "Step": "VerifyRealSecurityPaperDisabled", "Detail": "status realSecurityPaperEligibility Blocked" },
+    { "Order": 10, "Step": "HandOffToPaperRollout1", "Detail": "migration 16 is applied only by PAPER-ROLLOUT-1, by the deployment runbook" }
+  ],
+
+  "CarriedBlockers": {
+    "ExternalHttpPersonalContactConfiguration": "REQUIRES_REPLACEMENT_BEFORE_NEXT_NETWORK_STAGE (declarations/operational-blocker-external-http-contact.json). The paper environment needs no external network; nothing here performs acquisition.",
+    "PaperSecurityIdForeignKey": "DEFERRED_UNTIL_REAL_PAPER_ENABLEMENT",
+    "LegacyNumericPrecisionExpansion": "DEFERRED_SEPARATE_MIGRATION_IF_REQUIRED",
+    "PerStrategyCapStatus": "DEFERRED_IDENTITY_PREREQUISITE",
+    "LeastPrivilegeVerification": "planned (paper_runtime without DELETE/CREATE/DROP); verified only once the environment is created"
+  },
+
+  "ShariahWall": "Synthetic, test-authorised data only until a final execution-grade Shari'ah gate exists. No real-security paper eligibility; no owner research interpretation authorises this environment.",
+  "Secrets": "none"
+}

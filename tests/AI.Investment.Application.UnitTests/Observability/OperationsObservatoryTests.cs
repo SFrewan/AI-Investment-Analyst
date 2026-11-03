@@ -45,7 +45,7 @@ public sealed class OperationsObservatoryTests
 
     private static OperationsObservatory Observatory(
         KillSwitchState killSwitch = KillSwitchState.Disengaged, IPaperExecutionStateSource? paper = null, IRiskAssessmentSource? risk = null) =>
-        new(new KillSwitchReader(killSwitch), paper ?? new PaperExecutionStateNotConfigured(), risk ?? new RiskAssessmentsNotRecorded(), new FixedClock(T0));
+        new(new KillSwitchReader(killSwitch), paper ?? new PaperExecutionStateNotConfigured(), risk ?? new RiskAssessmentsNotRecorded(), new FixedClock(T0), new RuntimeEnvironmentNotDeclared());
 
     // ---- a real paper account, driven through its own methods -----------------------------------------------
 

@@ -166,6 +166,6 @@ public static partial class PaperDeploymentPreflight
     private static bool IsProtectedOrTestName(string name) =>
         string.Equals(name, ProductionDatabaseName, StringComparison.Ordinal) || name.EndsWith("_tests", StringComparison.Ordinal);
 
-    [GeneratedRegex("^ai_investment_(pp1|pdr1)_[0-9a-f]{12}_disposable$")]
+    [GeneratedRegex("^ai_investment_(pp1|pdr1|penv1)_[0-9a-f]{12}_disposable$")]
     private static partial Regex DisposableName();
 }

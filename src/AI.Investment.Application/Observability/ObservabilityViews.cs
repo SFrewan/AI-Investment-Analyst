@@ -31,7 +31,8 @@ public sealed record OperationalStatusView(
     ShariahStatusView Shariah,
     SystemHealthView Health,
     IReadOnlyList<FreshnessItemView> Freshness,
-    IReadOnlyList<BlockerView> Blockers);
+    IReadOnlyList<BlockerView> Blockers,
+    RuntimeEnvironmentView Environment);
 
 /// <summary>The research state. Research only: no score here is an execution recommendation.</summary>
 public sealed record ResearchOverviewView(

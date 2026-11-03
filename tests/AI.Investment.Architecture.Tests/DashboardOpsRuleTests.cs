@@ -58,7 +58,7 @@ public sealed partial class DashboardOpsRuleTests
     {
         var parameters = typeof(OperationsObservatory).GetConstructors().Single().GetParameters().Select(p => p.ParameterType).ToList();
 
-        Assert.Equal([typeof(IKillSwitch), typeof(IPaperExecutionStateSource), typeof(IRiskAssessmentSource), typeof(IClock)], parameters);
+        Assert.Equal([typeof(IKillSwitch), typeof(IPaperExecutionStateSource), typeof(IRiskAssessmentSource), typeof(IClock), typeof(IRuntimeEnvironmentDescriptor)], parameters);
 
         var methods = typeof(OperationsObservatory).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
             .Select(m => m.Name).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();

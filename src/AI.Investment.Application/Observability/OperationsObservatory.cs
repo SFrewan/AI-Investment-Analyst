@@ -40,13 +40,15 @@ public sealed class OperationsObservatory
     private readonly IPaperExecutionStateSource _paper;
     private readonly IRiskAssessmentSource _risk;
     private readonly IClock _clock;
+    private readonly IRuntimeEnvironmentDescriptor _environment;
 
-    public OperationsObservatory(IKillSwitch killSwitch, IPaperExecutionStateSource paper, IRiskAssessmentSource risk, IClock clock)
+    public OperationsObservatory(IKillSwitch killSwitch, IPaperExecutionStateSource paper, IRiskAssessmentSource risk, IClock clock, IRuntimeEnvironmentDescriptor environment)
     {
         _killSwitch = killSwitch ?? throw new ArgumentNullException(nameof(killSwitch));
         _paper = paper ?? throw new ArgumentNullException(nameof(paper));
         _risk = risk ?? throw new ArgumentNullException(nameof(risk));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        _environment = environment ?? throw new ArgumentNullException(nameof(environment));
     }
 
     /// <summary>The operational header, research, Shari'ah, health, freshness and blockers.</summary>
@@ -61,6 +63,7 @@ public sealed class OperationsObservatory
         var persistence = Code(read.Persistence);
 
         var shariah = Shariah(gateBlocks);
+        var environment = await _environment.DescribeAsync(cancellationToken).ConfigureAwait(false);
 
         return new OperationalStatusView(
             _clock.UtcNow,
@@ -89,7 +92,8 @@ public sealed class OperationsObservatory
                 new FreshnessItemView("LastSemanticReplay", "RecordedAtSeal", null, SealedObservabilityBaseline.SemanticReplaySealedBy + "; re-run with scripts/run-semantic-replay.ps1"),
                 new FreshnessItemView("LastRiskEvaluation", risk.State != RiskRecordState.Available ? risk.State.ToString() : latestRisk is null ? "NotRecorded" : "Recorded", latestRisk, "RK-1 assessments"),
             ],
-            Blockers(gateBlocks, paper, persistence, killSwitch));
+            Blockers(gateBlocks, paper, persistence, killSwitch),
+            environment);
     }
 
     /// <summary>Recorded RK-1 assessments, or Unavailable when none are recorded.</summary>

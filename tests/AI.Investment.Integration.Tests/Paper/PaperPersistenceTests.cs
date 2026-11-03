@@ -485,7 +485,7 @@ public sealed class PaperPersistenceTests : IAsyncLifetime
         Assert.Equal(account.StateDigest(), read.State.Account.StateDigest());
 
         var observatory = new OperationsObservatory(new DisengagedKillSwitch(), new EfPaperExecutionStateSource(db, store,
-            Options.Create(new PaperPersistenceOptions { ObservedAccountId = "pp1-source" })), new EfRiskAssessmentSource(db), new FixedClock(T0));
+            Options.Create(new PaperPersistenceOptions { ObservedAccountId = "pp1-source" })), new EfRiskAssessmentSource(db), new FixedClock(T0), new RuntimeEnvironmentNotDeclared());
 
         var view = await observatory.ReadPaperAsync();
         var status = await observatory.ReadStatusAsync();
@@ -533,7 +533,7 @@ public sealed class PaperPersistenceTests : IAsyncLifetime
         Assert.Equal(sizing, recorded.Sizing);
 
         // Q: an accepted, persisted assessment changes no eligibility answer.
-        var observatory = new OperationsObservatory(new DisengagedKillSwitch(), new PaperExecutionStateNotConfigured(), new EfRiskAssessmentSource(reader), new FixedClock(T0));
+        var observatory = new OperationsObservatory(new DisengagedKillSwitch(), new PaperExecutionStateNotConfigured(), new EfRiskAssessmentSource(reader), new FixedClock(T0), new RuntimeEnvironmentNotDeclared());
         var status = await observatory.ReadStatusAsync();
 
         Assert.Equal("Available", (await observatory.ReadRiskAsync()).State);

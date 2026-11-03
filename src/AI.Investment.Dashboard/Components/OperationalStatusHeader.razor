@@ -31,6 +31,9 @@
             @Row("ops.securityBaseline", s.SecurityBaselineHealth)
             @Row("ops.productionWrite", s.ProductionWriteState)
             @Row("ops.paperPersistence", s.PaperPersistence)
+            @Row("ops.environmentClass", s.Environment?.EnvironmentClass)
+            @Row("ops.migrationState", s.Environment?.MigrationState)
+            @Row("ops.runtimeWriter", s.Environment?.PaperRuntimeWriter)
             <div class="status-item">
                 <span class="status-label">@L["ops.readyToTrade"]</span>
                 <span class="chip bad" data-code="ReadyToTrade">@L["ops.readyToTradeNo"]</span>

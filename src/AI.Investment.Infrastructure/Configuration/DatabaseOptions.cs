@@ -36,7 +36,7 @@ public sealed class DatabaseOptions
         "not be put in appsettings.json, which is committed. See docs/LOCAL-DEVELOPMENT.md.";
 
     [Required(AllowEmptyStrings = false, ErrorMessage = MissingConnectionStringMessage)]
-    public string ConnectionString { get; init; } = string.Empty;
+    public string ConnectionString { get; set; } = string.Empty;
 
     /// <summary>Seconds before a command times out.</summary>
     [Range(1, 600)]

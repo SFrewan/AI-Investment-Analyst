@@ -83,3 +83,24 @@ public sealed class RiskAssessmentsNotRecorded : IRiskAssessmentSource
 {
     public Task<RiskAssessmentRead> RecentAsync(int limit, CancellationToken cancellationToken = default) => Task.FromResult(RiskAssessmentRead.NotConfigured);
 }
+
+/// <summary>PAPER-ENV-1: what this host is and what its database holds, as the dashboard shows it.</summary>
+public sealed record RuntimeEnvironmentView(
+    string EnvironmentClass,
+    string MigrationState,
+    string PaperRuntimeWriter,
+    string LiveExecution,
+    string RealSecurityPaper);
+
+/// <summary>Describes the running environment. Read only.</summary>
+public interface IRuntimeEnvironmentDescriptor
+{
+    Task<RuntimeEnvironmentView> DescribeAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>No environment declared and nothing checked. The writer is not wired, Live is disabled and real-security paper is blocked regardless.</summary>
+public sealed class RuntimeEnvironmentNotDeclared : IRuntimeEnvironmentDescriptor
+{
+    public Task<RuntimeEnvironmentView> DescribeAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(new RuntimeEnvironmentView("Unknown", "NotChecked", "NotWired", "Disabled", "Blocked"));
+}

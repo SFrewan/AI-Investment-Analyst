@@ -46,7 +46,7 @@ public sealed class PaperApplicationCompatibilityTests : IClassFixture<ApiFactor
 
     private static Money M(decimal amount) => Money.Create(amount, Usd);
 
-    private sealed class Clone : IAsyncDisposable
+    internal sealed class Clone : IAsyncDisposable
     {
         private Clone(string connectionString, string name)
         {
@@ -58,9 +58,9 @@ public sealed class PaperApplicationCompatibilityTests : IClassFixture<ApiFactor
 
         public string Name { get; }
 
-        public static async Task<Clone> CreateAsync(string? migration)
+        public static async Task<Clone> CreateAsync(string? migration, string prefix = "pdr1")
         {
-            var name = "ai_investment_pdr1_" + Guid.NewGuid().ToString("N")[..12] + "_disposable";
+            var name = "ai_investment_" + prefix + "_" + Guid.NewGuid().ToString("N")[..12] + "_disposable";
 
             if (!PaperDeploymentPreflight.IsDisposableName(name))
             {

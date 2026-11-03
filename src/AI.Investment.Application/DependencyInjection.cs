@@ -89,6 +89,7 @@ public static class DependencyInjection
         // register real ones first, which is why these are TryAdd.
         services.TryAddSingleton<IPaperExecutionStateSource, PaperExecutionStateNotConfigured>();
         services.TryAddSingleton<IRiskAssessmentSource, RiskAssessmentsNotRecorded>();
+        services.TryAddSingleton<IRuntimeEnvironmentDescriptor, RuntimeEnvironmentNotDeclared>();
         services.AddScoped<OperationsObservatory>();
 
         // The second half of ingesting: what the archived bytes mean. Scoped, and constructable

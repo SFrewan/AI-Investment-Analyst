@@ -74,7 +74,20 @@ public static class DependencyInjection
         // Program.ConfigureServices.
         services.AddOptions<DatabaseOptions>()
             .Bind(configuration.GetSection(DatabaseOptions.SectionName))
+            // PAPER-ENV-1: in a ControlledPaperEnvironment the bound value is replaced by PaperEnvironment:DatabaseConnection
+            // - or by nothing, which then fails validation. Database:ConnectionString (on a development machine, the
+            // user-secrets value naming Production) is never used by a paper host.
+            .PostConfigure(options =>
+            {
+                if (PaperEnvironmentGuard.Classify(configuration) == EnvironmentClass.ControlledPaperEnvironment)
+                {
+                    options.ConnectionString = PaperEnvironmentGuard.Bind(configuration).DatabaseConnection ?? string.Empty;
+                }
+            })
             .ValidateDataAnnotations();
+
+        // Refuses host start when the environment guard refuses (ValidateOnStart is the API's opt-in, as for every option).
+        services.AddSingleton<IValidateOptions<DatabaseOptions>>(new PaperEnvironmentStartupValidation(configuration));
 
         // Deliberately NOT ValidateOnStart. Safety configuration is read through
         // IOptionsMonitor at evaluation time so that a policy change takes effect without a
@@ -94,6 +107,8 @@ public static class DependencyInjection
         services.AddScoped<IRiskAssessmentStore, Persistence.Paper.EfRiskAssessmentStore>();
         services.Replace(ServiceDescriptor.Scoped<AI.Investment.Application.Observability.IPaperExecutionStateSource, Persistence.Paper.EfPaperExecutionStateSource>());
         services.Replace(ServiceDescriptor.Scoped<AI.Investment.Application.Observability.IRiskAssessmentSource, Persistence.Paper.EfRiskAssessmentSource>());
+        services.Replace(ServiceDescriptor.Scoped<AI.Investment.Application.Observability.IRuntimeEnvironmentDescriptor>(
+            provider => new Persistence.Paper.ConfiguredRuntimeEnvironment(configuration, provider.GetRequiredService<AppDbContext>())));
 
         // Same reasoning as SafetyOptions: a misconfigured connector should leave the platform
         // running with that connector absent - which the ingestion gateway reports as a named
@@ -251,10 +266,17 @@ public static class DependencyInjection
                 .GetRequiredService<Microsoft.Extensions.Options.IOptions<DatabaseOptions>>()
                 .Value;
 
+            // PAPER-ENV-1: a paper host gets its paper connection or an exception; the registration-time fallback below. The
+            // configuration is the live instance handed to AddInfrastructure, so later-added sources are seen and no
+            // container registration of IConfiguration is assumed.
+            // would otherwise reach Database:ConnectionString.
+            var current = configuration;
+            var resolved = PaperEnvironmentGuard.Classify(current) == EnvironmentClass.ControlledPaperEnvironment
+                ? PaperEnvironmentGuard.ResolveDatabaseConnection(current)
+                : string.IsNullOrWhiteSpace(databaseOptions.ConnectionString) ? connectionString : databaseOptions.ConnectionString;
+
             options.UseNpgsql(
-                string.IsNullOrWhiteSpace(databaseOptions.ConnectionString)
-                    ? connectionString
-                    : databaseOptions.ConnectionString,
+                resolved,
                 npgsql =>
                 {
                     npgsql.CommandTimeout(databaseOptions.CommandTimeoutSeconds);
