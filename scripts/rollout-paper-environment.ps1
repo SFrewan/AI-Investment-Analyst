@@ -38,6 +38,8 @@
     ResetDisposable  the documented reset, rehearsed on a disposable -Database only: drop, recreate, restore -File, grant
     Scenario         one lifecycle (-Phase 1|2|3) of the controlled synthetic scenario through the real application on
                      -Database, in its own process, with OS-level sampling of every TCP peer of that process tree
+    PrecisionSale    PAPER-PRECISION-1: -Phase 1 sell CPB 1 of 6 on the retained account, 2 verify after restart, 3 close
+                     (disposable only), each through the real application in its own process
     PaperContent     the content digest of the paper tables, ledger and position events on -Database
     AppStart -WriterEnabled -Database   start the API with the writer enabled (or disabled) on -Database
   ---------------------------------------------------------------------------
@@ -45,7 +47,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidateSet('Guard', 'Census', 'Apply15', 'Backup', 'RestoreVerify', 'Preflight16', 'Apply16', 'Grants', 'Verify', 'RuntimeRehearsal', 'AppStart', 'Retention',
-        'Disposable', 'DropDisposable', 'ResetDisposable', 'Scenario', 'PaperContent')]
+        'Disposable', 'DropDisposable', 'ResetDisposable', 'Scenario', 'PaperContent', 'PrecisionSale')]
     [string] $Step,
     [ValidateSet('pre16', 'post16', 'enablement')][string] $Label = 'pre16',
     [string] $File = '',
@@ -248,6 +250,53 @@ function New-GrantSql($policy) {
     [void]$sb.AppendLine('COMMIT;')
     $grantSql = $sb.ToString().Replace("`r`n", "`n")
     $grantSql
+}
+
+# One application lifecycle of a gated harness test, in its own process, with OS-level sampling of its TCP peers.
+function Invoke-HarnessLifecycle([string] $Filter, [hashtable] $Extra, [string] $Tag) {
+    $runtime = Retarget-Database (Get-Runtime) $Database
+    $rolloutDeclaration = Get-Content -Raw $declarationPath | ConvertFrom-Json
+    $dir = Join-Path $repo 'artifacts\verify\paper-enablement-1'
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+    $checkpoint = Join-Path $dir "$Database-checkpoint"
+    $start = New-Object System.Diagnostics.ProcessStartInfo 'dotnet'
+    foreach ($a in @('test', (Join-Path $repo 'tests\AI.Investment.Api.Tests\AI.Investment.Api.Tests.csproj'), '-c', 'Release', '--no-build', '--nologo', '--filter', $Filter, '--logger', 'console;verbosity=detailed')) { $start.ArgumentList.Add($a) }
+    $start.Environment['AIINV_PAPER_SCENARIO_DB'] = "Host=127.0.0.1;Port=$PaperPort;Database=$Database;Username=$($runtime['username']);Password=$($runtime['password']);Pooling=false"
+    $start.Environment['AIINV_PAPER_SCENARIO_PHASE'] = "$Phase"
+    foreach ($k in $Extra.Keys) { $start.Environment[$k] = $Extra[$k] }
+    $start.Environment['AIINV_PAPER_SCENARIO_CHECKPOINT'] = $checkpoint
+    $start.Environment['AIINV_PAPER_SCENARIO_CLUSTER'] = "$($rolloutDeclaration.ClusterSystemIdentifier)"
+    foreach ($k in @('AIINV_TEST_POSTGRES', 'AIINV_DESIGNTIME_DB', 'AIINV_PAPER_MIGRATION_DB', 'AIINV_KILL_SWITCH', 'Database__ConnectionString', 'Providers__Eodhd__ApiKey', 'EODHD_API_TOKEN')) { $start.Environment.Remove($k) | Out-Null }
+    $start.Environment['Providers__Eodhd__Enabled'] = 'false'; $start.Environment['Providers__SecEdgar__Enabled'] = 'false'
+    $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true; $start.UseShellExecute = $false
+    $before = Get-PaperContent $migrator -Database $Database
+    $t0 = [DateTime]::UtcNow
+    $proc = [System.Diagnostics.Process]::Start($start)
+    $outTask = $proc.StandardOutput.ReadToEndAsync(); $errTask = $proc.StandardError.ReadToEndAsync()
+    # OS-level: every TCP peer of the test process tree, sampled while it runs.
+    $peers = [System.Collections.Generic.HashSet[string]]::new(); $samples = 0
+    while (-not $proc.HasExited) {
+        $ids = Get-Descendants $proc.Id
+        foreach ($c in @(Get-NetTCPConnection -OwningProcess $ids -ErrorAction SilentlyContinue | Where-Object { $_.RemotePort -ne 0 })) { [void]$peers.Add("$($c.RemoteAddress):$($c.RemotePort)") }
+        $samples++
+        Start-Sleep -Milliseconds 250
+    }
+    $proc.WaitForExit(); $t1 = [DateTime]::UtcNow
+    $out = ($outTask.Result + "`n" + $errTask.Result).Replace($runtime['password'], '***')
+    $runtime = $null
+    [IO.File]::WriteAllText((Join-Path $dir "$Database-$Tag.log"), $out)
+    $after = Get-PaperContent $migrator -Database $Database
+    $productionPeers = @($peers | Where-Object { $_ -match ':5432$' })
+    $externalPeers = @($peers | Where-Object { $_ -notmatch '^(127\.0\.0\.1|::1|\[::1\]):' })
+    $summary = (($out -split "`n" | Where-Object { $_ -match '^\s*(Total tests|Passed|Failed|Skipped):' } | ForEach-Object { $_.Trim() }) -join ' ').Trim()
+    Write-Host ("{5,-11} {0} phase {1}  exit={2}  ran_ms={3:N0}  {4}" -f $Database, $Phase, $proc.ExitCode, ($t1 - $t0).TotalMilliseconds, $summary, $Tag)
+    ($out -split "`n" | Where-Object { $_ -match '^\s*P\d |checkpoint P\d|loaded:|sell:|precision ' }) | ForEach-Object { Write-Host ("  " + $_.Trim()) }
+    Write-Host "PEERS       samples=$samples  distinct=$($peers.Count)  5432=$($productionPeers.Count)  non-loopback=$($externalPeers.Count)  [$(@($peers | Sort-Object) -join ', ')]"
+    Write-Host "CONTENT     before=$($before.Sha256)  after=$($after.Sha256)"
+    $state["$($Tag)_$($Database)"] = @{ Exit = $proc.ExitCode; Peers = @($peers); ProductionPeers = $productionPeers.Count; ExternalPeers = $externalPeers.Count; Samples = $samples; Content = $after.Sha256 }
+    Save-State $state
+    if ($proc.ExitCode -ne 0 -or $out -notmatch '(?m)^\s*Passed:\s+1\s*$' -or $out -match '(?m)^\s*(Failed|Skipped):\s+[1-9]') { Write-Host 'FAILED: the lifecycle did not pass.'; exit 90 }
+    if ($productionPeers.Count -gt 0 -or $externalPeers.Count -gt 0) { Write-Host 'STOP RED: the paper process tree reached a non-paper peer.'; exit 91 }
 }
 
 function New-DisposableName { 'ai_investment_penv1_' + [Guid]::NewGuid().ToString('N').Substring(0, 12) + '_disposable' }
@@ -787,48 +836,14 @@ select string_agg(line, E'\n' order by line) from (
 
     'Scenario' {
         Assert-PaperRolloutTarget
-        $runtime = Retarget-Database (Get-Runtime) $Database
-        $rolloutDeclaration = Get-Content -Raw $declarationPath | ConvertFrom-Json
-        $dir = Join-Path $repo 'artifacts\verify\paper-enablement-1'
-        if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
-        $checkpoint = Join-Path $dir "$Database-checkpoint"
-        $start = New-Object System.Diagnostics.ProcessStartInfo 'dotnet'
-        foreach ($a in @('test', (Join-Path $repo 'tests\AI.Investment.Api.Tests\AI.Investment.Api.Tests.csproj'), '-c', 'Release', '--no-build', '--nologo', '--filter', 'FullyQualifiedName~ControlledPaperRuntimeHarnessTests', '--logger', 'console;verbosity=detailed')) { $start.ArgumentList.Add($a) }
-        $start.Environment['AIINV_PAPER_SCENARIO_DB'] = "Host=127.0.0.1;Port=$PaperPort;Database=$Database;Username=$($runtime['username']);Password=$($runtime['password']);Pooling=false"
-        $start.Environment['AIINV_PAPER_SCENARIO_PHASE'] = "$Phase"
-        $start.Environment['AIINV_PAPER_SCENARIO_CHECKPOINT'] = $checkpoint
-        $start.Environment['AIINV_PAPER_SCENARIO_CLUSTER'] = "$($rolloutDeclaration.ClusterSystemIdentifier)"
-        foreach ($k in @('AIINV_TEST_POSTGRES', 'AIINV_DESIGNTIME_DB', 'AIINV_PAPER_MIGRATION_DB', 'AIINV_KILL_SWITCH', 'Database__ConnectionString', 'Providers__Eodhd__ApiKey', 'EODHD_API_TOKEN')) { $start.Environment.Remove($k) | Out-Null }
-        $start.Environment['Providers__Eodhd__Enabled'] = 'false'; $start.Environment['Providers__SecEdgar__Enabled'] = 'false'
-        $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true; $start.UseShellExecute = $false
-        $before = Get-PaperContent $migrator -Database $Database
-        $t0 = [DateTime]::UtcNow
-        $proc = [System.Diagnostics.Process]::Start($start)
-        $outTask = $proc.StandardOutput.ReadToEndAsync(); $errTask = $proc.StandardError.ReadToEndAsync()
-        # OS-level: every TCP peer of the test process tree, sampled while it runs.
-        $peers = [System.Collections.Generic.HashSet[string]]::new(); $samples = 0
-        while (-not $proc.HasExited) {
-            $ids = Get-Descendants $proc.Id
-            foreach ($c in @(Get-NetTCPConnection -OwningProcess $ids -ErrorAction SilentlyContinue | Where-Object { $_.RemotePort -ne 0 })) { [void]$peers.Add("$($c.RemoteAddress):$($c.RemotePort)") }
-            $samples++
-            Start-Sleep -Milliseconds 250
-        }
-        $proc.WaitForExit(); $t1 = [DateTime]::UtcNow
-        $out = ($outTask.Result + "`n" + $errTask.Result).Replace($runtime['password'], '***')
-        $runtime = $null
-        [IO.File]::WriteAllText((Join-Path $dir "$Database-phase$Phase.log"), $out)
-        $after = Get-PaperContent $migrator -Database $Database
-        $productionPeers = @($peers | Where-Object { $_ -match ':5432$' })
-        $externalPeers = @($peers | Where-Object { $_ -notmatch '^(127\.0\.0\.1|::1|\[::1\]):' })
-        $summary = (($out -split "`n" | Where-Object { $_ -match '^\s*(Total tests|Passed|Failed|Skipped):' } | ForEach-Object { $_.Trim() }) -join ' ').Trim()
-        Write-Host ("SCENARIO    {0} phase {1}  exit={2}  ran_ms={3:N0}  {4}" -f $Database, $Phase, $proc.ExitCode, ($t1 - $t0).TotalMilliseconds, $summary)
-        ($out -split "`n" | Where-Object { $_ -match '^\s*P\d |checkpoint P\d' }) | ForEach-Object { Write-Host ("  " + $_.Trim()) }
-        Write-Host "PEERS       samples=$samples  distinct=$($peers.Count)  5432=$($productionPeers.Count)  non-loopback=$($externalPeers.Count)  [$(@($peers | Sort-Object) -join ', ')]"
-        Write-Host "CONTENT     before=$($before.Sha256)  after=$($after.Sha256)"
-        $state["Scenario_$($Database)_P$Phase"] = @{ Exit = $proc.ExitCode; Peers = @($peers); ProductionPeers = $productionPeers.Count; ExternalPeers = $externalPeers.Count; Samples = $samples; Content = $after.Sha256 }
-        Save-State $state
-        if ($proc.ExitCode -ne 0 -or $out -notmatch '(?m)^\s*Passed:\s+1\s*$' -or $out -match '(?m)^\s*(Failed|Skipped):\s+[1-9]') { Write-Host 'FAILED: the lifecycle did not pass.'; exit 90 }
-        if ($productionPeers.Count -gt 0 -or $externalPeers.Count -gt 0) { Write-Host 'STOP RED: the paper process tree reached a non-paper peer.'; exit 91 }
+        Invoke-HarnessLifecycle 'FullyQualifiedName~ControlledPaperRuntimeHarnessTests.One_lifecycle' @{} "Scenario-P$Phase"
+    }
+
+    'PrecisionSale' {
+        Assert-PaperRolloutTarget
+        $stepName = @{ 1 = 'sell'; 2 = 'verify'; 3 = 'close' }[$Phase]
+        if ($stepName -eq 'close' -and $Database -notmatch $DisposablePattern) { Refuse 'the residual close is rehearsed on a disposable copy only' }
+        Invoke-HarnessLifecycle 'FullyQualifiedName~ControlledPaperRuntimeHarnessTests.A_controlled_difficult_partial_sale' @{ AIINV_PAPER_PRECISION_STEP = $stepName } "Precision-$stepName"
     }
 
     'Retention' {        $keep = 10

@@ -144,9 +144,8 @@ public sealed record Position
                     $"a short one, which nothing in its execution path can do."));
         }
 
-        var relieved = quantity == Quantity
-            ? CostBasis
-            : CostBasis.MultiplyBy(quantity / Quantity);
+        // PAPER-PRECISION-1: the sealed residual-preserving allocation; remaining cost is the exact difference.
+        var relieved = AccountingPrecisionPolicyV1.RelievedCost(CostBasis, Quantity, quantity);
 
         return new Position(
             Instrument,

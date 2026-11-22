@@ -39,6 +39,7 @@
     { "Sequence": 6, "SecurityId": "c0a7ed00-0000-0000-0000-000000000002", "ObservedAtUtc": "2026-11-23T15:10:00Z", "Price": 52.00, "AvailableQuantity": 100 },
     { "Sequence": 7, "SecurityId": "c0a7ed00-0000-0000-0000-000000000001", "ObservedAtUtc": "2026-11-23T15:20:00Z", "Price": 108.00, "AvailableQuantity": 100 },
     { "Sequence": 8, "SecurityId": "c0a7ed00-0000-0000-0000-000000000002", "ObservedAtUtc": "2026-11-23T15:30:00Z", "Price": 51.00, "AvailableQuantity": 5000 },
+    { "Sequence": 9, "SecurityId": "c0a7ed00-0000-0000-0000-000000000002", "ObservedAtUtc": "2026-11-23T16:00:00Z", "Price": 51.00, "AvailableQuantity": 100, "AddedBy": "PAPER-PRECISION-1" },
     { "Sequence": 90, "SecurityId": "c0a7ed00-0000-0000-0000-000000000009", "ObservedAtUtc": "2026-11-23T14:03:00Z", "Price": 10.00, "AvailableQuantity": 100, "Probe": "reserved identity that is NOT declared: must be refused" },
     { "Sequence": 91, "SecurityId": "4e1d5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7", "ObservedAtUtc": "2026-11-23T14:03:00Z", "Price": 10.00, "AvailableQuantity": 100, "Probe": "an arbitrary version-4 GUID, the shape of every real security: must be refused" }
   ],
@@ -52,6 +53,7 @@
     "6": "45c124bf23d29ada77bc3a2b208cad89dbfd79a8bfac15e2b9403b725ec9f2e0",
     "7": "596c2f30c36b8f13463b95795781d2017b71a69c4c3ae957418d3f99d5f418c4",
     "8": "8aa0ab70e135d1f483983d131f5e31a486db39bdad7c6a7ebb8069e869cf3045",
+    "9": "1120b398942e14685c979aeadce988b431a37c31dbafaafe2e290a2a365deca9",
     "90": "19532ebacd7ad965e8e7a8806fc2096ddeb97b2ac187fd33d8bf93e4dad279c6",
     "91": "954e178f05528fd65725151849d6140a1687524ac56076a62dcaacaeb3f618df"
   },

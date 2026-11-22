@@ -279,25 +279,18 @@ public static partial class ControlledPaperScenario
         var coBuy = await host.WithRuntimeAsync(r => r.SubmitAsync(Buy("pe1-co-buy-cpa", Cpa, "CPA", 1m, 7, "15:20:30")));
         step("CloseOnly buy", coBuy);
         Assert.Equal((ControlledPaperOutcome.Refused, PaperRefusalCode.CloseOnlyViolation), (coBuy.Outcome, coBuy.Refusal));
-        // A finding, pinned: relieving 10/70 of an average cost is a non-terminating decimal the 4-dp ledger cannot hold.
-        // The store refuses the whole save rather than round (EfPaperAccountStore.PrecisionProblem): nothing is written.
-        var rowsBeforePrecision = await RowsAsync(host);
-        var inexact = await host.WithRuntimeAsync(r => r.SubmitAsync(Sell("pe1-co-sell-cpa-inexact", Cpa, "CPA", 10m, 7, "15:20:35")));
-        step("CloseOnly sell 10 of 70 (inexact cost relief)", inexact);
-        Assert.Equal(ControlledPaperOutcome.Refused, inexact.Outcome);
-        Assert.StartsWith("PrecisionExceeded", inexact.Detail, StringComparison.Ordinal);
-        Assert.Equal(rowsBeforePrecision, await RowsAsync(host));
-        Assert.Equal(70m, (await host.WithRuntimeAsync(r => r.LoadAsync()))!.Held(Cpa));
-
-        var coSell = await host.WithRuntimeAsync(r => r.SubmitAsync(Sell("pe1-co-sell-cpa", Cpa, "CPA", 14m, 7, "15:20:40")));
-        step("CloseOnly reducing sell 14 of 70", coSell);
-        Assert.Equal((PaperOrderState.Filled, 107.892m), (coSell.Order!.State, coSell.Order.Fills[0].Price.Amount));
+        // PAPER-PRECISION-1: the sale PAPER-ENABLEMENT-1 found refused (PrecisionExceeded) - 10 of 70 - now commits under
+        // AccountingPrecisionPolicyV1. Relief = 7007 x 10 / 70 = 1001 exactly; the old factor-first form gave 1000.99...97.
+        var coSell = await host.WithRuntimeAsync(r => r.SubmitAsync(Sell("pe1-co-sell-cpa", Cpa, "CPA", 10m, 7, "15:20:40")));
+        step("CloseOnly reducing sell 10 of 70 (formerly PrecisionExceeded)", coSell);
+        Assert.Equal((ControlledPaperOutcome.Persisted, PaperOrderState.Filled, 107.892m), (coSell.Outcome, coSell.Order!.State, coSell.Order.Fills[0].Price.Amount));
+        Assert.Contains((await host.WithRuntimeAsync(r => r.LoadAsync()))!.Audit, a => a.Kind == PaperAuditKind.PositionEffect && a.Detail.EndsWith("|relieved=USD:1001|accounting=accounting-precision@1", StringComparison.Ordinal));
         var oversell = await host.WithRuntimeAsync(r => r.SubmitAsync(Sell("pe1-co-oversell-cpa", Cpa, "CPA", 1000m, 7, "15:20:50")));
         step("CloseOnly oversell", oversell);
         Assert.Equal((ControlledPaperOutcome.Refused, PaperRefusalCode.InsufficientHoldings), (oversell.Outcome, oversell.Refusal));
         account = (await host.WithRuntimeAsync(r => r.LoadAsync()))!;
-        Assert.Equal((56m, 5m), (account.Held(Cpa), account.Held(Cpb)));
-        Assert.Equal((M(94_556.428m), M(412.278m)), (account.Cash, account.RealisedPnL));
+        Assert.Equal((60m, 5m), (account.Held(Cpa), account.Held(Cpb)));
+        Assert.Equal((M(94_124.86m), M(381.11m)), (account.Cash, account.RealisedPnL));
         step("state Normal", await host.WithRuntimeAsync(r => r.ChangeStateAsync(AccountExecutionState.Normal, At("15:25:00"), "controlled safety-state test complete")));
 
         // §20: the kill switch - nothing executes and nothing is written; cleared through the same mechanism.
@@ -341,11 +334,32 @@ public static partial class ControlledPaperScenario
         Assert.Equal((PaperOrderState.Filled, 51.051m), (boundary.Order!.State, boundary.Order.Fills[0].Price.Amount));
 
         account = (await host.WithRuntimeAsync(r => r.LoadAsync()))!;
-        Assert.Equal((56m, 6m, 0m), (account.Held(Cpa), account.Held(Cpb), account.Held(Cpc)));
-        Assert.Equal((M(94_505.377m), M(412.278m)), (account.Cash, account.RealisedPnL));
+        Assert.Equal((60m, 6m, 0m), (account.Held(Cpa), account.Held(Cpb), account.Held(Cpc)));
+        Assert.Equal((M(94_073.809m), M(381.11m)), (account.Cash, account.RealisedPnL));
+        Assert.Equal(M(301.301m), account.Positions.For(Cpb, Usd).CostBasis);
+
+        // PAPER-PRECISION-1: a genuinely repeating allocation, then the final close that absorbs its residual.
+        // 1 of 6 at cost 301.301: 50.2168333... -> 50.2168 (ToEven); remaining 251.0842 exactly; the close relieves all of it.
+        var partial = await host.WithRuntimeAsync(r => r.SubmitAsync(Sell("pe1-sell-cpb-1-of-6", Cpb, "CPB", 1m, 9, "16:00:30")));
+        step("sell CPB 1 of 6 (repeating allocation)", partial);
+        Assert.Equal((ControlledPaperOutcome.Persisted, 50.949m), (partial.Outcome, partial.Order!.Fills[0].Price.Amount));
+        account = (await host.WithRuntimeAsync(r => r.LoadAsync()))!;
+        Assert.Equal((5m, M(251.0842m), M(94_124.758m), M(381.8422m)), (account.Held(Cpb), account.Positions.For(Cpb, Usd).CostBasis, account.Cash, account.RealisedPnL));
+        Assert.Contains(account.Audit, a => a.Kind == PaperAuditKind.PositionEffect && a.Detail.EndsWith("|relieved=USD:50.2168|accounting=accounting-precision@1", StringComparison.Ordinal));
+
+        var close = await host.WithRuntimeAsync(r => r.SubmitAsync(Sell("pe1-close-cpb", Cpb, "CPB", 5m, 9, "16:01:00")));
+        step("close CPB 5 (absorbs the residual)", close);
+        account = (await host.WithRuntimeAsync(r => r.LoadAsync()))!;
+        Assert.Equal((0m, 0m), (account.Held(Cpb), account.Positions.For(Cpb, Usd).CostBasis.Amount));
+        Assert.Contains(account.Audit, a => a.Kind == PaperAuditKind.PositionEffect && a.Detail.EndsWith("|relieved=USD:251.0842|accounting=accounting-precision@1", StringComparison.Ordinal));
+
+        // Conservation for CPB over its whole life: relieved 250.25 + 50.2168 + 251.0842 = acquired 500.5 + 51.051.
+        Assert.Equal((60m, 0m, 0m), (account.Held(Cpa), account.Held(Cpb), account.Held(Cpc)));
+        Assert.Equal((M(94_379.503m), M(385.503m)), (account.Cash, account.RealisedPnL));
+        Assert.Equal(M(6006m), account.PositionsAtCost);
         Assert.Equal(AccountExecutionState.Normal, account.State);
 
-        var final = await host.WithRuntimeAsync(r => r.ReconcileAsync(Statement(account), At("15:50:00")));
+        var final = await host.WithRuntimeAsync(r => r.ReconcileAsync(Statement(account), At("16:05:00")));
         step("final reconciliation", final);
         Assert.True(final.Reconciliation!.Clean);
     }

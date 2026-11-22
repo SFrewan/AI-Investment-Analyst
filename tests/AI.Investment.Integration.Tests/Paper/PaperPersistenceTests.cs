@@ -255,7 +255,15 @@ public sealed class PaperPersistenceTests : IAsyncLifetime
         Assert.Equal(first.Ledger.Count, await CountAsync("SELECT count(*) FROM ledger_entries WHERE paper_account_id = 'pp1-concurrent'"));
         Assert.Equal(first.PositionEvents.Count, await CountAsync("SELECT count(*) FROM position_events WHERE paper_account_id = 'pp1-concurrent'"));
 
-        AssertSameAccount(first, (await LoadAsync("pp1-concurrent"))!);
+        // PAPER-PRECISION-1 repair of a pre-existing race in this test (reproduced: 7 of 20 runs on f6611d1): the two
+        // accounts share a state digest but not an audit digest - their intents carry different random proposal and
+        // decision ids - and either writer may win. The stored account must be exactly the WINNER's, state and audit.
+        var winner = results[0].Outcome == PaperSaveOutcome.Saved ? first : second;
+        var loser = ReferenceEquals(winner, first) ? second : first;
+        var stored = (await LoadAsync("pp1-concurrent"))!;
+
+        AssertSameAccount(winner, stored);
+        Assert.NotEqual(loser.AuditDigest(), stored.AuditDigest());
     }
 
     // ---- §9 / F / G: order idempotency ------------------------------------------------------------------------

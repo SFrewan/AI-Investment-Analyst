@@ -54,8 +54,9 @@ public sealed record PaperAdmission(PaperRefusalCode Refusal, PaperOrder? Order,
 /// claim; a buy never exceeds cash less what open buys already reserve, at a conservative price.
 /// </para>
 /// <para>
-/// <strong>Accounting.</strong> The existing convention, unchanged: weighted average cost; a sale relieves
-/// cost pro rata; position realised P&amp;L = proceeds - relieved cost; fees are a separate ledger expense,
+/// <strong>Accounting.</strong> The existing convention: weighted average cost; a sale relieves cost pro rata
+/// under <see cref="AccountingPrecisionPolicyV1"/> (4 dp, ToEven, residual-preserving, a full close relieves the rest), and each
+/// disposal's PositionEffect audit names that policy version; position realised P&amp;L = proceeds - relieved cost; fees are a separate ledger expense,
 /// so realised P&amp;L net of fees = position realised - ledger fees.
 /// </para>
 /// <para>
@@ -365,7 +366,7 @@ public sealed partial class PaperAccount
         if (change == PositionChange.Disposed)
         {
             var position = Positions.For(fill.SecurityId, Currency);
-            relieved = fill.Quantity == position.Quantity ? position.CostBasis : position.CostBasis.MultiplyBy(fill.Quantity / position.Quantity);
+            relieved = AccountingPrecisionPolicyV1.RelievedCost(position.CostBasis, position.Quantity, fill.Quantity);
         }
 
         order.RecordFill(fill);
@@ -382,7 +383,7 @@ public sealed partial class PaperAccount
             "fees=" + Amount(fill.Fees), "reference=" + Amount(fill.ReferencePrice), fill.FillPolicyVersion, fill.SlippageModel, fill.FeeModel, "snapshot=" + fill.MarketSnapshotDigest));
         Record(fill.FilledAtUtc, PaperAuditKind.CashEffect, fill.FillId, "cash=" + Amount(Cash));
         Record(fill.FilledAtUtc, PaperAuditKind.PositionEffect, fill.FillId,
-            "held=" + Held(fill.SecurityId).ToString(CultureInfo.InvariantCulture) + "|relieved=" + (relieved is { } r ? Amount(r) : "-"));
+            "held=" + Held(fill.SecurityId).ToString(CultureInfo.InvariantCulture) + "|relieved=" + (relieved is { } r ? Amount(r) + "|accounting=" + AccountingPrecisionPolicyV1.Version : "-"));
 
         Transition(order, order.RemainingQuantity == 0m ? PaperOrderState.Filled : PaperOrderState.PartiallyFilled, fill.FilledAtUtc,
             "filled " + order.FilledQuantity.ToString(CultureInfo.InvariantCulture) + " of " + order.Intent.Quantity.ToString(CultureInfo.InvariantCulture));

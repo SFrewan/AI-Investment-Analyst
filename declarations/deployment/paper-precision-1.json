@@ -1,0 +1,60 @@
+{
+  "Schema": "accounting-precision-policy@1",
+  "Stage": "PAPER-PRECISION-1",
+  "Parent": "PAPER-ENABLEMENT-1",
+  "ParentCommit": "f6611d13789df0a7e516723d7d911dee02cf058d",
+
+  "Policy": {
+    "Name": "AccountingPrecisionPolicyV1",
+    "Version": "accounting-precision@1",
+    "Implementation": "src/AI.Investment.Domain/Portfolio/AccountingPrecisionPolicyV1.cs (the single source of cost relief; Position.Dispose and PaperAccount.ApplyFill both call it)",
+    "AccountingAmountScale": 4,
+    "QuantityScale": 8,
+    "ExecutionPriceScale": "set by the fill policy (PaperFillPolicyV1.PriceDecimals = 4 for the controlled paper declaration); never re-rounded by the accounting policy",
+    "RealisedPnLScale": 4,
+    "MidpointRounding": "ToEven",
+    "RoundingRationale": "ToEven is the repository's convention for every derived figure (PaperFillPolicyV1 prices, Position.AverageCost, Shari'ah and research ratios). It is unbiased across many allocations; AwayFromZero would push systematic midpoints one way. Culture never enters.",
+    "Allocation": "relieved = round(C x q / Q, 4, ToEven) - multiplied before dividing; remaining = C - relieved by exact subtraction, never recomputed from a rounded average; clamped to [0, C]",
+    "FinalClose": "q = Q relieves the entire remaining carrying cost, absorbing every earlier rounding residual; a closed position carries exactly 0",
+    "Conservation": "relieved + remaining = previous carrying cost exactly, at every disposal; the sum of all reliefs over a position's life equals its acquired cost",
+    "RepresentableRanges": "amounts: 4 dp, |x| <= 99,999,999,999,999.9999 (numeric(18,4)); quantities: 8 dp, |x| <= 9,999,999,999.99999999 (numeric(18,8)). EfPaperAccountStore refuses anything outside (PrecisionExceeded); nothing is left for PostgreSQL to round or overflow.",
+    "Fees": "not cost basis: buy and sell fees are separate ledger expenses (Fees / Cash). Position realised P&L = sell proceeds - relieved cost; net of fees = position realised - ledger fees. Unchanged.",
+    "VersionBinding": "every disposal's PositionEffect audit records 'relieved=<amount>|accounting=accounting-precision@1'. Earlier disposals carry no tag and divided exactly, so they replay identically - proven by rehydration, which refuses any history whose replay does not reproduce its stored state digest (the retained account reloaded at 4fe8a052... before any new write)."
+  },
+
+  "RootCause": "Position.Dispose and PaperAccount.ApplyFill computed CostBasis x (q / Q). The factor q / Q is truncated at 28 significant digits before multiplying, so even an exactly divisible relief (7007 x 10 / 70 = 1001) came out as 1000.99999999999999999999999997, a value the 4-dp ledger cannot hold.",
+  "SchemaChangeRequired": false,
+  "Migration17Created": false,
+  "SchemaDecision": "CASE A: cost basis is not persisted (it is replayed from position events); every relief amount lands in ledger_entries.amount numeric(18,4), which represents the policy's 4-dp amounts exactly.",
+
+  "Evidence": {
+    "TenOfSeventy": "relief 1001, quantity 60, cost 6006, realised 77.92; saves and reloads exactly (PaperPrecisionPersistenceTests); in the scenario the CloseOnly sale of 10 of 70 commits (formerly PrecisionExceeded)",
+    "RepeatingAllocation": "CPB 1 of 6 at cost 301.301: relief 50.2168 (50.21683...), remaining 251.0842; the close relieves exactly 251.0842",
+    "DisposableRehearsal": "restored enablement backup: retained history reloaded (4fe8a052...), sell -> 76edb3a9..., restart reload identical, close -> CPB 0 / cost 0, dropped",
+    "RealPaperSale": "ai_investment_paper: one difficult partial sale (pp1-sell-cpb-1-of-6) through the runtime writer; state 76edb3a9...; restart reload identical; dashboard digest equal; marker invariant 0 unmarked",
+    "ScenarioDeterminism": "updated scenario on two fresh disposable paper-cluster databases and twice on the test database: state 2226a09f377f89373383da22a2585fdbc67640554656be13619f6effd531b78c, semantic 9574fb10b395c98115f26d27a2cbc3826a4a3b1bb292a811f02cd9dbba485221, cash 94,379.503"
+  },
+
+  "RealPaperState": {
+    "AccountId": "controlled-paper-synthetic-1",
+    "Sequence": 192,
+    "StateDigest": "76edb3a9f452c025ca1694a9188bffd00fc5d7f1527917c4b336ca7f122483da",
+    "PaperContentDigest": "5b71017bbd5c18248325ac754c05e98727c139ac6dc613d67bfe355689ed7628",
+    "Cash": 94556.326,
+    "RealisedPnL": 413.0102,
+    "Positions": { "CPA": 56, "CPB": 5, "CPC": 0 },
+    "CpbCarryingCost": 251.0842,
+    "SyntheticOnly": true
+  },
+
+  "TestDefectRepaired": "PaperPersistenceTests.E_two_concurrent_writers_of_the_same_fills_commit_once compared the stored account with the first writer regardless of which writer won; the two accounts share a state digest but not an audit digest. Reproduced 7/20 on f6611d1 and 11/20 here; repaired to compare with the winner (state and audit) and to require the loser differs; 40/40 after repair. Pre-existing since PAPER-PERSISTENCE-1; not caused by the precision change.",
+  "PrecisionGapResolved": true,
+  "SilentDatabaseRoundingAllowed": false,
+  "PersistencePrecisionGuardStillActive": true,
+  "SyntheticOnly": true,
+  "RealSecurityPaperEnabled": false,
+  "LiveVenueEnabled": false,
+  "SharedTableGuard": { "DatabaseLevelPaperMarkerRoleEnforcement": false, "RealSecurityPaperEnablementBlockedUntilSharedTableGuardReviewed": true },
+  "NextStage": "PAPER-SOAK-1",
+  "Secrets": "none"
+}

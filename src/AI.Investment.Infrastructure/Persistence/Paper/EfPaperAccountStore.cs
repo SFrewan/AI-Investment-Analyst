@@ -407,17 +407,21 @@ public sealed class EfPaperAccountStore : IPaperAccountStore
     /// <summary>The first value the existing fixed-scale tables would round, or a time finer than PostgreSQL keeps.</summary>
     internal static string? PrecisionProblem(PaperAccountSnapshot s)
     {
-        static bool Fits(decimal value, int scale) => decimal.Round(value, scale) == value;
+        // PAPER-PRECISION-1: the declared representable ranges of AccountingPrecisionPolicyV1 - scale AND magnitude of
+        // numeric(18,4) amounts and numeric(18,8) quantities. Anything outside is refused here; nothing is ever left for
+        // PostgreSQL to round or to overflow.
+        static bool Amount(decimal value) => Domain.Portfolio.AccountingPrecisionPolicyV1.IsRepresentableAmount(value);
+        static bool Quantity(decimal value) => Domain.Portfolio.AccountingPrecisionPolicyV1.IsRepresentableQuantity(value);
         static bool Microsecond(DateTime value) => value.Ticks % 10 == 0;
 
-        if (s.Ledger.FirstOrDefault(e => !Fits(e.Amount.Amount, 4)) is { } entry)
+        if (s.Ledger.FirstOrDefault(e => !Amount(e.Amount.Amount)) is { } entry)
         {
-            return $"ledger amount {entry.Amount} exceeds the ledger's 4 decimal places";
+            return $"ledger amount {entry.Amount} exceeds the ledger's 4 decimal places or numeric(18,4) range";
         }
 
-        if (s.PositionEvents.FirstOrDefault(e => !Fits(e.Quantity, 8) || !Fits(e.Price.Amount, 4) || !Fits(e.Fees.Amount, 4)) is { } position)
+        if (s.PositionEvents.FirstOrDefault(e => !Quantity(e.Quantity) || !Amount(e.Price.Amount) || !Amount(e.Fees.Amount)) is { } position)
         {
-            return $"position event {position.VenueReference} exceeds the position table's precision";
+            return $"position event {position.VenueReference} exceeds the position table's precision or range";
         }
 
         var times = s.Ledger.Select(e => e.OccurredAtUtc)

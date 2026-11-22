@@ -111,7 +111,7 @@ public sealed partial class PaperRolloutRuleTests
             Assert.StartsWith("Assert-PaperRolloutTarget", step.Groups["body"].Value.TrimStart(), StringComparison.Ordinal);
         }
 
-        Assert.Equal(17, StepBlock().Matches(script).Count);
+        Assert.Equal(18, StepBlock().Matches(script).Count);
 
         // The shape check runs at load, before verify.local.ps1 is read or any step is chosen.
         Assert.True(script.IndexOf("\nAssert-PaperTargetShape", StringComparison.Ordinal) < script.IndexOf("verify.local.ps1') *> $null", StringComparison.Ordinal));

@@ -136,7 +136,7 @@ public sealed class ControlledPaperScenarioTests : IAsyncLifetime
         Assert.Equal(first.StateDigest, second.StateDigest);
         Assert.Equal(first.SemanticDigest, second.SemanticDigest);
         Assert.Equal((first.Sequence, first.Cash, first.Fills, first.LedgerRows, first.PositionRows), (second.Sequence, second.Cash, second.Fills, second.LedgerRows, second.PositionRows));
-        Assert.Equal(94_505.377m, first.Cash);
+        Assert.Equal(94_379.503m, first.Cash);
     }
 
     [SkippableFact]
