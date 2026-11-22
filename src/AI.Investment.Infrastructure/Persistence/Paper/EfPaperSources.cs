@@ -30,13 +30,21 @@ public static class PaperPersistenceMigration
     /// <summary>Migration 16. Created, tested, and not deployed to Production.</summary>
     public const string Id = "20261103075910_PaperPersistence1";
 
+    /// <summary>PAPER-HARDENING-1A: migration 17. Created, tested on disposable copies, and not deployed to the real paper environment or Production.</summary>
+    public const string HardeningId = "20261122131100_PaperHardening1A";
+
+    /// <summary>
+    /// Whether the database holds the schema this build's paper store reads: migration 16 AND migration 17 (the store reads
+    /// paper_reconciliations). A migration-16 database reads as not deployed for this build - nothing is queried that it does
+    /// not have, and nothing is fabricated.
+    /// </summary>
     internal static async Task<bool> IsDeployedAsync(AppDbContext db, CancellationToken cancellationToken)
     {
         try
         {
             var applied = await db.Database.GetAppliedMigrationsAsync(cancellationToken).ConfigureAwait(false);
 
-            return applied.Contains(Id, StringComparer.Ordinal);
+            return applied.Contains(Id, StringComparer.Ordinal) && applied.Contains(HardeningId, StringComparer.Ordinal);
         }
         catch (NpgsqlException)
         {
@@ -102,23 +110,21 @@ public sealed class EfPaperExecutionStateSource : IPaperExecutionStateSource
     }
 }
 
-/// <summary>Appends RK-1 assessments. See <see cref="IRiskAssessmentStore"/>.</summary>
-public sealed class EfRiskAssessmentStore : IRiskAssessmentStore
+/// <summary>
+/// PAPER-HARDENING-1A: adds one RK-1 assessment and its limit results to a context, uncommitted. The paper account store
+/// stages it beside the account's records so both commit in one transaction; <see cref="EfRiskAssessmentStore"/> commits it
+/// alone.
+/// </summary>
+internal static class RiskAssessmentStaging
 {
-    private const string UniqueViolation = "23505";
-
-    private readonly AppDbContext _db;
-
-    public EfRiskAssessmentStore(AppDbContext db) => _db = db ?? throw new ArgumentNullException(nameof(db));
-
-    public async Task<bool> AppendAsync(RecordedRiskAssessment recorded, CancellationToken cancellationToken = default)
+    internal static void Stage(AppDbContext db, RecordedRiskAssessment recorded)
     {
         ArgumentNullException.ThrowIfNull(recorded);
 
         var a = recorded.Assessment;
         var s = recorded.Sizing;
 
-        _db.RiskAssessments.Add(new RiskAssessmentRecord
+        db.RiskAssessments.Add(new RiskAssessmentRecord
         {
             AssessmentId = a.AssessmentId,
             ProposalId = a.ProposalId,
@@ -143,7 +149,7 @@ public sealed class EfRiskAssessmentStore : IRiskAssessmentStore
         {
             var r = a.LimitResults[ordinal];
 
-            _db.RiskLimitResults.Add(new RiskLimitResultRecord
+            db.RiskLimitResults.Add(new RiskLimitResultRecord
             {
                 AssessmentId = a.AssessmentId,
                 Ordinal = ordinal,
@@ -156,6 +162,24 @@ public sealed class EfRiskAssessmentStore : IRiskAssessmentStore
                 Explanation = r.Explanation,
             });
         }
+
+    }
+}
+
+/// <summary>Appends RK-1 assessments. See <see cref="IRiskAssessmentStore"/>.</summary>
+public sealed class EfRiskAssessmentStore : IRiskAssessmentStore
+{
+    private const string UniqueViolation = "23505";
+
+    private readonly AppDbContext _db;
+
+    public EfRiskAssessmentStore(AppDbContext db) => _db = db ?? throw new ArgumentNullException(nameof(db));
+
+    public async Task<bool> AppendAsync(RecordedRiskAssessment recorded, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(recorded);
+
+        RiskAssessmentStaging.Stage(_db, recorded);
 
         try
         {
@@ -207,6 +231,13 @@ public sealed class EfRiskAssessmentSource : IRiskAssessmentSource
 
         return new(RiskRecordState.Available, [.. rows.Select(r => Rebuild(r, limits[r.AssessmentId]))]);
     }
+
+    /// <summary>
+    /// PAPER-HARDENING-1A: the bounded consistency check the dashboard shows - counts computed in the database over every
+    /// paper account, without rebuilding each assessment (the operator checker does that). Read only.
+    /// </summary>
+    public Task<RiskProjectionConsistency> ConsistencyAsync(CancellationToken cancellationToken = default) =>
+        new RiskProjectionConsistencyChecker(_db).CheckAsync(null, verifyLimitDigests: false, cancellationToken);
 
     internal static RecordedRiskAssessment Rebuild(RiskAssessmentRecord r, IEnumerable<RiskLimitResultRecord> limits)
     {

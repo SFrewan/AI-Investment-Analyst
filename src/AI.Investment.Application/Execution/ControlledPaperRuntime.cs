@@ -104,7 +104,6 @@ public sealed class ControlledPaperRuntime
 
     private readonly ControlledPaperRuntimeOptions _options;
     private readonly IPaperAccountStore _store;
-    private readonly IRiskAssessmentStore _risk;
     private readonly IWriteAuthorization _authorization;
     private readonly IPolicyEngine _policy;
     private readonly IPolicyContextProvider _policyContext;
@@ -116,7 +115,6 @@ public sealed class ControlledPaperRuntime
     public ControlledPaperRuntime(
         ControlledPaperRuntimeOptions options,
         IPaperAccountStore store,
-        IRiskAssessmentStore risk,
         IWriteAuthorization authorization,
         IPolicyEngine policy,
         IPolicyContextProvider policyContext,
@@ -127,7 +125,6 @@ public sealed class ControlledPaperRuntime
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _store = store ?? throw new ArgumentNullException(nameof(store));
-        _risk = risk ?? throw new ArgumentNullException(nameof(risk));
         _authorization = authorization ?? throw new ArgumentNullException(nameof(authorization));
         _policy = policy ?? throw new ArgumentNullException(nameof(policy));
         _policyContext = policyContext ?? throw new ArgumentNullException(nameof(policyContext));
@@ -375,15 +372,11 @@ public sealed class ControlledPaperRuntime
     {
         using (_authorization.Authorize(decision))
         {
-            // The account first, in its own transaction: its audit already carries the assessment (id, decision, policy and
-            // assessment digests). The RK-1 read-model row follows only a committed save, so a refused save - for instance
-            // PrecisionExceeded - leaves no assessment behind for an outcome that was never recorded.
-            var saved = await _store.SaveAsync(account, cancellationToken).ConfigureAwait(false);
-
-            if (risk is not null && saved.Outcome == PaperSaveOutcome.Saved)
-            {
-                await _risk.AppendAsync(new RecordedRiskAssessment(risk, null), cancellationToken).ConfigureAwait(false);
-            }
+            // PAPER-HARDENING-1A: the account and its RK-1 assessment are one unit of work - one transaction. A refused save
+            // (for instance PrecisionExceeded) or any failure before the commit leaves neither; a commit leaves both. Before
+            // this stage the assessment followed in a second transaction, and an interruption between the two left the
+            // account's audit naming an assessment the read model did not hold (PAPER-SOAK-1 F3).
+            var saved = await _store.SaveAsync(account, risk is null ? null : new RecordedRiskAssessment(risk, null), cancellationToken).ConfigureAwait(false);
 
             return saved.Outcome switch
             {

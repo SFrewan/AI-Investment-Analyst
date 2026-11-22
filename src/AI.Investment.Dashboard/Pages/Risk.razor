@@ -58,6 +58,15 @@
 <section class="panel" data-panel="rk1" dir="@L.Current.Direction">
     <div class="panel-head"><h2>@L["risk.assessments"]</h2><Code Value="@(_risk?.State ?? "Unavailable")" /></div>
     <div class="banner alert" role="note" data-note="sizing"><strong>@L["risk.sizingDoesNotAuthorize"]</strong> <span>@L["risk.acceptedAuthorizesNothing"]</span></div>
+    @* PAPER-HARDENING-1A: whether the read model agrees with the paper accounts' audit. Read only - there is no repair here. *@
+    <p class="panel-note" data-consistency="@(_risk?.Consistency?.State ?? "Unavailable")">
+        @L["risk.projectionConsistency"] <Code Value="@(_risk?.Consistency?.State ?? "Unavailable")" />
+        @if (_risk?.Consistency is { State: "GapDetected" } gap)
+        {
+            <span>@L.Format("risk.projectionGap", gap.MissingAssessmentRows, gap.UnexpectedAssessmentRows, gap.AssessmentDigestMismatches, gap.MissingLimitResults, gap.UnexpectedLimitResults)</span>
+            <Code Value="@gap.RepairStatus" />
+        }
+    </p>
 
     <DataState Loading="@_loading" Failure="@_riskFailure" OnRetry="@(() => Refresh.RequestAsync())">
         @if (_risk is { Assessments.Count: > 0 })

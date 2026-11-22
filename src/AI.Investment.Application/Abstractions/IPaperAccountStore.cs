@@ -1,3 +1,4 @@
+using AI.Investment.Application.Observability;
 using AI.Investment.Domain.Execution;
 
 namespace AI.Investment.Application.Abstractions;
@@ -51,6 +52,14 @@ public sealed record PaperSaveResult(PaperSaveOutcome Outcome, string Detail)
 public interface IPaperAccountStore
 {
     Task<PaperSaveResult> SaveAsync(PaperAccount account, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// PAPER-HARDENING-1A: one atomic unit of work - the account's new records and the RK-1 assessment the same operation
+    /// produced (null: none) commit together in one transaction, or nothing commits. There is no window in which the account
+    /// audit names an assessment the risk read model does not hold, and none in which an assessment exists for an outcome
+    /// that was never recorded.
+    /// </summary>
+    Task<PaperSaveResult> SaveAsync(PaperAccount account, RecordedRiskAssessment? risk, CancellationToken cancellationToken = default);
 
     /// <summary>The persisted account, or null when none has that id.</summary>
     Task<PaperAccount?> LoadAsync(string accountId, CancellationToken cancellationToken = default);

@@ -41,6 +41,10 @@ public sealed class PaperSoakRuleTests
         Assert.InRange(root.GetProperty("LayerC").GetProperty("Attempts").GetInt32(), 250, 500);
         Assert.Equal("none", root.GetProperty("Secrets").GetString());
         Assert.DoesNotContain("Password=", text, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal(16, Directory.EnumerateFiles(Path.Combine(Root(), "src", "AI.Investment.Infrastructure", "Persistence", "Migrations"), "2*.cs").Count(f => !f.EndsWith(".Designer.cs", StringComparison.Ordinal)));
+        // PAPER-SOAK-1 changed no schema: the migrations are 1-16 plus only what a later stage declared (PAPER-HARDENING-1A's 17).
+        var migrations = Directory.EnumerateFiles(Path.Combine(Root(), "src", "AI.Investment.Infrastructure", "Persistence", "Migrations"), "2*.cs")
+            .Where(f => !f.EndsWith(".Designer.cs", StringComparison.Ordinal)).Select(Path.GetFileNameWithoutExtension).Order(StringComparer.Ordinal).ToList();
+        Assert.Equal("20261103075910_PaperPersistence1", migrations[15]);
+        Assert.Equal(["20261122131100_PaperHardening1A"], migrations.Skip(16));
     }
 }

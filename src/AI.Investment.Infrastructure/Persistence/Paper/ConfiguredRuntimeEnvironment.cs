@@ -28,7 +28,10 @@ public sealed class ConfiguredRuntimeEnvironment : IRuntimeEnvironmentDescriptor
         try
         {
             var applied = await _db.Database.GetAppliedMigrationsAsync(cancellationToken).ConfigureAwait(false);
-            migration = applied.Contains(PaperPersistenceMigration.Id, StringComparer.Ordinal) ? "Migration16Applied" : "Migration16NotApplied";
+            // PAPER-HARDENING-1A: 17 applied, or 16 applied with 17 still pending (created, not deployed), or neither.
+            migration = applied.Contains(PaperPersistenceMigration.HardeningId, StringComparer.Ordinal) ? "Migration17Applied"
+                : applied.Contains(PaperPersistenceMigration.Id, StringComparer.Ordinal) ? "Migration16Applied"
+                : "Migration16NotApplied";
         }
         catch (NpgsqlException)
         {

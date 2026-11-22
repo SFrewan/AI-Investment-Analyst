@@ -73,7 +73,7 @@ public sealed class ControlledPaperScenarioTests : IAsyncLifetime
             };
 
             var venue = new SimulatedVenue(Options.Create(new SimulatedVenueOptions { AmbiguousIdempotencyKeys = [ControlledPaperScenario.AmbiguousKey] }), new FixedClock());
-            var runtime = new ControlledPaperRuntime(options, new EfPaperAccountStore(db), new EfRiskAssessmentStore(db), authorization, new PolicyEngine(),
+            var runtime = new ControlledPaperRuntime(options, new EfPaperAccountStore(db), authorization, new PolicyEngine(),
                 new Policy(() => _killSwitch), new Switch(() => _killSwitch), new ControlledPaperInstrumentEligibility(_declaration), venue, new ControlledPaperMarketData(_declaration));
 
             return await action(runtime);
@@ -149,7 +149,7 @@ public sealed class ControlledPaperScenarioTests : IAsyncLifetime
         var declaration = ControlledPaperDeclaration.Load(DeclarationPath());
 
         // The composition every non-paper host gets: Disabled, the blocking gate, no market data.
-        var runtime = new ControlledPaperRuntime(new ControlledPaperRuntimeOptions(), new EfPaperAccountStore(db), new EfRiskAssessmentStore(db), authorization, new PolicyEngine(),
+        var runtime = new ControlledPaperRuntime(new ControlledPaperRuntimeOptions(), new EfPaperAccountStore(db), authorization, new PolicyEngine(),
             new Policy(() => false), new Switch(() => false), new Domain.Execution.FinalShariahExecutionEligibilityGate(),
             new SimulatedVenue(Options.Create(new SimulatedVenueOptions()), new FixedClock()), new NoControlledPaperMarketData());
 

@@ -401,7 +401,8 @@ public sealed partial class PaperAccount
     {
         ArgumentNullException.ThrowIfNull(statement);
 
-        var result = Compare(statement, resolving: false);
+        var basis = Basis(statement);
+        var result = Compare(statement, resolving: false, basis.Relevant);
 
         if (!result.Clean)
         {
@@ -419,9 +420,69 @@ public sealed partial class PaperAccount
 
         Record(atUtc, PaperAuditKind.Reconciled, AccountId,
             string.Join(';', result.Items.Select(i => i.Subject + "=" + i.Status)));
-        _reconciliations.Add(new PaperReconciliationRecord(_sequence, atUtc, result));
+        _reconciliations.Add(V2Record(atUtc, result, basis, PaperReconciliationKind.Reconcile));
 
         return result;
+    }
+
+    // ---- reconciliation-persistence@2 ----------------------------------------------------------------------------
+
+    /// <summary>The policy version of the watermark model and its record format.</summary>
+    public const string ReconciliationPersistenceVersion = "reconciliation-persistence@2";
+
+    /// <summary>
+    /// PAPER-HARDENING-1A: the sequence through which the last SUCCESSFUL reconciliation compared - clean, nothing failing
+    /// to match. Null when there has been none. A mismatch, an ambiguity or a failed reconciliation never advances it.
+    /// </summary>
+    public long? ReconciliationWatermark => _reconciliations.LastOrDefault(r => r.Successful)?.Sequence;
+
+    /// <summary>
+    /// PAPER-HARDENING-1A: the orders a reconciliation compares. An order is relevant when it is not settled (any state but
+    /// Filled, Cancelled, Rejected, Expired and Resolved - so open, partially filled, ambiguous, awaiting reconciliation, and
+    /// any state not named here), or when anything about it was recorded after the watermark, or when there is no watermark.
+    /// A settled order unchanged since a successful reconciliation was compared and agreed then; its history is immutable,
+    /// so it need not be listed again. Relevance is by sequence, never by time or by id.
+    /// </summary>
+    public IReadOnlyList<PaperOrder> ReconciliationRelevantOrders(long? watermark) =>
+        [.. Orders.Where(o => !o.IsSettled || watermark is null || o.Transitions.Count == 0 || o.Transitions.Max(t => t.Sequence) > watermark.Value)];
+
+    private sealed record ReconciliationBasis(long? Watermark, HashSet<Guid> Relevant, string StatementDigest, string InternalStateDigest);
+
+    private ReconciliationBasis Basis(ExternalStatement statement)
+    {
+        var watermark = ReconciliationWatermark;
+
+        return new(watermark, [.. ReconciliationRelevantOrders(watermark).Select(o => o.Intent.OrderIntentId)], StatementDigest(statement), StateDigest());
+    }
+
+    private PaperReconciliationRecord V2Record(DateTime atUtc, ReconciliationResult result, ReconciliationBasis basis, PaperReconciliationKind kind)
+    {
+        var exceptions = result.Items.Where(i => i.Status != ReconciliationStatus.Matched).ToList();
+
+        return new PaperReconciliationRecord(_sequence, atUtc, new ReconciliationResult(exceptions))
+        {
+            PersistenceVersion = 2,
+            PreviousSuccessfulWatermark = basis.Watermark,
+            StatementDigest = basis.StatementDigest,
+            InternalStateDigest = basis.InternalStateDigest,
+            RelevantOrderCount = result.Items.Count(i => i.Subject.StartsWith("order:", StringComparison.Ordinal) && i.Status != ReconciliationStatus.MissingInternal),
+            MatchedCount = result.Items.Count - exceptions.Count,
+            MismatchCount = exceptions.Count,
+            Kind = kind,
+        };
+    }
+
+    /// <summary>The statement as compared, order-independent: <c>paper-external-statement@1</c>.</summary>
+    public static string StatementDigest(ExternalStatement statement)
+    {
+        ArgumentNullException.ThrowIfNull(statement);
+
+        return SemanticDigest.Of("paper-external-statement@1",
+        [
+            "cash=" + Amount(statement.Cash),
+            .. statement.Orders.OrderBy(o => o.OrderIntentId).Select(o => "order|" + o.OrderIntentId.ToString("D") + "|" + Canonical(o.FilledQuantity)),
+            .. statement.Positions.OrderBy(p => p.SecurityId.Value).Select(p => "position|" + p.SecurityId.Value.ToString("D") + "|" + Canonical(p.Quantity)),
+        ]);
     }
 
     /// <summary>
@@ -446,11 +507,12 @@ public sealed partial class PaperAccount
             throw new DomainRuleViolationException("PaperAccount.NothingToResolve", "No reconciliation is outstanding on account " + AccountId + ".");
         }
 
-        var result = Compare(statement, resolving: true);
+        var basis = Basis(statement);
+        var result = Compare(statement, resolving: true, basis.Relevant);
 
         Record(atUtc, PaperAuditKind.Reconciled, AccountId,
             string.Join(';', result.Items.Select(i => i.Subject + "=" + i.Status)));
-        _reconciliations.Add(new PaperReconciliationRecord(_sequence, atUtc, result));
+        _reconciliations.Add(V2Record(atUtc, result, basis, PaperReconciliationKind.Resolve));
 
         if (!result.Clean)
         {
@@ -470,12 +532,16 @@ public sealed partial class PaperAccount
         return result;
     }
 
-    private ReconciliationResult Compare(ExternalStatement statement, bool resolving)
+    /// <summary>
+    /// Compares the relevant orders - and every order the statement itself reports, so an external claim about a settled
+    /// order is still checked - plus every position on either side and cash.
+    /// </summary>
+    private ReconciliationResult Compare(ExternalStatement statement, bool resolving, HashSet<Guid> relevant)
     {
         var items = new List<ReconciliationItem>();
         var external = statement.Orders.ToDictionary(o => o.OrderIntentId);
 
-        foreach (var order in Orders)
+        foreach (var order in Orders.Where(o => relevant.Contains(o.Intent.OrderIntentId) || external.ContainsKey(o.Intent.OrderIntentId)))
         {
             var subject = "order:" + order.Intent.OrderIntentId.ToString("D");
 

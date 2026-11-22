@@ -1,4 +1,5 @@
 using AI.Investment.Application.Abstractions;
+using AI.Investment.Application.Observability;
 using AI.Investment.Domain.Capital;
 using AI.Investment.Domain.Execution;
 using AI.Investment.Domain.Opportunities;
@@ -48,7 +49,14 @@ public sealed class EfPaperAccountStore : IPaperAccountStore
 
     public EfPaperAccountStore(AppDbContext db) => _db = db ?? throw new ArgumentNullException(nameof(db));
 
-    public async Task<PaperSaveResult> SaveAsync(PaperAccount account, CancellationToken cancellationToken = default)
+    public Task<PaperSaveResult> SaveAsync(PaperAccount account, CancellationToken cancellationToken = default) => SaveAsync(account, null, cancellationToken);
+
+    /// <summary>
+    /// PAPER-HARDENING-1A: the account's new records AND the RK-1 assessment (with its limit results) of the same operation,
+    /// staged in one context and committed by one <c>SaveChangesAsync</c> - one PostgreSQL transaction. Either both are
+    /// durable or neither is: a failure before the commit, a refused save, or a constraint on the risk rows leaves nothing.
+    /// </summary>
+    public async Task<PaperSaveResult> SaveAsync(PaperAccount account, RecordedRiskAssessment? risk, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(account);
 
@@ -95,6 +103,11 @@ public sealed class EfPaperAccountStore : IPaperAccountStore
         {
             StageHeader(s, header);
             StageRecords(s, baseSequence, baseLedger);
+
+            if (risk is not null)
+            {
+                RiskAssessmentStaging.Stage(_db, risk);
+            }
 
             await _db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
@@ -175,8 +188,29 @@ public sealed class EfPaperAccountStore : IPaperAccountStore
         var audit = await _db.PaperAuditEntries.AsNoTracking().Where(a => a.AccountId == id).OrderBy(a => a.Sequence)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
-        var reconciliations = await _db.PaperReconciliationItems.AsNoTracking().Where(r => r.AccountId == id).OrderBy(r => r.Sequence).ThenBy(r => r.Ordinal)
+        var items = (await _db.PaperReconciliationItems.AsNoTracking().Where(r => r.AccountId == id).OrderBy(r => r.Sequence).ThenBy(r => r.Ordinal)
+            .ToListAsync(cancellationToken).ConfigureAwait(false)).ToLookup(r => r.Sequence);
+
+        var summaries = await _db.PaperReconciliations.AsNoTracking().Where(r => r.AccountId == id).OrderBy(r => r.Sequence)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+        // reconciliation-persistence@1 and @2 side by side: a sequence with a summary row is V2 (its items are the
+        // exceptions only); a sequence with items and no summary is V1 (its items are every comparison). Nothing is rewritten.
+        var summarised = summaries.Select(r => r.Sequence).ToHashSet();
+        var reconciliations = summaries.Select(r => new PaperReconciliationRecord(r.Sequence, r.OccurredAtUtc, Result(items[r.Sequence]))
+            {
+                PersistenceVersion = r.PersistenceVersion,
+                PreviousSuccessfulWatermark = r.PreviousSuccessfulWatermarkSequence,
+                StatementDigest = r.StatementDigest,
+                InternalStateDigest = r.InternalStateDigest,
+                RelevantOrderCount = r.RelevantOrderCount,
+                MatchedCount = r.MatchedCount,
+                MismatchCount = r.MismatchCount,
+                Kind = Enum.Parse<PaperReconciliationKind>(r.Kind),
+            })
+            .Concat(items.Where(g => !summarised.Contains(g.Key)).Select(g => new PaperReconciliationRecord(g.Key, g.First().OccurredAtUtc, Result(g))))
+            .OrderBy(r => r.Sequence)
+            .ToList();
 
         var snapshot = new PaperAccountSnapshot(
             header.AccountId,
@@ -198,14 +232,15 @@ public sealed class EfPaperAccountStore : IPaperAccountStore
                     Money.Create(f.Price, Currency.Create(f.Currency)), Money.Create(f.Fees, Currency.Create(f.Currency)), f.FilledAtUtc, f.FillNumber,
                     f.FillPolicyVersion, f.SlippageModel, f.FeeModel, f.MarketSnapshotDigest, Money.Create(f.ReferencePrice, Currency.Create(f.Currency))))]))],
             [.. audit.Select(a => new PaperAuditEntry(a.Sequence, a.AtUtc, Enum.Parse<PaperAuditKind>(a.Kind), a.Subject, a.Detail))],
-            [.. reconciliations.GroupBy(r => r.Sequence).Select(g => new PaperReconciliationRecord(
-                g.Key, g.First().OccurredAtUtc,
-                new ReconciliationResult([.. g.OrderBy(r => r.Ordinal).Select(r => new ReconciliationItem(r.Subject, Enum.Parse<ReconciliationStatus>(r.Status), r.Detail))])))],
+            reconciliations,
             header.StateDigest,
             header.AuditDigest);
 
         return PaperAccount.Rehydrate(snapshot);
     }
+
+    private static ReconciliationResult Result(IEnumerable<PaperReconciliationItemRecord> items) =>
+        new([.. items.OrderBy(r => r.Ordinal).Select(r => new ReconciliationItem(r.Subject, Enum.Parse<ReconciliationStatus>(r.Status), r.Detail))]);
 
     // ---- staging ----------------------------------------------------------------------------------------------
 
@@ -398,6 +433,27 @@ public sealed class EfPaperAccountStore : IPaperAccountStore
 
         foreach (var r in s.Reconciliations.Where(r => r.Sequence > baseSequence))
         {
+            if (r.PersistenceVersion == 2)
+            {
+                _db.PaperReconciliations.Add(new PaperReconciliationSummaryRecord
+                {
+                    AccountId = id,
+                    Sequence = r.Sequence,
+                    PersistenceVersion = 2,
+                    Kind = r.Kind.ToString(),
+                    OccurredAtUtc = r.AtUtc,
+                    PreviousSuccessfulWatermarkSequence = r.PreviousSuccessfulWatermark,
+                    ComparedThroughSequence = r.ComparedThroughSequence,
+                    StatementDigest = r.StatementDigest ?? throw new InvalidOperationException("A reconciliation-persistence@2 record carries its statement digest."),
+                    InternalStateDigest = r.InternalStateDigest ?? throw new InvalidOperationException("A reconciliation-persistence@2 record carries its state digest."),
+                    RelevantOrderCount = r.RelevantOrderCount,
+                    MatchedCount = r.MatchedCount,
+                    MismatchCount = r.MismatchCount,
+                    Status = r.Successful ? "Matched" : "Mismatched",
+                });
+            }
+
+            // V1: every comparison. V2: the record's items are already only the comparisons that did not match.
             for (var ordinal = 0; ordinal < r.Result.Items.Count; ordinal++)
             {
                 var item = r.Result.Items[ordinal];

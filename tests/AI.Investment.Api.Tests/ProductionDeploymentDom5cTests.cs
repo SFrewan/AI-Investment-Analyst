@@ -182,11 +182,17 @@ public sealed class ProductionDeploymentDom5cTests
         {
             var migration = later.RootElement.GetProperty("Migration");
 
+            // PAPER-HARDENING-1A: migration 17 is declared by its own manifest, in order after 16; neither authorises Production.
+            using var hardening = JsonDocument.Parse(File.ReadAllText(Path_("declarations/deployment/paper-hardening-1a-manifest.json")));
+
             Assert.Equal(
-                [migration.GetProperty("MigrationId").GetString()!],
+                [migration.GetProperty("MigrationId").GetString()!, hardening.RootElement.GetProperty("Migration").GetProperty("MigrationId").GetString()!],
                 onDisk.Skip(15).ToList());
             Assert.Equal(16, migration.GetProperty("Order").GetInt32());
+            Assert.Equal(17, hardening.RootElement.GetProperty("Migration").GetProperty("Number").GetInt32());
             Assert.False(later.RootElement.GetProperty("ProductionApplyAuthorized").GetBoolean());
+            Assert.False(hardening.RootElement.GetProperty("ProductionApplyAuthorized").GetBoolean());
+            Assert.False(hardening.RootElement.GetProperty("Migration17AppliedToProduction").GetBoolean());
         }
 
         onDisk = [.. onDisk.Take(15)];

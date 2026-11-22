@@ -97,7 +97,38 @@ public sealed record BlockerView(string Code, string Detail, string Source);
 public sealed record RiskPanelView(
     string State,
     bool AuthorizesExecution,
-    IReadOnlyList<RiskAssessmentView> Assessments);
+    IReadOnlyList<RiskAssessmentView> Assessments)
+{
+    /// <summary>
+    /// PAPER-HARDENING-1A: Healthy, GapDetected (with its counts) or Unavailable. Read only - there is no repair here; a gap
+    /// whose source evidence is missing says RiskProjectionRepairRequiresSourceEvidence.
+    /// </summary>
+    public RiskProjectionConsistencyView Consistency { get; init; } = RiskProjectionConsistencyView.From(RiskProjectionConsistency.Unavailable);
+}
+
+/// <summary>PAPER-HARDENING-1A: the served form of <see cref="RiskProjectionConsistency"/> - counts and ids only.</summary>
+public sealed record RiskProjectionConsistencyView(
+    string State,
+    string Scope,
+    long AuthoritativeAssessmentCount,
+    long ProjectionAssessmentCount,
+    long MissingAssessmentRows,
+    long UnexpectedAssessmentRows,
+    long AssessmentDigestMismatches,
+    long MissingLimitResults,
+    long UnexpectedLimitResults,
+    bool LimitResultsDigestVerified,
+    string RepairStatus,
+    IReadOnlyList<Guid> MissingAssessmentIds)
+{
+    public static RiskProjectionConsistencyView From(RiskProjectionConsistency c)
+    {
+        ArgumentNullException.ThrowIfNull(c);
+
+        return new(c.State, c.Scope, c.AuthoritativeAssessmentCount, c.ProjectionAssessmentCount, c.MissingAssessmentRows, c.UnexpectedAssessmentRows,
+            c.AssessmentDigestMismatches, c.MissingLimitResults, c.UnexpectedLimitResults, c.LimitResultsDigestVerified, c.RepairStatus, c.MissingAssessmentIds);
+    }
+}
 
 public sealed record RiskAssessmentView(
     Guid AssessmentId,
@@ -217,7 +248,33 @@ public sealed record PaperReconciliationView(
     bool AccountReconciliationRequired,
     int OrdersAwaitingReconciliation,
     DateTime? LastReconciledAtUtc,
-    IReadOnlyList<ReconciliationItemView> Items);
+    IReadOnlyList<ReconciliationItemView> Items)
+{
+    /// <summary>PAPER-HARDENING-1A: the last reconciliation's summary and the account's successful watermark; null when none.</summary>
+    public PaperReconciliationSummaryView? Summary { get; init; }
+
+    /// <summary>The last reconciliation's non-matched comparisons, with their stated values.</summary>
+    public IReadOnlyList<ReconciliationExceptionView> Exceptions { get; init; } = [];
+}
+
+/// <summary>
+/// PAPER-HARDENING-1A: one reconciliation's summary. Version 2 (reconciliation-persistence@2) states its watermark, the
+/// sequence it compared through, its counts and the statement's digest; version 1 records list every comparison and carry
+/// no summary fields (they read as null and the counts are derived).
+/// </summary>
+public sealed record PaperReconciliationSummaryView(
+    int PersistenceVersion,
+    string Kind,
+    string Status,
+    long? SuccessfulWatermarkSequence,
+    long? PreviousSuccessfulWatermarkSequence,
+    long ComparedThroughSequence,
+    int RelevantOrderCount,
+    int MatchedCount,
+    int MismatchCount,
+    string? StatementDigest);
+
+public sealed record ReconciliationExceptionView(string Subject, string Status, string Detail);
 
 public sealed record ReconciliationItemView(string Subject, string Status);
 

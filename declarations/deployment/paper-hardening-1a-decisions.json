@@ -1,0 +1,43 @@
+{
+  "Schema": "paper-decisions@1",
+  "Stage": "PAPER-HARDENING-1A",
+  "Parent": "PAPER-SOAK-1",
+  "OwnerDecisions": [
+    {
+      "Id": "DigestV2",
+      "Decision": "APPROVED_IN_PRINCIPLE_DEFERRED_TO_PAPER_HARDENING_1B",
+      "Requirements": ["operator-driven @1 -> @2 transition", "full-history verified", "deterministic", "non-destructive", "economic rows preserved", "the @1 digest values retained as historical evidence", "resumable chained digest", "bounded active tail"]
+    },
+    {
+      "Id": "MigrationSplit",
+      "Decision": "APPROVED",
+      "Migration17": "PAPER-HARDENING-1A: atomic account + risk persistence, risk consistency checker, reconciliation persistence V2, database paper marker guard, read-only risk consistency observability",
+      "Migration18": "PAPER-HARDENING-1B (future): running account state, chained @2 digests, snapshots/checkpoints, bounded active tail, > 20,000 durable account lifetime"
+    },
+    {
+      "Id": "ReconciliationV2Scope",
+      "Decision": "SEQUENCE_WATERMARK",
+      "RelevantSet": "every order that is not settled (settled = Filled, Cancelled, Rejected, Expired, Resolved; every other state - Created, RiskAccepted, PolicyAccepted, Submitted, PartiallyFilled, Ambiguous, ReconciliationRequired, Unknown and any future one - is always relevant), every order with any transition after the previous successful watermark, every order when there is no watermark, every order the external statement itself reports; plus all current positions (either side) and cash",
+      "Watermark": "the sequence of the last SUCCESSFUL reconciliation (clean: nothing failed to match), Reconcile or Resolve, V1 or V2. A mismatch, an ambiguity or a failed resolution never advances it. No time window, no 'last N'.",
+      "Evidence": "a settled order at or before the watermark is evidenced by its immutable order/fill/audit history and by the earlier reconciliation's record (V2: statement digest and internal state digest)"
+    }
+  ],
+  "Decisions": [
+    { "Id": "RiskPersistence", "Value": "ATOMIC_SINGLE_TRANSACTION", "Basis": "IPaperAccountStore.SaveAsync(account, risk): the account records and the RK-1 assessment with its limit results are staged in one context and committed by one SaveChangesAsync. No outbox: a same-database transaction is practical." },
+    { "Id": "RiskProjectionRepair", "Value": "DETECT_ONLY_RiskProjectionRepairRequiresSourceEvidence", "Basis": "the audit carries an assessment's id and digest but not its limit results; nothing is synthesised" },
+    { "Id": "ReconciliationPersistenceVersion", "Value": "reconciliation-persistence@2" },
+    { "Id": "DatabasePaperMarkerGuard", "Value": "ROLE_SCOPED_BEFORE_ROW_TRIGGERS", "Basis": "session_user / current_user = paper_runtime; no global CHECK, no RLS" },
+    { "Id": "DigestV2Implemented", "Value": "NO" },
+    { "Id": "SnapshotArchitectureImplemented", "Value": "NO" },
+    { "Id": "Migration18ReservedForHardening1B", "Value": "YES" },
+    { "Id": "MaxRehydrationSequence", "Value": "20000_UNCHANGED" },
+    { "Id": "PaperSecurityIdForeignKey", "Value": "DEFERRED_UNTIL_PAPER_REAL_READINESS" },
+    { "Id": "PerStrategyCapStatus", "Value": "DEFERRED_IDENTITY_PREREQUISITE" },
+    { "Id": "ExternalHttpPersonalContactConfiguration", "Value": "REQUIRES_REPLACEMENT_BEFORE_NEXT_NETWORK_STAGE" },
+    { "Id": "DashboardFullRehydration", "Value": "PAPER_HARDENING_1B_SCOPE", "Basis": "the paper panel (orders, fills, positions, audit) still projects the rehydrated account; output is bounded at 200 rows. The risk panel and the risk consistency status read bounded persisted queries." }
+  ],
+  "SyntheticOnly": true,
+  "RealSecurityPaperEnabled": false,
+  "LiveVenueEnabled": false,
+  "Secrets": "none"
+}

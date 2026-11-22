@@ -114,6 +114,7 @@ public sealed class PostgresFixture : IAsyncLifetime
             "public"."paper_order_transitions",
             "public"."paper_orders",
             "public"."paper_reconciliation_items",
+        "public"."paper_reconciliations",
             "public"."position_events",
             "public"."processed_actions",
             "public"."promotion_warrants",

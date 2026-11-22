@@ -233,6 +233,27 @@
                 @if (p.Reconciliation is { } rec)
                 {
                     <p class="panel-note">@L.Format("paper.awaitingReconciliation", rec.OrdersAwaitingReconciliation) · @L.Instant(rec.LastReconciledAtUtc)</p>
+                    @if (rec.Summary is { } summary)
+                    {
+                        <p class="panel-note" data-reconciliation-summary="@summary.PersistenceVersion">
+                            <Code Value="@summary.Status" />
+                            @L.Format("paper.reconciliationSummary", summary.PersistenceVersion, summary.SuccessfulWatermarkSequence?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "-",
+                                summary.ComparedThroughSequence, summary.RelevantOrderCount, summary.MatchedCount, summary.MismatchCount)
+                            @if (summary.StatementDigest is { } digest)
+                            {
+                                <Ident Value="@digest" Show="12" />
+                            }
+                        </p>
+                    }
+                    @if ((rec.Exceptions ?? []).Count > 0)
+                    {
+                        <ul data-reconciliation-exceptions="@rec.Exceptions!.Count">
+                            @foreach (var x in rec.Exceptions!)
+                            {
+                                <li><Ident Value="@x.Subject" /> <Code Value="@x.Status" /> <span>@x.Detail</span></li>
+                            }
+                        </ul>
+                    }
                     @if ((rec.Items ?? []).Count > 0)
                     {
                         <ul>

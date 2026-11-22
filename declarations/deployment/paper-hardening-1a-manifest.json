@@ -1,0 +1,55 @@
+{
+  "Schema": "paper-migration-manifest@1",
+  "Stage": "PAPER-HARDENING-1A",
+  "Parent": "PAPER-SOAK-1",
+  "ParentCommit": "a075b89c5a73fd6d9d4c965dbddf2dbfaf98031e",
+  "Classification": "CREATED_NOT_DEPLOYED",
+  "Migration": {
+    "Number": 17,
+    "MigrationId": "20261122131100_PaperHardening1A",
+    "PreviousMigrationId": "20261103075910_PaperPersistence1",
+    "File": "src/AI.Investment.Infrastructure/Persistence/Migrations/20261122131100_PaperHardening1A.cs",
+    "FileSha256": "b7862211b9b97bf6532ff85c9ad4dcba4846e8c450f28d23ed0147d12c520970",
+    "DesignerFile": "src/AI.Investment.Infrastructure/Persistence/Migrations/20261122131100_PaperHardening1A.Designer.cs",
+    "DesignerFileSha256": "a967ea0face3204b24a3100acab2152ba4ca2666a55949f330bf3e3d7e85bb63"
+  },
+  "ReviewedScripts": {
+    "Up": { "Path": "declarations/deployment/paper-hardening-1a-migration-16-to-17.sql", "Sha256": "a662c9f2eee8c9a9b376f5dbe9aded1cfeb359c16f2446508af59d64e77ed370", "Generated": "dotnet ef migrations script 20261103075910_PaperPersistence1 20261122131100_PaperHardening1A" },
+    "Down": { "Path": "declarations/deployment/paper-hardening-1a-migration-17-to-16.sql", "Sha256": "1f47742b09826adbf1f2ca49fadb8cc3d5d4026c154b7953bea894b8eb93f853", "Generated": "dotnet ef migrations script 20261122131100_PaperHardening1A 20261103075910_PaperPersistence1" }
+  },
+  "RuntimePrivilegePolicy": {
+    "Path": "declarations/deployment/paper-hardening-1a-runtime-privileges.json",
+    "Sha256": "cc7af907014cb91105cda8c88fec1579bb262dbc9c7d734750a7e1ea2f6c7b91",
+    "PolicyVersion": 2,
+    "DeployedPolicy": "declarations/deployment/paper-rollout-1-runtime-privileges.json (policy 1) stays the grants of ai_investment_paper at migration 16"
+  },
+  "Contents": [
+    "CREATE TABLE paper_reconciliations (reconciliation-persistence@2 summaries; PK (account_id, sequence); FK paper_accounts RESTRICT; checks: version 2, compared_through = sequence, watermark < sequence, counts >= 0, status Matched iff mismatch_count = 0, kind Reconcile|Resolve)",
+    "CREATE FUNCTION paper_ledger_marker_guard(), paper_position_marker_guard() (plpgsql, SECURITY INVOKER, no table access)",
+    "CREATE TRIGGER trg_ledger_entries_paper_marker_guard, trg_position_events_paper_marker_guard (BEFORE INSERT OR UPDATE, FOR EACH ROW; refuse a paper_runtime row without its paper markers: check_violation / paper_marker_guard)"
+  ],
+  "NotIncluded": ["snapshots or checkpoints", "paper-account-state@2 / paper-account-audit@2 digests", "running aggregate state", "any change to the 20,000-record rehydration limit", "Migration 18 scope"],
+  "EconomicSafety": {
+    "UpdatesExistingRows": false,
+    "DeletesRows": false,
+    "Truncates": false,
+    "RewritesReconciliationV1": false,
+    "FabricatesSecurityIds": false,
+    "ChangesFillsLedgerOrPositions": false
+  },
+  "Rollback": {
+    "BeforeV2Data": "Allowed: the down script drops the guard and the empty table; every pre-existing row is unchanged",
+    "AfterV2Data": "Refused by the migration itself (PaperHardening1ARollbackRefused): a downgrade would discard V2 summaries and misread their exception items as complete V1 records. Forward fix only."
+  },
+  "ExpectedProduction": 15,
+  "ExpectedRealPaperBefore": 16,
+  "ExpectedRealPaperAfterFutureRollout": 17,
+  "Migration17AppliedToDisposable": true,
+  "Migration17AppliedToRealPaper": false,
+  "Migration17AppliedToProduction": false,
+  "ProductionApplyAuthorized": false,
+  "RealPaperApplyAuthorized": false,
+  "RealPaperApplyStage": "PAPER-HARDENING-ROLLOUT-1, after PAPER-HARDENING-1B decides whether 17 rolls out alone or with 18",
+  "ThisBuildAgainstMigration16": "The paper store reads paper_reconciliations, so against a migration-16 database the read sources report SchemaNotDeployed and the environment descriptor Migration16Applied (17 pending); no query is made for a table that does not exist and nothing is fabricated. The real environment keeps running the PAPER-SOAK-1 build until its rollout.",
+  "Secrets": "none"
+}

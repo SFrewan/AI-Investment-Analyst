@@ -194,6 +194,9 @@ internal static class OperationsResources
         ["risk.sizingMaximum"] = "maximum quantity under the limits (analysis, not an executable quantity):",
         ["risk.binding"] = "binding limit",
         ["risk.noAssessments"] = "No risk result is available. It is not a pass.",
+        ["risk.projectionConsistency"] = "Risk record consistency with the paper audit:",
+        ["risk.projectionGap"] = "missing {0}, unexpected {1}, digest mismatches {2}, missing limit results {3}, orphan limit results {4}",
+        ["paper.reconciliationSummary"] = "record v{0} · successful watermark {1} · compared through {2} · {3} relevant order(s) · {4} matched · {5} not matched",
 
         // ---- status codes (stored values are unchanged; only the label is translated) ----
         ["code.ResearchAndObservation"] = "Research and observation",
@@ -479,6 +482,9 @@ internal static class OperationsResources
         ["risk.sizingMaximum"] = "الحد الأقصى للكمية ضمن الحدود (تحليل، وليس كمية قابلة للتنفيذ):",
         ["risk.binding"] = "الحد المُقيِّد",
         ["risk.noAssessments"] = "لا تتوفر نتيجة للمخاطر. وهذا ليس اجتيازًا.",
+        ["risk.projectionConsistency"] = "اتساق سجلات المخاطر مع سجل التدقيق الورقي:",
+        ["risk.projectionGap"] = "مفقود {0}، غير متوقع {1}، عدم تطابق البصمة {2}، نتائج حدود مفقودة {3}، نتائج حدود يتيمة {4}",
+        ["paper.reconciliationSummary"] = "سجل الإصدار {0} · آخر علامة مطابقة ناجحة {1} · تمت المقارنة حتى {2} · أوامر ذات صلة {3} · مطابق {4} · غير مطابق {5}",
 
         ["code.ResearchAndObservation"] = "البحث والمراقبة",
         ["code.Disabled"] = "معطّل",

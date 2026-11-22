@@ -60,6 +60,7 @@ public sealed class OperationsObservatory
         var gateBlocks = !new FinalShariahExecutionEligibilityGate().Evaluate(EligibilityProbe).Eligible;
         var risk = await _risk.RecentAsync(1, cancellationToken).ConfigureAwait(false);
         var latestRisk = risk.Assessments.Count > 0 ? risk.Assessments[0].Assessment.EvaluatedAtUtc : (DateTime?)null;
+        var consistency = risk.State == RiskRecordState.Available ? await _risk.ConsistencyAsync(cancellationToken).ConfigureAwait(false) : RiskProjectionConsistency.Unavailable;
         var persistence = Code(read.Persistence);
 
         var shariah = Shariah(gateBlocks);
@@ -92,7 +93,7 @@ public sealed class OperationsObservatory
                 new FreshnessItemView("LastSemanticReplay", "RecordedAtSeal", null, SealedObservabilityBaseline.SemanticReplaySealedBy + "; re-run with scripts/run-semantic-replay.ps1"),
                 new FreshnessItemView("LastRiskEvaluation", risk.State != RiskRecordState.Available ? risk.State.ToString() : latestRisk is null ? "NotRecorded" : "Recorded", latestRisk, "RK-1 assessments"),
             ],
-            Blockers(gateBlocks, paper, persistence, killSwitch),
+            Blockers(gateBlocks, paper, persistence, killSwitch, consistency),
             environment);
     }
 
@@ -107,8 +108,12 @@ public sealed class OperationsObservatory
         }
 
         var recent = read.Assessments.Take(Clamp(limit)).ToList();
+        var consistency = await _risk.ConsistencyAsync(cancellationToken).ConfigureAwait(false);
 
-        return new RiskPanelView(recent.Count == 0 ? "NoAssessmentsRecorded" : "Available", AuthorizesExecution: false, [.. recent.Select(Project)]);
+        return new RiskPanelView(recent.Count == 0 ? "NoAssessmentsRecorded" : "Available", AuthorizesExecution: false, [.. recent.Select(Project)])
+        {
+            Consistency = RiskProjectionConsistencyView.From(consistency),
+        };
     }
 
     /// <summary>The paper account, or a not-configured view with empty lists.</summary>
@@ -155,9 +160,14 @@ public sealed class OperationsObservatory
         var view = PaperExecutionReadModel.Project(account, state.Mode, killSwitch, projectedAtUtc, recentFills: MaxRows);
         var summary = view.Account;
         var lastReconciliation = account.Reconciliations.Count > 0 ? account.Reconciliations[^1] : null;
-        IReadOnlyList<ReconciliationItemView> reconciled = lastReconciliation is null
-            ? []
-            : [.. lastReconciliation.Result.Items.Select(i => new ReconciliationItemView(i.Subject, i.Status.ToString()))];
+
+        // PAPER-HARDENING-1A: a V1 record lists every comparison; a V2 record stores only its exceptions, and the account's
+        // own Reconciled audit entry at that sequence lists every compared subject - bounded by the relevant set, never the
+        // lifetime history.
+        IReadOnlyList<ReconciliationItemView> reconciled = lastReconciliation is null ? []
+            : lastReconciliation.PersistenceVersion == 2
+                ? ParseReconciliation(account.Audit.LastOrDefault(a => a.Kind == PaperAuditKind.Reconciled && a.Sequence == lastReconciliation.Sequence)?.Detail ?? string.Empty)
+                : [.. lastReconciliation.Result.Items.Select(i => new ReconciliationItemView(i.Subject, i.Status.ToString()))];
         var byOrder = OrderStatuses(reconciled);
         var orders = account.Orders;
         var awaiting = orders.Count(o => o.NeedsReconciliation);
@@ -197,7 +207,22 @@ public sealed class OperationsObservatory
                 account.ReconciliationRequired,
                 awaiting,
                 lastReconciliation?.AtUtc,
-                reconciled),
+                reconciled)
+            {
+                Summary = lastReconciliation is null ? null : new PaperReconciliationSummaryView(
+                    lastReconciliation.PersistenceVersion,
+                    lastReconciliation.Kind.ToString(),
+                    lastReconciliation.Successful ? "Matched" : "Mismatched",
+                    account.ReconciliationWatermark,
+                    lastReconciliation.PreviousSuccessfulWatermark,
+                    lastReconciliation.ComparedThroughSequence,
+                    lastReconciliation.PersistenceVersion == 2 ? lastReconciliation.RelevantOrderCount : reconciled.Count(i => i.Subject.StartsWith("order:", StringComparison.Ordinal)),
+                    lastReconciliation.PersistenceVersion == 2 ? lastReconciliation.MatchedCount : reconciled.Count(i => i.Status == nameof(ReconciliationStatus.Matched)),
+                    lastReconciliation.PersistenceVersion == 2 ? lastReconciliation.MismatchCount : reconciled.Count(i => i.Status != nameof(ReconciliationStatus.Matched)),
+                    lastReconciliation.StatementDigest),
+                Exceptions = lastReconciliation is null ? [] : [.. lastReconciliation.Result.Items.Where(i => i.Status != ReconciliationStatus.Matched).Take(MaxRows)
+                    .Select(i => new ReconciliationExceptionView(i.Subject, i.Status.ToString(), i.Detail))],
+            },
             [.. account.Audit.Skip(Math.Max(0, account.Audit.Count - MaxRows)).Select(e => new PaperAuditView(e.Sequence, e.AtUtc, e.Kind.ToString(), e.Subject, e.Detail))],
             account.StateDigest(),
             account.AuditDigest());
@@ -292,7 +317,7 @@ public sealed class OperationsObservatory
         "RecordedBySealedStages",
         [SealedObservabilityBaseline.OwnershipShariahReviewPending]);
 
-    private static List<BlockerView> Blockers(bool gateBlocks, PaperExecutionState? paper, string persistence, KillSwitchState killSwitch)
+    private static List<BlockerView> Blockers(bool gateBlocks, PaperExecutionState? paper, string persistence, KillSwitchState killSwitch, RiskProjectionConsistency consistency)
     {
         var blockers = new List<BlockerView>
         {
@@ -327,6 +352,15 @@ public sealed class OperationsObservatory
         {
             blockers.Add(new(SealedObservabilityBaseline.PaperReconciliationRequired,
                 "internal and external records disagree, or an order outcome is ambiguous; nothing is auto-corrected", paper.Account.AccountId));
+        }
+
+        // PAPER-HARDENING-1A: the account audit names an assessment the risk read model does not hold (or holds differently).
+        // Surfaced, never silently shown as "no assessment"; nothing is repaired here.
+        if (consistency.State == RiskProjectionConsistency.GapDetected)
+        {
+            blockers.Add(new("RiskProjectionGapDetected",
+                $"risk read model disagrees with the paper audit: missing {consistency.MissingAssessmentRows}, unexpected {consistency.UnexpectedAssessmentRows}, digest mismatches {consistency.AssessmentDigestMismatches}, missing limit results {consistency.MissingLimitResults}, orphan limit results {consistency.UnexpectedLimitResults}; {consistency.RepairStatus}",
+                "RiskProjectionConsistencyChecker"));
         }
 
         return blockers;

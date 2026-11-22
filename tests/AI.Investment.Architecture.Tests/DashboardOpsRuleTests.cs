@@ -247,7 +247,8 @@ public sealed partial class DashboardOpsRuleTests
     [GeneratedRegex(@"(?i)password|secret|token|apikey|api_key|connectionstring|credential|email|useragent|privatekey|bearer|contact")]
     private static partial Regex SecretName();
 
-    [GeneratedRegex(@"^(ReadAsync|RecentAsync|Equals|GetHashCode|GetType|ToString)$")]
+    // PAPER-HARDENING-1A: ConsistencyAsync is a read - the bounded risk projection consistency census; it repairs nothing.
+    [GeneratedRegex(@"^(ReadAsync|RecentAsync|ConsistencyAsync|Equals|GetHashCode|GetType|ToString)$")]
     private static partial Regex ReadMember();
 
     /// <summary>The two reader classes, each from its declaration to the next class declaration or end of file.</summary>

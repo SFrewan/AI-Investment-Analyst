@@ -76,6 +76,49 @@ public interface IRiskAssessmentSource
 {
     /// <summary>The most recent assessments, newest first, at most <paramref name="limit"/>.</summary>
     Task<RiskAssessmentRead> RecentAsync(int limit, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// PAPER-HARDENING-1A: whether the risk read model agrees with the paper accounts' authoritative audit. Read only; nothing
+    /// is repaired. A source that cannot check says Unavailable - never Healthy.
+    /// </summary>
+    Task<RiskProjectionConsistency> ConsistencyAsync(CancellationToken cancellationToken = default) => Task.FromResult(RiskProjectionConsistency.Unavailable);
+}
+
+/// <summary>
+/// PAPER-HARDENING-1A: the risk projection consistency census. Authoritative: every RiskAssessed entry in a paper account's
+/// audit (it names the assessment id and its digest). Projection: the risk_assessments and risk_limit_results rows.
+/// </summary>
+/// <param name="State">Healthy (every count zero), GapDetected, or Unavailable (not checked).</param>
+/// <param name="MissingLimitResults">
+/// Assessments whose stored limit results are missing or altered: with <paramref name="LimitResultsDigestVerified"/>, those
+/// whose rows do not reproduce the assessment digest (which binds every limit result); otherwise those with no limit row.
+/// </param>
+/// <param name="RepairStatus">
+/// None, or RiskProjectionRepairRequiresSourceEvidence: the audit names a missing assessment and its digest but not its limit
+/// results, so it cannot be rebuilt - nothing is synthesised.
+/// </param>
+public sealed record RiskProjectionConsistency(
+    string State,
+    string Scope,
+    long AuthoritativeAssessmentCount,
+    long ProjectionAssessmentCount,
+    long MissingAssessmentRows,
+    long UnexpectedAssessmentRows,
+    long AssessmentDigestMismatches,
+    long MissingLimitResults,
+    long UnexpectedLimitResults,
+    bool LimitResultsDigestVerified,
+    string RepairStatus,
+    IReadOnlyList<Guid> MissingAssessmentIds)
+{
+    public const string Healthy = "Healthy";
+    public const string GapDetected = "GapDetected";
+    public const string NotChecked = "Unavailable";
+    public const string RepairRequiresSourceEvidence = "RiskProjectionRepairRequiresSourceEvidence";
+
+    public static RiskProjectionConsistency Unavailable { get; } = new(NotChecked, "none", 0, 0, 0, 0, 0, 0, 0, false, "None", []);
+
+    public long Gaps => MissingAssessmentRows + UnexpectedAssessmentRows + AssessmentDigestMismatches + MissingLimitResults + UnexpectedLimitResults;
 }
 
 /// <summary>No assessment store is configured. Unavailable, never a pass.</summary>

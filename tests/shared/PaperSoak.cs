@@ -619,21 +619,24 @@ public sealed partial class PaperSoakEngine
                 await _host.WithRuntimeAsync(rt => rt.SubmitAsync(command), fault);
                 Fail(action, "the injected fault did not fire");
             }
-            catch (InjectedSoakFaultException)
+            catch (Exception e) when (e is InjectedSoakFaultException || e.InnerException is InjectedSoakFaultException)
             {
+                // An in-transaction fault surfaces through the persistence layer (wrapped by EF); it is the same injected fault.
             }
 
             var mid = (await LoadAsync())!;
             var committed = mid.FindByIdempotencyKey(command.IdempotencyKey) is not null;
 
-            if (committed != (fault != SoakFault.BeforeSave))
+            // PAPER-HARDENING-1A: only an interruption AFTER the commit leaves the order durable. A failure before the save, or
+            // inside its transaction before the risk rows (BeforeRisk), leaves nothing - the account and its assessment are one unit.
+            if (committed != (fault == SoakFault.AfterSave))
             {
                 Fail(action, "after " + fault + " the order is " + (committed ? "committed" : "absent"));
             }
 
-            // The caller retries the identical command: before-save commits once now; after-save sees the order and repeats nothing.
+            // The caller retries the identical command: an uncommitted unit commits once now; after-save sees the order and repeats nothing.
             var retry = await TimedAsync("submit", () => _host.WithRuntimeAsync(rt => rt.SubmitAsync(command)));
-            var expectedRetry = fault == SoakFault.BeforeSave ? ControlledPaperOutcome.Persisted : ControlledPaperOutcome.NoChange;
+            var expectedRetry = fault == SoakFault.AfterSave ? ControlledPaperOutcome.NoChange : ControlledPaperOutcome.Persisted;
 
             if (retry.Outcome != expectedRetry)
             {
@@ -652,9 +655,11 @@ public sealed partial class PaperSoakEngine
                 Fail(action, "the fault retry did not leave exactly one order");
             }
 
-            if (fault != SoakFault.BeforeSave && await _host.ScalarAsync($"SELECT count(*) FROM risk_assessments WHERE assessment_id = '{after.FindByIdempotencyKey(command.IdempotencyKey)!.Intent.RiskAssessmentId:D}'") is 0L)
+            // PAPER-HARDENING-1A: after every recovery the order's assessment is in the read model - exactly once.
+            if (await _host.ScalarAsync($"SELECT count(*) FROM risk_assessments WHERE assessment_id = '{after.FindByIdempotencyKey(command.IdempotencyKey)!.Intent.RiskAssessmentId:D}'") is long riskRows && riskRows != 1)
             {
                 Counters.RiskReadModelGaps++;
+                Fail(action, $"after {fault} the order's assessment is stored {riskRows} times");
             }
 
             Record(action, "FaultRecovered", fault + " -> " + retry.Outcome);
@@ -958,7 +963,18 @@ public sealed partial class PaperSoakEngine
     private static ExternalStatement Statement(PaperAccount account, SoakKind kind)
     {
         var first = account.Orders.FirstOrDefault(o => o.FilledQuantity > 0m);
-        var orders = account.Orders.Select(o => new ExternalOrderRecord(o.Intent.OrderIntentId,
+
+        // PAPER-HARDENING-1A, reconciliation-persistence@2: the statement lists only what is relevant after the successful
+        // watermark - settled history already agreed is not re-listed - plus, for a quantity mismatch, the order it misreports
+        // (a statement's claim about a settled order is still compared).
+        var relevant = account.ReconciliationRelevantOrders(account.ReconciliationWatermark).ToList();
+
+        if (kind == SoakKind.ReconcileQuantityMismatch && first is not null && !relevant.Contains(first))
+        {
+            relevant.Add(first);
+        }
+
+        var orders = relevant.Select(o => new ExternalOrderRecord(o.Intent.OrderIntentId,
             kind == SoakKind.ReconcileQuantityMismatch && first is not null && o.Intent.OrderIntentId == first.Intent.OrderIntentId ? o.FilledQuantity + 1m : o.FilledQuantity)).ToList();
 
         if (kind == SoakKind.ReconcileQuantityMismatch && first is null)
@@ -1059,6 +1075,15 @@ public sealed partial class PaperSoakEngine
         if (await _host.ScalarAsync("SELECT (SELECT count(*) FROM ledger_entries WHERE paper_account_id IS NULL OR paper_ordinal IS NULL) + (SELECT count(*) FROM position_events WHERE paper_account_id IS NULL OR security_id IS NULL OR sequence IS NULL)") is long unmarked && unmarked != 0)
         {
             problems.Add(unmarked + " unmarked ledger/position rows");
+        }
+
+        // PAPER-HARDENING-1A: every assessment the account's audit names is in the read model with the same digest.
+        if (await _host.ScalarAsync(
+                "SELECT count(*) FROM paper_audit_entries a LEFT JOIN risk_assessments r ON r.assessment_id = substring(a.detail from 'assessment=([0-9a-f-]{36})')::uuid " +
+                $"WHERE a.account_id = '{_workload.AccountId}' AND a.kind = 'RiskAssessed' AND (r.assessment_id IS NULL OR r.assessment_digest <> substring(a.detail from '\\|digest=([0-9a-f]{{64}})$'))") is long gaps && gaps != 0)
+        {
+            Counters.RiskReadModelGaps += (int)gaps;
+            problems.Add(gaps + " risk projection gaps");
         }
 
         if (await _host.ScalarAsync($"SELECT count(*) FROM paper_fills WHERE account_id = '{_workload.AccountId}'") is long fillRows && fillRows != fills.Count)

@@ -76,9 +76,12 @@ public sealed partial class PaperPrecisionRuleTests
         Assert.False(root.GetProperty("LiveVenueEnabled").GetBoolean());
         Assert.Equal("none", root.GetProperty("Secrets").GetString());
 
-        // Still sixteen migrations: no migration 17.
-        Assert.Equal(16, Directory.EnumerateFiles(Path.Combine(Root(), "src", "AI.Investment.Infrastructure", "Persistence", "Migrations"), "2*.cs")
-            .Count(f => !f.EndsWith(".Designer.cs", StringComparison.Ordinal)));
+        // PAPER-PRECISION-1 added no migration: migration 16 is the paper schema, and the only migration after it is the one a
+        // later stage declared (PAPER-HARDENING-1A, migration 17 - declarations/deployment/paper-hardening-1a-manifest.json).
+        var migrations = Directory.EnumerateFiles(Path.Combine(Root(), "src", "AI.Investment.Infrastructure", "Persistence", "Migrations"), "2*.cs")
+            .Where(f => !f.EndsWith(".Designer.cs", StringComparison.Ordinal)).Select(Path.GetFileNameWithoutExtension).Order(StringComparer.Ordinal).ToList();
+        Assert.Equal("20261103075910_PaperPersistence1", migrations[15]);
+        Assert.Equal(["20261122131100_PaperHardening1A"], migrations.Skip(16));
     }
 
     [GeneratedRegex(@"CostBasis\.MultiplyBy\([^)]*/")]

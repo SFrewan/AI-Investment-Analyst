@@ -196,6 +196,43 @@ public sealed class PaperReconciliationItemRecordConfiguration : IEntityTypeConf
     }
 }
 
+/// <summary>PAPER-HARDENING-1A: reconciliation-persistence@2 summaries (migration 17).</summary>
+public sealed class PaperReconciliationSummaryRecordConfiguration : IEntityTypeConfiguration<PaperReconciliationSummaryRecord>
+{
+    public void Configure(EntityTypeBuilder<PaperReconciliationSummaryRecord> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder.ToTable("paper_reconciliations", t =>
+        {
+            t.HasCheckConstraint("ck_paper_reconciliations_version", "persistence_version = 2");
+            t.HasCheckConstraint("ck_paper_reconciliations_compared_through", "compared_through_sequence = sequence");
+            t.HasCheckConstraint("ck_paper_reconciliations_watermark_before",
+                "previous_successful_watermark_sequence IS NULL OR previous_successful_watermark_sequence < sequence");
+            t.HasCheckConstraint("ck_paper_reconciliations_counts", "relevant_order_count >= 0 AND matched_count >= 0 AND mismatch_count >= 0");
+            t.HasCheckConstraint("ck_paper_reconciliations_status",
+                "(status = 'Matched' AND mismatch_count = 0) OR (status = 'Mismatched' AND mismatch_count > 0)");
+            t.HasCheckConstraint("ck_paper_reconciliations_kind", "kind IN ('Reconcile', 'Resolve')");
+        });
+        builder.HasKey(r => new { r.AccountId, r.Sequence });
+        builder.Property(r => r.AccountId).HasColumnName("account_id").HasMaxLength(PaperColumns.AccountIdLength).IsRequired();
+        builder.Property(r => r.Sequence).HasColumnName("sequence").IsRequired();
+        builder.Property(r => r.PersistenceVersion).HasColumnName("persistence_version").IsRequired();
+        builder.Property(r => r.Kind).HasColumnName("kind").HasMaxLength(PaperColumns.CodeLength).IsRequired();
+        builder.Property(r => r.OccurredAtUtc).HasColumnName("occurred_at_utc").IsRequired();
+        builder.Property(r => r.PreviousSuccessfulWatermarkSequence).HasColumnName("previous_successful_watermark_sequence");
+        builder.Property(r => r.ComparedThroughSequence).HasColumnName("compared_through_sequence").IsRequired();
+        builder.Property(r => r.StatementDigest).HasColumnName("statement_digest").HasMaxLength(64).IsFixedLength().IsRequired();
+        builder.Property(r => r.InternalStateDigest).HasColumnName("internal_state_digest").HasMaxLength(64).IsFixedLength().IsRequired();
+        builder.Property(r => r.RelevantOrderCount).HasColumnName("relevant_order_count").IsRequired();
+        builder.Property(r => r.MatchedCount).HasColumnName("matched_count").IsRequired();
+        builder.Property(r => r.MismatchCount).HasColumnName("mismatch_count").IsRequired();
+        builder.Property(r => r.Status).HasColumnName("status").HasMaxLength(PaperColumns.CodeLength).IsRequired();
+
+        builder.HasOne<PaperAccountRecord>().WithMany().HasForeignKey(r => r.AccountId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 public sealed class RiskAssessmentRecordConfiguration : IEntityTypeConfiguration<RiskAssessmentRecord>
 {
     public void Configure(EntityTypeBuilder<RiskAssessmentRecord> builder)

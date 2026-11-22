@@ -251,7 +251,11 @@ public static partial class ControlledPaperScenario
         Assert.Equal(PaperOrderState.Resolved, account.FindByIdempotencyKey(AmbiguousKey)!.State);
         Assert.Equal(PaperOrderState.Resolved, account.FindByIdempotencyKey("pe1-buy-cpa")!.State);
         Assert.Equal(books, (account.Cash, account.Held(Cpa), account.Held(Cpb), account.Held(Cpc)));
-        Assert.Equal(4L, await host.ScalarAsync($"SELECT count(DISTINCT sequence) FROM paper_reconciliation_items WHERE account_id = '{AccountId}'"));
+        // Four reconciliations recorded, whatever their persistence version: V1 records are item groups without a summary row;
+        // reconciliation-persistence@2 records are summary rows (a clean one stores no items - PAPER-HARDENING-1A).
+        Assert.Equal(4L, await host.ScalarAsync(
+            $"SELECT (SELECT count(DISTINCT i.sequence) FROM paper_reconciliation_items i WHERE i.account_id = '{AccountId}' AND NOT EXISTS (SELECT 1 FROM paper_reconciliations s WHERE s.account_id = i.account_id AND s.sequence = i.sequence)) " +
+            $"+ (SELECT count(*) FROM paper_reconciliations WHERE account_id = '{AccountId}')"));
     }
 
     // ---- restart #3: reduction, safety states, kill switch, stale data, cash ---------------------------------------

@@ -187,6 +187,43 @@ public sealed class PaperReconciliationItemRecord
     public string Detail { get; set; } = string.Empty;
 }
 
+/// <summary>
+/// PAPER-HARDENING-1A, reconciliation-persistence@2: one reconciliation's summary. Only the comparisons that did not match
+/// are stored as items beside it; the matched ones are counted. A reconciliation with no such row is a V1 record, whose
+/// items are every comparison. Append-only.
+/// </summary>
+public sealed class PaperReconciliationSummaryRecord
+{
+    public string AccountId { get; set; } = string.Empty;
+
+    /// <summary>The audit sequence the reconciliation was recorded under - also the sequence it compared through.</summary>
+    public long Sequence { get; set; }
+
+    public int PersistenceVersion { get; set; }
+
+    public string Kind { get; set; } = string.Empty;
+
+    public DateTime OccurredAtUtc { get; set; }
+
+    /// <summary>The successful watermark this reconciliation compared after; null when there was none.</summary>
+    public long? PreviousSuccessfulWatermarkSequence { get; set; }
+
+    public long ComparedThroughSequence { get; set; }
+
+    public string StatementDigest { get; set; } = string.Empty;
+
+    public string InternalStateDigest { get; set; } = string.Empty;
+
+    public int RelevantOrderCount { get; set; }
+
+    public int MatchedCount { get; set; }
+
+    public int MismatchCount { get; set; }
+
+    /// <summary>Matched (a successful reconciliation, which is a watermark) or Mismatched.</summary>
+    public string Status { get; set; } = string.Empty;
+}
+
 /// <summary>One RK-1 risk assessment, with its sizing analysis when one was made. Append-only.</summary>
 public sealed class RiskAssessmentRecord
 {

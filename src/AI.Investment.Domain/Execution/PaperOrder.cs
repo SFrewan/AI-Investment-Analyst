@@ -93,6 +93,12 @@ public sealed partial class PaperOrder
     /// <summary>True when the venue outcome is unknown or records disagree.</summary>
     public bool NeedsReconciliation => State is PaperOrderState.Ambiguous or PaperOrderState.ReconciliationRequired;
 
+    /// <summary>
+    /// PAPER-HARDENING-1A: settled - a terminal state from which nothing further happens (Filled, Cancelled, Rejected,
+    /// Expired, Resolved). Every other state, including any not named here, is unsettled and always reconciled.
+    /// </summary>
+    public bool IsSettled => State is PaperOrderState.Filled or PaperOrderState.Cancelled or PaperOrderState.Rejected or PaperOrderState.Expired or PaperOrderState.Resolved;
+
     /// <summary>Whether a transition is in the legal table.</summary>
     public static bool IsLegal(PaperOrderState from, PaperOrderState to) =>
         Legal.TryGetValue(from, out var next) && next.Contains(to);

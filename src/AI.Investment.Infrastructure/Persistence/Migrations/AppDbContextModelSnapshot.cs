@@ -2370,6 +2370,89 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                     b.ToTable("paper_reconciliation_items", (string)null);
                 });
 
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperReconciliationSummaryRecord", b =>
+                {
+                    b.Property<string>("AccountId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("account_id");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
+
+                    b.Property<long>("ComparedThroughSequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("compared_through_sequence");
+
+                    b.Property<string>("InternalStateDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("internal_state_digest")
+                        .IsFixedLength();
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("MatchedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("matched_count");
+
+                    b.Property<int>("MismatchCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("mismatch_count");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at_utc");
+
+                    b.Property<int>("PersistenceVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("persistence_version");
+
+                    b.Property<long?>("PreviousSuccessfulWatermarkSequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("previous_successful_watermark_sequence");
+
+                    b.Property<int>("RelevantOrderCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("relevant_order_count");
+
+                    b.Property<string>("StatementDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("statement_digest")
+                        .IsFixedLength();
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("status");
+
+                    b.HasKey("AccountId", "Sequence");
+
+                    b.ToTable("paper_reconciliations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_paper_reconciliations_compared_through", "compared_through_sequence = sequence");
+
+                            t.HasCheckConstraint("ck_paper_reconciliations_counts", "relevant_order_count >= 0 AND matched_count >= 0 AND mismatch_count >= 0");
+
+                            t.HasCheckConstraint("ck_paper_reconciliations_kind", "kind IN ('Reconcile', 'Resolve')");
+
+                            t.HasCheckConstraint("ck_paper_reconciliations_status", "(status = 'Matched' AND mismatch_count = 0) OR (status = 'Mismatched' AND mismatch_count > 0)");
+
+                            t.HasCheckConstraint("ck_paper_reconciliations_version", "persistence_version = 2");
+
+                            t.HasCheckConstraint("ck_paper_reconciliations_watermark_before", "previous_successful_watermark_sequence IS NULL OR previous_successful_watermark_sequence < sequence");
+                        });
+                });
+
             modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.RiskAssessmentRecord", b =>
                 {
                     b.Property<Guid>("AssessmentId")
@@ -3474,6 +3557,15 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperReconciliationItemRecord", b =>
+                {
+                    b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperReconciliationSummaryRecord", b =>
                 {
                     b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountRecord", null)
                         .WithMany()

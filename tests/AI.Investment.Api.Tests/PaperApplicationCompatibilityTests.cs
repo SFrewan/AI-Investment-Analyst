@@ -103,7 +103,11 @@ public sealed class PaperApplicationCompatibilityTests : IClassFixture<ApiFactor
 
             await using var connection = new NpgsqlConnection(Base);
             await connection.OpenAsync();
-            await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{Name}\" WITH (FORCE)", connection);
+            // On Windows, DROP DATABASE waits for an immediate checkpoint, which first waits for any checkpoint already running.
+        // Under full-suite load a scheduled checkpoint syncing thousands of files took 36 s, and the default 30 s client
+        // timeout cancelled the drop (PAPER-HARDENING-1A, reproduced from the server log). Bounded, not unbounded: a drop
+        // genuinely stuck for five minutes still fails.
+        await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{Name}\" WITH (FORCE)", connection) { CommandTimeout = 300 };
             await drop.ExecuteNonQueryAsync();
         }
     }
@@ -226,7 +230,8 @@ public sealed class PaperApplicationCompatibilityTests : IClassFixture<ApiFactor
         Assert.Equal("PendingExternalReview", status.GetProperty("finalShariahExecutionEligibility").GetString());
         Assert.False(status.GetProperty("readyToTrade").GetBoolean());
 
-        Assert.StartsWith("16|1|1|", before, StringComparison.Ordinal);
+        // The clone is at the newest migration: PAPER-HARDENING-1A's 17 is the schema this build's sources read (16 + paper_reconciliations).
+        Assert.StartsWith("17|1|1|", before, StringComparison.Ordinal);
         Assert.Equal(before, await clone.ScalarAsync(Census));
     }
 }

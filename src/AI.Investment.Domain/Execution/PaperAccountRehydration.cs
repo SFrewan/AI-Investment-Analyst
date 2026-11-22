@@ -8,8 +8,63 @@ using AI.Investment.Domain.ValueObjects;
 
 namespace AI.Investment.Domain.Execution;
 
-/// <summary>One reconciliation, as it happened: the audit sequence it was recorded under, the time, and every comparison.</summary>
-public sealed record PaperReconciliationRecord(long Sequence, DateTime AtUtc, ReconciliationResult Result);
+/// <summary>Which operation recorded a reconciliation.</summary>
+public enum PaperReconciliationKind
+{
+    Reconcile = 0,
+    Resolve = 1,
+}
+
+/// <summary>
+/// One reconciliation, as it happened: the audit sequence it was recorded under (which is also the sequence it compared
+/// through), the time, and its comparisons.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <strong>reconciliation-persistence@1</strong> (<see cref="PersistenceVersion"/> 1, every record before PAPER-HARDENING-1A):
+/// <see cref="Result"/> holds every comparison, matched or not, and nothing else is bound.
+/// </para>
+/// <para>
+/// <strong>reconciliation-persistence@2</strong> (PAPER-HARDENING-1A): <see cref="Result"/> holds only the comparisons that
+/// did NOT match; the matched ones are counted. The record binds the watermark it compared after, the statement's and the
+/// books' digests, and the counts. The account's Reconciled audit entry at the same sequence still lists every compared
+/// subject with its status, and a reload cross-checks the record against it.
+/// </para>
+/// </remarks>
+public sealed record PaperReconciliationRecord(long Sequence, DateTime AtUtc, ReconciliationResult Result)
+{
+    /// <summary>1 or 2; see the remarks.</summary>
+    public int PersistenceVersion { get; init; } = 1;
+
+    /// <summary>The successful watermark this reconciliation compared after (null: none - every order was compared). V2 only.</summary>
+    public long? PreviousSuccessfulWatermark { get; init; }
+
+    /// <summary>The SHA-256 of the external statement as compared (<c>paper-external-statement@1</c>). V2 only.</summary>
+    public string? StatementDigest { get; init; }
+
+    /// <summary>The account's state digest at the comparison. V2 only.</summary>
+    public string? InternalStateDigest { get; init; }
+
+    /// <summary>The internal orders compared. V2 only.</summary>
+    public int RelevantOrderCount { get; init; }
+
+    /// <summary>Comparisons that matched. V2 only (V1 holds them in <see cref="Result"/>).</summary>
+    public int MatchedCount { get; init; }
+
+    /// <summary>Comparisons that did not match. V2 only (V1 holds them in <see cref="Result"/>).</summary>
+    public int MismatchCount { get; init; }
+
+    public PaperReconciliationKind Kind { get; init; }
+
+    /// <summary>The sequence the comparison covered: the account's issued sequence at its Reconciled audit entry.</summary>
+    public long ComparedThroughSequence => Sequence;
+
+    /// <summary>
+    /// A clean comparison: nothing failed to match. Only a successful reconciliation is a watermark; a mismatch, an
+    /// ambiguity or a missing record never is.
+    /// </summary>
+    public bool Successful => Result.Clean;
+}
 
 /// <summary>Everything persisted about one paper order: the intent's fields, its reservation price, its transitions and its fills.</summary>
 public sealed record PaperOrderSnapshot(
@@ -164,8 +219,81 @@ public sealed partial class PaperAccount
             throw Mismatch("the reloaded account does not reproduce the stored state and audit digests");
         }
 
+        VerifyReconciliations(snapshot);
+
         return account;
     }
+
+    /// <summary>
+    /// PAPER-HARDENING-1A: every reconciliation-persistence@2 record must agree with the account's own audit. Its Reconciled
+    /// entry at the same sequence lists every compared subject and status; the record's counts, exceptions and relevant-order
+    /// count must be exactly those, and the watermark it compared after must be the one its predecessors establish. The
+    /// audit is covered by the stored audit digest, so a summary row that was altered, or a matched row that was suppressed,
+    /// cannot load.
+    /// </summary>
+    private static void VerifyReconciliations(PaperAccountSnapshot snapshot)
+    {
+        long? watermark = null;
+        var reconciled = snapshot.Audit.Where(a => a.Kind == PaperAuditKind.Reconciled).ToDictionary(a => a.Sequence);
+
+        // One record per Reconciled audit entry, at the same sequence - none lost, none invented. A V2 summary that went
+        // missing cannot leave its exception items to pass as a complete V1 record: a V1 record must list exactly what its
+        // audit entry lists.
+        if (!reconciled.Keys.Order().SequenceEqual(snapshot.Reconciliations.Select(r => r.Sequence).Order()))
+        {
+            throw Mismatch("the reconciliation records do not correspond one-to-one with the Reconciled audit entries");
+        }
+
+        foreach (var record in snapshot.Reconciliations.OrderBy(r => r.Sequence))
+        {
+            if (record.PersistenceVersion == 1
+                && !ParseCompared(reconciled[record.Sequence].Detail).SequenceEqual(record.Result.Items.Select(i => (i.Subject, Status: i.Status.ToString()))))
+            {
+                throw Mismatch($"reconciliation {record.Sequence} does not list what its audit entry lists");
+            }
+
+            if (record.PersistenceVersion == 2)
+            {
+                if (!reconciled.TryGetValue(record.Sequence, out var entry))
+                {
+                    throw Mismatch($"reconciliation {record.Sequence} has no Reconciled audit entry");
+                }
+
+                var compared = ParseCompared(entry.Detail);
+                var exceptions = compared.Where(c => c.Status != nameof(ReconciliationStatus.Matched)).ToList();
+
+                if (record.MatchedCount != compared.Count - exceptions.Count
+                    || record.MismatchCount != exceptions.Count
+                    || record.RelevantOrderCount != compared.Count(c => c.Subject.StartsWith("order:", StringComparison.Ordinal) && c.Status != nameof(ReconciliationStatus.MissingInternal))
+                    || !exceptions.SequenceEqual(record.Result.Items.Select(i => (i.Subject, Status: i.Status.ToString())))
+                    || record.PreviousSuccessfulWatermark != watermark
+                    || record.StatementDigest is not { Length: 64 } || record.InternalStateDigest is not { Length: 64 })
+                {
+                    throw Mismatch($"reconciliation {record.Sequence} does not agree with its audit entry or watermark");
+                }
+            }
+            else if (record.PersistenceVersion != 1)
+            {
+                throw Mismatch($"reconciliation {record.Sequence} has unsupported persistence version {record.PersistenceVersion}");
+            }
+
+            if (record.Successful)
+            {
+                watermark = record.Sequence;
+            }
+        }
+    }
+
+    /// <summary>The account's own Reconciled detail: <c>subject=Status;…</c>, in compared order.</summary>
+    private static List<(string Subject, string Status)> ParseCompared(string detail) =>
+    [
+        .. detail.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(part =>
+        {
+            var at = part.LastIndexOf('=');
+
+            return at < 0 ? (part, string.Empty) : (part[..at], part[(at + 1)..]);
+        }),
+    ];
 
     private static DomainRuleViolationException Mismatch(string detail) =>
         new("PaperAccount.RehydrationMismatch", "The persisted paper account cannot be reloaded unchanged: " + detail + ".");

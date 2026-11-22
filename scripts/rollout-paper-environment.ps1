@@ -47,14 +47,22 @@
     SoakContinue     phase 6 on a disposable restore (-Database) of the post-soak backup
     PaperContent     the content digest of the paper tables, ledger and position events on -Database
     AppStart -WriterEnabled -Database   start the API with the writer enabled (or disabled) on -Database
+
+  PAPER-HARDENING-1A (disposable copies ONLY - migration 17 is never applied to ai_investment_paper by this stage):
+    Rehearse17       restore -File into disposable A, apply the reviewed 16 -> 17 script and policy-2 grants, prove every paper
+                     row and account digest unchanged, run the rehearsal and real-role marker-guard tests as paper_runtime,
+                     prove the downgrade refuses once V2 evidence exists; on disposable B prove the clean 17 -> 16 downgrade;
+                     drop both
+    SoakHardening    the bounded hardening soak on a fresh migration-17 disposable restore of -File; dropped afterwards
   ---------------------------------------------------------------------------
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidateSet('Guard', 'Census', 'Apply15', 'Backup', 'RestoreVerify', 'Preflight16', 'Apply16', 'Grants', 'Verify', 'RuntimeRehearsal', 'AppStart', 'Retention',
-        'Disposable', 'DropDisposable', 'ResetDisposable', 'Scenario', 'PaperContent', 'PrecisionSale', 'SoakGenerate', 'SoakLayerB', 'SoakLayerC', 'SoakContinue')]
+        'Disposable', 'DropDisposable', 'ResetDisposable', 'Scenario', 'PaperContent', 'PrecisionSale', 'SoakGenerate', 'SoakLayerB', 'SoakLayerC', 'SoakContinue',
+        'Rehearse17', 'SoakHardening')]
     [string] $Step,
-    [ValidateSet('pre16', 'post16', 'enablement', 'soak')][string] $Label = 'pre16',
+    [ValidateSet('pre16', 'post16', 'enablement', 'soak', 'hardening')][string] $Label = 'pre16',
     [string] $File = '',
     [int] $ExpectedMigrations = -1,
     [ValidateRange(1, 6)][int] $Phase = 1,
@@ -70,6 +78,8 @@ $repo = Split-Path -Parent $PSScriptRoot
 $pgBin = 'C:\Program Files\PostgreSQL\16\bin'
 $declarationPath = Join-Path $repo 'declarations\deployment\paper-rollout-1.json'
 $privilegePath = Join-Path $repo 'declarations\deployment\paper-rollout-1-runtime-privileges.json'
+$privilegePath17 = Join-Path $repo 'declarations\deployment\paper-hardening-1a-runtime-privileges.json'
+$manifest17Path = Join-Path $repo 'declarations\deployment\paper-hardening-1a-manifest.json'
 $backupDir = 'C:\PostgreSQL\paper-16\backups'
 $stateFile = Join-Path $repo 'artifacts\verify\paper-rollout-1-state.json'
 
@@ -83,6 +93,7 @@ $ProductionPort = 5432
 $ProductionDatabase = 'ai_investment'
 $Migration15 = '20260918135130_DOM5BCorporateActionSecurityFk'
 $Migration16 = '20261103075910_PaperPersistence1'
+$Migration17 = '20261122131100_PaperHardening1A'
 $Mismatch = 'PAPER_ROLLOUT_TARGET_MISMATCH'
 
 function Parts([string] $cs) { $h = @{}; foreach ($kv in ($cs -split ';')) { if ($kv -match '^\s*([^=]+?)\s*=\s*(.*)$') { $h[$matches[1].ToLowerInvariant().Replace(' ', '')] = $matches[2].Trim() } }; $h }
@@ -324,15 +335,73 @@ function Get-PaperContent([hashtable] $C, [string] $Database = '') {
 # A copy of the runtime credential aimed at another database on the same guarded cluster.
 function Retarget-Database([hashtable] $C, [string] $Name) { if ($Name -ne $PaperDatabase -and $Name -notmatch $DisposablePattern) { Refuse "database $Name" }; $x = @{} + $C; $x['database'] = $Name; $x }
 
-function Grant-Disposable([string] $Name) {
+function Grant-Disposable([string] $Name, [string] $PolicyPath = $privilegePath) {
     if ($Name -notmatch $DisposablePattern) { Refuse "not a disposable database: $Name" }
-    $policy = Get-Content -Raw $privilegePath | ConvertFrom-Json
+    $policy = Get-Content -Raw $PolicyPath | ConvertFrom-Json
     $grantFile = Join-Path $repo 'artifacts\verify\paper-enablement-1-grants-disposable.sql'
     [IO.File]::WriteAllText($grantFile, (New-GrantSql $policy))
     $g = Invoke-Pg 'psql.exe' $migrator @('-f', $grantFile) -Database $Name
     if (-not $g.Ok) { throw "grants failed: $($g.Err)" }
 }
 
+
+# PAPER-HARDENING-1A: a disposable copy of a restore-verified backup (policy-1 grants, as deployed at 16), optionally taken to
+# migration 17 with the REVIEWED script and policy-2 grants. Only ever a disposable name on the guarded paper cluster.
+function Get-Manifest17 {
+    $m = Get-Content -Raw $manifest17Path | ConvertFrom-Json
+    if ($m.Migration.MigrationId -ne $Migration17 -or $m.Migration17AppliedToRealPaper -ne $false -or $m.Migration17AppliedToProduction -ne $false) { Write-Host 'STOP: the migration 17 manifest does not declare a created-not-deployed migration 17.'; exit 120 }
+    foreach ($s in @($m.ReviewedScripts.Up, $m.ReviewedScripts.Down, $m.RuntimePrivilegePolicy)) { if ((Sha256Text (Normalised $s.Path)) -ne $s.Sha256) { Write-Host "STOP: $($s.Path) does not match its reviewed digest."; exit 121 } }
+    $m
+}
+
+function New-Disposable17([string] $From, [switch] $Apply17) {
+    $entry = $state.Values | Where-Object { $_ -is [System.Collections.IDictionary] -and $_.ContainsKey('File') -and $_['File'] -eq $From } | Select-Object -First 1
+    if ($null -eq $entry -or -not $entry['RestoreVerified'] -or (Sha256File $From) -ne $entry['Sha256']) { Write-Host 'STOP: -File must be a restore-verified backup recorded by this script, unchanged.'; exit 122 }
+    $admin = Get-Admin
+    $name = New-DisposableName
+    if ($name -notmatch $DisposablePattern) { throw 'refused: not a disposable name' }
+    Sql $admin "create database ""$name"" owner paper_migrator" | Out-Null
+    Sql $admin "revoke all on database ""$name"" from public; grant connect on database ""$name"" to paper_runtime" | Out-Null
+    $admin = $null
+    $r = Invoke-Pg 'pg_restore.exe' $migrator @('--no-owner', '--no-privileges', '--exit-on-error', '--dbname', $name, $From)
+    if (-not $r.Ok) { Write-Host "FAILED: pg_restore: $($r.Err)"; exit 123 }
+    Grant-Disposable $name
+    if ($Apply17) { Invoke-Apply17 $name | Out-Null }
+    $name
+}
+
+function Invoke-Apply17([string] $Name) {
+    if ($Name -notmatch $DisposablePattern) { Refuse "migration 17 is applied to a disposable copy only in this stage, never $Name" }
+    $m = Get-Manifest17
+    $t0 = [DateTime]::UtcNow
+    $r = Invoke-Pg 'psql.exe' $migrator @('-f', (Join-Path $repo $m.ReviewedScripts.Up.Path)) -Database $Name
+    $t1 = [DateTime]::UtcNow
+    if (-not $r.Ok) { Write-Host "FAILED: 16 -> 17: $($r.Err)"; exit 124 }
+    Grant-Disposable $Name $privilegePath17
+    [int]($t1 - $t0).TotalMilliseconds
+}
+
+function Drop-Disposable([string] $Name) {
+    if ($Name -match $DisposablePattern) { $admin = Get-Admin; Sql $admin "drop database if exists ""$Name"" with (force)" | Out-Null; $admin = $null; Write-Host "DROPPED     $Name (disposable only)" }
+}
+
+# A gated test class run in its own process with the given environment; its output (credentials masked) is kept.
+function Invoke-GatedTests([string] $Filter, [hashtable] $Environment, [string] $Tag, [string[]] $Secrets) {
+    $dir = Join-Path $repo 'artifacts\verify\paper-hardening-1a'; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+    $start = New-Object System.Diagnostics.ProcessStartInfo 'dotnet'
+    foreach ($a in @('test', (Join-Path $repo 'tests\AI.Investment.Integration.Tests\AI.Investment.Integration.Tests.csproj'), '-c', 'Release', '--no-build', '--nologo', '--filter', $Filter, '--logger', 'console;verbosity=detailed')) { $start.ArgumentList.Add($a) }
+    foreach ($k in @('AIINV_TEST_POSTGRES', 'AIINV_DESIGNTIME_DB', 'AIINV_PAPER_MIGRATION_DB', 'Database__ConnectionString', 'Providers__Eodhd__ApiKey', 'EODHD_API_TOKEN')) { $start.Environment.Remove($k) | Out-Null }
+    foreach ($k in $Environment.Keys) { $start.Environment[$k] = $Environment[$k] }
+    $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true; $start.UseShellExecute = $false
+    $p = [System.Diagnostics.Process]::Start($start)
+    $errTask = $p.StandardError.ReadToEndAsync(); $out = $p.StandardOutput.ReadToEnd(); $p.WaitForExit()
+    $out = $out + "`n" + $errTask.Result
+    foreach ($s in $Secrets) { if ($s) { $out = $out.Replace($s, '***') } }
+    [IO.File]::WriteAllText((Join-Path $dir "$Tag.log"), $out)
+    $summary = (($out -split "`n" | Where-Object { $_ -match '^\s*(Total tests|Passed|Failed|Skipped):' } | ForEach-Object { $_.Trim() }) -join ' ').Trim()
+    Write-Host ("TESTS       {0,-14} exit={1}  {2}" -f $Tag, $p.ExitCode, $summary)
+    if ($p.ExitCode -ne 0 -or $out -match '(?m)^\s*(Failed|Skipped):\s+[1-9]' -or $out -notmatch '(?m)^\s*Passed:\s+[1-9]') { Write-Host "FAILED: $Tag did not pass in full."; exit 125 }
+}
 function Get-Descendants([int] $Root) {
     $all = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId)
     $ids = [System.Collections.Generic.HashSet[int]]::new(); [void]$ids.Add($Root)
@@ -934,6 +1003,92 @@ select string_agg(line, E'\n' order by line) from (
         $dir = Join-Path $repo 'artifacts\verify\paper-soak-1'
         $Phase = 6
         Invoke-HarnessLifecycle 'FullyQualifiedName~PaperSoakHarnessTests.One_soak_lifecycle' @{ AIINV_PAPER_SOAK_PHASE = '6'; AIINV_PAPER_SOAK_DECLARATION = (Join-Path $dir "soak-declaration-$SoakAccount.json"); AIINV_PAPER_SOAK_OUT = (Join-Path $dir $SoakAccount); AIINV_PAPER_SOAK_ACCOUNT = $SoakAccount } 'SoakC-P6'
+    }
+    'Rehearse17' {
+        Assert-PaperRolloutTarget
+        $m = Get-Manifest17
+        $real = Get-Census $migrator
+        if ($real.Migrations -ne 16) { Write-Host "STOP: ai_investment_paper is expected at 16 (found $($real.Migrations)); this stage never migrates it."; exit 126 }
+        $dir = Join-Path $repo 'artifacts\verify\paper-hardening-1a'; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+        $rt = Get-Runtime
+        $a = $null; $b = $null
+        $result = [ordered]@{ From = (Split-Path -Leaf $File); FromSha256 = (Sha256File $File) }
+        try {
+            # ---- disposable A: 16 -> 17 on a copy of the real environment --------------------------------------
+            $a = New-Disposable17 $File
+            $c16 = Get-Census $migrator -Database $a
+            $content16 = Get-PaperContent $migrator -Database $a
+            $schema16 = Get-SchemaFingerprint $migrator -Database $a
+            $digests = Sql $migrator "select string_agg(account_id||'='||state_digest||'/'||audit_digest, ';' order by account_id) from paper_accounts" -ReadOnly -Database $a
+            $v1 = Sql $migrator "select count(distinct (account_id, sequence))||'/'||count(*) from paper_reconciliation_items" -ReadOnly -Database $a
+            Write-Host "A16         $a  migrations=$($c16.Migrations)  rows=$($c16.TotalRows)  paper-content=$($content16.Sha256)  schema=$($schema16.Sha256)/$($schema16.Lines)  v1-reconciliations/items=$v1"
+            $ms = Invoke-Apply17 $a
+            $c17 = Get-Census $migrator -Database $a
+            $content17 = Get-PaperContent $migrator -Database $a
+            $digests17 = Sql $migrator "select string_agg(account_id||'='||state_digest||'/'||audit_digest, ';' order by account_id) from paper_accounts" -ReadOnly -Database $a
+            $guard = Sql $migrator "select count(*) from pg_trigger where tgname in ('trg_ledger_entries_paper_marker_guard','trg_position_events_paper_marker_guard') and tgenabled = 'O'" -ReadOnly -Database $a
+            $v2 = Sql $migrator 'select count(*) from paper_reconciliations' -ReadOnly -Database $a
+            $preserved = @($c16.Rows.Keys | Where-Object { $_ -ne '__EFMigrationsHistory' -and $c16.Rows[$_] -ne $c17.Rows[$_] })
+            $ok = ($c17.Migrations -eq 17) -and ($c17.LastMigration -eq $Migration17) -and ($content17.Sha256 -eq $content16.Sha256) -and ($digests17 -eq $digests) -and ($guard -eq '2') -and ($v2 -eq '0') -and ($preserved.Count -eq 0) -and ($c17.Rows['__EFMigrationsHistory'] -eq $c16.Rows['__EFMigrationsHistory'] + 1)
+            Write-Host ("A17         applied 16->17 in {0:N0} ms  migrations={1} last={2}  tables={3}  paper-content-equal={4}  account-digests-equal={5}  guard-triggers={6}  v2-rows={7}  changed-tables={8}" -f $ms, $c17.Migrations, $c17.LastMigration, $c17.Tables, ($content17.Sha256 -eq $content16.Sha256), ($digests17 -eq $digests), $guard, $v2, $preserved.Count)
+            $result['A'] = @{ Migrations16 = $c16.Migrations; Migrations17 = $c17.Migrations; ApplyMs = $ms; PaperContent = $content16.Sha256; PaperContentEqual = ($content17.Sha256 -eq $content16.Sha256); AccountDigestsEqual = ($digests17 -eq $digests); GuardTriggers = $guard; V2Rows = $v2; V1 = $v1; ChangedTables = $preserved.Count }
+            if (-not $ok) { Write-Host 'STOP RED: migration 17 changed existing paper state or did not install exactly.'; exit 127 }
+
+            # ---- as paper_runtime: every account reloads unchanged, V2 continues; then the real-role marker guard ---
+            $runtimeCs = "Host=127.0.0.1;Port=$PaperPort;Database=$a;Username=$($rt['username']);Password=$($rt['password']);Pooling=false"
+            $ownerCs = "Host=127.0.0.1;Port=$PaperPort;Database=$a;Username=$($migrator['username']);Password=$($migrator['password']);Pooling=false"
+            Invoke-GatedTests 'FullyQualifiedName~PaperHardening1ARehearsalTests' @{ AIINV_PAPER_REHEARSAL_DB = $runtimeCs; AIINV_PAPER_REHEARSAL_EXPECTED = $digests } 'rehearsal-17' @($rt['password'])
+            Invoke-GatedTests 'FullyQualifiedName~PaperMarkerGuardTests' @{ AIINV_PAPER_MARKER_DB = $runtimeCs; AIINV_PAPER_MARKER_OWNER_DB = $ownerCs } 'marker-guard' @($rt['password'], $migrator['password'])
+            $runtimeCs = $null; $ownerCs = $null
+
+            # ---- the downgrade with V2 evidence present refuses and changes nothing -------------------------------
+            $withV2 = (Get-PaperContent $migrator -Database $a).Sha256 + '|' + (Sql $migrator 'select count(*) from paper_reconciliations' -ReadOnly -Database $a)
+            $down = Invoke-Pg 'psql.exe' $migrator @('-f', (Join-Path $repo $m.ReviewedScripts.Down.Path)) -Database $a
+            $afterRefusal = (Get-PaperContent $migrator -Database $a).Sha256 + '|' + (Sql $migrator 'select count(*) from paper_reconciliations' -ReadOnly -Database $a)
+            $refused = (-not $down.Ok) -and ($down.Err -match 'PaperHardening1ARollbackRefused') -and ($withV2 -eq $afterRefusal) -and ((Get-Census $migrator -Database $a).Migrations -eq 17)
+            Write-Host "ROLLBACK-A  with V2 evidence: refused=$refused  unchanged=$($withV2 -eq $afterRefusal)  ($((($down.Err -split "`n") | Select-String 'PaperHardening1ARollbackRefused' | Select-Object -First 1)))"
+            $result['RollbackWithV2'] = @{ Refused = $refused; Unchanged = ($withV2 -eq $afterRefusal) }
+            if (-not $refused) { Write-Host 'STOP RED: a downgrade with V2 evidence was not refused.'; exit 128 }
+
+            # ---- disposable B: 16 -> 17 -> 16 with no V2 evidence is clean --------------------------------------
+            $b = New-Disposable17 $File -Apply17
+            $down = Invoke-Pg 'psql.exe' $migrator @('-f', (Join-Path $repo $m.ReviewedScripts.Down.Path)) -Database $b
+            $cb = Get-Census $migrator -Database $b
+            $schemaB = Get-SchemaFingerprint $migrator -Database $b
+            $contentB = Get-PaperContent $migrator -Database $b
+            $clean = $down.Ok -and ($cb.Migrations -eq 16) -and ($cb.CensusSha256 -eq $c16.CensusSha256) -and ($schemaB.Sha256 -eq $schema16.Sha256) -and ($contentB.Sha256 -eq $content16.Sha256)
+            Write-Host "ROLLBACK-B  without V2 evidence: exit-ok=$($down.Ok) migrations=$($cb.Migrations) census-equal-16=$($cb.CensusSha256 -eq $c16.CensusSha256) schema-equal-16=$($schemaB.Sha256 -eq $schema16.Sha256) content-equal=$($contentB.Sha256 -eq $content16.Sha256)"
+            $result['RollbackWithoutV2'] = @{ Clean = $clean; Migrations = $cb.Migrations; CensusEqual = ($cb.CensusSha256 -eq $c16.CensusSha256); SchemaEqual = ($schemaB.Sha256 -eq $schema16.Sha256); ContentEqual = ($contentB.Sha256 -eq $content16.Sha256) }
+            if (-not $clean) { Write-Host 'STOP RED: the clean 17 -> 16 downgrade did not restore the migration-16 state exactly.'; exit 129 }
+        }
+        finally {
+            if ($a) { Drop-Disposable $a }
+            if ($b) { Drop-Disposable $b }
+            $rt = $null
+            $after = Get-Census $migrator
+            Write-Host "REAL PAPER  migrations=$($after.Migrations) last=$($after.LastMigration) census=$($after.CensusSha256) (before $($real.CensusSha256))"
+            $result['RealPaper'] = @{ MigrationsBefore = $real.Migrations; MigrationsAfter = $after.Migrations; CensusUnchanged = ($after.CensusSha256 -eq $real.CensusSha256) }
+            [IO.File]::WriteAllText((Join-Path $dir 'rehearse-17.json'), ($result | ConvertTo-Json -Depth 6))
+            $state['Rehearse17'] = $result; Save-State $state
+        }
+    }
+
+    'SoakHardening' {
+        Assert-PaperRolloutTarget
+        $m = Get-Manifest17
+        $dir = Join-Path $repo 'artifacts\verify\paper-hardening-1a'; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+        $name = $null
+        try {
+            $name = New-Disposable17 $File -Apply17
+            $Database = $name
+            Write-Host "SOAK-H      $name  migrations=$((Get-Census $migrator -Database $name).Migrations)  from=$(Split-Path -Leaf $File)"
+            Invoke-HarnessLifecycle 'FullyQualifiedName~PaperSoakTests.Hardening_soak' @{ AIINV_PAPER_HARDENING_SOAK = (Join-Path $dir 'hardening-soak.json') } 'SoakHardening' 'tests\AI.Investment.Integration.Tests\AI.Investment.Integration.Tests.csproj'
+            $down = Invoke-Pg 'psql.exe' $migrator @('-f', (Join-Path $repo $m.ReviewedScripts.Down.Path)) -Database $name
+            Write-Host "SOAK-H      downgrade after the soak's V2 evidence: refused=$((-not $down.Ok) -and ($down.Err -match 'PaperHardening1ARollbackRefused'))"
+        }
+        finally {
+            if ($name) { Drop-Disposable $name }
+        }
     }
     'PaperContent' {
         Assert-PaperRolloutTarget

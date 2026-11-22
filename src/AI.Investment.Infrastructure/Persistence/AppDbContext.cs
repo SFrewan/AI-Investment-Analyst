@@ -226,6 +226,9 @@ public sealed class AppDbContext : DbContext
 
     public DbSet<Paper.PaperReconciliationItemRecord> PaperReconciliationItems => Set<Paper.PaperReconciliationItemRecord>();
 
+    /// <summary>PAPER-HARDENING-1A: reconciliation-persistence@2 summaries.</summary>
+    public DbSet<Paper.PaperReconciliationSummaryRecord> PaperReconciliations => Set<Paper.PaperReconciliationSummaryRecord>();
+
     public DbSet<Paper.RiskAssessmentRecord> RiskAssessments => Set<Paper.RiskAssessmentRecord>();
 
     public DbSet<Paper.RiskLimitResultRecord> RiskLimitResults => Set<Paper.RiskLimitResultRecord>();
@@ -996,7 +999,8 @@ public sealed class AppDbContext : DbContext
     /// <summary>A PAPER-PERSISTENCE-1 record.</summary>
     private static bool IsPaperRecord(EntityEntry entry) =>
         entry.Entity is Paper.PaperAccountRecord or Paper.PaperOrderRecord or Paper.PaperOrderTransitionRecord or Paper.PaperFillRecord
-            or Paper.PaperAuditEntryRecord or Paper.PaperReconciliationItemRecord or Paper.RiskAssessmentRecord or Paper.RiskLimitResultRecord;
+            or Paper.PaperAuditEntryRecord or Paper.PaperReconciliationItemRecord or Paper.PaperReconciliationSummaryRecord
+            or Paper.RiskAssessmentRecord or Paper.RiskLimitResultRecord;
 
     /// <summary>The progress a paper header may record. Everything else about an account or an order is fixed at creation.</summary>
     private static bool IsPaperProgressUpdate(EntityEntry entry)

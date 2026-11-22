@@ -92,7 +92,23 @@ public sealed record FreshnessItemDto(string Input, string State, DateTime? AtUt
 public sealed record BlockerDto(string Code, string Detail, string Source);
 
 /// <summary>GET api/observability/risk</summary>
-public sealed record RiskPanelDto(string State, bool AuthorizesExecution, IReadOnlyList<RiskAssessmentDto>? Assessments);
+public sealed record RiskPanelDto(string State, bool AuthorizesExecution, IReadOnlyList<RiskAssessmentDto>? Assessments)
+{
+    /// <summary>PAPER-HARDENING-1A: Healthy, GapDetected or Unavailable; absent from an older API reads as Unavailable.</summary>
+    public RiskProjectionConsistencyDto? Consistency { get; init; }
+}
+
+public sealed record RiskProjectionConsistencyDto(
+    string State,
+    string Scope,
+    long AuthoritativeAssessmentCount,
+    long ProjectionAssessmentCount,
+    long MissingAssessmentRows,
+    long UnexpectedAssessmentRows,
+    long AssessmentDigestMismatches,
+    long MissingLimitResults,
+    long UnexpectedLimitResults,
+    string RepairStatus);
 
 public sealed record RiskAssessmentDto(
     Guid AssessmentId,
@@ -208,7 +224,27 @@ public sealed record PaperReconciliationDto(
     bool AccountReconciliationRequired,
     int OrdersAwaitingReconciliation,
     DateTime? LastReconciledAtUtc,
-    IReadOnlyList<ReconciliationItemDto>? Items);
+    IReadOnlyList<ReconciliationItemDto>? Items)
+{
+    /// <summary>PAPER-HARDENING-1A: the last reconciliation's summary and the successful watermark.</summary>
+    public PaperReconciliationSummaryDto? Summary { get; init; }
+
+    public IReadOnlyList<ReconciliationExceptionDto>? Exceptions { get; init; }
+}
+
+public sealed record PaperReconciliationSummaryDto(
+    int PersistenceVersion,
+    string Kind,
+    string Status,
+    long? SuccessfulWatermarkSequence,
+    long? PreviousSuccessfulWatermarkSequence,
+    long ComparedThroughSequence,
+    int RelevantOrderCount,
+    int MatchedCount,
+    int MismatchCount,
+    string? StatementDigest);
+
+public sealed record ReconciliationExceptionDto(string Subject, string Status, string Detail);
 
 public sealed record ReconciliationItemDto(string Subject, string Status);
 
@@ -234,7 +270,7 @@ public static class StatusTone
     {
         "Blocked", "Killed", "Engaged", "Unknown", "Fail", "Refused", "ReconciliationRequired", "Ambiguous", "Stale",
         "QuantityMismatch", "CashMismatch", "MissingInternal", "MissingExternal", "IdentityUnresolved", "Unavailable",
-        "Rejected", "AttentionRequired", "Overdue", "TooLargeToProject",
+        "Rejected", "AttentionRequired", "Overdue", "TooLargeToProject", "GapDetected", "Mismatched", "RiskProjectionRepairRequiresSourceEvidence",
     };
 
     private static readonly HashSet<string> Neutral = new(StringComparer.Ordinal)

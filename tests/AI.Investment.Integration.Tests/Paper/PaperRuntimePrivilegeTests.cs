@@ -12,7 +12,9 @@ namespace AI.Investment.Integration.Tests.Paper;
 [Collection(nameof(SharedPostgresDatabase))]
 public sealed class PaperRuntimePrivilegeDerivationTests : IAsyncLifetime
 {
-    private const string Policy = "declarations/deployment/paper-rollout-1-runtime-privileges.json";
+    // PAPER-HARDENING-1A: the shipping code at the newest migration (17) is measured against policy 2. Policy 1
+    // (paper-rollout-1-runtime-privileges.json) stays the record of the grants deployed with migration 16.
+    private const string Policy = "declarations/deployment/paper-hardening-1a-runtime-privileges.json";
 
     private readonly PostgresFixture _fixture;
     private readonly ITestOutputHelper _output;
@@ -55,7 +57,7 @@ public sealed class PaperRuntimePrivilegeDerivationTests : IAsyncLifetime
         // No DELETE anywhere, and no UPDATE of an append-only table.
         Assert.DoesNotContain(derived, u => u.Value.Delete);
 
-        foreach (var appendOnly in new[] { "paper_order_transitions", "paper_fills", "paper_audit_entries", "paper_reconciliation_items", "ledger_entries", "position_events", "risk_assessments", "risk_limit_results" })
+        foreach (var appendOnly in new[] { "paper_order_transitions", "paper_fills", "paper_audit_entries", "paper_reconciliation_items", "paper_reconciliations", "ledger_entries", "position_events", "risk_assessments", "risk_limit_results" })
         {
             Assert.True(!derived.TryGetValue(appendOnly, out var use) || use.UpdateColumns.Count == 0, appendOnly + " was updated");
         }
@@ -71,7 +73,7 @@ public sealed class PaperRuntimePrivilegeDerivationTests : IAsyncLifetime
         var tables = root.GetProperty("Tables").EnumerateArray().Select(t => t.GetProperty("Table").GetString()!).ToList();
 
         Assert.Equal("paper_runtime", root.GetProperty("Role").GetString());
-        Assert.Equal(41, tables.Count);
+        Assert.Equal(42, tables.Count);
         Assert.Equal(tables.Count, tables.Distinct(StringComparer.Ordinal).Count());
         Assert.Empty(root.GetProperty("Sequences").EnumerateArray());
         Assert.Equal(["USAGE"], root.GetProperty("SchemaPrivileges").EnumerateArray().Select(p => p.GetString()));

@@ -73,10 +73,12 @@ public sealed class PaperSoakHarnessTests : IClassFixture<ApiFactory>
 
     private sealed class TimingStore(IPaperAccountStore inner, SoakLatency latency) : IPaperAccountStore
     {
-        public async Task<PaperSaveResult> SaveAsync(PaperAccount account, CancellationToken cancellationToken = default)
+        public Task<PaperSaveResult> SaveAsync(PaperAccount account, CancellationToken cancellationToken = default) => SaveAsync(account, null, cancellationToken);
+
+        public async Task<PaperSaveResult> SaveAsync(PaperAccount account, AI.Investment.Application.Observability.RecordedRiskAssessment? risk, CancellationToken cancellationToken = default)
         {
             var watch = Stopwatch.StartNew();
-            var result = await inner.SaveAsync(account, cancellationToken);
+            var result = await inner.SaveAsync(account, risk, cancellationToken);
             latency.Add("save", watch.Elapsed.TotalMilliseconds);
 
             return result;

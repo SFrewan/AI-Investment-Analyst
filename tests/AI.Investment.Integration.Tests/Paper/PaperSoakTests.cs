@@ -45,11 +45,14 @@ internal abstract class SoakHostBase : IPaperSoakHost
 
     public abstract Task<long?> ScalarAsync(string sql);
 
-    protected abstract (IPaperAccountStore Store, IRiskAssessmentStore Risk, IWriteAuthorization Authorization, IAsyncDisposable? Scope) Stores();
+    /// <summary>PAPER-HARDENING-1A: a host that can fail INSIDE the transaction (between the account SQL and the risk SQL) does so for BeforeRisk.</summary>
+    protected virtual bool FailsRiskInsideTransaction => false;
+
+    protected abstract (IPaperAccountStore Store, IWriteAuthorization Authorization, IAsyncDisposable? Scope) Stores(SoakFault fault);
 
     public async Task<T> WithRuntimeAsync<T>(Func<ControlledPaperRuntime, Task<T>> action, SoakFault fault = SoakFault.None)
     {
-        var (store, risk, authorization, scope) = Stores();
+        var (store, authorization, scope) = Stores(fault);
 
         try
         {
@@ -59,7 +62,7 @@ internal abstract class SoakHostBase : IPaperSoakHost
                 RiskPolicy = Declaration.RiskPolicy, FillPolicy = Declaration.FillPolicy,
             };
             var venue = new SimulatedVenue(Options.Create(new SimulatedVenueOptions { AmbiguousIdempotencyKeys = [.. Workload.AmbiguousKeys] }), new Clock());
-            var runtime = new ControlledPaperRuntime(options, new FaultStore(store, fault, Latency), new FaultRisk(risk, fault), authorization, new PolicyEngine(),
+            var runtime = new ControlledPaperRuntime(options, new FaultStore(store, FailsRiskInsideTransaction ? (fault == SoakFault.BeforeRisk ? SoakFault.None : fault) : fault, Latency), authorization, new PolicyEngine(),
                 new Policy(() => Killed), new Switch(() => Killed), new ControlledPaperInstrumentEligibility(Declaration), venue, Workload.Market());
 
             return await action(runtime);
@@ -75,15 +78,18 @@ internal abstract class SoakHostBase : IPaperSoakHost
 
     private sealed class FaultStore(IPaperAccountStore inner, SoakFault fault, SoakLatency latency) : IPaperAccountStore
     {
-        public async Task<PaperSaveResult> SaveAsync(PaperAccount account, CancellationToken cancellationToken = default)
+        public Task<PaperSaveResult> SaveAsync(PaperAccount account, CancellationToken cancellationToken = default) => SaveAsync(account, null, cancellationToken);
+
+        public async Task<PaperSaveResult> SaveAsync(PaperAccount account, RecordedRiskAssessment? risk, CancellationToken cancellationToken = default)
         {
-            if (fault == SoakFault.BeforeSave)
+            // BeforeRisk on a host without an in-transaction seam: the unit of work fails before it commits - nothing is stored.
+            if (fault == SoakFault.BeforeSave || (fault == SoakFault.BeforeRisk && risk is not null))
             {
                 throw new InjectedSoakFaultException(fault);
             }
 
             var watch = Stopwatch.StartNew();
-            var saved = await inner.SaveAsync(account, cancellationToken);
+            var saved = await inner.SaveAsync(account, risk, cancellationToken);
             latency.Add("save", watch.Elapsed.TotalMilliseconds);
 
             return fault == SoakFault.AfterSave && saved.Outcome == PaperSaveOutcome.Saved ? throw new InjectedSoakFaultException(fault) : saved;
@@ -91,13 +97,6 @@ internal abstract class SoakHostBase : IPaperSoakHost
 
         public Task<PaperAccount?> LoadAsync(string accountId, CancellationToken cancellationToken = default) => inner.LoadAsync(accountId, cancellationToken);
     }
-
-    private sealed class FaultRisk(IRiskAssessmentStore inner, SoakFault fault) : IRiskAssessmentStore
-    {
-        public Task<bool> AppendAsync(RecordedRiskAssessment recorded, CancellationToken cancellationToken = default) =>
-            fault == SoakFault.BeforeRisk ? throw new InjectedSoakFaultException(fault) : inner.AppendAsync(recorded, cancellationToken);
-    }
-
     private sealed class Policy(Func<bool> killed) : IPolicyContextProvider
     {
         public Task<PolicyContext> GetAsync(CancellationToken cancellationToken = default) => Task.FromResult(PolicyContext.Create(
@@ -122,14 +121,19 @@ internal sealed class InMemorySoakHost(SoakWorkload workload, SoakLatency latenc
     private readonly Dictionary<string, PaperAccountSnapshot> _accounts = new(StringComparer.Ordinal);
     private readonly HashSet<Guid> _risk = [];
 
+    public IReadOnlySet<Guid> RiskIds => _risk;
+
     public override Task<long?> ScalarAsync(string sql) => Task.FromResult<long?>(null);
 
-    protected override (IPaperAccountStore, IRiskAssessmentStore, IWriteAuthorization, IAsyncDisposable?) Stores() =>
-        (new Store(_accounts), new Risk(_risk), new ScopedWriteAuthorization(), null);
+    protected override (IPaperAccountStore, IWriteAuthorization, IAsyncDisposable?) Stores(SoakFault fault) =>
+        (new Store(_accounts, _risk), new ScopedWriteAuthorization(), null);
 
-    private sealed class Store(Dictionary<string, PaperAccountSnapshot> accounts) : IPaperAccountStore
+    /// <summary>Atomic like the real store: the account snapshot and the assessment id are stored together or not at all.</summary>
+    private sealed class Store(Dictionary<string, PaperAccountSnapshot> accounts, HashSet<Guid> risk) : IPaperAccountStore
     {
-        public Task<PaperSaveResult> SaveAsync(PaperAccount account, CancellationToken cancellationToken = default)
+        public Task<PaperSaveResult> SaveAsync(PaperAccount account, CancellationToken cancellationToken = default) => SaveAsync(account, null, cancellationToken);
+
+        public Task<PaperSaveResult> SaveAsync(PaperAccount account, RecordedRiskAssessment? assessment, CancellationToken cancellationToken = default)
         {
             var s = account.Snapshot();
 
@@ -153,6 +157,11 @@ internal sealed class InMemorySoakHost(SoakWorkload workload, SoakLatency latenc
 
             accounts[s.AccountId] = s;
 
+            if (assessment is not null)
+            {
+                risk.Add(assessment.Assessment.AssessmentId);
+            }
+
             return Task.FromResult(new PaperSaveResult(PaperSaveOutcome.Saved, "saved"));
         }
 
@@ -160,10 +169,6 @@ internal sealed class InMemorySoakHost(SoakWorkload workload, SoakLatency latenc
             Task.FromResult(accounts.TryGetValue(accountId, out var s) ? PaperAccount.Rehydrate(s) : null);
     }
 
-    private sealed class Risk(HashSet<Guid> ids) : IRiskAssessmentStore
-    {
-        public Task<bool> AppendAsync(RecordedRiskAssessment recorded, CancellationToken cancellationToken = default) => Task.FromResult(ids.Add(recorded.Assessment.AssessmentId));
-    }
 }
 
 /// <summary>Layer B: the real EF stores on a disposable paper-cluster database, as paper_runtime.</summary>
@@ -178,12 +183,21 @@ internal sealed class DatabaseSoakHost(SoakWorkload workload, SoakLatency latenc
         return Convert.ToInt64(await command.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
     }
 
-    protected override (IPaperAccountStore, IRiskAssessmentStore, IWriteAuthorization, IAsyncDisposable?) Stores()
+    protected override bool FailsRiskInsideTransaction => true;
+
+    protected override (IPaperAccountStore, IWriteAuthorization, IAsyncDisposable?) Stores(SoakFault fault)
     {
         var authorization = new ScopedWriteAuthorization();
-        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connection).Options, authorization);
+        var builder = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connection);
 
-        return (new EfPaperAccountStore(db), new EfRiskAssessmentStore(db), authorization, db);
+        if (fault == SoakFault.BeforeRisk)
+        {
+            builder.AddInterceptors(SoakTransactionFaults.BeforeRisk());
+        }
+
+        var db = new AppDbContext(builder.Options, authorization);
+
+        return (new EfPaperAccountStore(db), authorization, db);
     }
 }
 
@@ -367,6 +381,184 @@ public sealed class PaperSoakTests
         Assert.Empty(totals.InvariantFailures);
         Assert.Equal(0, totals.RecoveryFailures);
         Assert.True(totals.Attempts >= 2_000);
+    }
+
+    /// <summary>
+    /// PAPER-HARDENING-1A §37: the bounded hardening soak on a disposable MIGRATION-17 paper-cluster copy, as paper_runtime under
+    /// policy-2 grants. Layer B's workload (2,000 attempts, restarts, faults - BeforeRisk now inside the one transaction -
+    /// ambiguity, V2 reconciliation with relevant-only statements) with a concurrent dashboard reader per account, and the
+    /// risk projection, marker, growth and torn-read census at the end. Gated: AIINV_PAPER_SOAK_DB and AIINV_PAPER_HARDENING_SOAK.
+    /// </summary>
+    [SkippableFact]
+    public async Task Hardening_soak_on_migration_seventeen()
+    {
+        var connection = Env("AIINV_PAPER_SOAK_DB");
+        var output = Env("AIINV_PAPER_HARDENING_SOAK");
+        Skip.If(string.IsNullOrWhiteSpace(connection) || string.IsNullOrWhiteSpace(output), "AIINV_PAPER_SOAK_DB / AIINV_PAPER_HARDENING_SOAK are not set");
+
+        var target = new NpgsqlConnectionStringBuilder(connection);
+        Assert.Equal(("paper_runtime", 5433), (target.Username, target.Port));
+        Assert.True(PaperDeploymentPreflight.IsDisposableName(target.Database!), "the hardening soak runs on a disposable paper-cluster copy only");
+
+        var latency = new SoakLatency();
+        var totals = new SoakCounters();
+        var accounts = new List<object>();
+        var samples = new List<object>();
+        var watch = Stopwatch.StartNew();
+        var size = new DatabaseSoakHost(SoakWorkload.Generate("x", 1), latency, connection!);
+        Assert.Equal(17L, await size.ScalarAsync("SELECT count(*) FROM \"__EFMigrationsHistory\""));
+        var sizeBefore = await size.ScalarAsync("SELECT pg_database_size(current_database())");
+        var rowsBefore = await Rows(size);
+        var reads = 0;
+        var readFailures = new List<string>();
+        var v1Theoretical = 0L;
+
+        for (var i = 0; i < 4; i++)
+        {
+            var workload = SoakWorkload.Generate("soak-h-" + i.ToString(CultureInfo.InvariantCulture), 500, accountIndex: 200 + i);
+            var host = new DatabaseSoakHost(workload, latency, connection!);
+            var engine = new PaperSoakEngine(host, workload, latency, _output.WriteLine);
+
+            using var stop = new CancellationTokenSource();
+            var reader = Task.Run(async () =>
+            {
+                while (!stop.IsCancellationRequested)
+                {
+                    try
+                    {
+                        // The dashboard's reads: the account (REPEATABLE READ), the bounded risk consistency, and the projection.
+                        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connection).Options, new ScopedWriteAuthorization());
+                        var observed = await new EfPaperExecutionStateSource(db, new EfPaperAccountStore(db), Options.Create(new PaperPersistenceOptions { ObservedAccountId = workload.AccountId })).ReadAsync();
+                        var consistency = await new EfRiskAssessmentSource(db).ConsistencyAsync();
+
+                        if (observed.State is { } state)
+                        {
+                            var view = OperationsObservatory.Project(state, KillSwitchState.Disengaged, SoakWorkload.Start);
+
+                            if (view.Orders.Count > OperationsObservatory.MaxRows || view.Fills.Count > OperationsObservatory.MaxRows || view.Audit.Count > OperationsObservatory.MaxRows)
+                            {
+                                lock (readFailures)
+                                {
+                                    readFailures.Add("unbounded dashboard list");
+                                }
+                            }
+                        }
+
+                        if (consistency.State != RiskProjectionConsistency.Healthy && consistency.State != RiskProjectionConsistency.NotChecked)
+                        {
+                            lock (readFailures)
+                            {
+                                readFailures.Add("risk projection " + consistency.State + " missing " + consistency.MissingAssessmentRows);
+                            }
+                        }
+
+                        Interlocked.Increment(ref reads);
+                    }
+#pragma warning disable CA1031 // The soak counts every failure a concurrent reader sees (a torn read would be one).
+                    catch (Exception e)
+#pragma warning restore CA1031
+                    {
+                        lock (readFailures)
+                        {
+                            readFailures.Add(e.GetType().Name + ": " + e.Message);
+                        }
+                    }
+
+                    await Task.Delay(50);
+                }
+            });
+
+            string? lastState = null;
+            string? lastAudit = null;
+
+            for (var block = 0; block < 10; block++)
+            {
+                if (lastState is not null)
+                {
+                    var reloaded = (await host.WithRuntimeAsync(r => r.LoadAsync()))!;
+                    engine.Counters.Restarts++;
+
+                    if (reloaded.StateDigest() != lastState || reloaded.AuditDigest() != lastAudit)
+                    {
+                        engine.Counters.RecoveryFailures++;
+                    }
+                }
+
+                await engine.RunAsync(block * 50, (block + 1) * 50, SoakWorkload.Start.AddMinutes(-1));
+                var account = (await host.WithRuntimeAsync(r => r.LoadAsync()))!;
+                (lastState, lastAudit) = (account.StateDigest(), account.AuditDigest());
+                samples.Add(new { account = workload.AccountId, block, process = Process("block"), connections = await Connections(host) });
+            }
+
+            await stop.CancelAsync();
+            await reader;
+
+            var final = (await host.WithRuntimeAsync(r => r.LoadAsync()))!;
+
+            // What reconciliation-persistence@1 would have stored: every order existing at each reconciliation, the
+            // positions and cash - read from the account's own audit of what each one compared.
+            foreach (var r in final.Reconciliations)
+            {
+                var existing = final.Orders.Count(o => o.Transitions.Min(t => t.Sequence) < r.Sequence);
+                var detail = final.Audit.Single(a => a.Kind == PaperAuditKind.Reconciled && a.Sequence == r.Sequence).Detail;
+                v1Theoretical += existing + detail.Split(';').Count(p => p.StartsWith("position:", StringComparison.Ordinal)) + 1;
+            }
+
+            accounts.Add(Summary(workload, engine.Counters, final));
+            Accumulate(totals, engine.Counters);
+        }
+
+        long? Scalar(string sql) => size.ScalarAsync(sql).GetAwaiter().GetResult();
+        await using var checkDb = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connection).Options, new ScopedWriteAuthorization());
+        var risk = await new RiskProjectionConsistencyChecker(checkDb).CheckAsync(null, verifyLimitDigests: true);
+        var unmarked = Scalar("SELECT (SELECT count(*) FROM ledger_entries WHERE paper_account_id IS NULL OR paper_ordinal IS NULL) + (SELECT count(*) FROM position_events WHERE paper_account_id IS NULL OR security_id IS NULL OR sequence IS NULL)");
+
+        // The guard, as this very role: an unmarked shared-table insert is refused by the database.
+        string guard;
+
+        try
+        {
+            await size.ScalarAsync("INSERT INTO ledger_entries (id, debit_account, debit_account_kind, credit_account, credit_account_kind, amount, currency, occurred_at_utc, description) " +
+                "VALUES (gen_random_uuid(), 'cash', 'Asset', 'contributed-capital', 'Equity', 1.0000, 'USD', now(), 'unmarked probe') RETURNING 1");
+            guard = "ALLOWED";
+        }
+        catch (PostgresException e)
+        {
+            guard = e.SqlState + "/" + e.ConstraintName;
+        }
+
+        var growth = new
+        {
+            v2SummaryRows = Scalar("SELECT count(*) FROM paper_reconciliations"),
+            v2ExceptionItems = Scalar("SELECT count(*) FROM paper_reconciliation_items i WHERE EXISTS (SELECT 1 FROM paper_reconciliations s WHERE s.account_id = i.account_id AND s.sequence = i.sequence)"),
+            v2Mismatched = Scalar("SELECT count(*) FROM paper_reconciliations WHERE status = 'Mismatched'"),
+            maxRelevantOrders = Scalar("SELECT max(relevant_order_count) FROM paper_reconciliations"),
+            v1ItemsTheoretical = v1Theoretical,
+        };
+
+        var result = new
+        {
+            layer = "hardening", migration = 17, seconds = watch.Elapsed.TotalSeconds, accounts, totals = Totals(totals),
+            dashboard = new { reads, failures = readFailures.Count, samples = readFailures.Take(20).ToList() },
+            risk = new { risk.State, risk.AuthoritativeAssessmentCount, risk.ProjectionAssessmentCount, risk.MissingAssessmentRows, risk.UnexpectedAssessmentRows, risk.AssessmentDigestMismatches, risk.MissingLimitResults, risk.UnexpectedLimitResults },
+            markers = new { unmarkedRows = unmarked, unmarkedInsertAsPaperRuntime = guard }, growth,
+            database = new { sizeBefore, sizeAfter = await size.ScalarAsync("SELECT pg_database_size(current_database())"), rowsBefore, rowsAfter = await Rows(size) },
+            latency = latency.Samples.Keys.Order(StringComparer.Ordinal).Select(latency.Describe).ToList(), samples,
+        };
+        await File.WriteAllTextAsync(output!, JsonSerializer.Serialize(result, Indented));
+
+        Assert.Empty(totals.Unexpected);
+        Assert.Empty(totals.InvariantFailures);
+        Assert.Equal(0, totals.RecoveryFailures);
+        Assert.Equal(0, totals.RiskReadModelGaps);
+        Assert.Equal(0, totals.DuplicateOrderEconomicEffects + totals.DuplicateFillEconomicEffects);
+        Assert.True(totals.Attempts >= 2_000);
+        Assert.True(reads > 100, "the concurrent reader ran " + reads + " reads");
+        Assert.Empty(readFailures);
+        Assert.Equal(RiskProjectionConsistency.Healthy, risk.State);
+        Assert.Equal(0L, unmarked);
+        Assert.Equal("23514/paper_marker_guard", guard);
+        Assert.True(growth.v2SummaryRows + growth.v2ExceptionItems < v1Theoretical, "V2 storage is below what V1 would have stored");
     }
 
     /// <summary>Writes the Layer C soak declaration (gated by AIINV_PAPER_SOAK_GENERATE = output path).</summary>

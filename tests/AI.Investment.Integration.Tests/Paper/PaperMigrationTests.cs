@@ -96,7 +96,11 @@ internal sealed class DisposableDatabase : IAsyncDisposable
 
         await using var connection = new NpgsqlConnection(_maintenance);
         await connection.OpenAsync();
-        await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{Name}\" WITH (FORCE)", connection);
+        // On Windows, DROP DATABASE waits for an immediate checkpoint, which first waits for any checkpoint already running.
+        // Under full-suite load a scheduled checkpoint syncing thousands of files took 36 s, and the default 30 s client
+        // timeout cancelled the drop (PAPER-HARDENING-1A, reproduced from the server log). Bounded, not unbounded: a drop
+        // genuinely stuck for five minutes still fails.
+        await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{Name}\" WITH (FORCE)", connection) { CommandTimeout = 300 };
         await drop.ExecuteNonQueryAsync();
     }
 
@@ -149,8 +153,9 @@ public sealed class PaperMigrationTests
     {
         Skip.If(string.IsNullOrWhiteSpace(Base), "AIINV_TEST_POSTGRES is not set");
 
+        // Migration 16's own semantics, exactly: zero to sixteen (PAPER-HARDENING-1A's 17 is tested on its own).
         await using var db = await DisposableDatabase.CreateAsync(Base!);
-        await db.MigrateToAsync(null);
+        await db.MigrateToAsync(PaperPersistenceMigration.Id);
 
         var applied = await db.AppliedAsync();
 
@@ -199,7 +204,7 @@ public sealed class PaperMigrationTests
             "INSERT INTO ledger_entries (id, debit_account, debit_account_kind, credit_account, credit_account_kind, amount, currency, occurred_at_utc, description, opportunity_id, execution_id) " +
             "VALUES ('7a7a7a7a-0000-4000-8000-000000000001', 'cash', 'Asset', 'contributed-capital', 'Equity', 1000.0000, 'USD', '2026-09-01T00:00:00Z', 'pre-existing funding', NULL, NULL)");
 
-        await db.MigrateToAsync(null);
+        await db.MigrateToAsync(PaperPersistenceMigration.Id);
 
         Assert.Equal(16, (await db.AppliedAsync()).Count);
         Assert.Equal(41, await TablesAsync(db));

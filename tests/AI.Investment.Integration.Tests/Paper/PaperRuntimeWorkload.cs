@@ -77,6 +77,34 @@ internal static partial class PaperRuntimeWorkload
             }
         }
 
+        // PAPER-HARDENING-1A: the runtime's own path - the account and its RK-1 assessment in ONE save - and both consistency checks.
+        var atomic = new RiskAssessment(Guid.NewGuid(), Guid.NewGuid(), A, T0.AddMinutes(6), RiskDecision.Accepted,
+            [new LimitCheckResult(LimitKind.MaxPositionSize, LimitCheckStatus.Pass, 1001m, 50_000m, "USD", RiskReasonCode.None, "within")],
+            "rollout@1", "p", "o", "m", "i");
+        account.RecordDecision(PaperAuditKind.RiskAssessed, T0.AddMinutes(6), "k-atomic", "Accepted|assessment=" + atomic.AssessmentId.ToString("D") + "|policyDigest=p|digest=" + atomic.Digest());
+
+        await using (var db = Context())
+        {
+            using (authorization.Authorize(SeamTestDecisions.ExecuteDecision(T0)))
+            {
+                if ((await new EfPaperAccountStore(db).SaveAsync(account, new RecordedRiskAssessment(atomic, null))).Outcome != PaperSaveOutcome.Saved)
+                {
+                    throw new InvalidOperationException("the atomic save did not commit");
+                }
+            }
+        }
+
+        await using (var db = Context())
+        {
+            var bounded = await new EfRiskAssessmentSource(db).ConsistencyAsync();
+            var full = await new RiskProjectionConsistencyChecker(db).CheckAsync(AccountId, verifyLimitDigests: true);
+
+            if (full.State != RiskProjectionConsistency.Healthy || bounded.State == RiskProjectionConsistency.NotChecked || bounded.MissingAssessmentRows != 0)
+            {
+                throw new InvalidOperationException($"consistency checks did not answer: account {full.State}, global {bounded.State}");
+            }
+        }
+
         await using (var db = Context())
         {
             var risk = await new EfRiskAssessmentSource(db).RecentAsync(10);
@@ -84,8 +112,8 @@ internal static partial class PaperRuntimeWorkload
             var environment = await new ConfiguredRuntimeEnvironment(new ConfigurationBuilder().Build(), db).DescribeAsync();
             var killSwitch = await new DatabaseAndEnvironmentKillSwitch(db, new StaticSafety(), NullLogger<DatabaseAndEnvironmentKillSwitch>.Instance).ReadAsync();
 
-            if (risk.State != RiskRecordState.Available || risk.Assessments.Count != 1 || paper.Persistence != PaperPersistenceState.Persisted
-                || environment.MigrationState != "Migration16Applied" || killSwitch == Domain.Enums.KillSwitchState.Unknown)
+            if (risk.State != RiskRecordState.Available || risk.Assessments.Count != 2 || paper.Persistence != PaperPersistenceState.Persisted
+                || environment.MigrationState != "Migration17Applied" || killSwitch == Domain.Enums.KillSwitchState.Unknown)
             {
                 throw new InvalidOperationException($"read sources did not answer: risk {risk.State}, paper {paper.Persistence}, migration {environment.MigrationState}, kill switch {killSwitch}");
             }

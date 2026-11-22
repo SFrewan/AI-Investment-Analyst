@@ -50,7 +50,8 @@ public sealed class RealPaperEnvironmentTests
         var applied = (await db.Database.GetAppliedMigrationsAsync()).ToList();
         Assert.Equal(16, applied.Count);
         Assert.Equal(AI.Investment.Infrastructure.Persistence.Paper.PaperPersistenceMigration.Id, applied[^1]);
-        Assert.Empty(await db.Database.GetPendingMigrationsAsync());
+        // PAPER-HARDENING-1A: migration 17 is created and not deployed - the real environment holds 16, and 17 is the only pending one.
+        Assert.Equal([AI.Investment.Infrastructure.Persistence.Paper.PaperPersistenceMigration.HardeningId], await db.Database.GetPendingMigrationsAsync());
 
         // PAPER-ENABLEMENT-1: the environment holds the controlled synthetic scenario and nothing else - one declared account,
         // every order on a reserved controlled-paper identity, every ledger and position row marked with the paper identity.

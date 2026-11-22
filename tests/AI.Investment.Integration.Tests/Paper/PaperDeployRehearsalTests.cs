@@ -409,6 +409,12 @@ public sealed class PaperDeployRehearsalTests
             await restored.MigrateToAsync(PaperPersistenceMigration.Id);
             Assert.Equal(objects, await SchemaObjectsAsync(restored));
 
+            // ---- PAPER-HARDENING-1A: this build's store reads and writes migration 17's paper_reconciliations ----------
+            await restored.MigrateToAsync(PaperPersistenceMigration.HardeningId);
+            var applied17 = await restored.AppliedAsync();
+            Assert.Equal([.. applied16, PaperPersistenceMigration.HardeningId], applied17);
+            var columns17 = await TableFingerprint.ColumnsAsync(restored.ConnectionString);
+
             // ---- §12 representative paper state through the real service ---------------------------------------
             var (account, assessments) = await ScenarioAsync();
             var authorization = new ScopedWriteAuthorization();
@@ -427,20 +433,22 @@ public sealed class PaperDeployRehearsalTests
             }
 
             // ---- §10 / M rollback with paper and risk data refuses, and loses nothing -------------------------
-            var withData = await TableFingerprint.MeasureAsync(restored.ConnectionString, columns16);
+            // The scenario's reconciliation is a reconciliation-persistence@2 record, so migration 17's own guard refuses first
+            // (before 16's would): evidence is never discarded by a downgrade.
+            var withData = await TableFingerprint.MeasureAsync(restored.ConnectionString, columns17);
             var refusal = await Assert.ThrowsAsync<PostgresException>(() => restored.MigrateToAsync(Fifteen));
 
-            Assert.Contains("PaperPersistenceRollbackRefused", refusal.MessageText, StringComparison.Ordinal);
-            Assert.Equal(applied16, await restored.AppliedAsync());
-            Assert.Equal(withData, await TableFingerprint.MeasureAsync(restored.ConnectionString, columns16));
+            Assert.Contains("PaperHardening1ARollbackRefused", refusal.MessageText, StringComparison.Ordinal);
+            Assert.Equal(applied17, await restored.AppliedAsync());
+            Assert.Equal(withData, await TableFingerprint.MeasureAsync(restored.ConnectionString, columns17));
 
             // ---- §11 backup at 16 and restore to a second clone ----------------------------------------------
             var dump16 = Path.Combine(work.FullName, "rehearsal-16.dump");
             var dump16Sha = await PgTools.DumpAsync(restored.ConnectionString, dump16);
             await PgTools.RestoreAsync(final.ConnectionString, dump16);
 
-            Assert.Equal(applied16, await final.AppliedAsync());
-            Assert.Equal(withData, await TableFingerprint.MeasureAsync(final.ConnectionString, columns16));
+            Assert.Equal(applied17, await final.AppliedAsync());
+            Assert.Equal(withData, await TableFingerprint.MeasureAsync(final.ConnectionString, columns17));
             _output.WriteLine($"backup-16: sha256 {dump16Sha}; bytes {new FileInfo(dump16).Length}; restored fingerprint {TableFingerprint.Digest(withData)}");
 
             await using (var reader = final.Context())
@@ -497,7 +505,7 @@ public sealed class PaperDeployRehearsalTests
             }
 
             continued.Fund(M(1m), T0.AddMinutes(10));
-            var before = await TableFingerprint.MeasureAsync(final.ConnectionString, columns16);
+            var before = await TableFingerprint.MeasureAsync(final.ConnectionString, columns17);
             var failAuthorization = new ScopedWriteAuthorization();
 
             await using (var failing = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(final.ConnectionString).AddInterceptors(new FailOnAuditInsert()).Options, failAuthorization))
@@ -508,7 +516,7 @@ public sealed class PaperDeployRehearsalTests
                 }
             }
 
-            Assert.Equal(before, await TableFingerprint.MeasureAsync(final.ConnectionString, columns16));
+            Assert.Equal(before, await TableFingerprint.MeasureAsync(final.ConnectionString, columns17));
         }
         finally
         {
