@@ -1,0 +1,667 @@
+<#
+  ---------------------------------------------------------------------------
+  PAPER-ROLLOUT-1: the controlled schema rollout to the dedicated paper environment, one step at a time.
+
+  THE ONLY TARGET. ControlledPaperEnvironment: service postgresql-x64-16-paper, 127.0.0.1:5433, database
+  ai_investment_paper, cluster system identifier as declared in declarations/deployment/paper-rollout-1.json. The
+  target is read from AIINV_PAPER_MIGRATION_DB (paper_migrator) and checked by Assert-PaperRolloutTarget before every
+  step that connects. There is no parameter that names a host, port, database or connection: nothing on the command
+  line can move the target. Anything else - ai_investment, port 5432, another database, another cluster - refuses with
+  PAPER_ROLLOUT_TARGET_MISMATCH (exit 10) before any statement is sent.
+
+  CREDENTIALS. paper_migrator for every schema step (AIINV_PAPER_MIGRATION_DB). paper_runtime only for the denial
+  probes (the API's user-secrets PaperEnvironment:DatabaseConnection). paper_admin (DPAPI) only to create and drop the
+  disposable restore databases ai_investment_penv1_<12 hex>_disposable on the paper cluster - creating a database is
+  the one thing paper_migrator may not do. Production (port 5432) is only read, in read-only sessions, through
+  AIINV_TEST_POSTGRES. Passwords travel in a child process's PGPASSWORD only and are never printed or logged.
+
+  STEPS (-Step):
+    Guard          the target guard alone (no statement but identity reads)
+    Census         paper and Production identity and counts (read-only)
+    Apply15        generate migrations 0 -> 15 from the repository and apply them (empty database only)
+    Backup         pg_dump of ai_investment_paper to C:\PostgreSQL\paper-16\backups (-Label pre16 | post16)
+    RestoreVerify  restore -File into a disposable paper-cluster database, compare, drop it
+    Preflight16    the manifest's preconditions for migration 16
+    Apply16        the reviewed declarations/deployment/paper-persistence-1-migration-15-to-16.sql, timed
+    Grants         paper_runtime's privileges exactly as declarations/deployment/paper-rollout-1-runtime-privileges.json
+    Verify         schema, empty paper state, effective privileges, denial probes, migrator attributes
+    RuntimeRehearsal  restore -File (post16) into a disposable paper-cluster database, apply the same grants, and run the
+                   shipping paper workload as paper_runtime (PaperRuntimePrivilegeRehearsalTests); drop it
+    AppStart       start the built API (Release) as a ControlledPaperEnvironment host, read health and the dashboard GET
+                   endpoints, record its TCP peers, stop it; the full census before and after must be identical
+    Retention      apply the declared backup retention (keep 10; never the only verified point)
+  ---------------------------------------------------------------------------
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][ValidateSet('Guard', 'Census', 'Apply15', 'Backup', 'RestoreVerify', 'Preflight16', 'Apply16', 'Grants', 'Verify', 'RuntimeRehearsal', 'AppStart', 'Retention')]
+    [string] $Step,
+    [ValidateSet('pre16', 'post16')][string] $Label = 'pre16',
+    [string] $File = '',
+    [int] $ExpectedMigrations = -1
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$repo = Split-Path -Parent $PSScriptRoot
+$pgBin = 'C:\Program Files\PostgreSQL\16\bin'
+$declarationPath = Join-Path $repo 'declarations\deployment\paper-rollout-1.json'
+$privilegePath = Join-Path $repo 'declarations\deployment\paper-rollout-1-runtime-privileges.json'
+$backupDir = 'C:\PostgreSQL\paper-16\backups'
+$stateFile = Join-Path $repo 'artifacts\verify\paper-rollout-1-state.json'
+
+# The fixed identity of the one authorised target. Constants, not parameters.
+$PaperService = 'postgresql-x64-16-paper'
+$PaperDataDir = 'C:\PostgreSQL\paper-16\data'
+$PaperPort = 5433
+$PaperDatabase = 'ai_investment_paper'
+$ProductionService = 'postgresql-x64-16'
+$ProductionPort = 5432
+$ProductionDatabase = 'ai_investment'
+$Migration15 = '20260918135130_DOM5BCorporateActionSecurityFk'
+$Migration16 = '20261103075910_PaperPersistence1'
+$Mismatch = 'PAPER_ROLLOUT_TARGET_MISMATCH'
+
+function Parts([string] $cs) { $h = @{}; foreach ($kv in ($cs -split ';')) { if ($kv -match '^\s*([^=]+?)\s*=\s*(.*)$') { $h[$matches[1].ToLowerInvariant().Replace(' ', '')] = $matches[2].Trim() } }; $h }
+
+function Refuse([string] $Reason) {
+    Write-Host "REFUSED: $Mismatch ($Reason)"
+    exit 10
+}
+
+function Invoke-Pg([string] $Tool, [hashtable] $C, [string[]] $Arguments, [switch] $ReadOnly, [string] $Database = '') {
+    $start = New-Object System.Diagnostics.ProcessStartInfo (Join-Path $pgBin $Tool)
+    $db = if ($Database) { $Database } else { $C['database'] }
+    $connect = if ($Tool -eq 'psql.exe') { @('-h', $C['host'], '-p', $C['port'], '-U', $C['username'], '-d', $db, '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1') }
+               else { @('--host', $C['host'], '--port', $C['port'], '--username', $C['username']) }
+    foreach ($a in $connect + $Arguments) { $start.ArgumentList.Add($a) }
+    $start.Environment['PGPASSWORD'] = $C['password']
+    $start.Environment['PGCONNECT_TIMEOUT'] = '10'
+    if ($ReadOnly) { $start.Environment['PGOPTIONS'] = '-c default_transaction_read_only=on' }
+    $start.RedirectStandardError = $true; $start.RedirectStandardOutput = $true; $start.UseShellExecute = $false
+    $p = [System.Diagnostics.Process]::Start($start)
+    $errTask = $p.StandardError.ReadToEndAsync(); $out = $p.StandardOutput.ReadToEnd(); $p.WaitForExit()
+    $err = $errTask.Result
+    if ($C['password']) { $err = $err.Replace($C['password'], '***'); $out = $out.Replace($C['password'], '***') }
+    [pscustomobject]@{ Ok = ($p.ExitCode -eq 0); Code = $p.ExitCode; Out = $out.Trim(); Err = $err.Trim() }
+}
+
+function Sql([hashtable] $C, [string] $Query, [switch] $ReadOnly, [string] $Database = '') {
+    $r = Invoke-Pg 'psql.exe' $C @('-c', $Query) -ReadOnly:$ReadOnly -Database $Database
+    if (-not $r.Ok) { throw "psql failed ($($r.Code)): $($r.Err)" }
+    $r.Out
+}
+
+function Sha256File([string] $Path) { (Get-FileHash -Algorithm SHA256 -LiteralPath $Path).Hash.ToLowerInvariant() }
+function Sha256Text([string] $Text) { [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($Text))).ToLowerInvariant() }
+function Normalised([string] $Relative) { [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes((Join-Path $repo $Relative))).Replace("`r`n", "`n") }
+
+function Load-State { if (Test-Path -LiteralPath $stateFile) { Get-Content -Raw $stateFile | ConvertFrom-Json -AsHashtable } else { @{} } }
+function Save-State([hashtable] $S) { $dir = Split-Path -Parent $stateFile; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }; $S | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 $stateFile }
+
+# ---- credentials (never printed) ---------------------------------------------------------------------------------
+$migratorCs = if ($env:AIINV_PAPER_MIGRATION_DB) { $env:AIINV_PAPER_MIGRATION_DB } else { [Environment]::GetEnvironmentVariable('AIINV_PAPER_MIGRATION_DB', 'User') }
+if ([string]::IsNullOrWhiteSpace($migratorCs)) { Refuse 'AIINV_PAPER_MIGRATION_DB is not set' }
+$migrator = Parts $migratorCs
+
+# ---- 1. the hard target guard: pure checks first, before any connection -----------------------------------------
+# The shape of the target, decided from the connection's parts alone - before any file is read or connection opened.
+function Assert-PaperTargetShape {
+    $h = "$($migrator['host'])".ToLowerInvariant()
+    $port = "$($migrator['port'])"
+    $db = "$($migrator['database'])"
+    if ($db -eq $ProductionDatabase) { Refuse 'the target database is ai_investment (Production)' }
+    if ($port -eq "$ProductionPort") { Refuse 'the target port is 5432 (Production)' }
+    if ($h -notin @('127.0.0.1', 'localhost', '::1', '[::1]')) { Refuse "the target host is not loopback" }
+    if ($port -ne "$PaperPort") { Refuse "the target port is not $PaperPort" }
+    if ($db -ne $PaperDatabase) { Refuse "the target database is not $PaperDatabase" }
+    if ($migrator['username'] -ne 'paper_migrator') { Refuse 'the migration credential is not paper_migrator' }
+}
+Assert-PaperTargetShape
+
+function Assert-PaperRolloutTarget {
+    Assert-PaperTargetShape
+
+    $declaration = Get-Content -Raw $declarationPath | ConvertFrom-Json
+    if ($declaration.EnvironmentClass -ne 'ControlledPaperEnvironment' -or $declaration.Production -ne $false -or $declaration.Port -ne $PaperPort -or $declaration.DatabaseLogicalName -ne $PaperDatabase -or $declaration.Service -ne $PaperService) {
+        Refuse 'the rollout declaration does not name the approved ControlledPaperEnvironment'
+    }
+
+    # Windows service identity and data directory.
+    $svc = Get-CimInstance Win32_Service -Filter "Name='$PaperService'"
+    if ($null -eq $svc -or $svc.State -ne 'Running' -or $svc.PathName -notmatch [regex]::Escape($PaperDataDir)) { Refuse "service $PaperService is not running on $PaperDataDir" }
+    $prodSvc = Get-CimInstance Win32_Service -Filter "Name='$ProductionService'"
+    if ($null -ne $prodSvc -and $prodSvc.PathName -match [regex]::Escape($PaperDataDir)) { Refuse 'the Production service points at the paper data directory' }
+
+    # Loopback-only listener owned by the paper service's postmaster.
+    $listeners = @(Get-NetTCPConnection -State Listen -LocalPort $PaperPort -ErrorAction SilentlyContinue)
+    if ($listeners.Count -eq 0 -or @($listeners | Where-Object { $_.LocalAddress -notin @('127.0.0.1', '::1') }).Count -gt 0) { Refuse "port $PaperPort is not loopback-only" }
+    foreach ($pid_ in ($listeners | ForEach-Object OwningProcess | Sort-Object -Unique)) {
+        $cmd = (Get-CimInstance Win32_Process -Filter "ProcessId=$pid_").CommandLine
+        if ($cmd -notmatch [regex]::Escape('C:/PostgreSQL/paper-16/data') -and $cmd -notmatch [regex]::Escape($PaperDataDir)) { Refuse "port $PaperPort is owned by a process that is not the paper cluster" }
+    }
+
+    # The server's own answer, and the cluster identity against the declared one and against Production's.
+    $who = Sql $migrator "select current_database()||'|'||current_user||'|'||inet_server_port()||'|'||(select system_identifier from pg_control_system())" -ReadOnly
+    $w = $who -split '\|'
+    if ($w[0] -ne $PaperDatabase -or $w[1] -ne 'paper_migrator' -or $w[2] -ne "$PaperPort") { Refuse 'the server does not identify as ai_investment_paper / paper_migrator / 5433' }
+    if ($w[3] -ne "$($declaration.ClusterSystemIdentifier)") { Refuse 'the cluster system identifier is not the declared paper cluster' }
+    $prodId = Sql $script:prod "select system_identifier||'|'||inet_server_port() from pg_control_system()" -ReadOnly -Database 'postgres'
+    if (($prodId -split '\|')[0] -eq $w[3]) { Refuse 'the target cluster is the Production cluster' }
+
+    Write-Host "GUARD PASS  ControlledPaperEnvironment  service=$PaperService  127.0.0.1:$PaperPort/$PaperDatabase  user=paper_migrator  cluster=$($w[3])  production-cluster=$(($prodId -split '\|')[0]):$(($prodId -split '\|')[1])"
+}
+
+# Production read-only identity (AIINV_TEST_POSTGRES, read-only sessions only).
+. (Join-Path $repo 'scripts\verify.local.ps1') *> $null
+$prod = Parts $env:AIINV_TEST_POSTGRES
+if ($prod['port'] -ne "$ProductionPort") { Refuse 'AIINV_TEST_POSTGRES is not the 5432 cluster; the Production comparison cannot be made' }
+
+function Get-Runtime { $id = (Select-String -Path (Join-Path $repo 'src\AI.Investment.Api\AI.Investment.Api.csproj') -Pattern '<UserSecretsId>(.*)</UserSecretsId>').Matches.Groups[1].Value
+    Parts ((Get-Content (Join-Path $env:APPDATA "Microsoft\UserSecrets\$id\secrets.json") -Raw | ConvertFrom-Json -AsHashtable)['PaperEnvironment:DatabaseConnection']) }
+function Get-Admin { @{ host = '127.0.0.1'; port = "$PaperPort"; username = 'paper_admin'; database = 'postgres'; password = [Net.NetworkCredential]::new('', (Get-Content 'C:\PostgreSQL\paper-16\credentials\paper_admin.dpapi' | ConvertTo-SecureString)).Password } }
+
+# ---- measurements --------------------------------------------------------------------------------------------------
+$FingerprintSql = @"
+select 'C|'||c.table_name||'|'||c.column_name||'|'||c.data_type||'|'||coalesce(c.character_maximum_length::text,'')||'|'||coalesce(c.numeric_precision::text,'')||'|'||coalesce(c.numeric_scale::text,'')||'|'||c.is_nullable||'|'||coalesce(c.column_default,'')
+from information_schema.columns c join information_schema.tables t on t.table_schema=c.table_schema and t.table_name=c.table_name and t.table_type='BASE TABLE' where c.table_schema='public'
+union all
+select 'K|'||tc.table_name||'|'||tc.constraint_type||'|'||tc.constraint_name||'|'||coalesce((select string_agg(k.column_name, ',' order by k.ordinal_position) from information_schema.key_column_usage k where k.constraint_schema=tc.constraint_schema and k.constraint_name=tc.constraint_name and k.table_name=tc.table_name),'')
+from information_schema.table_constraints tc where tc.table_schema='public' and not (tc.constraint_type='CHECK' and tc.constraint_name like '%_not_null')
+union all
+select 'X|'||conrelid::regclass::text||'|'||conname||'|'||pg_get_constraintdef(oid) from pg_constraint where connamespace='public'::regnamespace and contype in ('c','f')
+union all
+select 'I|'||tablename||'|'||indexname||'|'||indexdef from pg_indexes where schemaname='public'
+union all
+select 'T|'||table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE'
+"@
+
+# Privilege-independent: columns, constraints (with definitions), indexes, tables. No ACL enters it.
+function Get-SchemaFingerprint([hashtable] $C, [string] $Database = '') {
+    $lines = [string[]]@((Sql $C $FingerprintSql -ReadOnly -Database $Database) -split "`n" | ForEach-Object { $_.TrimEnd("`r") } | Where-Object { $_ -ne '' })
+    [Array]::Sort($lines, [StringComparer]::Ordinal)
+    @{ Lines = $lines.Count; Sha256 = (Sha256Text ($lines -join "`n")) }
+}
+
+function Get-Census([hashtable] $C, [string] $Database = '') {
+    $tables = @((Sql $C "select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by 1" -ReadOnly -Database $Database) -split "`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $counts = [ordered]@{}
+    if ($tables.Count -gt 0) {
+        $q = ($tables | ForEach-Object { "select '$_'||'='||count(*) from public.""$_""" }) -join ' union all '
+        foreach ($line in ((Sql $C $q -ReadOnly -Database $Database) -split "`n")) { $kv = $line.Trim() -split '='; if ($kv.Count -eq 2) { $counts[$kv[0]] = [long]$kv[1] } }
+    }
+    $sorted = [string[]]@($counts.Keys | ForEach-Object { "$_=$($counts[$_])" }); [Array]::Sort($sorted, [StringComparer]::Ordinal)
+    $migrations = if ($counts.Contains('__EFMigrationsHistory')) { [int](Sql $C 'select count(*) from "__EFMigrationsHistory"' -ReadOnly -Database $Database) } else { 0 }
+    $last = if ($migrations -gt 0) { Sql $C 'select max("MigrationId") from "__EFMigrationsHistory"' -ReadOnly -Database $Database } else { '' }
+    @{ Tables = $tables.Count; Migrations = $migrations; LastMigration = $last; Rows = $counts; CensusSha256 = (Sha256Text ($sorted -join "`n")); TotalRows = ($counts.Values | Measure-Object -Sum).Sum }
+}
+
+$PaperTables = @('paper_accounts', 'paper_orders', 'paper_order_transitions', 'paper_fills', 'paper_audit_entries', 'paper_reconciliation_items', 'risk_assessments', 'risk_limit_results')
+
+function Get-PaperActivity([hashtable] $C, [string] $Database = '') {
+    $present = @((Sql $C "select table_name from information_schema.tables where table_schema='public' and table_name = any(array['$($PaperTables -join "','")'])" -ReadOnly -Database $Database) -split "`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $parts = @($present | ForEach-Object { "(select count(*) from public.""$_"")" })
+    $hasPaperCols = [int](Sql $C "select count(*) from information_schema.columns where table_schema='public' and table_name='position_events' and column_name='paper_account_id'" -ReadOnly -Database $Database)
+    $parts += "(select count(*) from public.position_events)"; $parts += "(select count(*) from public.ledger_entries)"
+    if ($hasPaperCols -eq 1) { $parts += "(select count(*) from public.position_events where paper_account_id is not null or security_id is not null)"; $parts += "(select count(*) from public.ledger_entries where paper_account_id is not null)" }
+    [long](Sql $C ("select " + ($parts -join ' + ')) -ReadOnly -Database $Database)
+}
+
+# A copy of a credential aimed at Production, used only by probes that must FAIL to connect.
+function Retarget([hashtable] $C) { $x = @{} + $C; $x['port'] = "$ProductionPort"; $x['database'] = $ProductionDatabase; $x }
+
+# paper_runtime's grants, generated from the declaration only. Revokes first, so the result is exactly the declaration.
+function New-GrantSql($policy) {
+    $sb = [Text.StringBuilder]::new()
+    [void]$sb.AppendLine('BEGIN;')
+    # No future table may reach the runtime automatically: the creation-time defaults are removed.
+    [void]$sb.AppendLine('ALTER DEFAULT PRIVILEGES FOR ROLE paper_migrator IN SCHEMA public REVOKE ALL ON TABLES FROM paper_runtime;')
+    [void]$sb.AppendLine('ALTER DEFAULT PRIVILEGES FOR ROLE paper_migrator IN SCHEMA public REVOKE ALL ON SEQUENCES FROM paper_runtime;')
+    [void]$sb.AppendLine('ALTER DEFAULT PRIVILEGES FOR ROLE paper_migrator REVOKE ALL ON TABLES FROM paper_runtime;')
+    [void]$sb.AppendLine('ALTER DEFAULT PRIVILEGES FOR ROLE paper_migrator REVOKE ALL ON SEQUENCES FROM paper_runtime;')
+    [void]$sb.AppendLine('REVOKE ALL ON ALL TABLES IN SCHEMA public FROM paper_runtime;')
+    [void]$sb.AppendLine('REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM paper_runtime;')
+    [void]$sb.AppendLine('REVOKE ALL ON SCHEMA public FROM paper_runtime;')
+    [void]$sb.AppendLine('GRANT USAGE ON SCHEMA public TO paper_runtime;')
+    foreach ($t in $policy.Tables) {
+        $table = '"' + $t.Table + '"'
+        $whole = @(); if ($t.Select) { $whole += 'SELECT' }; if ($t.Insert) { $whole += 'INSERT' }
+        if ($whole.Count) { [void]$sb.AppendLine("GRANT $($whole -join ', ') ON public.$table TO paper_runtime;") }
+        if (@($t.UpdateColumns).Count) { [void]$sb.AppendLine("GRANT UPDATE ($((@($t.UpdateColumns) | ForEach-Object { '"' + $_ + '"' }) -join ', ')) ON public.$table TO paper_runtime;") }
+    }
+    foreach ($s in @($policy.Sequences)) { if ($s) { [void]$sb.AppendLine("GRANT $($s.Privileges -join ', ') ON SEQUENCE public.""$($s.Sequence)"" TO paper_runtime;") } }
+    [void]$sb.AppendLine('COMMIT;')
+    $grantSql = $sb.ToString().Replace("`r`n", "`n")
+    $grantSql
+}
+
+function New-DisposableName { 'ai_investment_penv1_' + [Guid]::NewGuid().ToString('N').Substring(0, 12) + '_disposable' }
+
+# ---- steps ---------------------------------------------------------------------------------------------------------
+$state = Load-State
+
+switch ($Step) {
+    'Guard' {
+        Assert-PaperRolloutTarget
+    }
+
+    'Census' {
+        Assert-PaperRolloutTarget
+        $paper = Get-Census $migrator
+        $paperFp = Get-SchemaFingerprint $migrator
+        $prodCensus = Get-Census $prod -Database $ProductionDatabase
+        $prodFp = Get-SchemaFingerprint $prod -Database $ProductionDatabase
+        $prodPaperRoles = Sql $prod "select count(*) from pg_roles where rolname like 'paper\_%'" -ReadOnly -Database 'postgres'
+        $prodPaperDbs = Sql $prod "select count(*) from pg_database where datname like '%paper%'" -ReadOnly -Database 'postgres'
+        $version = Sql $migrator 'select version()' -ReadOnly
+        $owner = Sql $migrator "select pg_get_userbyid(datdba) from pg_database where datname = current_database()" -ReadOnly
+        $roles = Sql $migrator "select string_agg(rolname||':super='||rolsuper||',createdb='||rolcreatedb||',createrole='||rolcreaterole||',replication='||rolreplication||',bypassrls='||rolbypassrls, '; ' order by rolname) from pg_roles where rolname like 'paper\_%'" -ReadOnly
+        Write-Host "PAPER       version=$version"
+        Write-Host "PAPER       owner=$owner  roles: $roles"
+        Write-Host "PAPER       migrations=$($paper.Migrations) last=$($paper.LastMigration) tables=$($paper.Tables) rows=$($paper.TotalRows) census=$($paper.CensusSha256) schema=$($paperFp.Sha256)/$($paperFp.Lines)"
+        Write-Host "PRODUCTION  migrations=$($prodCensus.Migrations) last=$($prodCensus.LastMigration) tables=$($prodCensus.Tables) rows=$($prodCensus.TotalRows) census=$($prodCensus.CensusSha256) schema=$($prodFp.Sha256)/$($prodFp.Lines) paper-roles=$prodPaperRoles paper-dbs=$prodPaperDbs"
+        $key = "Census_" + (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
+        $state[$key] = @{ Paper = $paper; PaperSchema = $paperFp; Production = $prodCensus; ProductionSchema = $prodFp; ProductionPaperRoles = $prodPaperRoles; ProductionPaperDatabases = $prodPaperDbs }
+        $state['LastCensus'] = $key
+        Save-State $state
+    }
+
+    'Apply15' {
+        Assert-PaperRolloutTarget
+        $c = Get-Census $migrator
+        if ($c.Tables -ne 0 -or $c.Migrations -ne 0) { Write-Host "STOP: ai_investment_paper is not empty (tables=$($c.Tables), migrations=$($c.Migrations)). Nothing is dropped or overwritten."; exit 11 }
+        $files = @(Get-ChildItem (Join-Path $repo 'src\AI.Investment.Infrastructure\Persistence\Migrations') -Filter '2*.cs' | Where-Object { $_.Name -notlike '*.Designer.cs' } | Sort-Object Name | ForEach-Object { $_.BaseName })
+        if ($files.Count -ne 16 -or $files[14] -ne $Migration15 -or $files[15] -ne $Migration16) { Write-Host "STOP: the repository migration list is not exactly 1..16 ending $Migration15, $Migration16 (found $($files.Count))."; exit 12 }
+
+        # Generated from the repository's migrations; the design-time target names the paper database without a password,
+        # and script generation opens no connection.
+        $sqlFile = Join-Path $repo 'artifacts\verify\paper-rollout-1-migration-0-to-15.sql'
+        $start = New-Object System.Diagnostics.ProcessStartInfo 'dotnet'
+        foreach ($a in @('ef', 'migrations', 'script', '0', $Migration15, '--project', 'src\AI.Investment.Infrastructure', '--startup-project', 'src\AI.Investment.Api', '--configuration', 'Release', '--output', $sqlFile)) { $start.ArgumentList.Add($a) }
+        $start.WorkingDirectory = $repo
+        $start.Environment['AIINV_DESIGNTIME_DB'] = "Host=127.0.0.1;Port=$PaperPort;Database=$PaperDatabase"
+        $start.Environment.Remove('Database__ConnectionString') | Out-Null
+        $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true; $start.UseShellExecute = $false
+        $g = [System.Diagnostics.Process]::Start($start); $gerr = $g.StandardError.ReadToEndAsync(); $gout = $g.StandardOutput.ReadToEnd(); $g.WaitForExit()
+        if ($g.ExitCode -ne 0) { Write-Host "STOP: script generation failed: $($gerr.Result)"; exit 13 }
+
+        $sql = [IO.File]::ReadAllText($sqlFile).Replace("`r`n", "`n")
+        $historyInserts = ([regex]::Matches($sql, '(?m)^INSERT INTO "__EFMigrationsHistory"')).Count
+        $otherDml = @([regex]::Matches($sql, '(?im)^\s*(INSERT\s+INTO\s+(?!"__EFMigrationsHistory")\S+|UPDATE\s+\S+\s+SET|DELETE\s+FROM|TRUNCATE|COPY\s|CREATE\s+EXTENSION|DROP\s+DATABASE|CREATE\s+ROLE|ALTER\s+SYSTEM|GRANT\s|dblink|lo_import|pg_read)') | ForEach-Object { $_.Value.Trim() })
+        $sqlSha = Sha256Text $sql
+        Write-Host "SCRIPT      0 -> $Migration15  sha256=$sqlSha  history-inserts=$historyInserts  other-dml=$($otherDml.Count)"
+        $otherDml | Select-Object -Unique | ForEach-Object { Write-Host "  DML       $_" }
+        if ($historyInserts -ne 15) { Write-Host 'STOP: the generated script does not record exactly 15 migrations.'; exit 14 }
+        if ($sql -match $Migration16) { Write-Host 'STOP: the generated script reaches migration 16.'; exit 14 }
+
+        Assert-PaperRolloutTarget
+        $t0 = [DateTime]::UtcNow
+        $r = Invoke-Pg 'psql.exe' $migrator @('-f', $sqlFile)
+        $t1 = [DateTime]::UtcNow
+        Write-Host ("APPLY15     exit={0} start={1:o} end={2:o} duration_ms={3:N0}" -f $r.Code, $t0, $t1, ($t1 - $t0).TotalMilliseconds)
+        if (-not $r.Ok) { Write-Host "FAILED: $($r.Err)"; exit 15 }
+        $state['Apply15'] = @{ ScriptSha256 = $sqlSha; HistoryInserts = $historyInserts; OtherDml = $otherDml; StartUtc = $t0.ToString('o'); EndUtc = $t1.ToString('o'); DurationMs = [int]($t1 - $t0).TotalMilliseconds }
+        Save-State $state
+    }
+
+    'Backup' {
+        Assert-PaperRolloutTarget
+        $c = Get-Census $migrator
+        $expected = if ($Label -eq 'pre16') { 15 } else { 16 }
+        if ($c.Migrations -ne $expected) { Write-Host "STOP: $Label backup expects $expected migrations, found $($c.Migrations)."; exit 20 }
+        $short = (git -C $repo rev-parse --short HEAD).Trim()
+        $name = "$PaperDatabase-$((Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'))-$short-$Label.dump"
+        $path = Join-Path $backupDir $name
+        $r = Invoke-Pg 'pg_dump.exe' $migrator @('--format=custom', '--file', $path, '--dbname', $PaperDatabase) -ReadOnly
+        if (-not $r.Ok) { Write-Host "FAILED: pg_dump: $($r.Err)"; exit 21 }
+        $sha = Sha256File $path; $size = (Get-Item $path).Length
+        $list = & (Join-Path $pgBin 'pg_restore.exe') --list $path
+        $aclEntries = @($list | Where-Object { $_ -match ' ACL ' }).Count
+        $defaultAcl = @($list | Where-Object { $_ -match 'DEFAULT ACL' }).Count
+        Write-Host "BACKUP      $Label  file=$name  size=$size  sha256=$sha  migrations=$($c.Migrations)  acl-entries=$aclEntries  default-acl-entries=$defaultAcl"
+        $state["Backup_$Label"] = @{ File = $path; Name = $name; Size = $size; Sha256 = $sha; Migrations = $c.Migrations; Census = $c.CensusSha256; Rows = $c.Rows; Schema = (Get-SchemaFingerprint $migrator); AclEntries = $aclEntries; DefaultAclEntries = $defaultAcl; RestoreVerified = $false }
+        Save-State $state
+    }
+
+    'RestoreVerify' {
+        Assert-PaperRolloutTarget
+        $entry = $state.Values | Where-Object { $_ -is [System.Collections.IDictionary] -and $_.ContainsKey('File') -and $_['File'] -eq $File } | Select-Object -First 1
+        $key = $state.Keys | Where-Object { $state[$_] -is [System.Collections.IDictionary] -and $state[$_].ContainsKey('File') -and $state[$_]['File'] -eq $File } | Select-Object -First 1
+        if ($null -eq $entry) { Write-Host 'STOP: -File is not a backup recorded by this rollout.'; exit 30 }
+        if ((Sha256File $File) -ne $entry['Sha256']) { Write-Host 'STOP: the backup file no longer matches its recorded digest.'; exit 31 }
+        $admin = Get-Admin
+        $name = New-DisposableName
+        if ($name -notmatch '^ai_investment_penv1_[0-9a-f]{12}_disposable$') { throw 'refused: not a disposable name' }
+        try {
+            Sql $admin "create database ""$name""" | Out-Null
+            $t0 = [DateTime]::UtcNow
+            $r = Invoke-Pg 'pg_restore.exe' $admin @('--no-owner', '--no-privileges', '--exit-on-error', '--dbname', $name, $File)
+            $t1 = [DateTime]::UtcNow
+            if (-not $r.Ok) { Write-Host "FAILED: pg_restore: $($r.Err)"; exit 32 }
+            $restored = Get-Census $admin -Database $name
+            $schema = Get-SchemaFingerprint $admin -Database $name
+            $activity = Get-PaperActivity $admin -Database $name
+            $sameRows = ($restored.CensusSha256 -eq $entry['Census'])
+            $sameSchema = ($schema.Sha256 -eq $entry['Schema']['Sha256'])
+            Write-Host ("RESTORE     {0} -> {1}  exit=0 duration_ms={2:N0}  migrations={3} (expected {4})  census-equal={5}  schema-equal={6} ({7}/{8})  paper-activity={9}" -f (Split-Path -Leaf $File), $name, ($t1 - $t0).TotalMilliseconds, $restored.Migrations, $entry['Migrations'], $sameRows, $sameSchema, $schema.Sha256, $schema.Lines, $activity)
+            $ok = ($restored.Migrations -eq $entry['Migrations']) -and $sameRows -and $sameSchema -and ($activity -eq 0)
+            $state[$key]['RestoreVerified'] = $ok
+            $state[$key]['Restore'] = @{ Database = $name; DurationMs = [int]($t1 - $t0).TotalMilliseconds; Migrations = $restored.Migrations; CensusEqual = $sameRows; SchemaEqual = $sameSchema; Schema = $schema; PaperActivity = $activity }
+            Save-State $state
+            if (-not $ok) { Write-Host 'FAILED: the restored copy differs.'; exit 33 }
+        }
+        finally {
+            if ($name -match '^ai_investment_penv1_[0-9a-f]{12}_disposable$') { Sql $admin "drop database if exists ""$name"" with (force)" | Out-Null; Write-Host "DROPPED     $name (disposable only)" }
+            $admin = $null
+        }
+    }
+
+    'Preflight16' {
+        Assert-PaperRolloutTarget
+        $refusals = [System.Collections.Generic.List[string]]::new()
+        $files = @(Get-ChildItem (Join-Path $repo 'src\AI.Investment.Infrastructure\Persistence\Migrations') -Filter '2*.cs' | Where-Object { $_.Name -notlike '*.Designer.cs' } | Sort-Object Name | ForEach-Object { $_.BaseName })
+        if ($files.Count -ne 16 -or $files[-1] -ne $Migration16) { $refusals.Add("UndeclaredMigrationAfter16 (repository has $($files.Count))") }
+        $manifest = Get-Content -Raw (Join-Path $repo 'declarations\paper-persistence-1-deployment-manifest.json') | ConvertFrom-Json
+        $runbook = Get-Content -Raw (Join-Path $repo 'declarations\deployment\paper-persistence-1-runbook.json') | ConvertFrom-Json
+        if ($manifest.Migration.MigrationId -ne $Migration16) { $refusals.Add('ManifestMigrationId') }
+        if ($manifest.ProductionApplyAuthorized -ne $false -or $runbook.ProductionApplyAuthorized -ne $false) { $refusals.Add('ProductionApplyAuthorizedNotFalse') }
+        if ((Sha256Text (Normalised $manifest.Migration.File)) -ne $manifest.Migration.FileSha256) { $refusals.Add('MigrationDigestMismatch(file)') }
+        if ((Sha256Text (Normalised $manifest.Migration.DesignerFile)) -ne $manifest.Migration.DesignerFileSha256) { $refusals.Add('MigrationDigestMismatch(designer)') }
+        if ((Sha256Text (Normalised $runbook.MigrationScript.Path)) -ne $runbook.MigrationScript.Sha256) { $refusals.Add('ReviewedScriptDigestMismatch') }
+        $c = Get-Census $migrator
+        if ($c.Migrations -ne 15) { $refusals.Add("PreMigrationCountNotFifteen ($($c.Migrations))") }
+        if ($c.LastMigration -ne $Migration15) { $refusals.Add('UnexpectedPriorMigration') }
+        if ($c.Rows['position_events'] -ne 0) { $refusals.Add('LegacyPositionIdentityMigrationRequired') }
+        if ($c.Rows['ledger_entries'] -ne 0) { $refusals.Add('LedgerNotEmpty (no ticker or ledger data may need mapping)') }
+        $b = $state['Backup_pre16']
+        if ($null -eq $b) { $refusals.Add('NoBackup') } elseif (-not $b['RestoreVerified']) { $refusals.Add('BackupNotRestoreVerified') }
+        Write-Host "PREFLIGHT16 migrations=$($c.Migrations) last=$($c.LastMigration) position_events=$($c.Rows['position_events']) ledger_entries=$($c.Rows['ledger_entries']) repo-migrations=$($files.Count) backup=$(if ($b) { $b['Name'] } else { '-' }) restore-verified=$(if ($b) { $b['RestoreVerified'] } else { $false })"
+        Write-Host "PREFLIGHT16 manifest file/designer/script digests checked; ProductionApplyAuthorized=$($manifest.ProductionApplyAuthorized)"
+        if ($refusals.Count -gt 0) { Write-Host "STOP: $($refusals -join ', ')"; exit 40 }
+        Write-Host 'PREFLIGHT16 refusals=0'
+        $state['Preflight16'] = @{ Refusals = 0; AtUtc = [DateTime]::UtcNow.ToString('o') }
+        Save-State $state
+    }
+
+    'Apply16' {
+        Assert-PaperRolloutTarget
+        if ($null -eq $state['Preflight16'] -or $state['Preflight16']['Refusals'] -ne 0) { Write-Host 'STOP: Preflight16 has not passed.'; exit 41 }
+        $c = Get-Census $migrator
+        if ($c.Migrations -ne 15 -or $c.LastMigration -ne $Migration15) { Write-Host "STOP: expected exactly 15 migrations ending $Migration15."; exit 42 }
+        $runbook = Get-Content -Raw (Join-Path $repo 'declarations\deployment\paper-persistence-1-runbook.json') | ConvertFrom-Json
+        $script16 = Join-Path $repo $runbook.MigrationScript.Path
+        if ((Sha256Text (Normalised $runbook.MigrationScript.Path)) -ne $runbook.MigrationScript.Sha256) { Write-Host 'STOP: the reviewed script changed.'; exit 43 }
+        Assert-PaperRolloutTarget
+        $t0 = [DateTime]::UtcNow
+        $r = Invoke-Pg 'psql.exe' $migrator @('-f', $script16)
+        $t1 = [DateTime]::UtcNow
+        Write-Host ("APPLY16     {0} exit={1} start={2:o} end={3:o} duration_ms={4:N0}" -f $Migration16, $r.Code, $t0, $t1, ($t1 - $t0).TotalMilliseconds)
+        if (-not $r.Ok) { Write-Host "FAILED: $($r.Err)"; exit 44 }
+        $after = Get-Census $migrator
+        Write-Host "APPLY16     migrations=$($after.Migrations) last=$($after.LastMigration) tables=$($after.Tables)"
+        $state['Apply16'] = @{ ScriptSha256 = $runbook.MigrationScript.Sha256; StartUtc = $t0.ToString('o'); EndUtc = $t1.ToString('o'); DurationMs = [int]($t1 - $t0).TotalMilliseconds; Migrations = $after.Migrations; Tables = $after.Tables }
+        Save-State $state
+    }
+
+    'Grants' {
+        Assert-PaperRolloutTarget
+        $c = Get-Census $migrator
+        if ($c.Migrations -ne 16) { Write-Host 'STOP: grants are applied only at migration 16.'; exit 50 }
+        $policy = Get-Content -Raw $privilegePath | ConvertFrom-Json
+        if ($policy.Role -ne 'paper_runtime' -or $policy.Schema_ -ne 'public') { Write-Host 'STOP: the privilege declaration does not govern paper_runtime on public.'; exit 51 }
+        $declared = @($policy.Tables | ForEach-Object Table)
+        $actual = @((Sql $migrator "select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by 1" -ReadOnly) -split "`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        $undeclared = @($actual | Where-Object { $_ -notin $declared }); $missing = @($declared | Where-Object { $_ -notin $actual })
+        if ($undeclared.Count -or $missing.Count) { Write-Host "STOP: tables and declaration differ (undeclared: $($undeclared -join ','); missing: $($missing -join ','))."; exit 52 }
+
+        $grantSql = New-GrantSql $policy
+        $grantFile = Join-Path $repo 'artifacts\verify\paper-rollout-1-grants.sql'
+        [IO.File]::WriteAllText($grantFile, $grantSql)
+        Assert-PaperRolloutTarget
+        $r = Invoke-Pg 'psql.exe' $migrator @('-f', $grantFile)
+        if (-not $r.Ok) { Write-Host "FAILED: $($r.Err)"; exit 53 }
+        Write-Host "GRANTS      applied from $(Split-Path -Leaf $privilegePath)  statements=$(([regex]::Matches($grantSql, ';')).Count)  sql-sha256=$(Sha256Text $grantSql)"
+        $state['Grants'] = @{ SqlSha256 = (Sha256Text $grantSql); AtUtc = [DateTime]::UtcNow.ToString('o') }
+        Save-State $state
+    }
+
+    'Verify' {
+        Assert-PaperRolloutTarget
+        $failed = 0
+        function Check([string] $Name, [bool] $Ok, [string] $Detail = '') { Write-Host ('{0}  {1}{2}' -f ($(if ($Ok) { 'PASS' } else { 'FAIL' }), $Name, $(if ($Detail) { "  ($Detail)" } else { '' }))); if (-not $Ok) { $script:failed++ } }
+        $c = Get-Census $migrator
+        $exp = if ($ExpectedMigrations -ge 0) { $ExpectedMigrations } else { 16 }
+        Check "migration count = $exp" ($c.Migrations -eq $exp) "$($c.Migrations), last $($c.LastMigration)"
+        Check 'paper and risk state is empty (8 tables, position/ledger rows, paper columns)' ((Get-PaperActivity $migrator) -eq 0)
+        Check 'no application row exists in any table except the migration history' ((@($c.Rows.Keys | Where-Object { $_ -ne '__EFMigrationsHistory' -and $c.Rows[$_] -ne 0 })).Count -eq 0) ((@($c.Rows.Keys | Where-Object { $_ -ne '__EFMigrationsHistory' -and $c.Rows[$_] -ne 0 }) | ForEach-Object { "$_=$($c.Rows[$_])" }) -join ',')
+
+        if ($exp -eq 16) {
+            $cols = Sql $migrator "select string_agg(table_name||'.'||column_name||':'||data_type||':'||is_nullable, ',' order by table_name, column_name) from information_schema.columns where table_schema='public' and ((table_name='position_events' and column_name in ('security_id','sequence','paper_account_id')) or (table_name='ledger_entries' and column_name in ('paper_account_id','paper_ordinal')))" -ReadOnly
+            Check 'the 5 added columns exist, nullable' ($cols -eq 'ledger_entries.paper_account_id:character varying:YES,ledger_entries.paper_ordinal:integer:YES,position_events.paper_account_id:character varying:YES,position_events.security_id:uuid:YES,position_events.sequence:bigint:YES') $cols
+            $tables = [int](Sql $migrator "select count(*) from information_schema.tables where table_schema='public' and table_name = any(array['$($PaperTables -join "','")'])" -ReadOnly)
+            Check 'the 8 new tables exist' ($tables -eq 8)
+            Check '41 base tables in all' ($c.Tables -eq 41) "$($c.Tables)"
+            $pks = [int](Sql $migrator "select count(*) from pg_constraint where contype='p' and conrelid::regclass::text = any(array['$($PaperTables -join "','")'])" -ReadOnly)
+            Check '8 primary keys on the new tables' ($pks -eq 8)
+            $manifest = Get-Content -Raw (Join-Path $repo 'declarations\paper-persistence-1-deployment-manifest.json') | ConvertFrom-Json
+            $fkNames = @($manifest.Migration.CreatesForeignKeys); $uxNames = @($manifest.Migration.CreatesUniqueIndexes); $ckNames = @($manifest.Migration.CreatesCheckConstraints | ForEach-Object { ($_ -split ':')[0].Trim() })
+            $fk = [int](Sql $migrator "select count(*) from pg_constraint where contype='f' and conname = any(array['$($fkNames -join "','")'])" -ReadOnly)
+            Check "the manifest's 8 foreign keys exist" ($fk -eq 8) "$fk"
+            $ux = [int](Sql $migrator "select count(*) from pg_indexes where schemaname='public' and indexname = any(array['$($uxNames -join "','")']) and indexdef like 'CREATE UNIQUE INDEX%'" -ReadOnly)
+            Check "the manifest's 6 unique indexes exist" ($ux -eq 6) "$ux"
+            $ck = [int](Sql $migrator "select count(*) from pg_constraint where contype='c' and conname = any(array['$($ckNames -join "','")'])" -ReadOnly)
+            Check "the manifest's 6 check constraints exist" ($ck -eq 6) "$ck"
+            $secFk = [int](Sql $migrator "select count(*) from pg_constraint c where c.contype='f' and c.confrelid = 'public.securities'::regclass and c.conrelid::regclass::text in ('position_events','paper_orders','paper_fills','risk_assessments')" -ReadOnly)
+            Check 'no foreign key from a security_id to securities (PaperSecurityIdForeignKey deferred)' ($secFk -eq 0)
+        }
+
+        # Effective privileges of paper_runtime, compared with the declaration exactly.
+        $runtime = Get-Runtime
+        $attrs = Sql $migrator "select rolname||'='||rolsuper||rolcreatedb||rolcreaterole||rolreplication||rolbypassrls from pg_roles where rolname in ('paper_runtime','paper_migrator') order by 1" -ReadOnly
+        Check 'paper_migrator and paper_runtime are NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS' (($attrs -replace "`r", '') -eq "paper_migrator=falsefalsefalsefalsefalse`npaper_runtime=falsefalsefalsefalsefalse")
+        $members = Sql $migrator "select count(*) from pg_auth_members m join pg_roles r on r.oid = m.member where r.rolname in ('paper_migrator','paper_runtime')" -ReadOnly
+        Check 'neither belongs to any role' ($members -eq '0')
+        $defaults = Sql $migrator "select count(*) from pg_default_acl d where array_to_string(d.defaclacl, ',') like '%paper_runtime=%'" -ReadOnly
+        Check 'no default privilege reaches paper_runtime (future tables get nothing automatically)' ($defaults -eq '0') $defaults
+        $schemaPriv = Sql $migrator "select has_schema_privilege('paper_runtime','public','USAGE')||','||has_schema_privilege('paper_runtime','public','CREATE')" -ReadOnly
+        Check 'schema public: USAGE yes, CREATE no' ($schemaPriv -eq 'true,false') $schemaPriv
+        $dbPriv = Sql $migrator "select has_database_privilege('paper_runtime', current_database(), 'CONNECT')||','||has_database_privilege('paper_runtime', current_database(), 'CREATE')||','||has_database_privilege('paper_runtime', current_database(), 'TEMP')" -ReadOnly
+        Check 'database: CONNECT yes, CREATE no, TEMP no' ($dbPriv -eq 'true,false,false') $dbPriv
+
+        if ($exp -eq 16 -and (Test-Path $privilegePath)) {
+            $policy = Get-Content -Raw $privilegePath | ConvertFrom-Json
+            $observed = Sql $migrator @"
+select string_agg(line, E'\n' order by line) from (
+  select table_name||'|'||string_agg(privilege_type, ',' order by privilege_type) as line from information_schema.role_table_grants where grantee='paper_runtime' and table_schema='public' group by table_name
+  union all
+  select table_name||'|UPDATE('||string_agg(column_name, ',' order by column_name)||')' from information_schema.column_privileges where grantee='paper_runtime' and table_schema='public' and privilege_type='UPDATE'
+    and not exists (select 1 from information_schema.role_table_grants g where g.grantee='paper_runtime' and g.table_schema='public' and g.table_name=column_privileges.table_name and g.privilege_type='UPDATE')
+  group by table_name) x
+"@ -ReadOnly
+            $expectedLines = [System.Collections.Generic.List[string]]::new()
+            foreach ($t in $policy.Tables) {
+                $w = @(); if ($t.Insert) { $w += 'INSERT' }; if ($t.Select) { $w += 'SELECT' }
+                if ($w.Count) { $expectedLines.Add("$($t.Table)|$($w -join ',')") }
+                if (@($t.UpdateColumns).Count) { $sortedCols = [string[]]@($t.UpdateColumns); [Array]::Sort($sortedCols, [StringComparer]::Ordinal); $expectedLines.Add("$($t.Table)|UPDATE($($sortedCols -join ','))") }
+            }
+            $e = [string[]]$expectedLines.ToArray(); [Array]::Sort($e, [StringComparer]::Ordinal)
+            $o = [string[]]@(($observed -replace "`r", '') -split "`n" | Where-Object { $_ }); [Array]::Sort($o, [StringComparer]::Ordinal)
+            $diff = @(Compare-Object $e $o -CaseSensitive | ForEach-Object { "$($_.SideIndicator)$($_.InputObject)" })
+            Check 'effective paper_runtime grants equal the declaration exactly (table and column level)' ($diff.Count -eq 0) ($diff -join '; ')
+            $broad = Sql $migrator "select count(*) from information_schema.role_table_grants where grantee='paper_runtime' and privilege_type in ('DELETE','TRUNCATE','REFERENCES','TRIGGER','UPDATE')" -ReadOnly
+            Check 'no table-level DELETE, TRUNCATE, REFERENCES, TRIGGER or UPDATE for paper_runtime' ($broad -eq '0') $broad
+            $seq = Sql $migrator "select count(*) from information_schema.usage_privileges where grantee='paper_runtime' and object_type='SEQUENCE'" -ReadOnly
+            Check 'sequence privileges equal the declaration' ([int]$seq -eq @($policy.Sequences | Where-Object { $_ }).Count) $seq
+
+            # Denial probes as paper_runtime. Each must FAIL. Probes that would write run inside a transaction that is
+            # rolled back even if, wrongly, they succeeded.
+            $probes = @(
+                @('DELETE refused', 'BEGIN; DELETE FROM paper_accounts; ROLLBACK;'),
+                @('TRUNCATE refused', 'BEGIN; TRUNCATE paper_fills; ROLLBACK;'),
+                @('UPDATE of an append-only table refused (paper_fills)', 'BEGIN; UPDATE paper_fills SET quantity = quantity; ROLLBACK;'),
+                @('UPDATE of an append-only table refused (ledger_entries)', 'BEGIN; UPDATE ledger_entries SET paper_ordinal = paper_ordinal; ROLLBACK;'),
+                @('UPDATE of an append-only table refused (position_events)', 'BEGIN; UPDATE position_events SET sequence = sequence; ROLLBACK;'),
+                @('UPDATE of an unapproved column refused (paper_accounts.currency)', 'BEGIN; UPDATE paper_accounts SET currency = currency; ROLLBACK;'),
+                @('UPDATE of an unapproved column refused (paper_orders.quantity)', 'BEGIN; UPDATE paper_orders SET quantity = quantity; ROLLBACK;'),
+                @('INSERT into the migration history refused', 'BEGIN; INSERT INTO "__EFMigrationsHistory" VALUES (''probe'', ''0''); ROLLBACK;'),
+                @('CREATE TABLE refused', 'CREATE TABLE public.paper_probe (x int)'),
+                @('CREATE SCHEMA refused', 'CREATE SCHEMA paper_probe'),
+                @('CREATE TEMP TABLE refused', 'CREATE TEMP TABLE paper_probe (x int)'),
+                @('DROP TABLE refused', 'DROP TABLE paper_fills'),
+                @('ALTER TABLE refused', 'ALTER TABLE paper_accounts ADD COLUMN probe int'),
+                @('CREATE DATABASE refused', 'CREATE DATABASE paper_probe_db'),
+                @('CREATE ROLE refused', 'CREATE ROLE paper_probe_role'),
+                @('ALTER SYSTEM refused', 'ALTER SYSTEM SET work_mem = ''1MB'''),
+                @('configuration reload refused', 'SELECT pg_reload_conf()'),
+                @('server file read refused', 'SELECT pg_read_file(''postgresql.conf'')'),
+                @('server file write refused', 'COPY (SELECT 1) TO ''C:/PostgreSQL/paper-16/backups/probe.txt''')
+            )
+            foreach ($probe in $probes) { $r = Invoke-Pg 'psql.exe' $runtime @('-c', $probe[1]); Check ("paper_runtime: " + $probe[0]) (-not $r.Ok) }
+            Check 'no probe file was written' (-not (Test-Path 'C:\PostgreSQL\paper-16\backups\probe.txt'))
+
+            # Allowed: reads of every declared read model; INSERT and the approved column UPDATE, rolled back.
+            $readable = @($policy.Tables | Where-Object { $_.Select } | ForEach-Object { "(select count(*) from public.""$($_.Table)"")" }) -join ' + '
+            $r = Invoke-Pg 'psql.exe' $runtime @('-c', "select $readable")
+            Check 'paper_runtime: SELECT on every declared read model allowed' $r.Ok
+            $write = "BEGIN; INSERT INTO paper_accounts (account_id, currency, state, reconciliation_required, sequence, ledger_entry_count, state_digest, audit_digest) VALUES ('rollout-probe', 'USD', 'Active', false, 0, 0, repeat('0',64), repeat('0',64)); UPDATE paper_accounts SET state = 'Active', reconciliation_required = false, sequence = 1, ledger_entry_count = 0, state_digest = repeat('1',64), audit_digest = repeat('1',64) WHERE account_id = 'rollout-probe' AND sequence = 0; ROLLBACK;"
+            $r = Invoke-Pg 'psql.exe' $runtime @('-c', $write)
+            Check 'paper_runtime: INSERT and the approved header UPDATE allowed (rolled back)' $r.Ok $r.Err
+            Check 'nothing the probes did remains' ((Get-PaperActivity $migrator) -eq 0)
+            $toProd = Invoke-Pg 'psql.exe' (Retarget $runtime) @('-c', 'select 1')
+            Check 'paper_runtime cannot connect to Production (127.0.0.1:5432/ai_investment)' (-not $toProd.Ok)
+        }
+
+        # Migrator: manages the paper schema (rolled back), cannot create databases or roles.
+        $m = Invoke-Pg 'psql.exe' $migrator @('-c', 'BEGIN; CREATE TABLE public.rollout_probe (x int); ALTER TABLE public.rollout_probe ADD COLUMN y int; DROP TABLE public.rollout_probe; ROLLBACK;')
+        Check 'paper_migrator can manage the paper schema (rolled back)' $m.Ok
+        $mdb = Invoke-Pg 'psql.exe' $migrator @('-c', 'CREATE DATABASE paper_probe_db'); $mrole = Invoke-Pg 'psql.exe' $migrator @('-c', 'CREATE ROLE paper_probe_role'); $msys = Invoke-Pg 'psql.exe' $migrator @('-c', 'ALTER SYSTEM SET work_mem = ''1MB''')
+        Check 'paper_migrator cannot CREATE DATABASE, CREATE ROLE or ALTER SYSTEM' ((-not $mdb.Ok) -and (-not $mrole.Ok) -and (-not $msys.Ok))
+        $mProd = Invoke-Pg 'psql.exe' (Retarget $migrator) @('-c', 'select 1')
+        Check 'paper_migrator cannot connect to Production' (-not $mProd.Ok)
+
+        Write-Host ("VERIFY      {0} failed" -f $failed)
+        exit $failed
+    }
+
+    'RuntimeRehearsal' {
+        Assert-PaperRolloutTarget
+        $entry = $state['Backup_post16']
+        if ($null -eq $entry -or $entry['File'] -ne $File -or -not $entry['RestoreVerified']) { Write-Host 'STOP: -File must be the restore-verified post16 backup.'; exit 60 }
+        $policy = Get-Content -Raw $privilegePath | ConvertFrom-Json
+        $admin = Get-Admin
+        $runtime = Get-Runtime
+        $name = New-DisposableName
+        if ($name -notmatch '^ai_investment_penv1_[0-9a-f]{12}_disposable$') { throw 'refused: not a disposable name' }
+        try {
+            Sql $admin "create database ""$name"" owner paper_migrator" | Out-Null
+            Sql $admin "revoke all on database ""$name"" from public; grant connect on database ""$name"" to paper_runtime" | Out-Null
+            $r = Invoke-Pg 'pg_restore.exe' $migrator @('--no-owner', '--no-privileges', '--exit-on-error', '--dbname', $name, $File)
+            if (-not $r.Ok) { Write-Host "FAILED: pg_restore: $($r.Err)"; exit 61 }
+            $grantFile = Join-Path $repo 'artifacts\verify\paper-rollout-1-grants-rehearsal.sql'
+            [IO.File]::WriteAllText($grantFile, (New-GrantSql $policy))
+            $g = Invoke-Pg 'psql.exe' $migrator @('-f', $grantFile) -Database $name
+            if (-not $g.Ok) { Write-Host "FAILED: grants: $($g.Err)"; exit 62 }
+            $target = "Host=127.0.0.1;Port=$PaperPort;Database=$name;Username=$($runtime['username']);Password=$($runtime['password']);Pooling=false"
+            $start = New-Object System.Diagnostics.ProcessStartInfo 'dotnet'
+            foreach ($a in @('test', (Join-Path $repo 'tests\AI.Investment.Integration.Tests\AI.Investment.Integration.Tests.csproj'), '-c', 'Release', '--nologo', '--filter', 'FullyQualifiedName~PaperRuntimePrivilegeRehearsalTests')) { $start.ArgumentList.Add($a) }
+            $start.Environment['AIINV_PAPER_RUNTIME_REHEARSAL_DB'] = $target
+            $start.Environment.Remove('AIINV_TEST_POSTGRES') | Out-Null
+            $start.Environment.Remove('AIINV_DESIGNTIME_DB') | Out-Null
+            $start.Environment['Providers__Eodhd__Enabled'] = 'false'; $start.Environment['Providers__SecEdgar__Enabled'] = 'false'
+            $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true; $start.UseShellExecute = $false
+            $t = [System.Diagnostics.Process]::Start($start); $terr = $t.StandardError.ReadToEndAsync(); $tout = $t.StandardOutput.ReadToEnd(); $t.WaitForExit()
+            $tout = $tout.Replace($runtime['password'], '***')
+            $summary = (($tout -split "`n" | Where-Object { $_ -match 'Passed!|Failed!|Error Message|Assert' }) -join ' ').Trim()
+            $rows = Get-Census $migrator -Database $name
+            Write-Host "REHEARSAL   $name  as paper_runtime  exit=$($t.ExitCode)  $summary  paper-rows-written=$(($PaperTables | ForEach-Object { $rows.Rows[$_] } | Measure-Object -Sum).Sum)"
+            if ($t.ExitCode -ne 0 -or $tout -notmatch 'Passed:\s+1,') { Write-Host $tout; exit 63 }
+            $state['RuntimeRehearsal'] = @{ Database = $name; Passed = $true; PaperRows = ($PaperTables | ForEach-Object { $rows.Rows[$_] } | Measure-Object -Sum).Sum }
+            Save-State $state
+        }
+        finally {
+            if ($name -match '^ai_investment_penv1_[0-9a-f]{12}_disposable$') { Sql $admin "drop database if exists ""$name"" with (force)" | Out-Null; Write-Host "DROPPED     $name (disposable only)" }
+            $admin = $null; $runtime = $null
+        }
+    }
+
+    'AppStart' {
+        Assert-PaperRolloutTarget
+        $dll = Join-Path $repo 'src\AI.Investment.Api\bin\Release\net8.0\AI.Investment.Api.dll'
+        if (-not (Test-Path $dll)) { Write-Host 'STOP: build the API in Release first.'; exit 70 }
+        $before = Get-Census $migrator
+        $prodBefore = Get-Census $prod -Database $ProductionDatabase
+        $key = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24)).ToLowerInvariant()
+        $port = 5199
+        $start = New-Object System.Diagnostics.ProcessStartInfo 'dotnet'
+        $start.ArgumentList.Add($dll)
+        $start.WorkingDirectory = Join-Path $repo 'src\AI.Investment.Api'
+        # Development so the API's user-secrets load: they carry PaperEnvironment:DatabaseConnection (paper_runtime) AND the
+        # machine's Production Database:ConnectionString - the deliberate decoy the guard must ignore.
+        $env_ = @{
+            'ASPNETCORE_ENVIRONMENT' = 'Development'; 'ASPNETCORE_URLS' = "http://127.0.0.1:$port"
+            'Environment__Class' = 'ControlledPaperEnvironment'
+            'PaperEnvironment__ExecutionMode' = 'Disabled'; 'PaperEnvironment__PaperRuntimeWriterEnabled' = 'false'
+            'PaperEnvironment__RealSecurityPaperEnabled' = 'false'; 'PaperEnvironment__LiveVenueEnabled' = 'false'
+            'PaperPersistence__ObservedAccountId' = 'paper-rollout-observed'
+            'Providers__Eodhd__Enabled' = 'false'; 'Providers__SecEdgar__Enabled' = 'false'; 'Providers__PriceHistory__Enabled' = 'false'
+            'DataPlane__SeedSourcesOnStartup' = 'false'; 'DataPlane__RunRetentionSweep' = 'false'
+            'OperationsHost__RunCycles' = 'false'; 'OperationsHost__RunOutboxDispatcher' = 'false'
+            'Operators__Accounts__0__Id' = 'rollout-observer'; 'Operators__Accounts__0__DisplayName' = 'Rollout observer'
+            'Operators__Accounts__0__KeySha256' = (Sha256Text $key); 'Operators__Accounts__0__Privileges__0' = 'ViewPortfolio'
+        }
+        foreach ($k in $env_.Keys) { $start.Environment[$k] = $env_[$k] }
+        foreach ($k in @('AIINV_DESIGNTIME_DB', 'Database__ConnectionString', 'AIINV_TEST_POSTGRES', 'AIINV_PAPER_MIGRATION_DB', 'Providers__Eodhd__ApiKey', 'EODHD_API_TOKEN')) { $start.Environment.Remove($k) | Out-Null }
+        $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true; $start.UseShellExecute = $false
+        $log = Join-Path $repo 'artifacts\verify\paper-rollout-1-appstart-host.log'
+        $t0 = [DateTime]::UtcNow
+        $proc = [System.Diagnostics.Process]::Start($start)
+        $outTask = $proc.StandardOutput.ReadToEndAsync(); $errTask = $proc.StandardError.ReadToEndAsync()
+        $client = [Net.Http.HttpClient]::new(); $client.Timeout = [TimeSpan]::FromSeconds(10)
+        $live = $false
+        for ($i = 0; $i -lt 60 -and -not $proc.HasExited; $i++) {
+            try { if (($client.GetAsync("http://127.0.0.1:$port/health/live").Result).IsSuccessStatusCode) { $live = $true; break } } catch { }
+            Start-Sleep -Milliseconds 500
+        }
+        $results = [ordered]@{}
+        $peers = @()
+        if ($live) {
+            $ready = $client.GetAsync("http://127.0.0.1:$port/health/ready").Result
+            $results['health/ready'] = [int]$ready.StatusCode
+            $client.DefaultRequestHeaders.Add('X-Operator-Key', $key)
+            foreach ($route in 'status', 'paper', 'risk') {
+                $resp = $client.GetAsync("http://127.0.0.1:$port/api/observability/$route").Result
+                $results[$route] = @{ Code = [int]$resp.StatusCode; Body = $resp.Content.ReadAsStringAsync().Result }
+            }
+            $anon = [Net.Http.HttpClient]::new(); $results['status-anonymous'] = [int]($anon.GetAsync("http://127.0.0.1:$port/api/observability/status").Result.StatusCode); $anon.Dispose()
+            $post = $client.PostAsync("http://127.0.0.1:$port/api/observability/status", [Net.Http.StringContent]::new('{}')).Result
+            $results['status-POST'] = [int]$post.StatusCode
+            $peers = @(Get-NetTCPConnection -OwningProcess $proc.Id -ErrorAction SilentlyContinue | Where-Object { $_.RemotePort -ne 0 } | ForEach-Object { "$($_.RemoteAddress):$($_.RemotePort)" } | Sort-Object -Unique)
+        }
+        $client.Dispose(); $key = $null
+        if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force; $proc.WaitForExit() }
+        $t1 = [DateTime]::UtcNow
+        [IO.File]::WriteAllText($log, ($outTask.Result + "`n" + $errTask.Result))
+        $after = Get-Census $migrator
+        $prodAfter = Get-Census $prod -Database $ProductionDatabase
+        $hostLog = $outTask.Result + $errTask.Result
+        Write-Host ("APPSTART    live={0} ran_ms={1:N0} health/ready={2} status={3} paper={4} risk={5} anonymous={6} POST={7}" -f $live, ($t1 - $t0).TotalMilliseconds, $results['health/ready'], $results['status'].Code, $results['paper'].Code, $results['risk'].Code, $results['status-anonymous'], $results['status-POST'])
+        foreach ($route in 'status', 'paper', 'risk') { if ($results.Contains($route)) { Write-Host "BODY $route  $($results[$route].Body)" } }
+        Write-Host "TCP PEERS   $($peers -join ', ')"
+        Write-Host "CENSUS      paper before=$($before.CensusSha256) after=$($after.CensusSha256) equal=$($before.CensusSha256 -eq $after.CensusSha256) migrations=$($after.Migrations)"
+        Write-Host "CENSUS      production before=$($prodBefore.CensusSha256) after=$($prodAfter.CensusSha256) equal=$($prodBefore.CensusSha256 -eq $prodAfter.CensusSha256) migrations=$($prodAfter.Migrations)"
+        Write-Host "HOST LOG    permission-denied=$(([regex]::Matches($hostLog, '(?i)permission denied')).Count) migrate-mentions=$(([regex]::Matches($hostLog, '(?i)Applying migration')).Count) errors=$(([regex]::Matches($hostLog, '(?m)^\s*(fail|crit):|\[ERR\]|\[FTL\]')).Count)"
+        $state['AppStart'] = @{ Live = $live; Results = $results; Peers = $peers; PaperCensusEqual = ($before.CensusSha256 -eq $after.CensusSha256); ProductionCensusEqual = ($prodBefore.CensusSha256 -eq $prodAfter.CensusSha256); Migrations = $after.Migrations }
+        Save-State $state
+    }
+
+    'Retention' {
+        $keep = 10
+        $dumps = @(Get-ChildItem $backupDir -Filter "$PaperDatabase-*.dump" | Sort-Object Name -Descending)
+        $verified = @($state.Values | Where-Object { $_ -is [System.Collections.IDictionary] -and $_.ContainsKey('File') -and $_['RestoreVerified'] } | ForEach-Object { $_['File'] })
+        $remove = @($dumps | Select-Object -Skip $keep | Where-Object { $_.FullName -notin $verified })
+        if ($verified.Count -eq 0) { $remove = @() }
+        foreach ($d in $remove) { if ($d.DirectoryName -eq $backupDir -and $d.Name -like "$PaperDatabase-*.dump") { Remove-Item -LiteralPath $d.FullName } }
+        Write-Host "RETENTION   kept=$($dumps.Count - $remove.Count) removed=$($remove.Count) limit=$keep verified-points=$($verified.Count) (only $backupDir; Production backups are never listed)"
+    }
+}

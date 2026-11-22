@@ -127,11 +127,16 @@ $migDb = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_i
 $migRole = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_investment_paper' 'CREATE ROLE paper_probe_role'
 Check 'paper_migrator cannot CREATE DATABASE or CREATE ROLE' ((-not $migDb.Ok) -and (-not $migRole.Ok))
 
-# ---- 6. initial state: empty, migration 16 not applied --------------------------------------------------------
-$tables = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_investment_paper' "select count(*) from information_schema.tables where table_schema = 'public'" -ReadOnly
-Check 'ai_investment_paper is empty (no tables, no __EFMigrationsHistory): migration 16 NOT applied' ($tables.Ok -and $tables.Out -eq '0')
-$defaults = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_investment_paper' "select string_agg(defaclobjtype::text||':'||array_to_string(defaclacl,','), ';' order by defaclobjtype::text) from pg_default_acl" -ReadOnly
-Check 'default privileges give paper_runtime SELECT, INSERT on tables (no UPDATE, DELETE, TRUNCATE) and USAGE, SELECT on sequences' ($defaults.Ok -and $defaults.Out -match 'r:.*paper_runtime=ar/paper_migrator' -and $defaults.Out -match 'S:.*paper_runtime=rU/paper_migrator')
+# ---- 6. state: since PAPER-ROLLOUT-1, migrations 1-16 and no paper state; grants exactly as declared ------------
+$tables = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_investment_paper' "select count(*) from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE'" -ReadOnly
+$history = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_investment_paper' "select count(*)||'|'||max(""MigrationId"") from ""__EFMigrationsHistory""" -ReadOnly
+Check 'ai_investment_paper holds migrations 1-16 (PAPER-ROLLOUT-1): 41 tables, last 20261103075910_PaperPersistence1' ($tables.Ok -and $tables.Out -eq '41' -and $history.Ok -and $history.Out -eq '16|20261103075910_PaperPersistence1')
+$paperRows = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_investment_paper' "select (select count(*) from paper_accounts)+(select count(*) from paper_orders)+(select count(*) from paper_order_transitions)+(select count(*) from paper_fills)+(select count(*) from paper_audit_entries)+(select count(*) from paper_reconciliation_items)+(select count(*) from risk_assessments)+(select count(*) from risk_limit_results)+(select count(*) from position_events)+(select count(*) from ledger_entries)" -ReadOnly
+Check 'no paper, risk, position or ledger row exists (schema deployed is not paper enabled)' ($paperRows.Ok -and $paperRows.Out -eq '0')
+$defaults = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_investment_paper' "select count(*) from pg_default_acl where array_to_string(defaclacl, ',') like '%paper_runtime=%'" -ReadOnly
+Check 'no default privilege reaches paper_runtime (grants are per table and column, declarations/deployment/paper-rollout-1-runtime-privileges.json)' ($defaults.Ok -and $defaults.Out -eq '0')
+$noDelete = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_investment_paper' "select count(*) from information_schema.role_table_grants where grantee = 'paper_runtime' and privilege_type in ('DELETE','TRUNCATE','UPDATE','REFERENCES','TRIGGER')" -ReadOnly
+Check 'paper_runtime holds no table-level DELETE, TRUNCATE, UPDATE, REFERENCES or TRIGGER' ($noDelete.Ok -and $noDelete.Out -eq '0')
 
 # ---- 7. directories ---------------------------------------------------------------------------------------------
 $me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
@@ -148,7 +153,7 @@ $start.Environment['AIINV_PAPER_ENV_VERIFY_DB'] = $secrets['PaperEnvironment:Dat
 $start.Environment['Providers__Eodhd__Enabled'] = 'false'; $start.Environment['Providers__SecEdgar__Enabled'] = 'false'
 $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true; $start.UseShellExecute = $false
 $t = [System.Diagnostics.Process]::Start($start); $tout = $t.StandardOutput.ReadToEnd(); $null = $t.StandardError.ReadToEnd(); $t.WaitForExit()
-Check 'application guard: the real paper environment validates, resolves to ai_investment_paper:5433, reports Migration16NotApplied, writer NotWired' ($t.ExitCode -eq 0 -and $tout -match 'Passed:\s+1,') (($tout -split "`n" | Where-Object { $_ -match 'Passed!|Failed!' }) -join ' ').Trim()
+Check 'application guard: the real paper environment validates, resolves to ai_investment_paper:5433, reports Migration16Applied, writer NotWired, no paper state' ($t.ExitCode -eq 0 -and $tout -match 'Passed:\s+1,') (($tout -split "`n" | Where-Object { $_ -match 'Passed!|Failed!' }) -join ' ').Trim()
 
 $adminPw = $null
 Write-Host ''

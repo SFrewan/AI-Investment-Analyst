@@ -37,7 +37,9 @@ public sealed partial class PaperEnvironmentRuleTests
         Assert.False(root.GetProperty("Production").GetBoolean());
         Assert.Equal(PaperEnvironmentGuard.PaperDatabaseName, root.GetProperty("DatabaseLogicalName").GetString());
         Assert.Equal(16, root.GetProperty("MigrationTarget").GetInt32());
-        Assert.False(root.GetProperty("MigrationApplied").GetBoolean());
+        // PAPER-ROLLOUT-1 applied migrations 1-16 under its own authorisation; nothing else changed.
+        Assert.True(root.GetProperty("MigrationApplied").GetBoolean());
+        Assert.Contains("PAPER-ROLLOUT-1", root.GetProperty("MigrationAppliedBy").GetString(), StringComparison.Ordinal);
         Assert.Equal("Disabled", root.GetProperty("ExecutionMode").GetString());
         Assert.False(root.GetProperty("PaperRuntimeWriterEnabled").GetBoolean());
         Assert.False(root.GetProperty("RealSecurityPaperEnabled").GetBoolean());

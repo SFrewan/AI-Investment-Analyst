@@ -7,7 +7,8 @@
   "TargetType": "DedicatedPostgreSqlClusterOnDevelopmentHost",
   "DatabaseLogicalName": "ai_investment_paper",
   "MigrationTarget": 16,
-  "MigrationApplied": false,
+  "MigrationApplied": true,
+  "MigrationAppliedBy": "PAPER-ROLLOUT-1 (declarations/deployment/paper-rollout-1.json): migrations 1-16, paper state empty, execution switches off",
   "ExecutionMode": "Disabled",
   "PaperRuntimeWriterEnabled": false,
   "RealSecurityPaperEnabled": false,
@@ -34,6 +35,7 @@
       "paper_admin": "C:\\PostgreSQL\\paper-16\\credentials\\paper_admin.dpapi (DPAPI, current user only); never in user-secrets, environment, appsettings, repository, dashboard or logs"
     },
     "AdminMaintenanceModel": "paper_admin is retained as the paper cluster's only superuser for controlled maintenance and recovery (it is the one role that can repair roles, privileges or the database). It is loopback-only, SCRAM-only, and its credential is DPAPI-protected for this user. Disabling its login would leave no recovery path short of reinitialising the cluster, so it is kept and never used by the application.",
+    "UpdateGrantsResolvedBy": "PAPER-ROLLOUT-1: declarations/deployment/paper-rollout-1-runtime-privileges.json (derived from the shipping code; the creation-time default privileges were removed)",
     "UpdateGrantsDeferred": {
       "Reason": "No table exists yet. UPDATE is granted per table and, where PostgreSQL allows, per column in PAPER-ROLLOUT-1, after migration 16 creates the tables - never as a schema-wide default.",
       "KnownRequiredByCurrentPersistence": [
@@ -154,7 +156,7 @@
     "PaperSecurityIdForeignKey": "DEFERRED_UNTIL_REAL_PAPER_ENABLEMENT",
     "LegacyNumericPrecisionExpansion": "DEFERRED_SEPARATE_MIGRATION_IF_REQUIRED",
     "PerStrategyCapStatus": "DEFERRED_IDENTITY_PREREQUISITE",
-    "LeastPrivilegeVerification": "VERIFIED at creation (scripts/verify-paper-environment.ps1); per-table UPDATE grants remain for PAPER-ROLLOUT-1"
+    "LeastPrivilegeVerification": "VERIFIED at creation (scripts/verify-paper-environment.ps1) and again after PAPER-ROLLOUT-1, whose per-table and per-column grants replace the creation-time defaults"
   },
 
   "ShariahWall": "Synthetic, test-authorised data only until a final execution-grade Shari'ah gate exists. No real-security paper eligibility; no owner research interpretation authorises this environment.",

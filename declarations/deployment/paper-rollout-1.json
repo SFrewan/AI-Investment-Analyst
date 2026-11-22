@@ -1,0 +1,94 @@
+{
+  "Schema": "controlled-rollout@1",
+  "Stage": "PAPER-ROLLOUT-1",
+  "Parent": "PAPER-ENV-1",
+  "ParentCommit": "cb5a509df86914fe130540e464101aaadc84ffc2",
+  "EnvironmentClass": "ControlledPaperEnvironment",
+  "Production": false,
+  "DatabaseLogicalName": "ai_investment_paper",
+  "Host": "127.0.0.1 / ::1 (loopback only)",
+  "Port": 5433,
+  "Service": "postgresql-x64-16-paper",
+  "DataDirectory": "C:\\PostgreSQL\\paper-16\\data",
+  "ClusterSystemIdentifier": "7703897153962947100",
+  "ProductionClusterSystemIdentifier": "7678349747360292516",
+  "PostgreSqlVersion": "16.15",
+  "DatabaseOwner": "paper_migrator",
+  "Status": "ROLLED_OUT",
+  "RolledOutBy": "scripts/rollout-paper-environment.ps1 (steps Census, Apply15, Backup, RestoreVerify, Preflight16, Apply16, Grants, Verify, RuntimeRehearsal, AppStart, Retention)",
+  "RolledOutAtUtc": "2026-11-22",
+
+  "MigrationBefore": 0,
+  "MigrationCheckpoint": 15,
+  "MigrationAfter": 16,
+  "Migration15Id": "20260918135130_DOM5BCorporateActionSecurityFk",
+  "Migration16Id": "20261103075910_PaperPersistence1",
+  "Migration16Applied": true,
+  "MigrationAppliedToProduction": false,
+  "ProductionMigrationCount": 15,
+
+  "Migrations": {
+    "Through15": {
+      "Method": "dotnet ef migrations script 0 20260918135130_DOM5BCorporateActionSecurityFk (generated from the repository, no connection) applied with psql as paper_migrator; one transaction per migration",
+      "GeneratedScriptSha256": "2e8fecc99a6a4c9fea87e093ead3d2a6e0103c638dce4863f354050285d66081",
+      "DigestRule": "SHA-256 over UTF-8 with CRLF normalised to LF",
+      "HistoryInserts": 15,
+      "OtherDataStatements": 0,
+      "DurationMs": 1150,
+      "Checkpoint": "15 migrations, 33 tables, 15 rows (the history only); the privilege-independent schema fingerprint equals Production's at 15 (4d814f3ea8593879b6709ed319f653d8b22e60d5ef5413961add5148e19f7041, 561 lines)"
+    },
+    "Sixteen": {
+      "Method": "the reviewed declarations/deployment/paper-persistence-1-migration-15-to-16.sql applied with psql as paper_migrator, in its own transaction",
+      "ReviewedScriptSha256": "ad48f08b7bd68f5663a537089e53603bb2fcc65af64381435ac7e18027545286",
+      "PreflightRefusals": 0,
+      "DurationMs": 414,
+      "Result": "16 migrations, 41 tables; 5 added columns, 8 tables, 8 primary keys, 8 foreign keys, 6 checks, 6 unique indexes; no foreign key from security_id to securities"
+    },
+    "LaterMigrationsInRepository": 0
+  },
+
+  "SchemaFingerprintRule": "SHA-256, lower-case hex, over UTF-8 of the ordinally sorted, newline-joined lines: C| per column (table, column, data type, max length, precision, scale, nullability, default), K| per table constraint (table, type, name, ordered columns; system NOT NULL checks excluded), X| per check or foreign key (table, name, pg_get_constraintdef), I| per index (table, name, definition), T| per base table; public schema; no ACL enters it. Computed by scripts/rollout-paper-environment.ps1 Get-SchemaFingerprint.",
+  "SchemaFingerprintAt15": "4d814f3ea8593879b6709ed319f653d8b22e60d5ef5413961add5148e19f7041",
+  "SchemaFingerprintAt16": "7d9ec16b87bf167f64c2f204d82ff63089d6cc31dc9e1fc4a3075c2cdc8a3abd",
+
+  "Backups": {
+    "Directory": "C:\\PostgreSQL\\paper-16\\backups",
+    "Policy": "keep the last 10 dumps; never remove the only restore-verified point; Production backups are never listed or touched",
+    "Pre16": { "File": "ai_investment_paper-20261122T064257Z-cb5a509-pre16.dump", "Migrations": 15, "SizeBytes": 82236, "Sha256": "153c9ff9ec3cccfd8a45c29a69c7acbfca75eed3ae5f3158df0efc42811fa411", "RestoreVerified": true, "Restore": "into a disposable paper-cluster database: 15 migrations, census and schema equal, then dropped" },
+    "Post16": { "File": "ai_investment_paper-20261122T065051Z-cb5a509-post16.dump", "Migrations": 16, "SizeBytes": 99715, "Sha256": "48fcb558d81a366d31f6abe186681e98342c679ef720cc18aca4b4f0f189ba48", "AclEntries": 24, "DefaultAclEntries": 0, "RestoreVerified": true, "Restore": "into a disposable paper-cluster database (--no-privileges): 16 migrations, census and privilege-independent schema equal, paper state empty, then dropped" }
+  },
+
+  "RuntimePrivileges": {
+    "Policy": "declarations/deployment/paper-rollout-1-runtime-privileges.json",
+    "DerivedBy": "PaperRuntimePrivilegeDerivationTests (captured commands of the shipping stores and read sources equal the declaration exactly)",
+    "SufficiencyProvedBy": "PaperRuntimePrivilegeRehearsalTests as paper_runtime on a disposable paper-cluster restore of the post-16 backup with the same grants (scripts/rollout-paper-environment.ps1 -Step RuntimeRehearsal)",
+    "EffectiveGrantsEqualDeclaration": true,
+    "DefaultPrivilegesForRuntime": 0,
+    "PreGrantObservation": "Before the Grants step the PAPER-ENV-1 default privileges had given paper_runtime SELECT and INSERT on all 41 tables, including INSERT on __EFMigrationsHistory. The Grants step revoked them and removed the defaults."
+  },
+
+  "ExecutionMode": "Disabled",
+  "PaperRuntimeWriterEnabled": false,
+  "RuntimePaperWriterWired": false,
+  "RealSecurityPaperEnabled": false,
+  "LiveVenueEnabled": false,
+  "PaperStateAfterRollout": "empty: no paper account, order, transition, fill, audit, reconciliation, risk assessment, limit result, position event or ledger entry",
+
+  "ApplicationStart": {
+    "Host": "the Release API, Environment:Class = ControlledPaperEnvironment, ASPNETCORE_ENVIRONMENT = Development so the user-secrets Production Database:ConnectionString is present as a decoy",
+    "DatabasePeers": "127.0.0.1:5433 only",
+    "Migrated": false,
+    "CensusUnchanged": true,
+    "Dashboard": "status/paper/risk 200; environment ControlledPaperEnvironment, Migration16Applied, writer NotWired, live Disabled, real-security paper Blocked; paper NoAccount, risk NoAssessmentsRecorded; anonymous 401; POST 405"
+  },
+
+  "CarriedBlockers": {
+    "PaperSecurityIdForeignKey": "DEFERRED_UNTIL_REAL_PAPER_ENABLEMENT",
+    "LegacyNumericPrecisionExpansion": "DEFERRED_SEPARATE_MIGRATION_IF_REQUIRED",
+    "PerStrategyCapStatus": "DEFERRED_IDENTITY_PREREQUISITE",
+    "ExternalHttpPersonalContactConfiguration": "REQUIRES_REPLACEMENT_BEFORE_NEXT_NETWORK_STAGE"
+  },
+  "ShariahWall": "Real-security paper execution remains impossible: FinalShariahExecutionEligibilityGate blocks every real security, and no configuration here sets RealSecurityPaperEnabled. No owner research interpretation authorises execution.",
+  "NextStage": "PAPER-ENABLEMENT-1: controlled enabling of the paper runtime writer in this environment with synthetic, test-authorised securities only; RealSecurityPaperEnabled stays false; LiveVenueEnabled stays false; no broker; no Production writes.",
+  "Secrets": "none"
+}
