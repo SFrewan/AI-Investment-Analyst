@@ -1,0 +1,78 @@
+{
+  "Schema": "paper-soak@1",
+  "Stage": "PAPER-SOAK-1",
+  "Parent": "PAPER-PRECISION-1",
+  "ParentCommit": "23e9f382be3fe11287463b02ee484613c8a72db6",
+  "SoakPolicyVersion": "paper-soak@1",
+  "SoakSeed": 20261122,
+  "Generator": "tests/shared/PaperSoak.cs: SplitMix64 seeded from (seed, account index); every action and every market snapshot derives from (policy version, seed, account, sequence) - no Random.Shared, no wall clock. State-dependent quantities (sells, closes, beyond-cash buys) are resolved deterministically from the replayed books.",
+  "SyntheticOnly": true,
+  "Instruments": "the three declared controlled-paper instruments (c0a7ed00-0000-0000-0000-00000000000{1,2,3}); a real-shaped v4 identity appears only as a refusal probe",
+
+  "LayerA": {
+    "Kind": "in-memory store persisting by snapshot and loading by FULL rehydration, with the production precision guard",
+    "Accounts": 10, "ActionsPerAccount": 1000, "Attempts": 10000,
+    "WorkloadDigests": {
+      "soak-a-00": "474cd26d5c493db22ef49fb485e9568125dbe87ce70e02daffdf3ba463000807",
+      "soak-a-09": "3c01ba177c8bd3e579e72470b8220cda95c845955a0db95ba120e73bbef7a88f"
+    },
+    "ReplayOfAccount0": { "Workload": "equal", "Outcome": "c4cd0cdea7817c70ea0f5e98daa4cc9536369577dbd7e47f15dc40240cb2dc0d", "State": "10821650f54df6027ef5a05a00e5572f8ce84c685092929efd81cb299ed0d483", "Semantic": "453932e8a32a45bfa08fc2add9a19772182c63e7b9b03ab849e6be1a2da0d35c", "Identical": true }
+  },
+  "LayerB": {
+    "Kind": "the real EF stores on a fresh disposable paper-cluster copy (restored post-16 backup), as paper_runtime under the declared grants",
+    "Accounts": 4, "ActionsPerAccount": 500, "Attempts": 2000, "LogicalRestarts": 36,
+    "WorkloadDigests": { "soak-b-0": "d8eecae53bab01684742ce5e57b966123983dff52689579ad30af748af2e63a1" }
+  },
+  "LayerC": {
+    "Kind": "ai_investment_paper through the real application composition, one OS process per lifecycle, with a long-running API process serving the dashboard",
+    "AccountId": "controlled-paper-soak-2",
+    "Lifecycles": 5, "Attempts": 400, "ContinuationOnRestoredBackup": 20,
+    "WorkloadDigest": "c0ebd74ae1f3ac34d0c87eeab9d956ce986705832c156d4dd0d592f0e04db0d3",
+    "FinalStateDigest": "67357acf75d999408331273287114cd565baab52bf11c04896a1be7321619581",
+    "FinalSemanticDigest": "7be7d7c66bd952ef1e0ec05345900d4cf08b9776b01c6b20ae9734aaac31699c",
+    "FinalSequence": 2959,
+    "FirstRun": "controlled-paper-soak-1 (workload c89a05c1..., state b5f8cb3b...): writes clean in all 5 lifecycles, but 2 of 361 concurrent dashboard reads failed (torn read, fixed below); the layer was restarted from a clean controlled checkpoint as controlled-paper-soak-2 on the fixed build. soak-1's committed history is valid and retained."
+  },
+
+  "Findings": [
+    {
+      "Id": "PAPER-SOAK-1-F1",
+      "Title": "Torn read under a concurrent writer",
+      "Defect": "EfPaperAccountStore.LoadAsync read the header and child tables in separate READ COMMITTED statements; a commit between them gave children newer than the header and rehydration refused (RehydrationMismatch). Fail-closed - no state was corrupted - but a concurrent reader (the dashboard) got an error.",
+      "Fix": "LoadAsync reads in one REPEATABLE READ snapshot (an ambient transaction is joined). Regression PaperConcurrentReadTests: 3/3 failing before, 10/10 passing after. Layer C re-run: 0 of 163 dashboard reads failed."
+    },
+    {
+      "Id": "PAPER-SOAK-1-F2",
+      "Title": "A refused save reported an unpersisted order",
+      "Defect": "ControlledPaperRuntime.SubmitAsync attached the in-memory order to its result even when the save was refused (PrecisionExceeded).",
+      "Fix": "the order is reported only when the save committed."
+    },
+    {
+      "Id": "PAPER-SOAK-1-F3",
+      "Title": "Risk read-model gap after an interrupted save (documented, not changed)",
+      "Observation": "after-save and before-risk faults leave the RK-1 assessment in the account's own audit (transactional, authoritative) but not in the risk_assessments read model; an identical retry is NoChange and does not re-append. Layer B: 24 gaps over 40 injected faults. No economic effect.",
+      "Disposition": "carried: the read model is analysis-only; a future stage may reconcile it from the audit"
+    },
+    {
+      "Id": "PAPER-SOAK-1-F4",
+      "Title": "Per-operation full-history load (capacity, documented)",
+      "Observation": "every write and every dashboard read loads and rehydrates the whole account history; latency and loaded heap grow with one account's history (Layer C dashboard p50 about 400-600 ms at ~3,000 sequenced records), and EfPaperAccountStore.MaxRehydrationSequence = 20,000 bounds an account's lifetime (refused, never truncated). Not reached in this stage (largest account 3,199).",
+      "Disposition": "carried: snapshotting / bounded projection before long-running operation; no schema change made"
+    },
+    {
+      "Id": "PAPER-SOAK-1-F5",
+      "Title": "Reconciliation history grows with orders x reconciliations (documented)",
+      "Observation": "each reconciliation records one item per order and position; Layer B: 13,308 items for 765 orders and 101 reconciliations (about 270 B each).",
+      "Disposition": "carried"
+    }
+  ],
+
+  "SchemaChangeRequired": false,
+  "Migration17Created": false,
+  "RealSecurityPaperEnabled": false,
+  "LiveVenueEnabled": false,
+  "SharedTableGuard": { "DatabaseLevelPaperMarkerRoleEnforcement": false, "RealSecurityPaperEnablementBlockedUntilSharedTableGuardReviewed": true },
+  "Backup": { "File": "ai_investment_paper-20261122T113717Z-23e9f38-soak.dump", "SizeBytes": 681447, "Sha256": "2f880b83d49101759ef833476a06f341e80189bf9c32af362acf46ad8e0bfe72", "PaperContent": "e80cb81af6b56e2eec14622ce092f1bc9879286995e174bbff2be600cb692931", "RestoreVerified": true, "ContinuationVerified": true },
+  "NextStage": "PAPER-REAL-READINESS-1 (not real-security enablement)",
+  "Secrets": "none"
+}

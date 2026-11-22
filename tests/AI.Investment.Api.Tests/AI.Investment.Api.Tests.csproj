@@ -47,6 +47,7 @@
     <!-- PAPER-ENABLEMENT-1: one controlled synthetic paper scenario, driven in-process on the test database here and
          against the real ControlledPaperEnvironment by the gated harness, so both prove the same pinned numbers. -->
     <Compile Include="..\shared\ControlledPaperScenario.cs" Link="Paper\ControlledPaperScenario.cs" />
+    <Compile Include="..\shared\PaperSoak.cs" Link="Paper\PaperSoak.cs" />
   </ItemGroup>
 
 </Project>

@@ -40,6 +40,11 @@
                      -Database, in its own process, with OS-level sampling of every TCP peer of that process tree
     PrecisionSale    PAPER-PRECISION-1: -Phase 1 sell CPB 1 of 6 on the retained account, 2 verify after restart, 3 close
                      (disposable only), each through the real application in its own process
+    SoakGenerate     PAPER-SOAK-1: write the Layer C soak declaration (generated; digest-pinned) to artifacts/verify/paper-soak-1
+    SoakLayerB       the persistence soak on a FRESH disposable paper-cluster copy (-File post16 backup), dropped afterwards
+    SoakLayerC       the real-environment soak: phases 1-5 on ai_investment_paper, one process each, with a long-running API
+                     process for dashboard polling and process metrics, pg_stat_activity sampling and an idle tail
+    SoakContinue     phase 6 on a disposable restore (-Database) of the post-soak backup
     PaperContent     the content digest of the paper tables, ledger and position events on -Database
     AppStart -WriterEnabled -Database   start the API with the writer enabled (or disabled) on -Database
   ---------------------------------------------------------------------------
@@ -47,14 +52,15 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidateSet('Guard', 'Census', 'Apply15', 'Backup', 'RestoreVerify', 'Preflight16', 'Apply16', 'Grants', 'Verify', 'RuntimeRehearsal', 'AppStart', 'Retention',
-        'Disposable', 'DropDisposable', 'ResetDisposable', 'Scenario', 'PaperContent', 'PrecisionSale')]
+        'Disposable', 'DropDisposable', 'ResetDisposable', 'Scenario', 'PaperContent', 'PrecisionSale', 'SoakGenerate', 'SoakLayerB', 'SoakLayerC', 'SoakContinue')]
     [string] $Step,
-    [ValidateSet('pre16', 'post16', 'enablement')][string] $Label = 'pre16',
+    [ValidateSet('pre16', 'post16', 'enablement', 'soak')][string] $Label = 'pre16',
     [string] $File = '',
     [int] $ExpectedMigrations = -1,
-    [ValidateRange(1, 3)][int] $Phase = 1,
+    [ValidateRange(1, 6)][int] $Phase = 1,
     [ValidatePattern('^(ai_investment_paper|ai_investment_penv1_[0-9a-f]{12}_disposable)$')][string] $Database = 'ai_investment_paper',
-    [switch] $WriterEnabled
+    [switch] $WriterEnabled,
+    [ValidatePattern('^controlled-paper-soak-[1-9]$')][string] $SoakAccount = 'controlled-paper-soak-1'
 )
 
 Set-StrictMode -Version Latest
@@ -253,15 +259,16 @@ function New-GrantSql($policy) {
 }
 
 # One application lifecycle of a gated harness test, in its own process, with OS-level sampling of its TCP peers.
-function Invoke-HarnessLifecycle([string] $Filter, [hashtable] $Extra, [string] $Tag) {
+function Invoke-HarnessLifecycle([string] $Filter, [hashtable] $Extra, [string] $Tag, [string] $Project = 'tests\AI.Investment.Api.Tests\AI.Investment.Api.Tests.csproj', [scriptblock] $Sampler = $null) {
     $runtime = Retarget-Database (Get-Runtime) $Database
     $rolloutDeclaration = Get-Content -Raw $declarationPath | ConvertFrom-Json
     $dir = Join-Path $repo 'artifacts\verify\paper-enablement-1'
     if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
     $checkpoint = Join-Path $dir "$Database-checkpoint"
     $start = New-Object System.Diagnostics.ProcessStartInfo 'dotnet'
-    foreach ($a in @('test', (Join-Path $repo 'tests\AI.Investment.Api.Tests\AI.Investment.Api.Tests.csproj'), '-c', 'Release', '--no-build', '--nologo', '--filter', $Filter, '--logger', 'console;verbosity=detailed')) { $start.ArgumentList.Add($a) }
+    foreach ($a in @('test', (Join-Path $repo $Project), '-c', 'Release', '--no-build', '--nologo', '--filter', $Filter, '--logger', 'console;verbosity=detailed')) { $start.ArgumentList.Add($a) }
     $start.Environment['AIINV_PAPER_SCENARIO_DB'] = "Host=127.0.0.1;Port=$PaperPort;Database=$Database;Username=$($runtime['username']);Password=$($runtime['password']);Pooling=false"
+    $start.Environment['AIINV_PAPER_SOAK_DB'] = "Host=127.0.0.1;Port=$PaperPort;Database=$Database;Username=$($runtime['username']);Password=$($runtime['password'])"
     $start.Environment['AIINV_PAPER_SCENARIO_PHASE'] = "$Phase"
     foreach ($k in $Extra.Keys) { $start.Environment[$k] = $Extra[$k] }
     $start.Environment['AIINV_PAPER_SCENARIO_CHECKPOINT'] = $checkpoint
@@ -279,6 +286,7 @@ function Invoke-HarnessLifecycle([string] $Filter, [hashtable] $Extra, [string] 
         $ids = Get-Descendants $proc.Id
         foreach ($c in @(Get-NetTCPConnection -OwningProcess $ids -ErrorAction SilentlyContinue | Where-Object { $_.RemotePort -ne 0 })) { [void]$peers.Add("$($c.RemoteAddress):$($c.RemotePort)") }
         $samples++
+        if ($Sampler) { & $Sampler }
         Start-Sleep -Milliseconds 250
     }
     $proc.WaitForExit(); $t1 = [DateTime]::UtcNow
@@ -445,7 +453,7 @@ switch ($Step) {
             $sameContent = (-not $entry.ContainsKey('Content')) -or ($content.Sha256 -eq $entry['Content'])
             Write-Host "RESTORE     paper-content=$($content.Sha256) equal=$sameContent"
             # Before PAPER-ENABLEMENT-1 a restore must hold no paper activity; an enablement backup must hold exactly its own.
-            $ok = ($restored.Migrations -eq $entry['Migrations']) -and $sameRows -and $sameSchema -and $sameContent -and ($activity -eq 0 -or $entry['Name'] -like '*-enablement.dump')
+            $ok = ($restored.Migrations -eq $entry['Migrations']) -and $sameRows -and $sameSchema -and $sameContent -and ($activity -eq 0 -or $entry['Name'] -notmatch '-(pre16|post16)\.dump$')
             $state[$key]['RestoreVerified'] = $ok
             $state[$key]['Restore'] = @{ Database = $name; DurationMs = [int]($t1 - $t0).TotalMilliseconds; Migrations = $restored.Migrations; CensusEqual = $sameRows; SchemaEqual = $sameSchema; Schema = $schema; PaperActivity = $activity; ContentEqual = $sameContent; Content = $content.Sha256 }
             Save-State $state
@@ -539,8 +547,8 @@ switch ($Step) {
             # PAPER-ENABLEMENT-1: synthetic paper state exists; every row is marked, synthetic and the declared account's.
             $unmarked = [long](Sql $migrator "select (select count(*) from ledger_entries where paper_account_id is null or paper_ordinal is null) + (select count(*) from position_events where paper_account_id is null or security_id is null or sequence is null)" -ReadOnly)
             Check 'paper-marker invariant: every ledger and position row carries the paper identity' ($unmarked -eq 0) "$unmarked unmarked"
-            $foreign = [long](Sql $migrator "select (select count(*) from paper_accounts where account_id <> 'controlled-paper-synthetic-1') + (select count(*) from paper_orders where security_id::text not like 'c0a7ed00-0000-0000-0000-%' or execution_mode <> 'Paper') + (select count(*) from paper_fills where security_id::text not like 'c0a7ed00-0000-0000-0000-%') + (select count(*) from position_events where security_id::text not like 'c0a7ed00-0000-0000-0000-%') + (select count(*) from risk_assessments where security_id::text not like 'c0a7ed00-0000-0000-0000-%')" -ReadOnly)
-            Check 'synthetic only: one declared account; every order, fill, position and assessment is a reserved controlled-paper identity' ($foreign -eq 0) "$foreign foreign"
+            $foreign = [long](Sql $migrator "select (select count(*) from paper_accounts where account_id !~ '^controlled-paper-(synthetic|soak)-[0-9]+$') + (select count(*) from paper_orders where security_id::text not like 'c0a7ed00-0000-0000-0000-%' or execution_mode <> 'Paper') + (select count(*) from paper_fills where security_id::text not like 'c0a7ed00-0000-0000-0000-%') + (select count(*) from position_events where security_id::text not like 'c0a7ed00-0000-0000-0000-%') + (select count(*) from risk_assessments where security_id::text not like 'c0a7ed00-0000-0000-0000-%')" -ReadOnly)
+            Check 'synthetic only: declared synthetic accounts only (controlled-paper-synthetic-N / -soak-N); every order, fill, position and assessment is a reserved controlled-paper identity' ($foreign -eq 0) "$foreign foreign"
             Check 'no row outside the paper tables, the ledger, the position events and the history' ((@($c.Rows.Keys | Where-Object { $_ -notin $paperTablesSet -and $c.Rows[$_] -ne 0 })).Count -eq 0) ((@($c.Rows.Keys | Where-Object { $_ -notin $paperTablesSet -and $c.Rows[$_] -ne 0 }) | ForEach-Object { "$_=$($c.Rows[$_])" }) -join ',')
         }
         else {
@@ -827,6 +835,106 @@ select string_agg(line, E'\n' order by line) from (
         Write-Host "RESET       $Database  before=$($before.Sha256)  after=$($after.Sha256)  migrations=$($c.Migrations)  paper-activity=$(Get-PaperActivity $migrator -Database $Database)  from=$(Split-Path -Leaf $File)"
     }
 
+    'SoakGenerate' {
+        Assert-PaperRolloutTarget
+        $dir = Join-Path $repo 'artifacts\verify\paper-soak-1'
+        if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+        $start = New-Object System.Diagnostics.ProcessStartInfo 'dotnet'
+        foreach ($a in @('test', (Join-Path $repo 'tests\AI.Investment.Integration.Tests\AI.Investment.Integration.Tests.csproj'), '-c', 'Release', '--no-build', '--nologo', '--filter', 'FullyQualifiedName~PaperSoakTests.Generate_the_layer_C', '--logger', 'console;verbosity=detailed')) { $start.ArgumentList.Add($a) }
+        $start.Environment['AIINV_PAPER_SOAK_GENERATE'] = (Join-Path $dir "soak-declaration-$SoakAccount.json")
+        $start.Environment['AIINV_PAPER_SOAK_ACCOUNT'] = $SoakAccount
+        foreach ($k in @('AIINV_TEST_POSTGRES', 'AIINV_DESIGNTIME_DB', 'AIINV_PAPER_MIGRATION_DB')) { $start.Environment.Remove($k) | Out-Null }
+        $start.RedirectStandardOutput = $true; $start.UseShellExecute = $false
+        $g = [System.Diagnostics.Process]::Start($start); $out = $g.StandardOutput.ReadToEnd(); $g.WaitForExit()
+        ($out -split "`n" | Where-Object { $_ -match 'declaration |Passed:|Failed:' }) | ForEach-Object { Write-Host ("GENERATE    " + $_.Trim()) }
+        if ($g.ExitCode -ne 0) { exit 95 }
+        Write-Host "GENERATE    $SoakAccount file sha256=$(Sha256File (Join-Path $dir "soak-declaration-$SoakAccount.json"))"
+    }
+
+    'SoakLayerB' {
+        Assert-PaperRolloutTarget
+        if ($Database -notmatch $DisposablePattern) { Refuse 'Layer B runs on a disposable paper-cluster copy only' }
+        $dir = Join-Path $repo 'artifacts\verify\paper-soak-1'
+        Invoke-HarnessLifecycle 'FullyQualifiedName~PaperSoakTests.Layer_B' @{ AIINV_PAPER_SOAK_LAYER_B = (Join-Path $dir 'layer-b.json') } 'SoakLayerB' 'tests\AI.Investment.Integration.Tests\AI.Investment.Integration.Tests.csproj'
+    }
+
+    'SoakLayerC' {
+        Assert-PaperRolloutTarget
+        if ($Database -ne $PaperDatabase) { Refuse 'Layer C runs on ai_investment_paper' }
+        $dir = Join-Path $repo 'artifacts\verify\paper-soak-1'
+        $soakDeclaration = Join-Path $dir "soak-declaration-$SoakAccount.json"
+        $dir = Join-Path $dir $SoakAccount; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+        if (-not (Test-Path $soakDeclaration)) { Write-Host 'STOP: run -Step SoakGenerate first.'; exit 96 }
+        $rolloutDeclaration = Get-Content -Raw $declarationPath | ConvertFrom-Json
+        # The long-running API process: writer enabled, observing the soak account; it serves the dashboard while the harness writes.
+        $dll = Join-Path $repo 'src\AI.Investment.Api\bin\Release\net8.0\AI.Investment.Api.dll'
+        $apiKey = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24)).ToLowerInvariant()
+        $apiRuntime = Get-Runtime
+        $apiStart = New-Object System.Diagnostics.ProcessStartInfo 'dotnet'
+        $apiStart.ArgumentList.Add($dll); $apiStart.WorkingDirectory = Join-Path $repo 'src\AI.Investment.Api'
+        $apiEnv = @{
+            'ASPNETCORE_ENVIRONMENT' = 'Development'; 'ASPNETCORE_URLS' = 'http://127.0.0.1:5198'; 'Environment__Class' = 'ControlledPaperEnvironment'
+            'PaperEnvironment__DatabaseConnection' = "Host=127.0.0.1;Port=$PaperPort;Database=$PaperDatabase;Username=$($apiRuntime['username']);Password=$($apiRuntime['password'])"
+            'PaperEnvironment__ExecutionMode' = 'Paper'; 'PaperEnvironment__PaperRuntimeWriterEnabled' = 'true'; 'PaperEnvironment__RealSecurityPaperEnabled' = 'false'; 'PaperEnvironment__LiveVenueEnabled' = 'false'
+            'PaperEnvironment__ClusterSystemIdentifier' = "$($rolloutDeclaration.ClusterSystemIdentifier)"; 'PaperEnvironment__ControlledPaperDeclarationPath' = $soakDeclaration
+            'PaperPersistence__ObservedAccountId' = $SoakAccount
+            'Safety__KillSwitchEngaged' = 'false'; 'Safety__Capabilities__0__Capability' = 'SimulatedExecution'; 'Safety__Capabilities__0__Enabled' = 'true'; 'Safety__Capabilities__0__MaxAutoExecuteRiskTier' = 'Medium'
+            'Providers__Eodhd__Enabled' = 'false'; 'Providers__SecEdgar__Enabled' = 'false'; 'Providers__PriceHistory__Enabled' = 'false'
+            'DataPlane__SeedSourcesOnStartup' = 'false'; 'DataPlane__RunRetentionSweep' = 'false'; 'OperationsHost__RunCycles' = 'false'; 'OperationsHost__RunOutboxDispatcher' = 'false'
+            'Operators__Accounts__0__Id' = 'soak-observer'; 'Operators__Accounts__0__DisplayName' = 'Soak observer'; 'Operators__Accounts__0__KeySha256' = (Sha256Text $apiKey); 'Operators__Accounts__0__Privileges__0' = 'ViewPortfolio'
+        }
+        foreach ($k in $apiEnv.Keys) { $apiStart.Environment[$k] = $apiEnv[$k] }
+        foreach ($k in @('AIINV_KILL_SWITCH', 'AIINV_DESIGNTIME_DB', 'Database__ConnectionString', 'AIINV_TEST_POSTGRES', 'AIINV_PAPER_MIGRATION_DB', 'Providers__Eodhd__ApiKey', 'EODHD_API_TOKEN')) { $apiStart.Environment.Remove($k) | Out-Null }
+        $apiStart.RedirectStandardOutput = $true; $apiStart.RedirectStandardError = $true; $apiStart.UseShellExecute = $false
+        $api = [System.Diagnostics.Process]::Start($apiStart)
+        $apiOut = $api.StandardOutput.ReadToEndAsync(); $apiErr = $api.StandardError.ReadToEndAsync()
+        $apiEnv = $null; $apiRuntime = $null
+        $http = [Net.Http.HttpClient]::new(); $http.Timeout = [TimeSpan]::FromSeconds(30)
+        for ($i = 0; $i -lt 60; $i++) { try { if ($http.GetAsync('http://127.0.0.1:5198/health/live').Result.IsSuccessStatusCode) { break } } catch { }; Start-Sleep -Milliseconds 500 }
+        $http.DefaultRequestHeaders.Add('X-Operator-Key', $apiKey); $apiKey = $null
+        $script:soakSamples = [System.Collections.Generic.List[object]]::new(); $script:lastSample = [DateTime]::MinValue; $script:apiPeers = [System.Collections.Generic.HashSet[string]]::new()
+        $script:phaseLabel = 'warmup'
+        $sampler = {
+            if (([DateTime]::UtcNow - $script:lastSample).TotalSeconds -lt 2) { return }
+            $script:lastSample = [DateTime]::UtcNow
+            $w = [Diagnostics.Stopwatch]::StartNew(); $ok = $true
+            foreach ($route in 'status', 'paper', 'risk') { try { if (-not $http.GetAsync("http://127.0.0.1:5198/api/observability/$route").Result.IsSuccessStatusCode) { $ok = $false } } catch { $ok = $false } }
+            $ms = $w.Elapsed.TotalMilliseconds
+            $api.Refresh()
+            $act = Sql $migrator "select count(*)||'|'||count(*) filter (where state = 'active')||'|'||count(*) filter (where state like 'idle in transaction%')||'|'||count(*) filter (where xact_start < now() - interval '30 seconds') from pg_stat_activity where datname = current_database()" -ReadOnly
+            $a = $act -split '\|'
+            foreach ($c in @(Get-NetTCPConnection -OwningProcess $api.Id -ErrorAction SilentlyContinue | Where-Object { $_.RemotePort -ne 0 })) { [void]$script:apiPeers.Add("$($c.RemoteAddress):$($c.RemotePort)") }
+            $script:soakSamples.Add([ordered]@{ at = [DateTime]::UtcNow.ToString('o'); phase = $script:phaseLabel; dashboardOk = $ok; dashboardMs = [Math]::Round($ms, 2); apiWorkingSet = $api.WorkingSet64; apiPrivate = $api.PrivateMemorySize64; apiThreads = $api.Threads.Count; apiHandles = $api.HandleCount; dbSessions = [int]$a[0]; dbActive = [int]$a[1]; dbIdleInTransaction = [int]$a[2]; dbLongTransactions = [int]$a[3] })
+        }
+        $script:lastSample = [DateTime]::MinValue; & $sampler
+        try {
+            foreach ($ph in 1..5) {
+                $script:Phase = $ph; $Phase = $ph; $script:phaseLabel = "phase$ph"
+                Invoke-HarnessLifecycle 'FullyQualifiedName~PaperSoakHarnessTests.One_soak_lifecycle' @{ AIINV_PAPER_SOAK_PHASE = "$ph"; AIINV_PAPER_SOAK_DECLARATION = $soakDeclaration; AIINV_PAPER_SOAK_OUT = $dir; AIINV_PAPER_SOAK_ACCOUNT = $SoakAccount } "SoakC-P$ph" 'tests\AI.Investment.Api.Tests\AI.Investment.Api.Tests.csproj' $sampler
+            }
+            # Idle tail: the API stays up with no writer activity; samples keep coming.
+            $script:phaseLabel = 'idle'
+            $idleUntil = [DateTime]::UtcNow.AddSeconds(90)
+            while ([DateTime]::UtcNow -lt $idleUntil) { & $sampler; Start-Sleep -Milliseconds 500 }
+        }
+        finally {
+            $http.Dispose()
+            if (-not $api.HasExited) { Stop-Process -Id $api.Id -Force; $api.WaitForExit() }
+            $hostLog = ($apiOut.Result + "`n" + $apiErr.Result)
+            [IO.File]::WriteAllText((Join-Path $dir 'layer-c-api.log'), $hostLog)
+            $soakJson = [ordered]@{ samples = $script:soakSamples; apiPeers = @($script:apiPeers) } | ConvertTo-Json -Depth 6
+            [IO.File]::WriteAllText((Join-Path $dir 'layer-c-samples.json'), $soakJson)
+            Write-Host "SOAK C      samples=$($script:soakSamples.Count) api-peers=[$(@($script:apiPeers | Sort-Object) -join ', ')] api-log errors=$(([regex]::Matches($hostLog, '(?m)^\s*(fail|crit):|\[ERR\]|\[FTL\]|Unhandled|OutOfMemory')).Count)"
+        }
+    }
+
+    'SoakContinue' {
+        Assert-PaperRolloutTarget
+        if ($Database -notmatch $DisposablePattern) { Refuse 'the continuation runs on a disposable restore only' }
+        $dir = Join-Path $repo 'artifacts\verify\paper-soak-1'
+        $Phase = 6
+        Invoke-HarnessLifecycle 'FullyQualifiedName~PaperSoakHarnessTests.One_soak_lifecycle' @{ AIINV_PAPER_SOAK_PHASE = '6'; AIINV_PAPER_SOAK_DECLARATION = (Join-Path $dir "soak-declaration-$SoakAccount.json"); AIINV_PAPER_SOAK_OUT = (Join-Path $dir $SoakAccount); AIINV_PAPER_SOAK_ACCOUNT = $SoakAccount } 'SoakC-P6'
+    }
     'PaperContent' {
         Assert-PaperRolloutTarget
         $content = Get-PaperContent $migrator -Database $Database

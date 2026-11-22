@@ -120,6 +120,24 @@ public sealed class EfPaperAccountStore : IPaperAccountStore
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(accountId);
 
+        // PAPER-SOAK-1: one snapshot for the header and every child table. At READ COMMITTED each statement sees its own
+        // snapshot, so a writer committing between them produced children newer than the header and the reload refused
+        // (RehydrationMismatch) - observed on the dashboard under concurrent writes. REPEATABLE READ fixes the snapshot at the
+        // first statement; nothing is written, so it never conflicts. An ambient transaction is joined, never nested.
+        if (_db.Database.CurrentTransaction is not null)
+        {
+            return await LoadConsistentAsync(accountId, cancellationToken).ConfigureAwait(false);
+        }
+
+        await using var transaction = await _db.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, cancellationToken).ConfigureAwait(false);
+        var account = await LoadConsistentAsync(accountId, cancellationToken).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+
+        return account;
+    }
+
+    private async Task<PaperAccount?> LoadConsistentAsync(string accountId, CancellationToken cancellationToken)
+    {
         var id = accountId.Trim();
         var header = await _db.PaperAccounts.AsNoTracking().SingleOrDefaultAsync(a => a.AccountId == id, cancellationToken).ConfigureAwait(false);
 

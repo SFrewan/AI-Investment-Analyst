@@ -79,7 +79,7 @@ public sealed partial class PaperRolloutRuleTests
         var param = ParamBlock().Match(script);
 
         Assert.True(param.Success);
-        Assert.Equal(["Step", "Label", "File", "ExpectedMigrations", "Phase", "Database", "WriterEnabled"], ParamName().Matches(param.Value).Select(m => m.Groups["n"].Value));
+        Assert.Equal(["Step", "Label", "File", "ExpectedMigrations", "Phase", "Database", "WriterEnabled", "SoakAccount"], ParamName().Matches(param.Value).Select(m => m.Groups["n"].Value));
 
         // PAPER-ENABLEMENT-1: -Database can name only the paper database or a disposable copy on the same guarded cluster.
         Assert.Contains("[ValidatePattern('^(ai_investment_paper|ai_investment_penv1_[0-9a-f]{12}_disposable)$')][string] $Database", param.Value, StringComparison.Ordinal);
@@ -111,7 +111,7 @@ public sealed partial class PaperRolloutRuleTests
             Assert.StartsWith("Assert-PaperRolloutTarget", step.Groups["body"].Value.TrimStart(), StringComparison.Ordinal);
         }
 
-        Assert.Equal(18, StepBlock().Matches(script).Count);
+        Assert.Equal(22, StepBlock().Matches(script).Count);
 
         // The shape check runs at load, before verify.local.ps1 is read or any step is chosen.
         Assert.True(script.IndexOf("\nAssert-PaperTargetShape", StringComparison.Ordinal) < script.IndexOf("verify.local.ps1') *> $null", StringComparison.Ordinal));

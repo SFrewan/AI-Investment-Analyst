@@ -239,8 +239,10 @@ public sealed class ControlledPaperRuntime
 
         var saved = await SaveAsync(account, decision, submission.Risk, submission.Status.ToString(), cancellationToken).ConfigureAwait(false);
 
+        // PAPER-SOAK-1: the order is reported only when it was persisted. A refused save (for example PrecisionExceeded)
+        // committed nothing, so no order exists to report.
         return submission.Status == PaperSubmissionStatus.Submitted
-            ? saved with { Order = submission.Order, Risk = submission.Risk }
+            ? saved.Outcome == ControlledPaperOutcome.Persisted ? saved with { Order = submission.Order, Risk = submission.Risk } : saved
             : saved.Outcome == ControlledPaperOutcome.Persisted
                 ? new(ControlledPaperOutcome.Refused, submission.Refusal, "refused and audited: " + submission.Refusal + RiskDetail(submission.Risk), null, submission.Risk)
                 : saved;

@@ -54,7 +54,8 @@ public sealed class RealPaperEnvironmentTests
 
         // PAPER-ENABLEMENT-1: the environment holds the controlled synthetic scenario and nothing else - one declared account,
         // every order on a reserved controlled-paper identity, every ledger and position row marked with the paper identity.
-        Assert.All(await db.PaperAccounts.Select(a => a.AccountId).ToListAsync(), id => Assert.Equal("controlled-paper-synthetic-1", id));
+        // PAPER-SOAK-1 adds dedicated synthetic soak accounts beside the evidence account; nothing else may exist.
+        Assert.All(await db.PaperAccounts.Select(a => a.AccountId).ToListAsync(), id => Assert.Matches("^controlled-paper-(synthetic|soak)-[0-9]+$", id));
         Assert.All(await db.PaperOrders.Select(o => o.SecurityId).ToListAsync(), id => Assert.StartsWith("c0a7ed00-0000-0000-0000-", id.ToString("D"), StringComparison.Ordinal));
         Assert.Equal(0, await db.LedgerEntries.IgnoreQueryFilters().CountAsync(e => EF.Property<string?>(e, AI.Investment.Infrastructure.Persistence.Paper.PaperShadow.AccountId) == null));
 
