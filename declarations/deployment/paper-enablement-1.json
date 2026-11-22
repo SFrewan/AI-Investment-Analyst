@@ -1,0 +1,100 @@
+{
+  "Schema": "controlled-enablement@1",
+  "Stage": "PAPER-ENABLEMENT-1",
+  "Parent": "PAPER-ROLLOUT-1",
+  "ParentCommit": "3f84874a594887c7c640e6140337472f154f1ef5",
+  "EnvironmentClass": "ControlledPaperEnvironment",
+  "Production": false,
+  "DatabaseLogicalName": "ai_investment_paper",
+  "Port": 5433,
+  "ClusterSystemIdentifier": "7703897153962947100",
+  "SyntheticOnly": true,
+
+  "PaperHostConfiguration": {
+    "Environment:Class": "ControlledPaperEnvironment",
+    "PaperEnvironment:ExecutionMode": "Paper",
+    "PaperEnvironment:PaperRuntimeWriterEnabled": true,
+    "PaperEnvironment:RealSecurityPaperEnabled": false,
+    "PaperEnvironment:LiveVenueEnabled": false,
+    "PaperEnvironment:ClusterSystemIdentifier": "7703897153962947100",
+    "PaperEnvironment:ControlledPaperDeclarationPath": "declarations/deployment/paper-enablement-1-controlled-paper.json",
+    "PaperEnvironment:DatabaseConnection": "paper_runtime, from the API user-secrets (never tracked)",
+    "PaperPersistence:ObservedAccountId": "controlled-paper-synthetic-1",
+    "Safety:Capabilities": "SimulatedExecution enabled, MaxAutoExecuteRiskTier Medium; FinancialExecution absent (structurally denied)",
+    "Providers": "SecEdgar, Eodhd, PriceHistory disabled (ExternalProviderAcquisitionEnabled = false)",
+    "AppliedBy": "scripts/rollout-paper-environment.ps1 -Step AppStart -WriterEnabled (the paper host's launch configuration). Deliberately not written to the machine-wide user-secrets: a writer flag on any host that is not a ControlledPaperEnvironment refuses start (PaperSettingsOutsidePaperEnvironment)."
+  },
+  "ExecutionMode": "Paper",
+  "PaperRuntimeWriterEnabled": true,
+  "RealSecurityPaperEnabled": false,
+  "LiveVenueEnabled": false,
+  "ExternalProviderAcquisitionEnabled": false,
+
+  "EnvironmentWall": "The writer initialises only when Environment:Class = ControlledPaperEnvironment AND ExecutionMode = Paper AND PaperRuntimeWriterEnabled AND a declared cluster identifier and declaration are configured AND the connection is port 5433 on ai_investment_paper (or a disposable penv1 copy) AND, at start, the server reports exactly that system identifier and port. Development, Test, Production and an undeclared host refuse any paper switch. RealSecurityPaperEnabled and LiveVenueEnabled refuse start everywhere.",
+
+  "EligibilityAuthority": {
+    "Source": "ControlledPaperInstrumentEligibility (Infrastructure), registered only for an enabled ControlledPaperEnvironment; everywhere else the only source is FinalShariahExecutionEligibilityGate",
+    "Basis": "PaperEligibilityBasis.ControlledPaperDeclaredInstrument",
+    "Identity": "reserved c0a7ed00-0000-0000-0000-<12 hex> (version-0 GUID); SecurityId.New mints version-4 GUIDs, so no real security can carry one",
+    "DeclaredInstruments": 3,
+    "ArbitrarySyntheticGuidAllowed": false,
+    "RealSecuritiesChecked": "55 of 55 Production securities (read-only): all version 4, none reserved, all refused exactly as by the gate",
+    "ArchitectureAmendment": "PaperExecutionRuleTests.I_ previously pinned FinalShariahExecutionEligibilityGate as the only shipping eligibility source. It now pins exactly two: the gate and ControlledPaperInstrumentEligibility, whose every non-declared answer is the gate's. No shipping type name contains 'Synthetic' (Shar1a rule unchanged)."
+  },
+
+  "Scenario": {
+    "Declaration": "declarations/deployment/paper-enablement-1-controlled-paper.json",
+    "Driver": "tests/shared/ControlledPaperScenario.cs (pinned numbers), run in-process on the test database (full suite) and through the real application (ControlledPaperRuntimeHarnessTests) one lifecycle per process",
+    "Lifecycles": 3,
+    "AccountId": "controlled-paper-synthetic-1",
+    "InitialFunding": 100000,
+    "FundingEvents": 1,
+    "FinalSequence": 175,
+    "FinalStateDigest": "4fe8a052415a93831e392bc7ab13354e599791678e5860f82b3d30169e798193",
+    "FinalSemanticDigest": "1fb205db5318fb8fdffb9cc2ab7c5e85cc6774e94dfa2aff5a30440ad070c5c2",
+    "FinalAuditDigestRealRun": "87e4a6a8775a3d45c6dd3c1b48763f6c8106950a77dfa4acc90c849aa60d7c02",
+    "AuditDigestNote": "The raw audit digest embeds per-run random proposal, decision and assessment ids, so it differs between runs; within a run it is reproduced exactly by every restart. The semantic digest masks those ids and is identical across runs.",
+    "FinalCash": 94505.377,
+    "FinalPositions": { "CPA": 56, "CPB": 6, "CPC": 0 },
+    "RealisedPnL": 412.278,
+    "Orders": 7,
+    "Fills": 7,
+    "LedgerRows": 11,
+    "PositionRows": 7,
+    "PaperContentDigest": "1e10359402a83790b593c9eea93ca55602315cd5c3c946a13cba172ce6570612",
+    "ReplayDeterministic": "identical final state and semantic digests on: the test database (twice), a fresh disposable paper-cluster copy, and ai_investment_paper"
+  },
+
+  "Backup": {
+    "File": "C:\\PostgreSQL\\paper-16\\backups\\ai_investment_paper-20261122T082257Z-3f84874-enablement.dump",
+    "SizeBytes": 114072,
+    "Sha256": "9e177d7eeec2b3345cceadbde96a06e00ce50729fe227a835d7c8a426c1bd302",
+    "RestoreVerified": true,
+    "RestoredContentEqual": true,
+    "RestoredApplicationRecovery": "the API on a restored disposable copy (writer disabled) loads the account with state digest 4fe8a052...; dashboard reads; nothing written; copy dropped"
+  },
+
+  "SyntheticDataRetention": "A: KEEP. ai_investment_paper retains the controlled synthetic scenario (SyntheticOnly) as the starting point for PAPER-SOAK-1; the enablement backup is its verified recovery point, and the post-16 backup is the clean migration-16 reset point.",
+
+  "SharedTableGuard": {
+    "PaperMarkerApplicationInvariantVerified": true,
+    "DatabaseLevelPaperMarkerRoleEnforcement": false,
+    "RealSecurityPaperEnablementBlockedUntilSharedTableGuardReviewed": true,
+    "Note": "ledger_entries and position_events INSERT is table-wide for paper_runtime. Every row the runtime wrote carries paper_account_id (and paper_ordinal / security_id + sequence), checked after every lifecycle. No database-level role mechanism enforces it; it must be revisited before real-security paper."
+  },
+
+  "Findings": [
+    "Partial disposal precision: relieving average cost for 10 of 70 units is a non-terminating decimal the 4-dp ledger cannot hold. EfPaperAccountStore refuses the whole save (PrecisionExceeded) and nothing is written - fail-closed, never rounded - but such a sell cannot be booked. Carried with LegacyNumericPrecisionExpansion; a governed rounding/precision decision is required before sustained trading.",
+    "RK-1 assessments are appended to the read model only after the account save commits; the account's own audit carries every assessment transactionally."
+  ],
+
+  "CarriedBlockers": {
+    "PaperSecurityIdForeignKey": "DEFERRED_UNTIL_REAL_PAPER_ENABLEMENT",
+    "LegacyNumericPrecisionExpansion": "DEFERRED_SEPARATE_MIGRATION_IF_REQUIRED (now also: partial-disposal precision finding)",
+    "PerStrategyCapStatus": "DEFERRED_IDENTITY_PREREQUISITE",
+    "ExternalHttpPersonalContactConfiguration": "REQUIRES_REPLACEMENT_BEFORE_NEXT_NETWORK_STAGE",
+    "FinalShariahExecutionGate": "REQUIRED"
+  },
+  "NextStage": "PAPER-SOAK-1: a sustained deterministic synthetic paper workload across restarts and failure injections; RealSecurityPaperEnabled = false; LiveVenueEnabled = false; no broker; no Production writes; no external provider dependency unless separately authorised.",
+  "Secrets": "none"
+}

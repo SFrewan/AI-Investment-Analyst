@@ -25,4 +25,11 @@ public sealed class SimulatedVenueOptions
     [MinLength(3)]
     [MaxLength(3)]
     public string CurrencyCode { get; init; } = "USD";
+
+    /// <summary>
+    /// PAPER-ENABLEMENT-1: declared fault injection for the simulated venue. A paper order whose idempotency key is listed
+    /// gets an Ambiguous outcome - the venue's answer is unknown - so the never-retry and reconciliation path can be
+    /// exercised deterministically. Empty by default; the venue is simulated either way and reaches no network.
+    /// </summary>
+    public string[] AmbiguousIdempotencyKeys { get; init; } = [];
 }

@@ -56,11 +56,21 @@ public sealed class EfPaperExecutionStateSource : IPaperExecutionStateSource
     private readonly IPaperAccountStore _store;
     private readonly IOptions<PaperPersistenceOptions> _options;
 
+    private readonly ExecutionMode _mode;
+
     public EfPaperExecutionStateSource(AppDbContext db, IPaperAccountStore store, IOptions<PaperPersistenceOptions> options)
+        : this(db, store, options, new AI.Investment.Application.Execution.ControlledPaperRuntimeOptions())
+    {
+    }
+
+    /// <summary>PAPER-ENABLEMENT-1: reports the runtime's mode - Paper only where the writer guard enabled it, Disabled everywhere else.</summary>
+    public EfPaperExecutionStateSource(AppDbContext db, IPaperAccountStore store, IOptions<PaperPersistenceOptions> options, AI.Investment.Application.Execution.ControlledPaperRuntimeOptions runtime)
     {
         _db = db ?? throw new ArgumentNullException(nameof(db));
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _options = options ?? throw new ArgumentNullException(nameof(options));
+        ArgumentNullException.ThrowIfNull(runtime);
+        _mode = runtime.Mode == ExecutionMode.Paper ? ExecutionMode.Paper : ExecutionMode.Disabled;
     }
 
     public async Task<PaperExecutionRead> ReadAsync(CancellationToken cancellationToken = default)
@@ -83,7 +93,7 @@ public sealed class EfPaperExecutionStateSource : IPaperExecutionStateSource
 
             return account is null
                 ? new(PaperPersistenceState.NoAccount, null)
-                : new(PaperPersistenceState.Persisted, new PaperExecutionState(account, ExecutionMode.Disabled));
+                : new(PaperPersistenceState.Persisted, new PaperExecutionState(account, _mode));
         }
         catch (PaperHistoryTooLargeException)
         {

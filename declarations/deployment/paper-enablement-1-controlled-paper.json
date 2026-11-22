@@ -1,0 +1,59 @@
+{
+  "Schema": "controlled-paper-declaration@1",
+  "Stage": "PAPER-ENABLEMENT-1",
+  "EnvironmentClass": "ControlledPaperEnvironment",
+  "SyntheticOnly": true,
+  "Account": {
+    "AccountId": "controlled-paper-synthetic-1",
+    "Currency": "USD",
+    "InitialFunding": 100000,
+    "SyntheticCapital": true,
+    "RealMoney": false,
+    "Margin": false,
+    "Note": "Simulation-only capital posted once through CapitalLedger (Cash / ContributedCapital). No bank, broker or owner identity."
+  },
+  "Instruments": [
+    { "SecurityId": "c0a7ed00-0000-0000-0000-000000000001", "DisplaySymbol": "CPA", "DisplayName": "Controlled Paper Instrument A" },
+    { "SecurityId": "c0a7ed00-0000-0000-0000-000000000002", "DisplaySymbol": "CPB", "DisplayName": "Controlled Paper Instrument B" },
+    { "SecurityId": "c0a7ed00-0000-0000-0000-000000000003", "DisplaySymbol": "CPC", "DisplayName": "Controlled Paper Instrument C" }
+  ],
+  "InstrumentRule": "Every instrument is a reserved identity c0a7ed00-0000-0000-0000-<12 hex> (a version-0 GUID). The platform mints securities with SecurityId.New, a version-4 GUID, so none of these can be a security of the security master; the 55 Production securities were checked read-only (all version 4, none reserved). The ticker-like symbols are labels only.",
+  "RiskPolicy": {
+    "Version": "pe1-controlled-paper@1",
+    "Currency": "USD",
+    "MaxPositionSize": 200000,
+    "MaxMarketDataAgeMinutes": 15,
+    "QuantityIncrement": 1
+  },
+  "FillPolicy": {
+    "SlippageBasisPoints": 10,
+    "PriceDecimals": 4,
+    "MaxSnapshotAgeMinutes": 60
+  },
+  "MarketSnapshots": [
+    { "Sequence": 1, "SecurityId": "c0a7ed00-0000-0000-0000-000000000001", "ObservedAtUtc": "2026-11-23T14:01:00Z", "Price": 100.00, "AvailableQuantity": 40 },
+    { "Sequence": 2, "SecurityId": "c0a7ed00-0000-0000-0000-000000000002", "ObservedAtUtc": "2026-11-23T14:02:00Z", "Price": 50.00, "AvailableQuantity": 100 },
+    { "Sequence": 3, "SecurityId": "c0a7ed00-0000-0000-0000-000000000001", "ObservedAtUtc": "2026-11-23T14:10:00Z", "Price": 100.00, "AvailableQuantity": 100 },
+    { "Sequence": 4, "SecurityId": "c0a7ed00-0000-0000-0000-000000000003", "ObservedAtUtc": "2026-11-23T14:20:00Z", "Price": 25.00, "AvailableQuantity": 100 },
+    { "Sequence": 5, "SecurityId": "c0a7ed00-0000-0000-0000-000000000001", "ObservedAtUtc": "2026-11-23T15:00:00Z", "Price": 110.00, "AvailableQuantity": 100 },
+    { "Sequence": 6, "SecurityId": "c0a7ed00-0000-0000-0000-000000000002", "ObservedAtUtc": "2026-11-23T15:10:00Z", "Price": 52.00, "AvailableQuantity": 100 },
+    { "Sequence": 7, "SecurityId": "c0a7ed00-0000-0000-0000-000000000001", "ObservedAtUtc": "2026-11-23T15:20:00Z", "Price": 108.00, "AvailableQuantity": 100 },
+    { "Sequence": 8, "SecurityId": "c0a7ed00-0000-0000-0000-000000000002", "ObservedAtUtc": "2026-11-23T15:30:00Z", "Price": 51.00, "AvailableQuantity": 5000 },
+    { "Sequence": 90, "SecurityId": "c0a7ed00-0000-0000-0000-000000000009", "ObservedAtUtc": "2026-11-23T14:03:00Z", "Price": 10.00, "AvailableQuantity": 100, "Probe": "reserved identity that is NOT declared: must be refused" },
+    { "Sequence": 91, "SecurityId": "4e1d5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7", "ObservedAtUtc": "2026-11-23T14:03:00Z", "Price": 10.00, "AvailableQuantity": 100, "Probe": "an arbitrary version-4 GUID, the shape of every real security: must be refused" }
+  ],
+  "MarketSnapshotRule": "Local, tracked, deterministic. Each snapshot is addressed by Sequence; its digest is PaperMarketSnapshot.Digest() (paper-market-snapshot@1), pinned in MarketSnapshotDigests and recomputed at load. Probe snapshots exist only so that the refusal of an undeclared identity is exercised through the full paper path; they authorise nothing.",
+  "MarketSnapshotDigests": {
+    "1": "6c04afee09b835c4a04a8abf6bcd4a6fb851f087b48e58a597a587694b5d2b7b",
+    "2": "d157004e33ddb5d95ce0a37bde33c5b6ca82aaae00471df0a555425cdda8031a",
+    "3": "0a7597f6e78287821c5d6723063c5b8d74ccc6b8a3c7c0cf74a7401de632cefb",
+    "4": "91fa8ef8c073cd6c7c0edf45814da5fec4e7816a4be715c5fbace90bad80dde7",
+    "5": "88865142daa5a530a5468e243cdf43aaeb92500c54dbf1cfaba9eceef925b8ee",
+    "6": "45c124bf23d29ada77bc3a2b208cad89dbfd79a8bfac15e2b9403b725ec9f2e0",
+    "7": "596c2f30c36b8f13463b95795781d2017b71a69c4c3ae957418d3f99d5f418c4",
+    "8": "8aa0ab70e135d1f483983d131f5e31a486db39bdad7c6a7ebb8069e869cf3045",
+    "90": "19532ebacd7ad965e8e7a8806fc2096ddeb97b2ac187fd33d8bf93e4dad279c6",
+    "91": "954e178f05528fd65725151849d6140a1687524ac56076a62dcaacaeb3f618df"
+  },
+  "Secrets": "none"
+}

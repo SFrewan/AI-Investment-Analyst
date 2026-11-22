@@ -90,7 +90,8 @@ public sealed record RuntimeEnvironmentView(
     string MigrationState,
     string PaperRuntimeWriter,
     string LiveExecution,
-    string RealSecurityPaper);
+    string RealSecurityPaper,
+    string PaperInstrumentScope = "None");
 
 /// <summary>Describes the running environment. Read only.</summary>
 public interface IRuntimeEnvironmentDescriptor

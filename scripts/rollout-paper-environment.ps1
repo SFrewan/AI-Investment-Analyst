@@ -30,15 +30,29 @@
     AppStart       start the built API (Release) as a ControlledPaperEnvironment host, read health and the dashboard GET
                    endpoints, record its TCP peers, stop it; the full census before and after must be identical
     Retention      apply the declared backup retention (keep 10; never the only verified point)
+
+  PAPER-ENABLEMENT-1 (-Database names only ai_investment_paper or a disposable ai_investment_penv1_<12 hex>_disposable on
+  the same, guarded paper cluster; it cannot name a host, port or another cluster):
+    Disposable       create a disposable paper-cluster copy from -File (a recorded backup) with the declared grants
+    DropDisposable   drop the disposable -Database (never ai_investment_paper)
+    ResetDisposable  the documented reset, rehearsed on a disposable -Database only: drop, recreate, restore -File, grant
+    Scenario         one lifecycle (-Phase 1|2|3) of the controlled synthetic scenario through the real application on
+                     -Database, in its own process, with OS-level sampling of every TCP peer of that process tree
+    PaperContent     the content digest of the paper tables, ledger and position events on -Database
+    AppStart -WriterEnabled -Database   start the API with the writer enabled (or disabled) on -Database
   ---------------------------------------------------------------------------
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('Guard', 'Census', 'Apply15', 'Backup', 'RestoreVerify', 'Preflight16', 'Apply16', 'Grants', 'Verify', 'RuntimeRehearsal', 'AppStart', 'Retention')]
+    [Parameter(Mandatory)][ValidateSet('Guard', 'Census', 'Apply15', 'Backup', 'RestoreVerify', 'Preflight16', 'Apply16', 'Grants', 'Verify', 'RuntimeRehearsal', 'AppStart', 'Retention',
+        'Disposable', 'DropDisposable', 'ResetDisposable', 'Scenario', 'PaperContent')]
     [string] $Step,
-    [ValidateSet('pre16', 'post16')][string] $Label = 'pre16',
+    [ValidateSet('pre16', 'post16', 'enablement')][string] $Label = 'pre16',
     [string] $File = '',
-    [int] $ExpectedMigrations = -1
+    [int] $ExpectedMigrations = -1,
+    [ValidateRange(1, 3)][int] $Phase = 1,
+    [ValidatePattern('^(ai_investment_paper|ai_investment_penv1_[0-9a-f]{12}_disposable)$')][string] $Database = 'ai_investment_paper',
+    [switch] $WriterEnabled
 )
 
 Set-StrictMode -Version Latest
@@ -238,6 +252,37 @@ function New-GrantSql($policy) {
 
 function New-DisposableName { 'ai_investment_penv1_' + [Guid]::NewGuid().ToString('N').Substring(0, 12) + '_disposable' }
 
+$DisposablePattern = '^ai_investment_penv1_[0-9a-f]{12}_disposable$'
+
+# PAPER-ENABLEMENT-1: an order-independent digest of everything paper - the eight paper tables, the ledger and the
+# position events - row by row. Equal digests mean equal orders, fills, cash, positions, risk and reconciliation.
+$ContentTables = @('paper_accounts', 'paper_orders', 'paper_order_transitions', 'paper_fills', 'paper_audit_entries', 'paper_reconciliation_items', 'risk_assessments', 'risk_limit_results', 'ledger_entries', 'position_events')
+function Get-PaperContent([hashtable] $C, [string] $Database = '') {
+    $q = ($ContentTables | ForEach-Object { "select '$_'||'='||count(*)||':'||md5(coalesce(string_agg(t::text, E'\n' order by t::text), '')) from public.""$_"" t" }) -join ' union all '
+    $lines = [string[]]@((Sql $C $q -ReadOnly -Database $Database) -split "`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    [Array]::Sort($lines, [StringComparer]::Ordinal)
+    @{ Sha256 = (Sha256Text ($lines -join "`n")); Tables = $lines }
+}
+
+# A copy of the runtime credential aimed at another database on the same guarded cluster.
+function Retarget-Database([hashtable] $C, [string] $Name) { if ($Name -ne $PaperDatabase -and $Name -notmatch $DisposablePattern) { Refuse "database $Name" }; $x = @{} + $C; $x['database'] = $Name; $x }
+
+function Grant-Disposable([string] $Name) {
+    if ($Name -notmatch $DisposablePattern) { Refuse "not a disposable database: $Name" }
+    $policy = Get-Content -Raw $privilegePath | ConvertFrom-Json
+    $grantFile = Join-Path $repo 'artifacts\verify\paper-enablement-1-grants-disposable.sql'
+    [IO.File]::WriteAllText($grantFile, (New-GrantSql $policy))
+    $g = Invoke-Pg 'psql.exe' $migrator @('-f', $grantFile) -Database $Name
+    if (-not $g.Ok) { throw "grants failed: $($g.Err)" }
+}
+
+function Get-Descendants([int] $Root) {
+    $all = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId)
+    $ids = [System.Collections.Generic.HashSet[int]]::new(); [void]$ids.Add($Root)
+    do { $added = 0; foreach ($p in $all) { if ($ids.Contains([int]$p.ParentProcessId) -and $ids.Add([int]$p.ProcessId)) { $added++ } } } while ($added -gt 0)
+    @($ids)
+}
+
 # ---- steps ---------------------------------------------------------------------------------------------------------
 $state = Load-State
 
@@ -309,6 +354,7 @@ switch ($Step) {
         Assert-PaperRolloutTarget
         $c = Get-Census $migrator
         $expected = if ($Label -eq 'pre16') { 15 } else { 16 }
+        $content = Get-PaperContent $migrator
         if ($c.Migrations -ne $expected) { Write-Host "STOP: $Label backup expects $expected migrations, found $($c.Migrations)."; exit 20 }
         $short = (git -C $repo rev-parse --short HEAD).Trim()
         $name = "$PaperDatabase-$((Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'))-$short-$Label.dump"
@@ -320,7 +366,8 @@ switch ($Step) {
         $aclEntries = @($list | Where-Object { $_ -match ' ACL ' }).Count
         $defaultAcl = @($list | Where-Object { $_ -match 'DEFAULT ACL' }).Count
         Write-Host "BACKUP      $Label  file=$name  size=$size  sha256=$sha  migrations=$($c.Migrations)  acl-entries=$aclEntries  default-acl-entries=$defaultAcl"
-        $state["Backup_$Label"] = @{ File = $path; Name = $name; Size = $size; Sha256 = $sha; Migrations = $c.Migrations; Census = $c.CensusSha256; Rows = $c.Rows; Schema = (Get-SchemaFingerprint $migrator); AclEntries = $aclEntries; DefaultAclEntries = $defaultAcl; RestoreVerified = $false }
+        $state["Backup_$Label"] = @{ File = $path; Name = $name; Size = $size; Sha256 = $sha; Migrations = $c.Migrations; Census = $c.CensusSha256; Rows = $c.Rows; Schema = (Get-SchemaFingerprint $migrator); AclEntries = $aclEntries; DefaultAclEntries = $defaultAcl; Content = $content.Sha256; RestoreVerified = $false }
+        Write-Host "BACKUP      paper-content=$($content.Sha256)  $($content.Tables -join '  ')"
         Save-State $state
     }
 
@@ -345,9 +392,13 @@ switch ($Step) {
             $sameRows = ($restored.CensusSha256 -eq $entry['Census'])
             $sameSchema = ($schema.Sha256 -eq $entry['Schema']['Sha256'])
             Write-Host ("RESTORE     {0} -> {1}  exit=0 duration_ms={2:N0}  migrations={3} (expected {4})  census-equal={5}  schema-equal={6} ({7}/{8})  paper-activity={9}" -f (Split-Path -Leaf $File), $name, ($t1 - $t0).TotalMilliseconds, $restored.Migrations, $entry['Migrations'], $sameRows, $sameSchema, $schema.Sha256, $schema.Lines, $activity)
-            $ok = ($restored.Migrations -eq $entry['Migrations']) -and $sameRows -and $sameSchema -and ($activity -eq 0)
+            $content = Get-PaperContent $admin -Database $name
+            $sameContent = (-not $entry.ContainsKey('Content')) -or ($content.Sha256 -eq $entry['Content'])
+            Write-Host "RESTORE     paper-content=$($content.Sha256) equal=$sameContent"
+            # Before PAPER-ENABLEMENT-1 a restore must hold no paper activity; an enablement backup must hold exactly its own.
+            $ok = ($restored.Migrations -eq $entry['Migrations']) -and $sameRows -and $sameSchema -and $sameContent -and ($activity -eq 0 -or $entry['Name'] -like '*-enablement.dump')
             $state[$key]['RestoreVerified'] = $ok
-            $state[$key]['Restore'] = @{ Database = $name; DurationMs = [int]($t1 - $t0).TotalMilliseconds; Migrations = $restored.Migrations; CensusEqual = $sameRows; SchemaEqual = $sameSchema; Schema = $schema; PaperActivity = $activity }
+            $state[$key]['Restore'] = @{ Database = $name; DurationMs = [int]($t1 - $t0).TotalMilliseconds; Migrations = $restored.Migrations; CensusEqual = $sameRows; SchemaEqual = $sameSchema; Schema = $schema; PaperActivity = $activity; ContentEqual = $sameContent; Content = $content.Sha256 }
             Save-State $state
             if (-not $ok) { Write-Host 'FAILED: the restored copy differs.'; exit 33 }
         }
@@ -431,10 +482,22 @@ switch ($Step) {
         $failed = 0
         function Check([string] $Name, [bool] $Ok, [string] $Detail = '') { Write-Host ('{0}  {1}{2}' -f ($(if ($Ok) { 'PASS' } else { 'FAIL' }), $Name, $(if ($Detail) { "  ($Detail)" } else { '' }))); if (-not $Ok) { $script:failed++ } }
         $c = Get-Census $migrator
+        $contentAtStart = Get-PaperContent $migrator
         $exp = if ($ExpectedMigrations -ge 0) { $ExpectedMigrations } else { 16 }
         Check "migration count = $exp" ($c.Migrations -eq $exp) "$($c.Migrations), last $($c.LastMigration)"
-        Check 'paper and risk state is empty (8 tables, position/ledger rows, paper columns)' ((Get-PaperActivity $migrator) -eq 0)
-        Check 'no application row exists in any table except the migration history' ((@($c.Rows.Keys | Where-Object { $_ -ne '__EFMigrationsHistory' -and $c.Rows[$_] -ne 0 })).Count -eq 0) ((@($c.Rows.Keys | Where-Object { $_ -ne '__EFMigrationsHistory' -and $c.Rows[$_] -ne 0 }) | ForEach-Object { "$_=$($c.Rows[$_])" }) -join ',')
+        $paperTablesSet = @($PaperTables + 'ledger_entries', 'position_events', '__EFMigrationsHistory')
+        if ($WriterEnabled) {
+            # PAPER-ENABLEMENT-1: synthetic paper state exists; every row is marked, synthetic and the declared account's.
+            $unmarked = [long](Sql $migrator "select (select count(*) from ledger_entries where paper_account_id is null or paper_ordinal is null) + (select count(*) from position_events where paper_account_id is null or security_id is null or sequence is null)" -ReadOnly)
+            Check 'paper-marker invariant: every ledger and position row carries the paper identity' ($unmarked -eq 0) "$unmarked unmarked"
+            $foreign = [long](Sql $migrator "select (select count(*) from paper_accounts where account_id <> 'controlled-paper-synthetic-1') + (select count(*) from paper_orders where security_id::text not like 'c0a7ed00-0000-0000-0000-%' or execution_mode <> 'Paper') + (select count(*) from paper_fills where security_id::text not like 'c0a7ed00-0000-0000-0000-%') + (select count(*) from position_events where security_id::text not like 'c0a7ed00-0000-0000-0000-%') + (select count(*) from risk_assessments where security_id::text not like 'c0a7ed00-0000-0000-0000-%')" -ReadOnly)
+            Check 'synthetic only: one declared account; every order, fill, position and assessment is a reserved controlled-paper identity' ($foreign -eq 0) "$foreign foreign"
+            Check 'no row outside the paper tables, the ledger, the position events and the history' ((@($c.Rows.Keys | Where-Object { $_ -notin $paperTablesSet -and $c.Rows[$_] -ne 0 })).Count -eq 0) ((@($c.Rows.Keys | Where-Object { $_ -notin $paperTablesSet -and $c.Rows[$_] -ne 0 }) | ForEach-Object { "$_=$($c.Rows[$_])" }) -join ',')
+        }
+        else {
+            Check 'paper and risk state is empty (8 tables, position/ledger rows, paper columns)' ((Get-PaperActivity $migrator) -eq 0)
+            Check 'no application row exists in any table except the migration history' ((@($c.Rows.Keys | Where-Object { $_ -ne '__EFMigrationsHistory' -and $c.Rows[$_] -ne 0 })).Count -eq 0) ((@($c.Rows.Keys | Where-Object { $_ -ne '__EFMigrationsHistory' -and $c.Rows[$_] -ne 0 }) | ForEach-Object { "$_=$($c.Rows[$_])" }) -join ',')
+        }
 
         if ($exp -eq 16) {
             $cols = Sql $migrator "select string_agg(table_name||'.'||column_name||':'||data_type||':'||is_nullable, ',' order by table_name, column_name) from information_schema.columns where table_schema='public' and ((table_name='position_events' and column_name in ('security_id','sequence','paper_account_id')) or (table_name='ledger_entries' and column_name in ('paper_account_id','paper_ordinal')))" -ReadOnly
@@ -527,7 +590,8 @@ select string_agg(line, E'\n' order by line) from (
             $write = "BEGIN; INSERT INTO paper_accounts (account_id, currency, state, reconciliation_required, sequence, ledger_entry_count, state_digest, audit_digest) VALUES ('rollout-probe', 'USD', 'Active', false, 0, 0, repeat('0',64), repeat('0',64)); UPDATE paper_accounts SET state = 'Active', reconciliation_required = false, sequence = 1, ledger_entry_count = 0, state_digest = repeat('1',64), audit_digest = repeat('1',64) WHERE account_id = 'rollout-probe' AND sequence = 0; ROLLBACK;"
             $r = Invoke-Pg 'psql.exe' $runtime @('-c', $write)
             Check 'paper_runtime: INSERT and the approved header UPDATE allowed (rolled back)' $r.Ok $r.Err
-            Check 'nothing the probes did remains' ((Get-PaperActivity $migrator) -eq 0)
+            $activityNow = Get-PaperContent $migrator
+            Check 'nothing the probes did remains' ($(if ($WriterEnabled) { $activityNow.Sha256 -eq $contentAtStart.Sha256 } else { (Get-PaperActivity $migrator) -eq 0 }))
             $toProd = Invoke-Pg 'psql.exe' (Retarget $runtime) @('-c', 'select 1')
             Check 'paper_runtime cannot connect to Production (127.0.0.1:5432/ai_investment)' (-not $toProd.Ok)
         }
@@ -589,9 +653,12 @@ select string_agg(line, E'\n' order by line) from (
         Assert-PaperRolloutTarget
         $dll = Join-Path $repo 'src\AI.Investment.Api\bin\Release\net8.0\AI.Investment.Api.dll'
         if (-not (Test-Path $dll)) { Write-Host 'STOP: build the API in Release first.'; exit 70 }
-        $before = Get-Census $migrator
+        $before = Get-Census $migrator -Database $Database
+        $contentBefore = Get-PaperContent $migrator -Database $Database
         $prodBefore = Get-Census $prod -Database $ProductionDatabase
         $key = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24)).ToLowerInvariant()
+        $appRuntime = Retarget-Database (Get-Runtime) $Database
+        $rolloutDeclaration = Get-Content -Raw $declarationPath | ConvertFrom-Json
         $port = 5199
         $start = New-Object System.Diagnostics.ProcessStartInfo 'dotnet'
         $start.ArgumentList.Add($dll)
@@ -603,17 +670,26 @@ select string_agg(line, E'\n' order by line) from (
             'Environment__Class' = 'ControlledPaperEnvironment'
             'PaperEnvironment__ExecutionMode' = 'Disabled'; 'PaperEnvironment__PaperRuntimeWriterEnabled' = 'false'
             'PaperEnvironment__RealSecurityPaperEnabled' = 'false'; 'PaperEnvironment__LiveVenueEnabled' = 'false'
-            'PaperPersistence__ObservedAccountId' = 'paper-rollout-observed'
+            'PaperPersistence__ObservedAccountId' = $(if ($WriterEnabled -or $Database -ne $PaperDatabase) { 'controlled-paper-synthetic-1' } else { 'paper-rollout-observed' })
+            'PaperEnvironment__DatabaseConnection' = "Host=127.0.0.1;Port=$PaperPort;Database=$Database;Username=$($appRuntime['username']);Password=$($appRuntime['password'])"
+            'PaperEnvironment__ExpectedDatabaseName' = $Database
             'Providers__Eodhd__Enabled' = 'false'; 'Providers__SecEdgar__Enabled' = 'false'; 'Providers__PriceHistory__Enabled' = 'false'
             'DataPlane__SeedSourcesOnStartup' = 'false'; 'DataPlane__RunRetentionSweep' = 'false'
             'OperationsHost__RunCycles' = 'false'; 'OperationsHost__RunOutboxDispatcher' = 'false'
             'Operators__Accounts__0__Id' = 'rollout-observer'; 'Operators__Accounts__0__DisplayName' = 'Rollout observer'
             'Operators__Accounts__0__KeySha256' = (Sha256Text $key); 'Operators__Accounts__0__Privileges__0' = 'ViewPortfolio'
         }
+        if ($WriterEnabled) {
+            $env_['PaperEnvironment__ExecutionMode'] = 'Paper'; $env_['PaperEnvironment__PaperRuntimeWriterEnabled'] = 'true'
+            $env_['PaperEnvironment__ClusterSystemIdentifier'] = "$($rolloutDeclaration.ClusterSystemIdentifier)"
+            $env_['PaperEnvironment__ControlledPaperDeclarationPath'] = (Join-Path $repo 'declarations\deployment\paper-enablement-1-controlled-paper.json')
+            $env_['Safety__KillSwitchEngaged'] = 'false'; $env_['Safety__Capabilities__0__Capability'] = 'SimulatedExecution'
+            $env_['Safety__Capabilities__0__Enabled'] = 'true'; $env_['Safety__Capabilities__0__MaxAutoExecuteRiskTier'] = 'Medium'
+        }
         foreach ($k in $env_.Keys) { $start.Environment[$k] = $env_[$k] }
-        foreach ($k in @('AIINV_DESIGNTIME_DB', 'Database__ConnectionString', 'AIINV_TEST_POSTGRES', 'AIINV_PAPER_MIGRATION_DB', 'Providers__Eodhd__ApiKey', 'EODHD_API_TOKEN')) { $start.Environment.Remove($k) | Out-Null }
+        foreach ($k in @('AIINV_KILL_SWITCH', 'AIINV_DESIGNTIME_DB', 'Database__ConnectionString', 'AIINV_TEST_POSTGRES', 'AIINV_PAPER_MIGRATION_DB', 'Providers__Eodhd__ApiKey', 'EODHD_API_TOKEN')) { $start.Environment.Remove($k) | Out-Null }
         $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true; $start.UseShellExecute = $false
-        $log = Join-Path $repo 'artifacts\verify\paper-rollout-1-appstart-host.log'
+        $log = Join-Path $repo ('artifacts\verify\' + $(if ($WriterEnabled -or $Database -ne $PaperDatabase) { "paper-enablement-1-appstart-$($Database)-writer-$($WriterEnabled.IsPresent).log" } else { 'paper-rollout-1-appstart-host.log' }))
         $t0 = [DateTime]::UtcNow
         $proc = [System.Diagnostics.Process]::Start($start)
         $outTask = $proc.StandardOutput.ReadToEndAsync(); $errTask = $proc.StandardError.ReadToEndAsync()
@@ -638,25 +714,124 @@ select string_agg(line, E'\n' order by line) from (
             $results['status-POST'] = [int]$post.StatusCode
             $peers = @(Get-NetTCPConnection -OwningProcess $proc.Id -ErrorAction SilentlyContinue | Where-Object { $_.RemotePort -ne 0 } | ForEach-Object { "$($_.RemoteAddress):$($_.RemotePort)" } | Sort-Object -Unique)
         }
-        $client.Dispose(); $key = $null
+        $client.Dispose(); $key = $null; $appRuntime = $null; $env_ = $null
         if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force; $proc.WaitForExit() }
         $t1 = [DateTime]::UtcNow
         [IO.File]::WriteAllText($log, ($outTask.Result + "`n" + $errTask.Result))
-        $after = Get-Census $migrator
+        $after = Get-Census $migrator -Database $Database
+        $contentAfter = Get-PaperContent $migrator -Database $Database
         $prodAfter = Get-Census $prod -Database $ProductionDatabase
         $hostLog = $outTask.Result + $errTask.Result
+        Write-Host "APPSTART    database=$Database writer=$($WriterEnabled.IsPresent) paper-content before=$($contentBefore.Sha256) after=$($contentAfter.Sha256) equal=$($contentBefore.Sha256 -eq $contentAfter.Sha256)"
         Write-Host ("APPSTART    live={0} ran_ms={1:N0} health/ready={2} status={3} paper={4} risk={5} anonymous={6} POST={7}" -f $live, ($t1 - $t0).TotalMilliseconds, $results['health/ready'], $results['status'].Code, $results['paper'].Code, $results['risk'].Code, $results['status-anonymous'], $results['status-POST'])
         foreach ($route in 'status', 'paper', 'risk') { if ($results.Contains($route)) { Write-Host "BODY $route  $($results[$route].Body)" } }
         Write-Host "TCP PEERS   $($peers -join ', ')"
         Write-Host "CENSUS      paper before=$($before.CensusSha256) after=$($after.CensusSha256) equal=$($before.CensusSha256 -eq $after.CensusSha256) migrations=$($after.Migrations)"
         Write-Host "CENSUS      production before=$($prodBefore.CensusSha256) after=$($prodAfter.CensusSha256) equal=$($prodBefore.CensusSha256 -eq $prodAfter.CensusSha256) migrations=$($prodAfter.Migrations)"
         Write-Host "HOST LOG    permission-denied=$(([regex]::Matches($hostLog, '(?i)permission denied')).Count) migrate-mentions=$(([regex]::Matches($hostLog, '(?i)Applying migration')).Count) errors=$(([regex]::Matches($hostLog, '(?m)^\s*(fail|crit):|\[ERR\]|\[FTL\]')).Count)"
-        $state['AppStart'] = @{ Live = $live; Results = $results; Peers = $peers; PaperCensusEqual = ($before.CensusSha256 -eq $after.CensusSha256); ProductionCensusEqual = ($prodBefore.CensusSha256 -eq $prodAfter.CensusSha256); Migrations = $after.Migrations }
+        $state["AppStart_$($Database)_$($WriterEnabled.IsPresent)"] = @{ Live = $live; ContentEqual = ($contentBefore.Sha256 -eq $contentAfter.Sha256); Content = $contentAfter.Sha256; Results = $results; Peers = $peers; PaperCensusEqual = ($before.CensusSha256 -eq $after.CensusSha256); ProductionCensusEqual = ($prodBefore.CensusSha256 -eq $prodAfter.CensusSha256); Migrations = $after.Migrations }
         Save-State $state
     }
 
-    'Retention' {
-        $keep = 10
+    'Disposable' {
+        Assert-PaperRolloutTarget
+        $entry = $state.Values | Where-Object { $_ -is [System.Collections.IDictionary] -and $_.ContainsKey('File') -and $_['File'] -eq $File } | Select-Object -First 1
+        if ($null -eq $entry -or -not $entry['RestoreVerified']) { Write-Host 'STOP: -File must be a restore-verified backup recorded by this script.'; exit 80 }
+        $admin = Get-Admin
+        $name = New-DisposableName
+        if ($name -notmatch $DisposablePattern) { throw 'refused: not a disposable name' }
+        Sql $admin "create database ""$name"" owner paper_migrator" | Out-Null
+        Sql $admin "revoke all on database ""$name"" from public; grant connect on database ""$name"" to paper_runtime" | Out-Null
+        $admin = $null
+        $r = Invoke-Pg 'pg_restore.exe' $migrator @('--no-owner', '--no-privileges', '--exit-on-error', '--dbname', $name, $File)
+        if (-not $r.Ok) { Write-Host "FAILED: pg_restore: $($r.Err)"; exit 81 }
+        Grant-Disposable $name
+        $c = Get-Census $migrator -Database $name
+        Write-Host "DISPOSABLE  $name  from=$(Split-Path -Leaf $File)  migrations=$($c.Migrations)  paper-content=$((Get-PaperContent $migrator -Database $name).Sha256)"
+        $state["Disposable_$name"] = @{ Database = $name; From = $File; CreatedUtc = [DateTime]::UtcNow.ToString('o') }
+        Save-State $state
+    }
+
+    'DropDisposable' {
+        Assert-PaperRolloutTarget
+        if ($Database -notmatch $DisposablePattern) { Refuse "DropDisposable acts on a disposable database only, never $Database" }
+        $admin = Get-Admin
+        if ($Database -match $DisposablePattern) { Sql $admin "drop database if exists ""$Database"" with (force)" | Out-Null; Write-Host "DROPPED     $Database (disposable only)" }
+        $admin = $null
+        $state.Remove("Disposable_$Database"); Save-State $state
+    }
+
+    'ResetDisposable' {
+        Assert-PaperRolloutTarget
+        if ($Database -notmatch $DisposablePattern) { Refuse "the reset is rehearsed on a disposable database only, never $Database" }
+        $before = Get-PaperContent $migrator -Database $Database
+        $admin = Get-Admin
+        if ($Database -match $DisposablePattern) { Sql $admin "drop database if exists ""$Database"" with (force)" | Out-Null }
+        Sql $admin "create database ""$Database"" owner paper_migrator" | Out-Null
+        Sql $admin "revoke all on database ""$Database"" from public; grant connect on database ""$Database"" to paper_runtime" | Out-Null
+        $admin = $null
+        $r = Invoke-Pg 'pg_restore.exe' $migrator @('--no-owner', '--no-privileges', '--exit-on-error', '--dbname', $Database, $File)
+        if (-not $r.Ok) { Write-Host "FAILED: pg_restore: $($r.Err)"; exit 82 }
+        Grant-Disposable $Database
+        $c = Get-Census $migrator -Database $Database
+        $after = Get-PaperContent $migrator -Database $Database
+        Write-Host "RESET       $Database  before=$($before.Sha256)  after=$($after.Sha256)  migrations=$($c.Migrations)  paper-activity=$(Get-PaperActivity $migrator -Database $Database)  from=$(Split-Path -Leaf $File)"
+    }
+
+    'PaperContent' {
+        Assert-PaperRolloutTarget
+        $content = Get-PaperContent $migrator -Database $Database
+        Write-Host "CONTENT     $Database  $($content.Sha256)"
+        $content.Tables | ForEach-Object { Write-Host "  $_" }
+    }
+
+    'Scenario' {
+        Assert-PaperRolloutTarget
+        $runtime = Retarget-Database (Get-Runtime) $Database
+        $rolloutDeclaration = Get-Content -Raw $declarationPath | ConvertFrom-Json
+        $dir = Join-Path $repo 'artifacts\verify\paper-enablement-1'
+        if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+        $checkpoint = Join-Path $dir "$Database-checkpoint"
+        $start = New-Object System.Diagnostics.ProcessStartInfo 'dotnet'
+        foreach ($a in @('test', (Join-Path $repo 'tests\AI.Investment.Api.Tests\AI.Investment.Api.Tests.csproj'), '-c', 'Release', '--no-build', '--nologo', '--filter', 'FullyQualifiedName~ControlledPaperRuntimeHarnessTests', '--logger', 'console;verbosity=detailed')) { $start.ArgumentList.Add($a) }
+        $start.Environment['AIINV_PAPER_SCENARIO_DB'] = "Host=127.0.0.1;Port=$PaperPort;Database=$Database;Username=$($runtime['username']);Password=$($runtime['password']);Pooling=false"
+        $start.Environment['AIINV_PAPER_SCENARIO_PHASE'] = "$Phase"
+        $start.Environment['AIINV_PAPER_SCENARIO_CHECKPOINT'] = $checkpoint
+        $start.Environment['AIINV_PAPER_SCENARIO_CLUSTER'] = "$($rolloutDeclaration.ClusterSystemIdentifier)"
+        foreach ($k in @('AIINV_TEST_POSTGRES', 'AIINV_DESIGNTIME_DB', 'AIINV_PAPER_MIGRATION_DB', 'AIINV_KILL_SWITCH', 'Database__ConnectionString', 'Providers__Eodhd__ApiKey', 'EODHD_API_TOKEN')) { $start.Environment.Remove($k) | Out-Null }
+        $start.Environment['Providers__Eodhd__Enabled'] = 'false'; $start.Environment['Providers__SecEdgar__Enabled'] = 'false'
+        $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true; $start.UseShellExecute = $false
+        $before = Get-PaperContent $migrator -Database $Database
+        $t0 = [DateTime]::UtcNow
+        $proc = [System.Diagnostics.Process]::Start($start)
+        $outTask = $proc.StandardOutput.ReadToEndAsync(); $errTask = $proc.StandardError.ReadToEndAsync()
+        # OS-level: every TCP peer of the test process tree, sampled while it runs.
+        $peers = [System.Collections.Generic.HashSet[string]]::new(); $samples = 0
+        while (-not $proc.HasExited) {
+            $ids = Get-Descendants $proc.Id
+            foreach ($c in @(Get-NetTCPConnection -OwningProcess $ids -ErrorAction SilentlyContinue | Where-Object { $_.RemotePort -ne 0 })) { [void]$peers.Add("$($c.RemoteAddress):$($c.RemotePort)") }
+            $samples++
+            Start-Sleep -Milliseconds 250
+        }
+        $proc.WaitForExit(); $t1 = [DateTime]::UtcNow
+        $out = ($outTask.Result + "`n" + $errTask.Result).Replace($runtime['password'], '***')
+        $runtime = $null
+        [IO.File]::WriteAllText((Join-Path $dir "$Database-phase$Phase.log"), $out)
+        $after = Get-PaperContent $migrator -Database $Database
+        $productionPeers = @($peers | Where-Object { $_ -match ':5432$' })
+        $externalPeers = @($peers | Where-Object { $_ -notmatch '^(127\.0\.0\.1|::1|\[::1\]):' })
+        $summary = (($out -split "`n" | Where-Object { $_ -match '^\s*(Total tests|Passed|Failed|Skipped):' } | ForEach-Object { $_.Trim() }) -join ' ').Trim()
+        Write-Host ("SCENARIO    {0} phase {1}  exit={2}  ran_ms={3:N0}  {4}" -f $Database, $Phase, $proc.ExitCode, ($t1 - $t0).TotalMilliseconds, $summary)
+        ($out -split "`n" | Where-Object { $_ -match '^\s*P\d |checkpoint P\d' }) | ForEach-Object { Write-Host ("  " + $_.Trim()) }
+        Write-Host "PEERS       samples=$samples  distinct=$($peers.Count)  5432=$($productionPeers.Count)  non-loopback=$($externalPeers.Count)  [$(@($peers | Sort-Object) -join ', ')]"
+        Write-Host "CONTENT     before=$($before.Sha256)  after=$($after.Sha256)"
+        $state["Scenario_$($Database)_P$Phase"] = @{ Exit = $proc.ExitCode; Peers = @($peers); ProductionPeers = $productionPeers.Count; ExternalPeers = $externalPeers.Count; Samples = $samples; Content = $after.Sha256 }
+        Save-State $state
+        if ($proc.ExitCode -ne 0 -or $out -notmatch '(?m)^\s*Passed:\s+1\s*$' -or $out -match '(?m)^\s*(Failed|Skipped):\s+[1-9]') { Write-Host 'FAILED: the lifecycle did not pass.'; exit 90 }
+        if ($productionPeers.Count -gt 0 -or $externalPeers.Count -gt 0) { Write-Host 'STOP RED: the paper process tree reached a non-paper peer.'; exit 91 }
+    }
+
+    'Retention' {        $keep = 10
         $dumps = @(Get-ChildItem $backupDir -Filter "$PaperDatabase-*.dump" | Sort-Object Name -Descending)
         $verified = @($state.Values | Where-Object { $_ -is [System.Collections.IDictionary] -and $_.ContainsKey('File') -and $_['RestoreVerified'] } | ForEach-Object { $_['File'] })
         $remove = @($dumps | Select-Object -Skip $keep | Where-Object { $_.FullName -notin $verified })

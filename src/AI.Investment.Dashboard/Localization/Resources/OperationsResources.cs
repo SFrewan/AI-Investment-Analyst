@@ -278,6 +278,9 @@ internal static class OperationsResources
         ["ops.environmentClass"] = "Environment class",
         ["ops.migrationState"] = "Migration state",
         ["ops.runtimeWriter"] = "Paper runtime writer",
+        ["ops.instrumentScope"] = "Paper instrument scope",
+        ["code.Enabled"] = "Enabled",
+        ["code.DeclaredControlledInstrumentsOnly"] = "Synthetic paper only (declared controlled instruments; real-security paper blocked; live blocked)",
 
         // ---- blockers --------------------------------------------------------------------
         ["blocker.OwnershipShariahReviewPending"] = "Ownership-derived income authority: pending qualified external review",
@@ -559,6 +562,9 @@ internal static class OperationsResources
         ["ops.environmentClass"] = "فئة البيئة",
         ["ops.migrationState"] = "حالة الترحيل",
         ["ops.runtimeWriter"] = "كاتب التشغيل الورقي",
+        ["ops.instrumentScope"] = "نطاق أدوات التداول الورقي",
+        ["code.Enabled"] = "مُفعَّل",
+        ["code.DeclaredControlledInstrumentsOnly"] = "تداول ورقي اصطناعي فقط (أدوات مضبوطة مُعلنة؛ التداول الورقي بالأوراق الحقيقية محظور؛ التداول الحي محظور)",
 
         ["blocker.OwnershipShariahReviewPending"] = "مرجعية الدخل الناشئ عن الملكية: بانتظار مراجعة خارجية مؤهلة",
         ["blocker.FinalShariahExecutionGateBlocked"] = "البوابة الشرعية النهائية للتنفيذ: محظورة",

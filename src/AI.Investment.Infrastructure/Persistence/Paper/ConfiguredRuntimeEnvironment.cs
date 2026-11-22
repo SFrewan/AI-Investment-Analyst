@@ -39,6 +39,11 @@ public sealed class ConfiguredRuntimeEnvironment : IRuntimeEnvironmentDescriptor
             migration = "Unavailable";
         }
 
-        return new RuntimeEnvironmentView(PaperEnvironmentGuard.Classify(_configuration).ToString(), migration, "NotWired", "Disabled", "Blocked");
+        // PAPER-ENABLEMENT-1: the writer is Enabled only where the guard enables it, and then only for declared
+        // controlled-paper instruments. Live stays Disabled and real-security paper Blocked everywhere.
+        var writer = PaperEnvironmentGuard.WriterEnabled(_configuration);
+
+        return new RuntimeEnvironmentView(PaperEnvironmentGuard.Classify(_configuration).ToString(), migration, writer ? "Enabled" : "NotWired", "Disabled", "Blocked",
+            writer ? "DeclaredControlledInstrumentsOnly" : "None");
     }
 }

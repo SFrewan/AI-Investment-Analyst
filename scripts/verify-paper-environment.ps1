@@ -132,7 +132,10 @@ $tables = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_
 $history = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_investment_paper' "select count(*)||'|'||max(""MigrationId"") from ""__EFMigrationsHistory""" -ReadOnly
 Check 'ai_investment_paper holds migrations 1-16 (PAPER-ROLLOUT-1): 41 tables, last 20261103075910_PaperPersistence1' ($tables.Ok -and $tables.Out -eq '41' -and $history.Ok -and $history.Out -eq '16|20261103075910_PaperPersistence1')
 $paperRows = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_investment_paper' "select (select count(*) from paper_accounts)+(select count(*) from paper_orders)+(select count(*) from paper_order_transitions)+(select count(*) from paper_fills)+(select count(*) from paper_audit_entries)+(select count(*) from paper_reconciliation_items)+(select count(*) from risk_assessments)+(select count(*) from risk_limit_results)+(select count(*) from position_events)+(select count(*) from ledger_entries)" -ReadOnly
-Check 'no paper, risk, position or ledger row exists (schema deployed is not paper enabled)' ($paperRows.Ok -and $paperRows.Out -eq '0')
+# PAPER-ENABLEMENT-1: the environment now holds the controlled synthetic scenario (kept for PAPER-SOAK-1). Every paper row must be
+# the declared synthetic account's, every security a reserved controlled-paper identity, every ledger and position row marked.
+$foreign = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_investment_paper' "select (select count(*) from paper_accounts where account_id <> 'controlled-paper-synthetic-1') + (select count(*) from paper_orders where security_id::text not like 'c0a7ed00-0000-0000-0000-%' or execution_mode <> 'Paper') + (select count(*) from position_events where paper_account_id is null or security_id is null or sequence is null or security_id::text not like 'c0a7ed00-0000-0000-0000-%') + (select count(*) from ledger_entries where paper_account_id is null or paper_ordinal is null) + (select count(*) from risk_assessments where security_id::text not like 'c0a7ed00-0000-0000-0000-%')" -ReadOnly
+Check 'paper state is synthetic only: the declared account, reserved instruments, every ledger and position row marked' ($paperRows.Ok -and $foreign.Ok -and $foreign.Out -eq '0') "paper rows $($paperRows.Out)"
 $defaults = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_investment_paper' "select count(*) from pg_default_acl where array_to_string(defaclacl, ',') like '%paper_runtime=%'" -ReadOnly
 Check 'no default privilege reaches paper_runtime (grants are per table and column, declarations/deployment/paper-rollout-1-runtime-privileges.json)' ($defaults.Ok -and $defaults.Out -eq '0')
 $noDelete = Psql '127.0.0.1' 5433 $migrator['username'] $migrator['password'] 'ai_investment_paper' "select count(*) from information_schema.role_table_grants where grantee = 'paper_runtime' and privilege_type in ('DELETE','TRUNCATE','UPDATE','REFERENCES','TRIGGER')" -ReadOnly
@@ -153,7 +156,7 @@ $start.Environment['AIINV_PAPER_ENV_VERIFY_DB'] = $secrets['PaperEnvironment:Dat
 $start.Environment['Providers__Eodhd__Enabled'] = 'false'; $start.Environment['Providers__SecEdgar__Enabled'] = 'false'
 $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true; $start.UseShellExecute = $false
 $t = [System.Diagnostics.Process]::Start($start); $tout = $t.StandardOutput.ReadToEnd(); $null = $t.StandardError.ReadToEnd(); $t.WaitForExit()
-Check 'application guard: the real paper environment validates, resolves to ai_investment_paper:5433, reports Migration16Applied, writer NotWired, no paper state' ($t.ExitCode -eq 0 -and $tout -match 'Passed:\s+1,') (($tout -split "`n" | Where-Object { $_ -match 'Passed!|Failed!' }) -join ' ').Trim()
+Check 'application guard: the real paper environment validates, resolves to ai_investment_paper:5433, reports Migration16Applied, writer NotWired (guard config), synthetic paper state only' ($t.ExitCode -eq 0 -and $tout -match 'Passed:\s+1,') (($tout -split "`n" | Where-Object { $_ -match 'Passed!|Failed!' }) -join ' ').Trim()
 
 $adminPw = $null
 Write-Host ''

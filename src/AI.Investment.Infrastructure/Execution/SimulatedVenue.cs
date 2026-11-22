@@ -97,6 +97,11 @@ public sealed class SimulatedVenue : IExecutionVenue, IPaperVenue
                 $"This venue settles in {_options.Value.CurrencyCode}; no conversion is assumed.");
         }
 
+        if (_options.Value.AmbiguousIdempotencyKeys.Contains(order.Intent.IdempotencyKey, StringComparer.Ordinal))
+        {
+            return new PaperVenueOutcome(PaperVenueOutcomeKind.Ambiguous, null, "declared fault injection: the simulated venue's outcome is unknown");
+        }
+
         return new PaperVenueOutcome(PaperVenueOutcomeKind.Attempted, policy.Attempt(order, snapshot, nowUtc), string.Empty);
     }
 

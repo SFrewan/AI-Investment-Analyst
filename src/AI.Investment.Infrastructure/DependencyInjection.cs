@@ -110,6 +110,18 @@ public static class DependencyInjection
         services.Replace(ServiceDescriptor.Scoped<AI.Investment.Application.Observability.IRuntimeEnvironmentDescriptor>(
             provider => new Persistence.Paper.ConfiguredRuntimeEnvironment(configuration, provider.GetRequiredService<AppDbContext>())));
 
+        // PAPER-ENABLEMENT-1: the paper runtime writer. Decided lazily from the final configuration: only a
+        // ControlledPaperEnvironment whose guard passes with ExecutionMode Paper and the writer flag gets Mode Paper, the
+        // declared controlled-paper instruments and the local market script. Everywhere else the runtime is Disabled, the
+        // only eligibility source is the gate that blocks every security, and no market data exists. There is no hosted
+        // service and no loop: the runtime acts only when its caller asks.
+        services.AddSingleton(_ => Execution.ControlledPaperComposition.From(configuration));
+        services.AddSingleton(provider => provider.GetRequiredService<Execution.ControlledPaperComposition>().Options);
+        services.AddSingleton(provider => provider.GetRequiredService<Execution.ControlledPaperComposition>().Eligibility);
+        services.AddSingleton(provider => provider.GetRequiredService<Execution.ControlledPaperComposition>().Market);
+        services.AddScoped<IPaperVenue, Execution.SimulatedVenue>();
+        services.AddScoped<ControlledPaperRuntime>();
+
         // Same reasoning as SafetyOptions: a misconfigured connector should leave the platform
         // running with that connector absent - which the ingestion gateway reports as a named
         // refusal in the ledger - rather than prevent the host from starting at all.

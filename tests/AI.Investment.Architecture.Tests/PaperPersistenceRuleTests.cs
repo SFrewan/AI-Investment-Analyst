@@ -181,9 +181,14 @@ public sealed partial class PaperPersistenceRuleTests
 
         var reader = Read("src/AI.Investment.Infrastructure/Persistence/Paper/EfPaperSources.cs");
 
-        Assert.Contains("new PaperExecutionState(account, ExecutionMode.Disabled)", reader, StringComparison.Ordinal);
-        Assert.DoesNotContain("ExecutionMode.Paper", reader, StringComparison.Ordinal);
+        // PAPER-ENABLEMENT-1 amends this rule narrowly: the read source reports the RUNTIME's mode - Paper only where the
+        // writer guard composed ControlledPaperRuntimeOptions with Mode Paper, Disabled everywhere else (the parameterless
+        // composition). A stored account still enables nothing: the mode never comes from stored data, and Live never appears.
+        Assert.Contains("new PaperExecutionState(account, _mode)", reader, StringComparison.Ordinal);
+        Assert.Contains("_mode = runtime.Mode == ExecutionMode.Paper ? ExecutionMode.Paper : ExecutionMode.Disabled;", reader, StringComparison.Ordinal);
+        Assert.Contains(": this(db, store, options, new AI.Investment.Application.Execution.ControlledPaperRuntimeOptions())", reader, StringComparison.Ordinal);
         Assert.DoesNotContain("ExecutionMode.Live", reader, StringComparison.Ordinal);
+        Assert.Equal(ExecutionMode.Disabled, new AI.Investment.Application.Execution.ControlledPaperRuntimeOptions().Mode);
         Assert.Equal(ExecutionMode.Disabled, new PaperExecutionOptions().Mode);
     }
 

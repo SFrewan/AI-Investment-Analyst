@@ -84,6 +84,9 @@ public enum PaperOrderState
 
     /// <summary>Internal and external records disagree, or an ambiguity awaits resolution. Halts nothing silently.</summary>
     ReconciliationRequired = 11,
+
+    /// <summary>PAPER-ENABLEMENT-1: closed by an explicit reconciliation whose external statement agreed with the books. Terminal.</summary>
+    Resolved = 12,
 }
 
 /// <summary>Why a paper request was refused. Typed, stable and append-only.</summary>

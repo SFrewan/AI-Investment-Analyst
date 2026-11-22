@@ -27,6 +27,9 @@ public enum PaperAuditKind
     PositionEffect = 12,
     Reconciled = 13,
     EligibilityChecked = 14,
+
+    /// <summary>PAPER-ENABLEMENT-1: an outstanding reconciliation was resolved by a matching external statement.</summary>
+    ReconciliationResolved = 15,
 }
 
 /// <summary>One append-only audit record. The sequence is explicit, so equal timestamps never reorder.</summary>
@@ -397,6 +400,77 @@ public sealed partial class PaperAccount
     {
         ArgumentNullException.ThrowIfNull(statement);
 
+        var result = Compare(statement, resolving: false);
+
+        if (!result.Clean)
+        {
+            ReconciliationRequired = true;
+
+            foreach (var item in result.Items.Where(i => i.Status != ReconciliationStatus.Matched && i.Subject.StartsWith("order:", StringComparison.Ordinal)))
+            {
+                if (_orders.TryGetValue(Guid.Parse(item.Subject["order:".Length..]), out var order)
+                    && order.State != PaperOrderState.ReconciliationRequired && PaperOrder.IsLegal(order.State, PaperOrderState.ReconciliationRequired))
+                {
+                    Transition(order, PaperOrderState.ReconciliationRequired, atUtc, "reconciliation: " + item.Status);
+                }
+            }
+        }
+
+        Record(atUtc, PaperAuditKind.Reconciled, AccountId,
+            string.Join(';', result.Items.Select(i => i.Subject + "=" + i.Status)));
+        _reconciliations.Add(new PaperReconciliationRecord(_sequence, atUtc, result));
+
+        return result;
+    }
+
+    /// <summary>
+    /// PAPER-ENABLEMENT-1: the explicit, operator-driven resolution of an outstanding reconciliation. The statement is
+    /// compared with the books - for an order awaiting reconciliation, by its filled quantity, because only the external
+    /// record can settle an unknown outcome. The comparison is recorded either way. Only a fully matched statement
+    /// resolves: every order awaiting reconciliation moves to <see cref="PaperOrderState.Resolved"/> and the account flag
+    /// clears. A mismatch changes nothing but the record. Nothing - no cash, position, fill or order quantity - is ever
+    /// corrected to agree; the books stand, and the statement either agrees with them or does not.
+    /// </summary>
+    public ReconciliationResult ResolveReconciliation(ExternalStatement statement, DateTime atUtc, string reason)
+    {
+        ArgumentNullException.ThrowIfNull(statement);
+
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new DomainValidationException(nameof(reason), "A reconciliation is resolved only with a stated reason.");
+        }
+
+        if (!ReconciliationRequired && !_orders.Values.Any(o => o.NeedsReconciliation))
+        {
+            throw new DomainRuleViolationException("PaperAccount.NothingToResolve", "No reconciliation is outstanding on account " + AccountId + ".");
+        }
+
+        var result = Compare(statement, resolving: true);
+
+        Record(atUtc, PaperAuditKind.Reconciled, AccountId,
+            string.Join(';', result.Items.Select(i => i.Subject + "=" + i.Status)));
+        _reconciliations.Add(new PaperReconciliationRecord(_sequence, atUtc, result));
+
+        if (!result.Clean)
+        {
+            ReconciliationRequired = true;
+
+            return result;
+        }
+
+        foreach (var order in Orders.Where(o => o.State == PaperOrderState.ReconciliationRequired))
+        {
+            Transition(order, PaperOrderState.Resolved, atUtc, "reconciled against the external statement: " + reason.Trim());
+        }
+
+        ReconciliationRequired = false;
+        Record(atUtc, PaperAuditKind.ReconciliationResolved, AccountId, reason.Trim());
+
+        return result;
+    }
+
+    private ReconciliationResult Compare(ExternalStatement statement, bool resolving)
+    {
         var items = new List<ReconciliationItem>();
         var external = statement.Orders.ToDictionary(o => o.OrderIntentId);
 
@@ -404,7 +478,7 @@ public sealed partial class PaperAccount
         {
             var subject = "order:" + order.Intent.OrderIntentId.ToString("D");
 
-            items.Add(order.NeedsReconciliation ? new ReconciliationItem(subject, ReconciliationStatus.Ambiguous, order.State.ToString())
+            items.Add(order.NeedsReconciliation && !resolving ? new ReconciliationItem(subject, ReconciliationStatus.Ambiguous, order.State.ToString())
                 : !external.TryGetValue(order.Intent.OrderIntentId, out var e) ? new ReconciliationItem(subject, ReconciliationStatus.MissingExternal, "not reported externally")
                 : e.FilledQuantity != order.FilledQuantity ? new ReconciliationItem(subject, ReconciliationStatus.QuantityMismatch,
                     "internal " + order.FilledQuantity.ToString(CultureInfo.InvariantCulture) + ", external " + e.FilledQuantity.ToString(CultureInfo.InvariantCulture))
@@ -433,27 +507,7 @@ public sealed partial class PaperAccount
             ? new ReconciliationItem("cash", ReconciliationStatus.Matched, string.Empty)
             : new ReconciliationItem("cash", ReconciliationStatus.CashMismatch, "internal " + Amount(Cash) + ", external " + Amount(statement.Cash)));
 
-        var result = new ReconciliationResult([.. items.OrderBy(i => i.Subject, StringComparer.Ordinal)]);
-
-        if (!result.Clean)
-        {
-            ReconciliationRequired = true;
-
-            foreach (var item in result.Items.Where(i => i.Status != ReconciliationStatus.Matched && i.Subject.StartsWith("order:", StringComparison.Ordinal)))
-            {
-                if (_orders.TryGetValue(Guid.Parse(item.Subject["order:".Length..]), out var order)
-                    && order.State != PaperOrderState.ReconciliationRequired && PaperOrder.IsLegal(order.State, PaperOrderState.ReconciliationRequired))
-                {
-                    Transition(order, PaperOrderState.ReconciliationRequired, atUtc, "reconciliation: " + item.Status);
-                }
-            }
-        }
-
-        Record(atUtc, PaperAuditKind.Reconciled, AccountId,
-            string.Join(';', result.Items.Select(i => i.Subject + "=" + i.Status)));
-        _reconciliations.Add(new PaperReconciliationRecord(_sequence, atUtc, result));
-
-        return result;
+        return new ReconciliationResult([.. items.OrderBy(i => i.Subject, StringComparer.Ordinal)]);
     }
 
     // ---- risk view and digests --------------------------------------------------------------------------

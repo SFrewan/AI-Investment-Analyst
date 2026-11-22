@@ -45,6 +45,15 @@ public sealed class PaperEnvironmentOptions
     public bool LiveVenueEnabled { get; set; }
 
     public bool RealSecurityPaperEnabled { get; set; }
+
+    /// <summary>
+    /// PAPER-ENABLEMENT-1: the declared paper cluster's <c>pg_control_system().system_identifier</c>. Required for the
+    /// writer; at start the server must report exactly this, so no other cluster - Production's above all - can host it.
+    /// </summary>
+    public string? ClusterSystemIdentifier { get; set; }
+
+    /// <summary>PAPER-ENABLEMENT-1: the tracked controlled-paper declaration (account, instruments, market script, policies). Required for the writer.</summary>
+    public string? ControlledPaperDeclarationPath { get; set; }
 }
 
 /// <summary>
@@ -67,6 +76,31 @@ public static class PaperEnvironmentGuard
     public const string ServerReportsProduction = "ServerReportsProduction";
     public const string ServerReportsUnexpectedDatabase = "ServerReportsUnexpectedDatabase";
     public const string PaperDatabaseUnreachable = "PaperDatabaseUnreachable";
+    public const string PaperSettingsOutsidePaperEnvironment = "PaperSettingsOutsidePaperEnvironment";
+    public const string PaperWriterIdentityUndeclared = "PaperWriterIdentityUndeclared";
+    public const string PaperWriterTargetNotPaperCluster = "PaperWriterTargetNotPaperCluster";
+    public const string ServerReportsUnexpectedCluster = "ServerReportsUnexpectedCluster";
+    public const string ServerReportsUnexpectedPort = "ServerReportsUnexpectedPort";
+
+    /// <summary>The paper cluster's only port. Production is 5432.</summary>
+    public const int PaperPort = 5433;
+
+    /// <summary>
+    /// PAPER-ENABLEMENT-1: the writer is enabled exactly when this host is a ControlledPaperEnvironment whose guard passes
+    /// with ExecutionMode Paper and the writer flag set. One boolean can never do it, and no other class can.
+    /// </summary>
+    public static bool WriterEnabled(IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        var environment = Classify(configuration);
+        var paper = Bind(configuration);
+
+        return environment == EnvironmentClass.ControlledPaperEnvironment
+            && paper.PaperRuntimeWriterEnabled
+            && string.Equals(paper.ExecutionMode, "Paper", StringComparison.Ordinal)
+            && Evaluate(environment, paper, configuration[$"{DatabaseOptions.SectionName}:ConnectionString"]).Count == 0;
+    }
 
     /// <summary>The declared class. Absent or unrecognised is Unknown, which keeps the pre-PAPER-ENV-1 behaviour.</summary>
     public static EnvironmentClass Classify(IConfiguration configuration)
@@ -92,6 +126,13 @@ public static class PaperEnvironmentGuard
 
         if (environment != EnvironmentClass.ControlledPaperEnvironment)
         {
+            // PAPER-ENABLEMENT-1: Development, Test, Production and an undeclared host can never switch paper on.
+            if (paper.PaperRuntimeWriterEnabled || paper.LiveVenueEnabled || paper.RealSecurityPaperEnabled
+                || !string.Equals(paper.ExecutionMode, "Disabled", StringComparison.Ordinal))
+            {
+                refusals.Add(PaperSettingsOutsidePaperEnvironment);
+            }
+
             return refusals;
         }
 
@@ -119,14 +160,30 @@ public static class PaperEnvironmentGuard
             }
         }
 
-        if (!string.Equals(paper.ExecutionMode, "Disabled", StringComparison.Ordinal))
+        // PAPER-ENABLEMENT-1: Disabled, or Paper together with the writer - never one without the other, never anything else.
+        var paperMode = string.Equals(paper.ExecutionMode, "Paper", StringComparison.Ordinal);
+
+        if (!(string.Equals(paper.ExecutionMode, "Disabled", StringComparison.Ordinal) || (paperMode && paper.PaperRuntimeWriterEnabled)))
         {
             refusals.Add(ExecutionNotDisabled);
         }
 
-        if (paper.PaperRuntimeWriterEnabled)
+        if (paper.PaperRuntimeWriterEnabled && !paperMode)
         {
             refusals.Add(RuntimeWriterEnabled);
+        }
+
+        if (paper.PaperRuntimeWriterEnabled && paperMode)
+        {
+            if (string.IsNullOrWhiteSpace(paper.ClusterSystemIdentifier) || string.IsNullOrWhiteSpace(paper.ControlledPaperDeclarationPath))
+            {
+                refusals.Add(PaperWriterIdentityUndeclared);
+            }
+
+            if (!string.IsNullOrWhiteSpace(paper.DatabaseConnection) && Parse(paper.DatabaseConnection).Port != PaperPort)
+            {
+                refusals.Add(PaperWriterTargetNotPaperCluster);
+            }
         }
 
         if (paper.LiveVenueEnabled)
@@ -183,6 +240,42 @@ public static class PaperEnvironmentGuard
         }
     }
 
+    /// <summary>PAPER-ENABLEMENT-1: asks the server for its cluster identity and port. Anything but the declared paper cluster on 5433 refuses.</summary>
+    public static IReadOnlyList<string> VerifyWriterCluster(string paperConnection, string declaredClusterSystemIdentifier)
+    {
+        try
+        {
+            using var connection = new NpgsqlConnection(paperConnection);
+            connection.Open();
+            using var command = new NpgsqlCommand("SELECT (SELECT system_identifier FROM pg_control_system())::text || '|' || inet_server_port()::text", connection);
+            var reported = (Convert.ToString(command.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty).Split('|');
+
+            return WriterCluster(reported.ElementAtOrDefault(0), reported.ElementAtOrDefault(1), declaredClusterSystemIdentifier);
+        }
+        catch (NpgsqlException)
+        {
+            return [PaperDatabaseUnreachable];
+        }
+    }
+
+    /// <summary>The pure half of <see cref="VerifyWriterCluster"/>.</summary>
+    public static IReadOnlyList<string> WriterCluster(string? reportedIdentifier, string? reportedPort, string declaredClusterSystemIdentifier)
+    {
+        var refusals = new List<string>();
+
+        if (string.IsNullOrWhiteSpace(reportedIdentifier) || !string.Equals(reportedIdentifier.Trim(), declaredClusterSystemIdentifier?.Trim(), StringComparison.Ordinal))
+        {
+            refusals.Add(ServerReportsUnexpectedCluster);
+        }
+
+        if (!string.Equals(reportedPort?.Trim(), PaperPort.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal))
+        {
+            refusals.Add(ServerReportsUnexpectedPort);
+        }
+
+        return refusals;
+    }
+
     /// <summary>The pure half of <see cref="VerifyServerIdentity"/>.</summary>
     public static IReadOnlyList<string> Identity(string? reported, string expectedDatabase) =>
         string.Equals(reported, PaperDeploymentPreflight.ProductionDatabaseName, StringComparison.Ordinal) ? [ServerReportsProduction]
@@ -235,6 +328,12 @@ public sealed class PaperEnvironmentStartupValidation(IConfiguration configurati
         if (environment == EnvironmentClass.ControlledPaperEnvironment && refusals.Count == 0)
         {
             refusals.AddRange(PaperEnvironmentGuard.VerifyServerIdentity(paper.DatabaseConnection!, paper.ExpectedDatabaseName));
+
+            // PAPER-ENABLEMENT-1: the writer starts only on the declared cluster, on the paper port, as the server reports them.
+            if (refusals.Count == 0 && paper.PaperRuntimeWriterEnabled)
+            {
+                refusals.AddRange(PaperEnvironmentGuard.VerifyWriterCluster(paper.DatabaseConnection!, paper.ClusterSystemIdentifier!));
+            }
         }
 
         return refusals.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail("Environment configuration refused: " + string.Join(", ", refusals));

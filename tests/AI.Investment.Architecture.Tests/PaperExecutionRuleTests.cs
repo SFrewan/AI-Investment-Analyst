@@ -120,7 +120,12 @@ public sealed class PaperExecutionRuleTests
             .Where(t => !t.IsAbstract && !t.IsInterface && typeof(IPaperExecutionEligibility).IsAssignableFrom(t))
             .ToList();
 
-        Assert.Equal([typeof(FinalShariahExecutionEligibilityGate)], sources);
+        // PAPER-ENABLEMENT-1 amends this wall, explicitly and narrowly: the second source answers eligible only for a declared
+        // controlled-paper instrument (a reserved identity no real security can carry) and delegates every other identity to
+        // the gate. PaperEnablementRuleTests pins that behaviour.
+        Assert.Equal(
+            [typeof(AI.Investment.Infrastructure.Execution.ControlledPaperInstrumentEligibility), typeof(FinalShariahExecutionEligibilityGate)],
+            sources.OrderBy(t => t.Name, StringComparer.Ordinal));
         Assert.False(new FinalShariahExecutionEligibilityGate().Evaluate(new AI.Investment.Domain.Securities.SecurityId(Guid.NewGuid())).Eligible);
     }
 

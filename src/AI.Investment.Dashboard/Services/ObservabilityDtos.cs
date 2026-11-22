@@ -36,7 +36,7 @@ public sealed record OperationalStatusDto(
     RuntimeEnvironmentDto? Environment = null);
 
 /// <summary>PAPER-ENV-1: the environment class, migration state and fixed execution switches, as the platform reports them.</summary>
-public sealed record RuntimeEnvironmentDto(string EnvironmentClass, string MigrationState, string PaperRuntimeWriter, string LiveExecution, string RealSecurityPaper);
+public sealed record RuntimeEnvironmentDto(string EnvironmentClass, string MigrationState, string PaperRuntimeWriter, string LiveExecution, string RealSecurityPaper, string? PaperInstrumentScope = null);
 
 public sealed record ResearchOverviewDto(
     bool ResearchOnly,
@@ -240,7 +240,7 @@ public static class StatusTone
     private static readonly HashSet<string> Neutral = new(StringComparer.Ordinal)
     {
         "Disengaged", "Normal", "Recorded", "RecordedAtSeal", "InMemoryReadModel", "Submitted", "Filled", "PartiallyFilled",
-        "Cancelled", "Expired", "Created", "RiskAccepted", "PolicyAccepted", "Buy", "Sell", "ResearchAndObservation", "Persisted", "ControlledPaperEnvironment", "NotWired",
+        "Cancelled", "Expired", "Created", "RiskAccepted", "PolicyAccepted", "Buy", "Sell", "ResearchAndObservation", "Persisted", "ControlledPaperEnvironment", "NotWired", "Enabled", "DeclaredControlledInstrumentsOnly",
     };
 
     public static string For(string? code) =>

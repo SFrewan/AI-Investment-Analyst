@@ -105,7 +105,9 @@ public sealed class RiskRuleTests
             .Select(t => t.FullName!)
             .ToList();
 
-        Assert.All(consumers, c => Assert.StartsWith("AI.Investment.Application.Execution.Paper", c, StringComparison.Ordinal));
+        // PAPER-ENABLEMENT-1: the governed paper runtime writer (ControlledPaper*) joins the paper path as the only other consumer.
+        Assert.All(consumers, c => Assert.True(
+            c.StartsWith("AI.Investment.Application.Execution.Paper", StringComparison.Ordinal) || c.StartsWith("AI.Investment.Application.Execution.ControlledPaper", StringComparison.Ordinal), c));
         Assert.DoesNotContain(typeof(OpportunityExecutor).FullName, consumers);
         Assert.DoesNotContain(
             DomainAssembly.GetTypes().Where(t => t.Namespace == DomainRisk).SelectMany(t => t.GetMethods()),

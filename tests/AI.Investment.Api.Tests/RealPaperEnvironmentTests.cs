@@ -52,8 +52,11 @@ public sealed class RealPaperEnvironmentTests
         Assert.Equal(AI.Investment.Infrastructure.Persistence.Paper.PaperPersistenceMigration.Id, applied[^1]);
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
 
-        // Schema deployed is not paper enabled: no account, order, fill, assessment or paper ledger/position row exists.
-        Assert.Equal(0, await db.PaperAccounts.CountAsync() + await db.PaperOrders.CountAsync() + await db.PaperFills.CountAsync() + await db.RiskAssessments.CountAsync());
+        // PAPER-ENABLEMENT-1: the environment holds the controlled synthetic scenario and nothing else - one declared account,
+        // every order on a reserved controlled-paper identity, every ledger and position row marked with the paper identity.
+        Assert.All(await db.PaperAccounts.Select(a => a.AccountId).ToListAsync(), id => Assert.Equal("controlled-paper-synthetic-1", id));
+        Assert.All(await db.PaperOrders.Select(o => o.SecurityId).ToListAsync(), id => Assert.StartsWith("c0a7ed00-0000-0000-0000-", id.ToString("D"), StringComparison.Ordinal));
+        Assert.Equal(0, await db.LedgerEntries.IgnoreQueryFilters().CountAsync(e => EF.Property<string?>(e, AI.Investment.Infrastructure.Persistence.Paper.PaperShadow.AccountId) == null));
 
         var environment = await scope.ServiceProvider.GetRequiredService<IRuntimeEnvironmentDescriptor>().DescribeAsync();
 

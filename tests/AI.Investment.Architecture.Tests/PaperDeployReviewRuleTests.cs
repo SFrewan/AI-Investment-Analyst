@@ -39,7 +39,9 @@ public sealed partial class PaperDeployReviewRuleTests
     [Fact]
     public void K_no_runtime_code_writes_paper_or_risk_state()
     {
-        string[] allowed = ["IPaperAccountStore.cs", "IRiskAssessmentStore.cs", "EfPaperAccountStore.cs", "EfPaperSources.cs", "DependencyInjection.cs"];
+        // PAPER-ENABLEMENT-1: exactly one runtime writer joins - ControlledPaperRuntime, the governed operator boundary (proposal,
+        // policy, authorization window per write; no hosted service, controller or loop reaches it; PaperEnablementRuleTests).
+        string[] allowed = ["IPaperAccountStore.cs", "IRiskAssessmentStore.cs", "EfPaperAccountStore.cs", "EfPaperSources.cs", "DependencyInjection.cs", "ControlledPaperRuntime.cs"];
 
         var references = Sources().Where(s => StoreReference().IsMatch(Code(s.Text))).Select(s => s.File).Distinct(StringComparer.Ordinal).ToList();
 
