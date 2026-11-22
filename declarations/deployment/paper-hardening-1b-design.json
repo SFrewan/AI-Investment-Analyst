@@ -1,0 +1,81 @@
+{
+  "Schema": "paper-design@1",
+  "Stage": "PAPER-HARDENING-1B-DESIGN",
+  "DesignVersion": "paper-bounded-history-design@1",
+  "Parent": "PAPER-HARDENING-1A",
+  "ParentCommit": "10454efb3596b6d4721ac016825576b2813c7d36",
+  "Adr": "docs/decisions/0002-paper-hardening-1b-bounded-history.md",
+  "Status": "DESIGNED_NOT_IMPLEMENTED",
+  "Digests": {
+    "V1Retained": ["paper-account-state@1", "paper-account-audit@1"],
+    "HistoryChain": "paper-history-chain@2",
+    "State": "paper-account-state@2",
+    "Audit": "paper-account-audit@2 = the history chain (the audit is inside it)",
+    "Algorithm": "SHA-256",
+    "DomainSeparators": [
+      "AIINV:PAPER:HISTORY:V2:GENESIS", "AIINV:PAPER:HISTORY:V2:LINK", "AIINV:PAPER:LEDGER:V2:GENESIS", "AIINV:PAPER:LEDGER:V2:LINK",
+      "AIINV:PAPER:ACCOUNT:V2", "AIINV:PAPER:STATE:V2", "AIINV:PAPER:SNAPSHOT:V1", "AIINV:PAPER:TRANSITION:V1"
+    ],
+    "Link": "H(n) = SHA-256(LINK | H(n-1) | n | SHA-256(record_n)); resumable from the previous head alone",
+    "Encoding": "u32 big-endian length-prefixed UTF-8 fields; i64 big-endian integers; invariant decimals without exponent or trailing zeros; UTC microsecond fixed-width times; enum names; presence-flagged optionals",
+    "RecordOrdering": "exactly one owner per sequence 1..N (audit=1, transition=2, position event=3), verified on every real account; intents, fills and reconciliation records embedded in the audit entry that names them; ledger entries in a separate ordinal chain 0..L-1; no database, GUID or plan order"
+  },
+  "Snapshot": {
+    "Version": 1,
+    "Table": "paper_account_snapshots",
+    "Key": ["account_id", "snapshot_sequence"],
+    "PayloadStorage": "bytea (canonical application bytes; JSONB would not return the hashed bytes)",
+    "Digest": "SHA-256(SNAPSHOT:V1 | account | sequence | schema version | commitment | accounting policy | SHA-256(payload))",
+    "Authoritative": false,
+    "Threshold": 500,
+    "ThresholdBasis": "artifacts/verify/paper-hardening-1b/benchmark.json: tail loads ~21-34 ms at 20k-26k (flat in total history) for T=500; T=250 doubles snapshot writes for no material gain; T=1000 doubles worst-case tail rows (~2,540); payload ~0.8 KB at any history",
+    "ThresholdRule": "write a snapshot in the same transaction as the save that first reaches last_snapshot_sequence + 500; no wall-clock trigger",
+    "Retention": "the newest 3 valid snapshots + the Transition snapshot forever; older Threshold/Rebuild snapshots prunable; transition anchors never pruned",
+    "Fallback": "invalid -> next older valid; none -> PaperSnapshotUnavailable (writes refused, operator rebuild); tail gap or header mismatch -> PaperAccountTailInconsistent (fail closed); position-order violation -> older snapshot whose boundary precedes the tail"
+  },
+  "RunningState": ["AccountId", "Currency", "ExecutionState", "ReconciliationRequired", "Sequence", "LedgerEntryCount", "LedgerBalances", "Positions(SecurityId, instrument, Quantity, CostBasis, RealisedPnL)", "PositionOrderBoundary", "ActiveOrders (not settled), full", "ReconciliationWatermark", "RiskDayAggregates + LastRealisedLossAtUtc", "HistoryHead", "LedgerHead", "Commitment", "AccountingPolicyVersion"],
+  "NeverInSnapshot": ["settled orders and their fills", "audit", "reconciliation history", "risk assessments", "global kill switch", "credentials or personal data", "wall-clock creation metadata (outside the digest)"],
+  "HistoricalLookup": {
+    "Idempotency": "paper_orders (account_id, idempotency_key) unique index; fingerprint rebuilt from stored intent",
+    "DuplicateFill": "paper_fills PK fill_id",
+    "OrderById": "paper_orders PK",
+    "ChangedSince": "new index (account_id, last_transition_sequence)"
+  },
+  "Transition": {
+    "Policy": "operator-driven, once per account, full-history verified, deterministic, non-destructive; @1 digests kept forever in paper_account_digest_transitions",
+    "Concurrency": "pg_advisory_xact_lock on the account taken by the transition and every 1B save, plus the optimistic header check on sequence and digest_version",
+    "Idempotency": "transition_id = SHA-256(TRANSITION:V1 | account | sequence | v1 state | v1 audit | v2 commitment); same -> PaperDigestTransitionAlreadyApplied; different -> PaperDigestTransitionConflict",
+    "Atomic": "anchor + first snapshot + header digest_version in one transaction; reload must equal the verified @1 economic state or roll back"
+  },
+  "MixedMode": {
+    "Policy": "B",
+    "Rule": "under a 1B runtime a digest_version=1 account is READ-ONLY until transitioned",
+    "WriteRefusal": "PaperAccountRequiresDigestTransition",
+    "NewAccounts": "@2-native"
+  },
+  "Rollback": {
+    "BeforeAnyTransition": "migration 18 may roll back (additive only)",
+    "AfterAnyTransition": "PaperHardening1BRollbackRefusedAfterV2Transition - forward fix only; pre-1B binaries are unsafe after @2 writes"
+  },
+  "Guard": "MaxRehydrationSequence (20,000) becomes MaxActiveTailRecords over the tail and active records; the @1 path keeps 20,000 until transition; amended only in the change that ships the @2 load path with its >25,000 test",
+  "Migration18": {
+    "Created": false,
+    "Name": "PaperHardening1B",
+    "Scope": ["paper_account_snapshots", "paper_account_digest_transitions", "paper_accounts.digest_version (default 1), digest_v2_commitment, state_digest_v2, history_head, ledger_head, last_snapshot_sequence", "ix_paper_orders_account_last_transition", "ix_paper_orders_account_active (partial)", "ix_paper_orders_account_created", "ix_paper_fills_account_filled", "rollback guard", "runtime privilege policy 3"],
+    "Excludes": ["SecurityId foreign key", "StrategyId", "automatic account transition", "any rewrite of economic rows"]
+  },
+  "TamperModel": "detects accidental/partial corruption, any edit/insert/delete/reorder of history (deep verifier), any snapshot or tail edit (runtime); does NOT protect against an actor able to rewrite history, snapshots, digests and anchors together (e.g. a database superuser) without an external seal - optional future hardening",
+  "RolloutRecommendation": "OPTION_B: implement and rehearse 1B, then roll out 17 and 18 sequentially in one maintenance window",
+  "NextStage": "PAPER-HARDENING-1B-IMPLEMENTATION",
+  "Deferred": {
+    "PaperSecurityIdForeignKey": "DEFERRED_UNTIL_PAPER_REAL_READINESS",
+    "PerStrategyCapStatus": "DEFERRED_IDENTITY_PREREQUISITE",
+    "ExternalHttpPersonalContactConfiguration": "REQUIRES_REPLACEMENT_BEFORE_NEXT_NETWORK_STAGE"
+  },
+  "RealPaperModified": false,
+  "ProductionModified": false,
+  "SyntheticOnly": true,
+  "RealSecurityPaperEnabled": false,
+  "LiveVenueEnabled": false,
+  "Secrets": "none"
+}
