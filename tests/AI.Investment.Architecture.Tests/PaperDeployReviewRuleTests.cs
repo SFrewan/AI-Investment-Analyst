@@ -41,7 +41,17 @@ public sealed partial class PaperDeployReviewRuleTests
     {
         // PAPER-ENABLEMENT-1: exactly one runtime writer joins - ControlledPaperRuntime, the governed operator boundary (proposal,
         // policy, authorization window per write; no hosted service, controller or loop reaches it; PaperEnablementRuleTests).
-        string[] allowed = ["IPaperAccountStore.cs", "IRiskAssessmentStore.cs", "EfPaperAccountStore.cs", "EfPaperSources.cs", "DependencyInjection.cs", "ControlledPaperRuntime.cs"];
+        // PAPER-HARDENING-1B: two more files load through the store and never save through it - the bounded dashboard source
+        // (an @2 account's snapshot-and-tail fold) and the operator transition (its in-transaction reload proving equivalence).
+        string[] allowed = ["IPaperAccountStore.cs", "IRiskAssessmentStore.cs", "EfPaperAccountStore.cs", "EfPaperSources.cs", "DependencyInjection.cs", "ControlledPaperRuntime.cs",
+            "EfPaperOperationsReadSource.cs", "PaperHistoryOperators.cs"];
+
+        foreach (var reader in new[] { "EfPaperOperationsReadSource.cs", "PaperHistoryOperators.cs" })
+        {
+            var text = Sources().Single(s => s.File == reader).Text;
+            Assert.DoesNotMatch(@"EfPaperAccountStore\([^)]*\)\s*\.SaveAsync", text);
+            Assert.Matches(@"EfPaperAccountStore\([^)]*\)\s*\.LoadAsync", text);
+        }
 
         var references = Sources().Where(s => StoreReference().IsMatch(Code(s.Text))).Select(s => s.File).Distinct(StringComparer.Ordinal).ToList();
 

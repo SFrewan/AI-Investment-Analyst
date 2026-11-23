@@ -111,6 +111,15 @@ public enum PaperRefusalCode
     ReconciliationRequired = 16,
     LegacyIdentityUnresolved = 17,
     InvalidRequest = 18,
+
+    /// <summary>PAPER-HARDENING-1B: an @1 account is read-only under the 1B runtime until its operator transition (PaperAccountRequiresDigestTransition).</summary>
+    AccountRequiresDigestTransition = 19,
+
+    /// <summary>
+    /// PAPER-HARDENING-1B: the @2 account cannot be loaded safely - no snapshot validates (PaperSnapshotUnavailable: operator
+    /// rebuild), the tail is inconsistent (PaperAccountTailInconsistent), or it exceeds the active tail guard. Writes are refused.
+    /// </summary>
+    AccountHistoryUnavailable = 20,
 }
 
 /// <summary>The market facts one fill attempt is made against: a reference price, its time, and simulated liquidity.</summary>

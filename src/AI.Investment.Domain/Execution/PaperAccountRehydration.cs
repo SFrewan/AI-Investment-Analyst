@@ -117,8 +117,8 @@ public sealed partial class PaperAccount
     /// <summary>Every reconciliation, in order. Nothing in one is ever corrected.</summary>
     public IReadOnlyList<PaperReconciliationRecord> Reconciliations => _reconciliations;
 
-    /// <summary>The account's complete record, with its current digests.</summary>
-    public PaperAccountSnapshot Snapshot() => new(
+    /// <summary>The account's complete record, with its current @1 digests. Only an account holding its full history has one.</summary>
+    public PaperAccountSnapshot Snapshot() => RequireFullHistory("a complete record") is { } refused ? throw new InvalidOperationException(refused) : new(
         AccountId,
         Currency,
         State,
@@ -169,6 +169,10 @@ public sealed partial class PaperAccount
         var account = new PaperAccount(snapshot.AccountId, snapshot.Currency, snapshot.State)
         {
             ReconciliationRequired = snapshot.ReconciliationRequired,
+
+            // PAPER-HARDENING-1B: a record carrying @1 digests is an @1 account. Under the 1B runtime it is read-only until the
+            // operator transition moves it to the @2 chain (PaperAccountRequiresDigestTransition).
+            DigestVersion = 1,
         };
 
         account._ledger.AddRange(snapshot.Ledger);
@@ -176,29 +180,10 @@ public sealed partial class PaperAccount
 
         foreach (var o in snapshot.Orders)
         {
-            var intent = OrderIntent.Create(
-                snapshot.AccountId, o.ProposalId, o.SecurityId, o.DisplayInstrument, o.Side, o.Quantity, o.OrderType, o.LimitPrice, o.TimeInForce,
-                o.CreatedAtUtc, o.RiskAssessmentId, o.PolicyDecisionId, o.IdempotencyKey, o.ExecutionMode, o.OpportunityId);
-
-            if (intent.OrderIntentId != o.OrderIntentId)
-            {
-                throw Mismatch($"order {o.OrderIntentId:D} does not derive from its stored account and idempotency key");
-            }
-
-            var order = PaperOrder.Restore(intent, o.ReservationPrice, o.Transitions, o.Fills);
-
-            account._orders.Add(intent.OrderIntentId, order);
-            account._byIdempotencyKey.Add(intent.IdempotencyKey, intent.OrderIntentId);
-
-            foreach (var fill in o.Fills)
-            {
-                if (!account._appliedFills.Add(fill.FillId))
-                {
-                    throw Mismatch($"fill {fill.FillId} is recorded twice");
-                }
-            }
+            account.AddRestored(RestoreOrder(snapshot.AccountId, o));
         }
 
+        account._transitionLog.Sort((a, b) => a.Sequence.CompareTo(b.Sequence));
         account._audit.AddRange(snapshot.Audit);
         account._reconciliations.AddRange(snapshot.Reconciliations);
         account._sequence = snapshot.Sequence;
@@ -219,9 +204,46 @@ public sealed partial class PaperAccount
             throw Mismatch("the reloaded account does not reproduce the stored state and audit digests");
         }
 
-        VerifyReconciliations(snapshot);
+        VerifyReconciliations(snapshot.Audit, snapshot.Reconciliations, null);
 
         return account;
+    }
+
+    /// <summary>Rebuilds one stored order: its id must derive from the account and key, and its history must replay legally.</summary>
+    internal static PaperOrder RestoreOrder(string accountId, PaperOrderSnapshot o)
+    {
+        var intent = OrderIntent.Create(
+            accountId, o.ProposalId, o.SecurityId, o.DisplayInstrument, o.Side, o.Quantity, o.OrderType, o.LimitPrice, o.TimeInForce,
+            o.CreatedAtUtc, o.RiskAssessmentId, o.PolicyDecisionId, o.IdempotencyKey, o.ExecutionMode, o.OpportunityId);
+
+        if (intent.OrderIntentId != o.OrderIntentId)
+        {
+            throw Mismatch($"order {o.OrderIntentId:D} does not derive from its stored account and idempotency key");
+        }
+
+        return PaperOrder.Restore(intent, o.ReservationPrice, o.Transitions, o.Fills);
+    }
+
+    /// <summary>Adds a restored order, indexing its key, its fills and its transitions.</summary>
+    private void AddRestored(PaperOrder order)
+    {
+        if (!_orders.TryAdd(order.Intent.OrderIntentId, order) || !_byIdempotencyKey.TryAdd(order.Intent.IdempotencyKey, order.Intent.OrderIntentId))
+        {
+            throw Mismatch($"order {order.Intent.OrderIntentId:D} or its idempotency key is recorded twice");
+        }
+
+        foreach (var fill in order.Fills)
+        {
+            if (!_fills.TryAdd(fill.FillId, fill))
+            {
+                throw Mismatch($"fill {fill.FillId} is recorded twice");
+            }
+        }
+
+        foreach (var t in order.Transitions.Where(t => t.Sequence > BaseSequence))
+        {
+            _transitionLog.Add(new(t.Sequence, order.Intent.OrderIntentId, t));
+        }
     }
 
     /// <summary>
@@ -231,35 +253,54 @@ public sealed partial class PaperAccount
     /// audit is covered by the stored audit digest, so a summary row that was altered, or a matched row that was suppressed,
     /// cannot load.
     /// </summary>
-    private static void VerifyReconciliations(PaperAccountSnapshot snapshot)
+    /// <remarks>
+    /// PAPER-HARDENING-1B: also applied to a resumed account's tail, starting from the snapshot's watermark - the records
+    /// and Reconciled entries after the snapshot correspond one-to-one, and each compares after the watermark its
+    /// predecessors establish.
+    /// </remarks>
+    internal static void VerifyReconciliations(IReadOnlyList<PaperAuditEntry> audit, IReadOnlyList<PaperReconciliationRecord> reconciliations, long? startingWatermark)
     {
-        long? watermark = null;
-        var reconciled = snapshot.Audit.Where(a => a.Kind == PaperAuditKind.Reconciled).ToDictionary(a => a.Sequence);
+        long? watermark = startingWatermark;
+        var reconciled = audit.Where(a => a.Kind == PaperAuditKind.Reconciled).ToDictionary(a => a.Sequence);
 
         // One record per Reconciled audit entry, at the same sequence - none lost, none invented. A V2 summary that went
         // missing cannot leave its exception items to pass as a complete V1 record: a V1 record must list exactly what its
         // audit entry lists.
-        if (!reconciled.Keys.Order().SequenceEqual(snapshot.Reconciliations.Select(r => r.Sequence).Order()))
+        if (!reconciled.Keys.Order().SequenceEqual(reconciliations.Select(r => r.Sequence).Order()))
         {
             throw Mismatch("the reconciliation records do not correspond one-to-one with the Reconciled audit entries");
         }
 
-        foreach (var record in snapshot.Reconciliations.OrderBy(r => r.Sequence))
+        foreach (var record in reconciliations.OrderBy(r => r.Sequence))
+        {
+            watermark = VerifyReconciliationRecord(reconciled[record.Sequence], record, watermark);
+        }
+    }
+
+    /// <summary>
+    /// PAPER-HARDENING-1B: one reconciliation record against its own Reconciled audit entry and the watermark its predecessors
+    /// establish; returns the watermark after it. Shared by every reload and by the chunked operator verifier.
+    /// </summary>
+    public static long? VerifyReconciliationRecord(PaperAuditEntry reconciledEntry, PaperReconciliationRecord record, long? watermark)
+    {
+        ArgumentNullException.ThrowIfNull(reconciledEntry);
+        ArgumentNullException.ThrowIfNull(record);
+
+        if (reconciledEntry.Kind != PaperAuditKind.Reconciled || reconciledEntry.Sequence != record.Sequence)
+        {
+            throw Mismatch($"reconciliation {record.Sequence} has no Reconciled audit entry");
+        }
+
         {
             if (record.PersistenceVersion == 1
-                && !ParseCompared(reconciled[record.Sequence].Detail).SequenceEqual(record.Result.Items.Select(i => (i.Subject, Status: i.Status.ToString()))))
+                && !ParseCompared(reconciledEntry.Detail).SequenceEqual(record.Result.Items.Select(i => (i.Subject, Status: i.Status.ToString()))))
             {
                 throw Mismatch($"reconciliation {record.Sequence} does not list what its audit entry lists");
             }
 
             if (record.PersistenceVersion == 2)
             {
-                if (!reconciled.TryGetValue(record.Sequence, out var entry))
-                {
-                    throw Mismatch($"reconciliation {record.Sequence} has no Reconciled audit entry");
-                }
-
-                var compared = ParseCompared(entry.Detail);
+                var compared = ParseCompared(reconciledEntry.Detail);
                 var exceptions = compared.Where(c => c.Status != nameof(ReconciliationStatus.Matched)).ToList();
 
                 if (record.MatchedCount != compared.Count - exceptions.Count
@@ -277,11 +318,20 @@ public sealed partial class PaperAccount
                 throw Mismatch($"reconciliation {record.Sequence} has unsupported persistence version {record.PersistenceVersion}");
             }
 
-            if (record.Successful)
-            {
-                watermark = record.Sequence;
-            }
+            return record.Successful ? record.Sequence : watermark;
         }
+    }
+
+    /// <summary>
+    /// PAPER-HARDENING-1B: one stored order, restored exactly as a reload restores it - its id must derive from the account and
+    /// key, and its transitions and fills must replay legally. Refuses with <c>PaperAccount.RehydrationMismatch</c>.
+    /// </summary>
+    public static PaperOrder VerifyStoredOrder(string accountId, PaperOrderSnapshot stored)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(accountId);
+        ArgumentNullException.ThrowIfNull(stored);
+
+        return RestoreOrder(accountId.Trim(), stored);
     }
 
     /// <summary>The account's own Reconciled detail: <c>subject=Status;…</c>, in compared order.</summary>

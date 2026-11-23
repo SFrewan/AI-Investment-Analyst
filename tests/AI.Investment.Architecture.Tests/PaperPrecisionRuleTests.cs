@@ -41,7 +41,9 @@ public sealed partial class PaperPrecisionRuleTests
 
         Assert.Contains("AccountingPrecisionPolicyV1.RelievedCost(CostBasis, Quantity, quantity)", Read("src/AI.Investment.Domain/Portfolio/Position.cs"), StringComparison.Ordinal);
         Assert.Contains("AccountingPrecisionPolicyV1.RelievedCost(position.CostBasis, position.Quantity, fill.Quantity)", Read("src/AI.Investment.Domain/Execution/PaperAccount.cs"), StringComparison.Ordinal);
-        Assert.Contains("AccountingPrecisionPolicyV1.IsRepresentableAmount", Read("src/AI.Investment.Infrastructure/Persistence/Paper/EfPaperAccountStore.cs"), StringComparison.Ordinal);
+        // PAPER-HARDENING-1B moved the store's precision guard, unchanged, into the shared record mapping the store stages through.
+        Assert.Contains("AccountingPrecisionPolicyV1.IsRepresentableAmount", Read("src/AI.Investment.Infrastructure/Persistence/Paper/PaperRecordMapping.cs"), StringComparison.Ordinal);
+        Assert.Contains("PaperRecordMapping.PrecisionProblem(s)", Read("src/AI.Investment.Infrastructure/Persistence/Paper/EfPaperAccountStore.cs"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -81,7 +83,7 @@ public sealed partial class PaperPrecisionRuleTests
         var migrations = Directory.EnumerateFiles(Path.Combine(Root(), "src", "AI.Investment.Infrastructure", "Persistence", "Migrations"), "2*.cs")
             .Where(f => !f.EndsWith(".Designer.cs", StringComparison.Ordinal)).Select(Path.GetFileNameWithoutExtension).Order(StringComparer.Ordinal).ToList();
         Assert.Equal("20261103075910_PaperPersistence1", migrations[15]);
-        Assert.Equal(["20261122131100_PaperHardening1A"], migrations.Skip(16));
+        Assert.Equal(["20261122131100_PaperHardening1A", "20261123152034_PaperHardening1B"], migrations.Skip(16));
     }
 
     [GeneratedRegex(@"CostBasis\.MultiplyBy\([^)]*/")]

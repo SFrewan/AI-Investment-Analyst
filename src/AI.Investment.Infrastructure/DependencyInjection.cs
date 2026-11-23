@@ -107,6 +107,9 @@ public static class DependencyInjection
         services.AddScoped<IRiskAssessmentStore, Persistence.Paper.EfRiskAssessmentStore>();
         services.Replace(ServiceDescriptor.Scoped<AI.Investment.Application.Observability.IPaperExecutionStateSource, Persistence.Paper.EfPaperExecutionStateSource>());
         services.Replace(ServiceDescriptor.Scoped<AI.Investment.Application.Observability.IRiskAssessmentSource, Persistence.Paper.EfRiskAssessmentSource>());
+
+        // PAPER-HARDENING-1B: the dashboard reads paper state through bounded persisted queries, never the full history.
+        services.Replace(ServiceDescriptor.Scoped<AI.Investment.Application.Observability.IPaperOperationsReadSource, Persistence.Paper.EfPaperOperationsReadSource>());
         services.Replace(ServiceDescriptor.Scoped<AI.Investment.Application.Observability.IRuntimeEnvironmentDescriptor>(
             provider => new Persistence.Paper.ConfiguredRuntimeEnvironment(configuration, provider.GetRequiredService<AppDbContext>())));
 

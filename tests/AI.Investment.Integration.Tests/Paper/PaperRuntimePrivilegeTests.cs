@@ -12,9 +12,9 @@ namespace AI.Investment.Integration.Tests.Paper;
 [Collection(nameof(SharedPostgresDatabase))]
 public sealed class PaperRuntimePrivilegeDerivationTests : IAsyncLifetime
 {
-    // PAPER-HARDENING-1A: the shipping code at the newest migration (17) is measured against policy 2. Policy 1
-    // (paper-rollout-1-runtime-privileges.json) stays the record of the grants deployed with migration 16.
-    private const string Policy = "declarations/deployment/paper-hardening-1a-runtime-privileges.json";
+    // PAPER-HARDENING-1B: the shipping code at the newest migration (18) is measured against policy 3. Policy 2 (17) and policy 1
+    // (16, the grants deployed on ai_investment_paper today) stay the records of their stages.
+    private const string Policy = "declarations/deployment/paper-hardening-1b-runtime-privileges.json";
 
     private readonly PostgresFixture _fixture;
     private readonly ITestOutputHelper _output;
@@ -57,7 +57,7 @@ public sealed class PaperRuntimePrivilegeDerivationTests : IAsyncLifetime
         // No DELETE anywhere, and no UPDATE of an append-only table.
         Assert.DoesNotContain(derived, u => u.Value.Delete);
 
-        foreach (var appendOnly in new[] { "paper_order_transitions", "paper_fills", "paper_audit_entries", "paper_reconciliation_items", "paper_reconciliations", "ledger_entries", "position_events", "risk_assessments", "risk_limit_results" })
+        foreach (var appendOnly in new[] { "paper_order_transitions", "paper_fills", "paper_audit_entries", "paper_reconciliation_items", "paper_reconciliations", "ledger_entries", "position_events", "risk_assessments", "risk_limit_results", "paper_account_snapshots", "paper_account_digest_transitions" })
         {
             Assert.True(!derived.TryGetValue(appendOnly, out var use) || use.UpdateColumns.Count == 0, appendOnly + " was updated");
         }
@@ -73,7 +73,7 @@ public sealed class PaperRuntimePrivilegeDerivationTests : IAsyncLifetime
         var tables = root.GetProperty("Tables").EnumerateArray().Select(t => t.GetProperty("Table").GetString()!).ToList();
 
         Assert.Equal("paper_runtime", root.GetProperty("Role").GetString());
-        Assert.Equal(42, tables.Count);
+        Assert.Equal(44, tables.Count);
         Assert.Equal(tables.Count, tables.Distinct(StringComparer.Ordinal).Count());
         Assert.Empty(root.GetProperty("Sequences").EnumerateArray());
         Assert.Equal(["USAGE"], root.GetProperty("SchemaPrivileges").EnumerateArray().Select(p => p.GetString()));
@@ -113,7 +113,8 @@ public sealed class PaperRuntimePrivilegeRehearsalTests
         Assert.Matches("^ai_investment_penv1_[0-9a-f]{12}_disposable$", c.Database);
 
         // Every save, reload, append and read succeeds under the declared grants.
-        var commands = await PaperRuntimeWorkload.RunAsync(Target!);
+        // PAPER-HARDENING-1B: the operator setup (an @1 account and its transition) runs as the operator role, never as paper_runtime.
+        var commands = await PaperRuntimeWorkload.RunAsync(Target!, Environment.GetEnvironmentVariable("AIINV_PAPER_OPERATOR_REHEARSAL_DB") ?? throw new InvalidOperationException("AIINV_PAPER_OPERATOR_REHEARSAL_DB is not set"));
         Assert.NotEmpty(commands);
 
         await using var connection = new NpgsqlConnection(Target);
@@ -156,11 +157,21 @@ public sealed class PaperRuntimePrivilegeRehearsalTests
         Assert.True(await Refused("ALTER TABLE paper_accounts ADD COLUMN probe int"));
         Assert.True(await Refused("DROP TABLE paper_fills"));
 
+        // PAPER-HARDENING-1B: the @1 evidence, the digest version, the anchors and snapshot deletion are beyond paper_runtime.
+        Assert.True(await Refused("UPDATE paper_accounts SET state_digest = state_digest"));
+        Assert.True(await Refused("UPDATE paper_accounts SET audit_digest = audit_digest"));
+        Assert.True(await Refused("UPDATE paper_accounts SET digest_version = digest_version"));
+        Assert.True(await Refused("INSERT INTO paper_account_digest_transitions SELECT * FROM paper_account_digest_transitions"));
+        Assert.True(await Refused("UPDATE paper_account_digest_transitions SET operator_reference = operator_reference"));
+        Assert.True(await Refused("DELETE FROM paper_account_snapshots"));
+        Assert.True(await Refused("UPDATE paper_account_snapshots SET kind = kind"));
+
         // The approved column UPDATEs succeed (rolled back).
         await using (var transaction = await connection.BeginTransactionAsync())
         {
             await using var command = new NpgsqlCommand(
-                "UPDATE paper_accounts SET state = state, reconciliation_required = reconciliation_required, sequence = sequence, ledger_entry_count = ledger_entry_count, state_digest = state_digest, audit_digest = audit_digest; " +
+                "UPDATE paper_accounts SET state = state, reconciliation_required = reconciliation_required, sequence = sequence, ledger_entry_count = ledger_entry_count, " +
+                "history_head = history_head, ledger_head = ledger_head, digest_v2_commitment = digest_v2_commitment, state_digest_v2 = state_digest_v2, last_snapshot_sequence = last_snapshot_sequence; " +
                 "UPDATE paper_orders SET state = state, filled_quantity = filled_quantity, remaining_quantity = remaining_quantity, needs_reconciliation = needs_reconciliation, last_transition_sequence = last_transition_sequence", connection, transaction);
             Assert.True(await command.ExecuteNonQueryAsync() > 0);
             await transaction.RollbackAsync();

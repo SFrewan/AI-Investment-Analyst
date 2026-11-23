@@ -111,8 +111,11 @@ public sealed partial class PaperRolloutRuleTests
             Assert.StartsWith("Assert-PaperRolloutTarget", step.Groups["body"].Value.TrimStart(), StringComparison.Ordinal);
         }
 
-        // 22 through PAPER-SOAK-1; PAPER-HARDENING-1A adds Rehearse17 and SoakHardening (disposable copies only).
-        Assert.Equal(24, StepBlock().Matches(script).Count);
+        // 22 through PAPER-SOAK-1; PAPER-HARDENING-1A adds Rehearse17 and SoakHardening, PAPER-HARDENING-1B Rehearse18 and
+        // SoakHardening18 (disposable copies only).
+        Assert.Equal(26, StepBlock().Matches(script).Count);
+        Assert.Contains(StepBlock().Matches(script), m => m.Groups["s"].Value == "Rehearse18");
+        Assert.Contains(StepBlock().Matches(script), m => m.Groups["s"].Value == "SoakHardening18");
 
         // The shape check runs at load, before verify.local.ps1 is read or any step is chosen.
         Assert.True(script.IndexOf("\nAssert-PaperTargetShape", StringComparison.Ordinal) < script.IndexOf("verify.local.ps1') *> $null", StringComparison.Ordinal));

@@ -41,9 +41,21 @@ public sealed class OperationsObservatory
     private readonly IRiskAssessmentSource _risk;
     private readonly IClock _clock;
     private readonly IRuntimeEnvironmentDescriptor _environment;
+    private readonly IPaperOperationsReadSource _bounded;
 
     public OperationsObservatory(IKillSwitch killSwitch, IPaperExecutionStateSource paper, IRiskAssessmentSource risk, IClock clock, IRuntimeEnvironmentDescriptor environment)
+        : this(killSwitch, paper, risk, clock, environment, new PaperOperationsReadNotConfigured())
     {
+    }
+
+    /// <summary>
+    /// PAPER-HARDENING-1B: with a bounded persisted source. When it is configured the dashboard reads paper state from it -
+    /// bounded queries, never the account's full history; otherwise it falls back to <paramref name="paper"/>.
+    /// </summary>
+    public OperationsObservatory(IKillSwitch killSwitch, IPaperExecutionStateSource paper, IRiskAssessmentSource risk, IClock clock, IRuntimeEnvironmentDescriptor environment,
+        IPaperOperationsReadSource bounded)
+    {
+        _bounded = bounded ?? throw new ArgumentNullException(nameof(bounded));
         _killSwitch = killSwitch ?? throw new ArgumentNullException(nameof(killSwitch));
         _paper = paper ?? throw new ArgumentNullException(nameof(paper));
         _risk = risk ?? throw new ArgumentNullException(nameof(risk));
@@ -55,13 +67,12 @@ public sealed class OperationsObservatory
     public async Task<OperationalStatusView> ReadStatusAsync(CancellationToken cancellationToken = default)
     {
         var killSwitch = await _killSwitch.ReadAsync(null, cancellationToken).ConfigureAwait(false);
-        var read = await _paper.ReadAsync(cancellationToken).ConfigureAwait(false);
-        var paper = read.State;
+        var paper = await PaperStatusAsync(killSwitch, cancellationToken).ConfigureAwait(false);
         var gateBlocks = !new FinalShariahExecutionEligibilityGate().Evaluate(EligibilityProbe).Eligible;
         var risk = await _risk.RecentAsync(1, cancellationToken).ConfigureAwait(false);
         var latestRisk = risk.Assessments.Count > 0 ? risk.Assessments[0].Assessment.EvaluatedAtUtc : (DateTime?)null;
         var consistency = risk.State == RiskRecordState.Available ? await _risk.ConsistencyAsync(cancellationToken).ConfigureAwait(false) : RiskProjectionConsistency.Unavailable;
-        var persistence = Code(read.Persistence);
+        var persistence = paper.Persistence;
 
         var shariah = Shariah(gateBlocks);
         var environment = await _environment.DescribeAsync(cancellationToken).ConfigureAwait(false);
@@ -69,8 +80,8 @@ public sealed class OperationsObservatory
         return new OperationalStatusView(
             _clock.UtcNow,
             SystemMode: "ResearchAndObservation",
-            ExecutionMode: (paper?.Mode ?? ExecutionMode.Disabled).ToString(),
-            ExecutionAccountState: paper?.Account.State.ToString() ?? "NotConfigured",
+            ExecutionMode: paper.ExecutionMode,
+            ExecutionAccountState: paper.AccountState,
             KillSwitchState: killSwitch.ToString(),
             PaperReadiness: gateBlocks ? "Blocked" : "Unresolved",
             RealSecurityPaperEligibility: gateBlocks ? "Blocked" : "Unresolved",
@@ -121,6 +132,14 @@ public sealed class OperationsObservatory
     {
         var killSwitch = await _killSwitch.ReadAsync(null, cancellationToken).ConfigureAwait(false);
         var now = _clock.UtcNow;
+
+        var bounded = await _bounded.ReadAsync(killSwitch, now, cancellationToken).ConfigureAwait(false);
+
+        if (bounded.Persistence != PaperPersistenceState.NotConfigured)
+        {
+            return bounded.View ?? new PaperOperationsView(now, Code(bounded.Persistence), Configured: false, ExecutionMode.Disabled.ToString(), "NotConfigured", killSwitch.ToString(),
+                null, [], [], [], [], new PaperReconciliationView(Code(bounded.Persistence), false, 0, null, []), [], null, null);
+        }
 
         var read = await _paper.ReadAsync(cancellationToken).ConfigureAwait(false);
 
@@ -224,8 +243,8 @@ public sealed class OperationsObservatory
                     .Select(i => new ReconciliationExceptionView(i.Subject, i.Status.ToString(), i.Detail))],
             },
             [.. account.Audit.Skip(Math.Max(0, account.Audit.Count - MaxRows)).Select(e => new PaperAuditView(e.Sequence, e.AtUtc, e.Kind.ToString(), e.Subject, e.Detail))],
-            account.StateDigest(),
-            account.AuditDigest());
+            account.CurrentStateDigest(),
+            account.CurrentAuditDigest());
     }
 
     /// <summary>A safe, shortened stand-in for an idempotency key: the first 16 hex digits of its SHA-256.</summary>
@@ -237,13 +256,13 @@ public sealed class OperationsObservatory
     }
 
     /// <summary>Order id → last reconciliation status. A repeated subject never throws; the last record wins.</summary>
-    internal static Dictionary<string, string> OrderStatuses(IReadOnlyList<ReconciliationItemView> items) =>
+    public static Dictionary<string, string> OrderStatuses(IReadOnlyList<ReconciliationItemView> items) =>
         items.Where(i => i.Subject.StartsWith("order:", StringComparison.Ordinal))
             .GroupBy(i => i.Subject["order:".Length..], StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.Last().Status, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Reads the account's own reconciliation record (<c>subject=Status;…</c>). An unknown status stays "Unknown".</summary>
-    internal static IReadOnlyList<ReconciliationItemView> ParseReconciliation(string detail) =>
+    public static IReadOnlyList<ReconciliationItemView> ParseReconciliation(string detail) =>
         [.. (detail ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries).Select(part =>
         {
             var at = part.LastIndexOf('=');
@@ -317,7 +336,31 @@ public sealed class OperationsObservatory
         "RecordedBySealedStages",
         [SealedObservabilityBaseline.OwnershipShariahReviewPending]);
 
-    private static List<BlockerView> Blockers(bool gateBlocks, PaperExecutionState? paper, string persistence, KillSwitchState killSwitch, RiskProjectionConsistency consistency)
+    /// <summary>What the status header needs about paper: from the bounded source when configured, else the state source.</summary>
+    private sealed record PaperStatus(string Persistence, bool Available, string? AccountId, string ExecutionMode, string AccountState, bool ReconciliationRequired);
+
+    private async Task<PaperStatus> PaperStatusAsync(KillSwitchState killSwitch, CancellationToken cancellationToken)
+    {
+        var bounded = await _bounded.ReadAsync(killSwitch, _clock.UtcNow, cancellationToken).ConfigureAwait(false);
+
+        if (bounded.Persistence != PaperPersistenceState.NotConfigured)
+        {
+            var v = bounded.View;
+
+            return new(Code(bounded.Persistence), v?.Account is not null, v?.Account?.AccountId, v?.ExecutionMode ?? ExecutionMode.Disabled.ToString(),
+                v?.ExecutionAccountState ?? "NotConfigured",
+                v is not null && (v.Reconciliation.AccountReconciliationRequired || v.Reconciliation.OrdersAwaitingReconciliation > 0));
+        }
+
+        var read = await _paper.ReadAsync(cancellationToken).ConfigureAwait(false);
+        var paper = read.State;
+
+        return new(Code(read.Persistence), paper is not null, paper?.Account.AccountId, (paper?.Mode ?? ExecutionMode.Disabled).ToString(),
+            paper?.Account.State.ToString() ?? "NotConfigured",
+            paper is not null && (paper.Account.ReconciliationRequired || paper.Account.Orders.Any(o => o.NeedsReconciliation)));
+    }
+
+    private static List<BlockerView> Blockers(bool gateBlocks, PaperStatus paper, string persistence, KillSwitchState killSwitch, RiskProjectionConsistency consistency)
     {
         var blockers = new List<BlockerView>
         {
@@ -333,7 +376,7 @@ public sealed class OperationsObservatory
                 "no real security may be paper-traded until final execution-grade Shari'ah eligibility exists", nameof(FinalShariahExecutionEligibilityGate)));
         }
 
-        if (paper is null)
+        if (!paper.Available)
         {
             blockers.Add(new(SealedObservabilityBaseline.PaperPersistenceDeferred,
                 "no persisted paper account is available to this host (" + persistence + "); nothing is fabricated", "PAPER-PERSISTENCE-1"));
@@ -348,10 +391,10 @@ public sealed class OperationsObservatory
                 "the kill switch is " + killSwitch.ToString() + "; Unknown is read as engaged", nameof(IKillSwitch)));
         }
 
-        if (paper is not null && (paper.Account.ReconciliationRequired || paper.Account.Orders.Any(o => o.NeedsReconciliation)))
+        if (paper.Available && paper.ReconciliationRequired)
         {
             blockers.Add(new(SealedObservabilityBaseline.PaperReconciliationRequired,
-                "internal and external records disagree, or an order outcome is ambiguous; nothing is auto-corrected", paper.Account.AccountId));
+                "internal and external records disagree, or an order outcome is ambiguous; nothing is auto-corrected", paper.AccountId!));
         }
 
         // PAPER-HARDENING-1A: the account audit names an assessment the risk read model does not hold (or holds differently).

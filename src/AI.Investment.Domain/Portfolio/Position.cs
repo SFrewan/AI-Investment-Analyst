@@ -103,6 +103,71 @@ public sealed record Position
             securityId);
     }
 
+    /// <summary>
+    /// PAPER-HARDENING-1B: restores a SecurityId-keyed position exactly as a snapshot recorded it - the state the
+    /// Acquire/Dispose fold under <see cref="AccountingPrecisionPolicyV1"/> had reached. It computes nothing: every later
+    /// change still goes through <see cref="Acquire"/> and <see cref="Dispose"/>.
+    /// </summary>
+    /// <remarks>
+    /// It refuses what that fold can never produce: a negative quantity or cost basis, a closed position carrying a cost
+    /// basis (a full close relieves the rest, so a closed basis is exactly zero), amounts or quantities outside the
+    /// representable ranges of accounting-precision@1, or a cost and a realised P&amp;L in different currencies.
+    /// </remarks>
+    public static Position Restore(SecurityId securityId, string? displayInstrument, decimal quantity, Money costBasis, Money realisedPnL)
+    {
+        ArgumentNullException.ThrowIfNull(costBasis);
+        ArgumentNullException.ThrowIfNull(realisedPnL);
+
+        if (securityId.Value == Guid.Empty)
+        {
+            throw new DomainValidationException(nameof(securityId), "A restored position needs a SecurityId.");
+        }
+
+        if (quantity < 0m || costBasis.Amount < 0m)
+        {
+            throw new DomainRuleViolationException("Position.InvalidRestore", "A restored position never holds a negative quantity or cost basis.");
+        }
+
+        if (quantity == 0m && costBasis.Amount != 0m)
+        {
+            throw new DomainRuleViolationException("Position.InvalidRestore", "A closed position carries exactly zero cost basis under accounting-precision@1.");
+        }
+
+        if (costBasis.Currency != realisedPnL.Currency)
+        {
+            throw new DomainRuleViolationException("Position.InvalidRestore", "A restored position's cost and realised P&L are in one currency.");
+        }
+
+        if (!AccountingPrecisionPolicyV1.IsRepresentableQuantity(quantity)
+            || !AccountingPrecisionPolicyV1.IsRepresentableAmount(costBasis.Amount)
+            || !AccountingPrecisionPolicyV1.IsRepresentableAmount(realisedPnL.Amount))
+        {
+            throw new DomainRuleViolationException("Position.InvalidRestore", "A restored position lies outside accounting-precision@1's representable ranges.");
+        }
+
+        return new Position(
+            string.IsNullOrWhiteSpace(displayInstrument) ? securityId.Value.ToString("D") : displayInstrument.Trim(),
+            quantity,
+            costBasis,
+            realisedPnL,
+            securityId);
+    }
+
+    /// <summary>
+    /// PAPER-HARDENING-1B: the same position with every decimal at its minimal scale (trailing zeros removed). The value is
+    /// unchanged - this is not rounding - but the rendering no longer depends on where the decimals came from (a database
+    /// column's fixed scale, or a snapshot's canonical form).
+    /// </summary>
+    public Position Canonical() => new(
+        Instrument,
+        Minimal(Quantity),
+        Money.Create(Minimal(CostBasis.Amount), CostBasis.Currency),
+        Money.Create(Minimal(RealisedPnL.Amount), RealisedPnL.Currency),
+        SecurityId);
+
+    /// <summary>The value at its minimal scale: dividing by one with 28 trailing zeros normalises the scale exactly.</summary>
+    public static decimal Minimal(decimal value) => value / 1.0000000000000000000000000000m;
+
     /// <summary>Applies an acquisition.</summary>
     public Position Acquire(decimal quantity, Money notional)
     {

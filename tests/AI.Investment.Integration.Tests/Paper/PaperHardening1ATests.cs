@@ -354,7 +354,7 @@ public sealed class PaperHardening1ATests : IAsyncLifetime
         Assert.Equal(PaperSaveOutcome.Saved, (await SaveAsync(account, risk)).Outcome);
         Assert.Equal(1L, await CountAsync($"SELECT count(*) FROM risk_assessments WHERE assessment_id = '{risk.Assessment.AssessmentId:D}'"));
         Assert.Equal(2L, await CountAsync($"SELECT count(*) FROM risk_limit_results WHERE assessment_id = '{risk.Assessment.AssessmentId:D}'"));
-        Assert.Equal(account.StateDigest(), (await LoadAsync("atomic"))!.StateDigest());
+        Assert.Equal(account.StateDigestV2(), (await LoadAsync("atomic"))!.StateDigestV2());
         _output.WriteLine($"{point}: fired {fault.Describe()}, nothing durable, retry committed once");
     }
 
@@ -529,7 +529,8 @@ public sealed class PaperHardening1ATests : IAsyncLifetime
         FillFrom(live, a, 100m, 100m, T0.AddMinutes(2));
         var full = live.Reconcile(new ExternalStatement([new ExternalOrderRecord(a.Intent.OrderIntentId, 10m)], [new ExternalPositionRecord(A, 10m)], live.Cash), T0.AddMinutes(3));
         var s = live.Snapshot();
-        var legacy = PaperAccount.Rehydrate(s with { Reconciliations = [new PaperReconciliationRecord(s.Reconciliations[0].Sequence, s.Reconciliations[0].AtUtc, full)] });
+        // PAPER-HARDENING-1B: a full-history @2 account carrying the legacy-shaped (V1) reconciliation record.
+        var legacy = PaperTestHistory.ReloadV2(s with { Reconciliations = [new PaperReconciliationRecord(s.Reconciliations[0].Sequence, s.Reconciliations[0].AtUtc, full)] });
 
         Assert.Equal(PaperSaveOutcome.Saved, (await SaveAsync(legacy)).Outcome);
         Assert.Equal(0L, await CountAsync("SELECT count(*) FROM paper_reconciliations"));
@@ -553,7 +554,7 @@ public sealed class PaperHardening1ATests : IAsyncLifetime
         var again = (await LoadAsync("v1v2"))!;
         Assert.Equal([1, 2, 2], again.Reconciliations.Select(r => r.PersistenceVersion));
         Assert.Equal(reloaded.Reconciliations, again.Reconciliations, new RecordComparer());
-        Assert.Equal(reloaded.StateDigest(), again.StateDigest());
+        Assert.Equal(reloaded.StateDigestV2(), again.StateDigestV2());
         Assert.Equal(again.Reconciliations[1].Sequence, again.ReconciliationWatermark);
 
         // Tampering with a summary (or deleting it, so the exception items would read as a V1 record) refuses the load.
@@ -574,8 +575,9 @@ public sealed class PaperHardening1ATests : IAsyncLifetime
             await using (var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(c).Options, new ScopedWriteAuthorization()))
             {
                 await db.Database.UseTransactionAsync(transaction);
-                var refused = await Assert.ThrowsAsync<DomainRuleViolationException>(() => new EfPaperAccountStore(db).LoadAsync("v1v2"));
-                Assert.Equal("PaperAccount.RehydrationMismatch", refused.Rule);
+                // PAPER-HARDENING-1B: the @2 load fails closed - the tail does not reproduce the header (PaperAccountTailInconsistent).
+                var refused = await Assert.ThrowsAsync<PaperAccountUnavailableException>(() => new EfPaperAccountStore(db).LoadAsync("v1v2"));
+                Assert.Equal(PaperAccountUnavailableException.TailInconsistent, refused.Status);
             }
 
             await transaction.RollbackAsync();
@@ -633,7 +635,7 @@ public sealed class PaperHardening1ATests : IAsyncLifetime
         Assert.Equal(mismatches, items);
         Assert.True(maxRelevant <= 2, "the relevant set stays the orders changed since the watermark");
         Assert.True(cycles + items < v1Items / 20, $"V2 rows {cycles + items} vs V1 {v1Items}");
-        Assert.Equal(account.StateDigest(), (await LoadAsync("growth"))!.StateDigest());
+        Assert.Equal(account.StateDigestV2(), (await LoadAsync("growth"))!.StateDigestV2());
     }
 
     /// <summary>§27: the PAPER-SOAK-1 REPEATABLE READ load still holds with V2 records and atomic risk.</summary>

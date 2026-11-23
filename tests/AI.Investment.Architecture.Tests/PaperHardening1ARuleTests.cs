@@ -70,11 +70,13 @@ public sealed partial class PaperHardening1ARuleTests
             Assert.Equal(digest.GetString(), Sha256(Normalised(file.GetString()!)));
         }
 
-        // Exactly seventeen migrations: no migration 18 in this stage.
+        // Migration 17 is the seventeenth migration. PAPER-HARDENING-1B added exactly one after it (migration 18, its own
+        // manifest); nothing else follows 17.
         var migrations = Directory.EnumerateFiles(Path.Combine(Root(), "src", "AI.Investment.Infrastructure", "Persistence", "Migrations"), "2*.cs")
             .Where(f => !f.EndsWith(".Designer.cs", StringComparison.Ordinal)).Select(Path.GetFileNameWithoutExtension).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(17, migrations.Count);
-        Assert.Equal(PaperPersistenceMigration.HardeningId, migrations[^1]);
+        Assert.Equal(18, migrations.Count);
+        Assert.Equal(PaperPersistenceMigration.HardeningId, migrations[16]);
+        Assert.Equal(PaperPersistenceMigration.Hardening1BId, migrations[^1]);
     }
 
     [Fact]
@@ -160,13 +162,16 @@ public sealed partial class PaperHardening1ARuleTests
         Assert.Equal("DEFERRED_IDENTITY_PREREQUISITE", decisions["PerStrategyCapStatus"]);
         Assert.Equal("REQUIRES_REPLACEMENT_BEFORE_NEXT_NETWORK_STAGE", decisions["ExternalHttpPersonalContactConfiguration"]);
         Assert.Equal("reconciliation-persistence@2", decisions["ReconciliationPersistenceVersion"]);
-        Assert.Equal(20_000L, EfPaperAccountStore.MaxRehydrationSequence);
+        // PAPER-HARDENING-1B since implemented @2 and snapshots - in migration 18 and its own files, not in 1A's migration 17.
+        // The @1 full path keeps its 20,000 guard until an account transitions.
+        Assert.Equal(20_000L, EfPaperAccountStore.MaxV1RehydrationSequence);
+
+        var migration17 = File.ReadAllText(Path.Combine(Root(), "src", "AI.Investment.Infrastructure", "Persistence", "Migrations", PaperPersistenceMigration.HardeningId + ".cs"));
+        Assert.DoesNotMatch(SnapshotTable(), migration17);
+        Assert.DoesNotContain("paper-account-state@2", migration17, StringComparison.Ordinal);
 
         var sources = Directory.EnumerateFiles(Path.Combine(Root(), "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal)).Select(File.ReadAllText).ToList();
-
-        Assert.DoesNotContain(sources, s => s.Contains("paper-account-state@2", StringComparison.Ordinal) || s.Contains("paper-account-audit@2", StringComparison.Ordinal));
-        Assert.DoesNotContain(sources, s => SnapshotTable().IsMatch(s));
         Assert.Contains(sources, s => s.Contains("\"paper-account-state@1\"", StringComparison.Ordinal));
     }
 

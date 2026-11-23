@@ -32,9 +32,129 @@ public sealed class PaperAccountRecord
 
     public int LedgerEntryCount { get; set; }
 
+    /// <summary>
+    /// <c>paper-account-state@1</c>. For an @1 account, its current digest. For a transitioned account, frozen at the final
+    /// verified @1 value (also kept forever by its transition anchor). Null for an account born on the @2 chain, which never
+    /// had an @1 history (PAPER-HARDENING-1B).
+    /// </summary>
+    public string? StateDigest { get; set; }
+
+    /// <summary><c>paper-account-audit@1</c>; frozen or null exactly as <see cref="StateDigest"/>.</summary>
+    public string? AuditDigest { get; set; }
+
+    /// <summary>PAPER-HARDENING-1B: 1 (the default; every pre-18 row) or 2. Only the operator transition moves 1 to 2.</summary>
+    public int DigestVersion { get; set; } = 1;
+
+    /// <summary>@2: the <c>paper-history-chain@2</c> head at <see cref="Sequence"/>.</summary>
+    public string? HistoryHead { get; set; }
+
+    /// <summary>@2: the <c>paper-ledger-chain@2</c> head at <see cref="LedgerEntryCount"/>.</summary>
+    public string? LedgerHead { get; set; }
+
+    /// <summary>@2: the account commitment over both heads and cursors.</summary>
+    public string? DigestV2Commitment { get; set; }
+
+    /// <summary>@2: <c>paper-account-state@2</c> at <see cref="Sequence"/>.</summary>
+    public string? StateDigestV2 { get; set; }
+
+    /// <summary>@2: the sequence of the newest snapshot written (0: none yet). The threshold rule counts from it.</summary>
+    public long LastSnapshotSequence { get; set; }
+}
+
+/// <summary>
+/// PAPER-HARDENING-1B: a non-authoritative snapshot of an @2 account's running state - acceleration only, validated on every
+/// use and never trusted over the authoritative rows. The payload is the canonical bytes the digests were computed over.
+/// </summary>
+public sealed class PaperAccountSnapshotRecord
+{
+    public string AccountId { get; set; } = string.Empty;
+
+    public long SnapshotSequence { get; set; }
+
+    public int SnapshotSchemaVersion { get; set; }
+
+    public int DigestVersion { get; set; }
+
+    public string AccountingPolicyVersion { get; set; } = string.Empty;
+
+    public string HistoryChainVersion { get; set; } = string.Empty;
+
+    public long LedgerEntryCount { get; set; }
+
+    public string HistoryHead { get; set; } = string.Empty;
+
+    public string LedgerHead { get; set; } = string.Empty;
+
+    public string Commitment { get; set; } = string.Empty;
+
     public string StateDigest { get; set; } = string.Empty;
 
-    public string AuditDigest { get; set; } = string.Empty;
+    public string SnapshotDigest { get; set; } = string.Empty;
+
+    /// <summary>The position-order boundary the payload records (time, sequence): duplicated for inspection, checked equal.</summary>
+    public DateTime? BoundaryOccurredAtUtc { get; set; }
+
+    public long? BoundarySequence { get; set; }
+
+    public byte[] Payload { get; set; } = [];
+
+    /// <summary>Transition (kept forever), Threshold or Rebuild.</summary>
+    public string Kind { get; set; } = string.Empty;
+
+    /// <summary>Metadata only - outside every digest.</summary>
+    public DateTime CreatedAtUtc { get; set; }
+}
+
+/// <summary>
+/// PAPER-HARDENING-1B: the immutable evidence of one account's @1 -> @2 transition. It keeps the final verified
+/// <c>paper-account-state@1</c> and <c>-audit@1</c> forever, with the @2 values they were bound to. Never pruned, never updated.
+/// </summary>
+public sealed class PaperDigestTransitionRecord
+{
+    public string AccountId { get; set; } = string.Empty;
+
+    public string TransitionId { get; set; } = string.Empty;
+
+    public long TransitionSequence { get; set; }
+
+    public string V1StateDigest { get; set; } = string.Empty;
+
+    public string V1AuditDigest { get; set; } = string.Empty;
+
+    public long V1OrderCount { get; set; }
+
+    public long V1TransitionCount { get; set; }
+
+    public long V1FillCount { get; set; }
+
+    public long V1AuditCount { get; set; }
+
+    public long V1LedgerCount { get; set; }
+
+    public long V1PositionEventCount { get; set; }
+
+    public long V1ReconciliationCount { get; set; }
+
+    public string V2HistoryHead { get; set; } = string.Empty;
+
+    public string V2LedgerHead { get; set; } = string.Empty;
+
+    public string V2Commitment { get; set; } = string.Empty;
+
+    public string V2StateDigest { get; set; } = string.Empty;
+
+    public string SnapshotDigest { get; set; } = string.Empty;
+
+    public string AccountingPolicyVersion { get; set; } = string.Empty;
+
+    public int DigestVersion { get; set; }
+
+    public string TransitionToolVersion { get; set; } = string.Empty;
+
+    public DateTime TransitionedAtUtc { get; set; }
+
+    /// <summary>A ticket or change reference. Never personal data or a credential.</summary>
+    public string OperatorReference { get; set; } = string.Empty;
 }
 
 /// <summary>A paper order: the immutable intent, plus its current state as progress.</summary>

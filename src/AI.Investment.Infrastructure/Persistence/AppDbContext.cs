@@ -229,6 +229,12 @@ public sealed class AppDbContext : DbContext
     /// <summary>PAPER-HARDENING-1A: reconciliation-persistence@2 summaries.</summary>
     public DbSet<Paper.PaperReconciliationSummaryRecord> PaperReconciliations => Set<Paper.PaperReconciliationSummaryRecord>();
 
+    /// <summary>PAPER-HARDENING-1B: non-authoritative running-state snapshots of @2 accounts.</summary>
+    public DbSet<Paper.PaperAccountSnapshotRecord> PaperAccountSnapshots => Set<Paper.PaperAccountSnapshotRecord>();
+
+    /// <summary>PAPER-HARDENING-1B: the immutable @1 -> @2 transition anchors.</summary>
+    public DbSet<Paper.PaperDigestTransitionRecord> PaperDigestTransitions => Set<Paper.PaperDigestTransitionRecord>();
+
     public DbSet<Paper.RiskAssessmentRecord> RiskAssessments => Set<Paper.RiskAssessmentRecord>();
 
     public DbSet<Paper.RiskLimitResultRecord> RiskLimitResults => Set<Paper.RiskLimitResultRecord>();
@@ -1000,7 +1006,8 @@ public sealed class AppDbContext : DbContext
     private static bool IsPaperRecord(EntityEntry entry) =>
         entry.Entity is Paper.PaperAccountRecord or Paper.PaperOrderRecord or Paper.PaperOrderTransitionRecord or Paper.PaperFillRecord
             or Paper.PaperAuditEntryRecord or Paper.PaperReconciliationItemRecord or Paper.PaperReconciliationSummaryRecord
-            or Paper.RiskAssessmentRecord or Paper.RiskLimitResultRecord;
+            or Paper.RiskAssessmentRecord or Paper.RiskLimitResultRecord
+            or Paper.PaperAccountSnapshotRecord or Paper.PaperDigestTransitionRecord;
 
     /// <summary>The progress a paper header may record. Everything else about an account or an order is fixed at creation.</summary>
     private static bool IsPaperProgressUpdate(EntityEntry entry)
@@ -1011,6 +1018,11 @@ public sealed class AppDbContext : DbContext
             [
                 nameof(Paper.PaperAccountRecord.State), nameof(Paper.PaperAccountRecord.ReconciliationRequired), nameof(Paper.PaperAccountRecord.Sequence),
                 nameof(Paper.PaperAccountRecord.LedgerEntryCount), nameof(Paper.PaperAccountRecord.StateDigest), nameof(Paper.PaperAccountRecord.AuditDigest),
+
+                // PAPER-HARDENING-1B: the @2 progress. digest_version moves only 1 -> 2, by the operator transition; the
+                // database grants decide who may (paper_runtime may not), and the @1 digests are never written by an @2 save.
+                nameof(Paper.PaperAccountRecord.DigestVersion), nameof(Paper.PaperAccountRecord.HistoryHead), nameof(Paper.PaperAccountRecord.LedgerHead),
+                nameof(Paper.PaperAccountRecord.DigestV2Commitment), nameof(Paper.PaperAccountRecord.StateDigestV2), nameof(Paper.PaperAccountRecord.LastSnapshotSequence),
             ],
             Paper.PaperOrderRecord =>
             [

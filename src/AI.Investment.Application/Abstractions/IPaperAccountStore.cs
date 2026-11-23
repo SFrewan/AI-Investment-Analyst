@@ -23,6 +23,12 @@ public enum PaperSaveOutcome
 
     /// <summary>A value would lose precision or time resolution in storage, so the reload could not reproduce it. Nothing was written.</summary>
     PrecisionExceeded = 5,
+
+    /// <summary>
+    /// PAPER-HARDENING-1B: the account is on the @1 digests and is read-only under the 1B runtime until the operator transition
+    /// moves it to the @2 chain (PaperAccountRequiresDigestTransition). Nothing was written.
+    /// </summary>
+    RequiresDigestTransition = 6,
 }
 
 public sealed record PaperSaveResult(PaperSaveOutcome Outcome, string Detail)
@@ -63,4 +69,24 @@ public interface IPaperAccountStore
 
     /// <summary>The persisted account, or null when none has that id.</summary>
     Task<PaperAccount?> LoadAsync(string accountId, CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// PAPER-HARDENING-1B: an @2 account that cannot be loaded safely - refused, never repaired in passing. Writes are refused
+/// until the operator acts (rebuild, or investigation of an inconsistent tail).
+/// </summary>
+public sealed class PaperAccountUnavailableException(string accountId, string status, string detail)
+    : InvalidOperationException($"{status}: paper account {accountId} cannot be loaded: {detail}")
+{
+    public const string SnapshotUnavailable = "PaperSnapshotUnavailable";
+    public const string TailInconsistent = "PaperAccountTailInconsistent";
+    public const string ActiveTailTooLarge = "PaperActiveTailTooLarge";
+
+    /// <summary>This build's paper schema (migrations 16, 17 and 18) is not deployed to the database: nothing is queried or written.</summary>
+    public const string SchemaNotDeployed = "SchemaNotDeployed";
+
+    public string AccountId { get; } = accountId;
+
+    /// <summary>PaperSnapshotUnavailable (rebuild required), PaperAccountTailInconsistent (fail closed) or PaperActiveTailTooLarge.</summary>
+    public string Status { get; } = status;
 }

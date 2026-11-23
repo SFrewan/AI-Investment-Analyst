@@ -35,16 +35,11 @@ public sealed class PaperHardening1AMigrationTests
         return string.Join(';', parts);
     }
 
-    private static async Task SaveAsync(DisposableDatabase db, PaperAccount account)
-    {
-        var authorization = new ScopedWriteAuthorization();
-        await using var context = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(db.ConnectionString).Options, authorization);
-
-        using (authorization.Authorize(SeamTestDecisions.ExecuteDecision(T0)))
-        {
-            Assert.Equal(PaperSaveOutcome.Saved, (await new EfPaperAccountStore(context).SaveAsync(account)).Outcome);
-        }
-    }
+    /// <summary>
+    /// PAPER-HARDENING-1B: an @1 account is written as the pre-1B store wrote it (the 1B runtime has no @1 writer, and its store
+    /// needs migration 18); this is how @1 paper state exists on a migration 16 or 17 database.
+    /// </summary>
+    private static Task SaveAsync(DisposableDatabase db, PaperAccount account) => PaperTestHistory.SaveV1Async(db.ConnectionString, account);
 
     private static async Task<PaperAccount?> LoadAsync(DisposableDatabase db, string id)
     {
@@ -54,8 +49,9 @@ public sealed class PaperHardening1AMigrationTests
     }
 
     /// <summary>
-    /// The paper state a migration-16 database can hold, written as rows (this build's store needs 17): an account with a
-    /// fill and a V1 reconciliation, saved through a migration-17 database and copied across at the SQL level.
+    /// The paper state a migration-16 database can hold, written as rows: an @1 account with a fill and a V1 reconciliation,
+    /// written (as the pre-1B store did) to a staging database at the newest migration and copied across at the SQL level -
+    /// columns migration 16 does not have are dropped by json_populate_record.
     /// </summary>
     private static async Task<(PaperAccount Account, DisposableDatabase Sixteen)> SixteenWithPaperStateAsync()
     {
@@ -73,7 +69,7 @@ public sealed class PaperHardening1AMigrationTests
 
         await using (var staging = await DisposableDatabase.CreateAsync(Base!, "pp1"))
         {
-            await staging.MigrateToAsync(PaperPersistenceMigration.HardeningId);
+            await staging.MigrateToAsync(PaperPersistenceMigration.Hardening1BId);
             await SaveAsync(staging, account);
 
             foreach (var table in new[] { "paper_accounts", "paper_orders", "paper_order_transitions", "paper_fills", "paper_audit_entries", "paper_reconciliation_items", "ledger_entries", "position_events" })
@@ -110,8 +106,12 @@ public sealed class PaperHardening1AMigrationTests
             Assert.Equal(2L, await LongAsync(sixteen, "SELECT count(*) FROM pg_trigger WHERE tgname IN ('trg_ledger_entries_paper_marker_guard', 'trg_position_events_paper_marker_guard') AND tgenabled = 'O'"));
             Assert.Equal(17, (await sixteen.AppliedAsync()).Count);
 
-            // V1 history reads unchanged through this build's store.
+            // V1 history reads unchanged through this build's store - which needs migration 18 (PAPER-HARDENING-1B), and reads
+            // an account that 18 leaves at digest_version = 1 through the @1 full path.
+            await sixteen.MigrateToAsync(PaperPersistenceMigration.Hardening1BId);
+            Assert.Equal(1L, await LongAsync(sixteen, "SELECT digest_version FROM paper_accounts WHERE account_id = 'm17'"));
             var reloaded = (await LoadAsync(sixteen, "m17"))!;
+            Assert.Equal(1, reloaded.DigestVersion);
             Assert.Equal(account.StateDigest(), reloaded.StateDigest());
             Assert.Equal(account.AuditDigest(), reloaded.AuditDigest());
             Assert.Equal(1, Assert.Single(reloaded.Reconciliations).PersistenceVersion);
@@ -145,9 +145,9 @@ public sealed class PaperHardening1AMigrationTests
             Assert.Equal(0L, await LongAsync(sixteen, "SELECT count(*) FROM pg_trigger WHERE tgname LIKE '%paper_marker_guard'"));
             Assert.Equal(0L, await LongAsync(sixteen, "SELECT count(*) FROM pg_proc WHERE proname IN ('paper_ledger_marker_guard', 'paper_position_marker_guard')"));
 
-            // Forward again, then a V2 reconciliation: the downgrade now refuses and loses nothing.
+            // Forward again, then a V2 reconciliation written as a 1A-era writer would: the downgrade now refuses and loses nothing.
             await sixteen.MigrateToAsync(PaperPersistenceMigration.HardeningId);
-            var reloaded = (await LoadAsync(sixteen, "m17"))!;
+            var reloaded = account;
             reloaded.Reconcile(new ExternalStatement([], [new ExternalPositionRecord(A, reloaded.Held(A))], reloaded.Cash), T0.AddMinutes(30));
             await SaveAsync(sixteen, reloaded);
 
@@ -157,8 +157,10 @@ public sealed class PaperHardening1AMigrationTests
             Assert.Contains("PaperHardening1ARollbackRefused", refusal.MessageText, StringComparison.Ordinal);
             Assert.Equal(17, (await sixteen.AppliedAsync()).Count);
             Assert.Equal(withV2, await ContentAsync(sixteen) + "|" + await sixteen.ScalarAsync("SELECT count(*) FROM paper_reconciliations"));
+
+            // This build reads it through migration 18, still @1, unchanged.
+            await sixteen.MigrateToAsync(PaperPersistenceMigration.Hardening1BId);
             Assert.Equal(reloaded.StateDigest(), (await LoadAsync(sixteen, "m17"))!.StateDigest());
-            _ = account;
         }
     }
 }

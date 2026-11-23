@@ -33,10 +33,13 @@ public static class PaperPersistenceMigration
     /// <summary>PAPER-HARDENING-1A: migration 17. Created, tested on disposable copies, and not deployed to the real paper environment or Production.</summary>
     public const string HardeningId = "20261122131100_PaperHardening1A";
 
+    /// <summary>PAPER-HARDENING-1B: migration 18. Created, applied to disposable copies only; not deployed to the real paper environment or Production.</summary>
+    public const string Hardening1BId = "20261123152034_PaperHardening1B";
+
     /// <summary>
-    /// Whether the database holds the schema this build's paper store reads: migration 16 AND migration 17 (the store reads
-    /// paper_reconciliations). A migration-16 database reads as not deployed for this build - nothing is queried that it does
-    /// not have, and nothing is fabricated.
+    /// Whether the database holds the schema this build's paper store reads: migrations 16, 17 AND 18 (the store reads
+    /// paper_reconciliations, the @2 header columns, snapshots and anchors). A migration-16 or -17 database reads as not
+    /// deployed for this build - nothing is queried that it does not have, and nothing is fabricated.
     /// </summary>
     internal static async Task<bool> IsDeployedAsync(AppDbContext db, CancellationToken cancellationToken)
     {
@@ -44,7 +47,7 @@ public static class PaperPersistenceMigration
         {
             var applied = await db.Database.GetAppliedMigrationsAsync(cancellationToken).ConfigureAwait(false);
 
-            return applied.Contains(Id, StringComparer.Ordinal) && applied.Contains(HardeningId, StringComparer.Ordinal);
+            return applied.Contains(Id, StringComparer.Ordinal) && applied.Contains(HardeningId, StringComparer.Ordinal) && applied.Contains(Hardening1BId, StringComparer.Ordinal);
         }
         catch (NpgsqlException)
         {
@@ -106,6 +109,11 @@ public sealed class EfPaperExecutionStateSource : IPaperExecutionStateSource
         catch (PaperHistoryTooLargeException)
         {
             return new(PaperPersistenceState.TooLargeToProject, null);
+        }
+        catch (PaperAccountUnavailableException)
+        {
+            // PAPER-HARDENING-1B: an @2 account no snapshot can resume, or an inconsistent tail - refused, never guessed.
+            return new(PaperPersistenceState.HistoryUnavailable, null);
         }
     }
 }

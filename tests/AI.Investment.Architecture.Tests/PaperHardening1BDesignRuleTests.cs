@@ -53,21 +53,26 @@ public sealed class PaperHardening1BDesignRuleTests
         Assert.True(File.Exists(Path.Combine(Root(), d.GetProperty("Adr").GetString()!)));
     }
 
+    /// <summary>
+    /// The design stage shipped nothing; PAPER-HARDENING-1B-IMPLEMENTATION then added exactly migration 18. The non-shipping
+    /// prototype is still referenced by no shipping code (the implementation re-implemented its rules), and the @1 digests
+    /// remain.
+    /// </summary>
     [Fact]
     public void The_design_stage_shipped_nothing()
     {
         var migrations = Directory.EnumerateFiles(Path.Combine(Root(), "src", "AI.Investment.Infrastructure", "Persistence", "Migrations"), "2*.cs")
             .Where(f => !f.EndsWith(".Designer.cs", StringComparison.Ordinal)).Select(Path.GetFileNameWithoutExtension).Order(StringComparer.Ordinal).ToList();
 
-        Assert.Equal(17, migrations.Count);
-        Assert.Equal(PaperPersistenceMigration.HardeningId, migrations[^1]);
-        Assert.Equal(20_000L, EfPaperAccountStore.MaxRehydrationSequence);
+        Assert.Equal(18, migrations.Count);
+        Assert.Equal(PaperPersistenceMigration.HardeningId, migrations[16]);
+        Assert.Equal(PaperPersistenceMigration.Hardening1BId, migrations[^1]);
+        Assert.Equal(20_000L, EfPaperAccountStore.MaxV1RehydrationSequence);
 
         var sources = Directory.EnumerateFiles(Path.Combine(Root(), "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal)).Select(File.ReadAllText).ToList();
 
-        Assert.DoesNotContain(sources, s => s.Contains("BoundedHistoryPrototype", StringComparison.Ordinal) || s.Contains("AIINV:PAPER:HISTORY:V2", StringComparison.Ordinal)
-            || s.Contains("paper_account_snapshots", StringComparison.Ordinal) || s.Contains("paper_account_digest_transitions", StringComparison.Ordinal));
+        Assert.DoesNotContain(sources, s => s.Contains("BoundedHistoryPrototype", StringComparison.Ordinal));
         Assert.Contains(sources, s => s.Contains("\"paper-account-state@1\"", StringComparison.Ordinal));
     }
 }

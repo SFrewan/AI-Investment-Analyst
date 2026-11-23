@@ -89,6 +89,7 @@ public static class DependencyInjection
         // register real ones first, which is why these are TryAdd.
         services.TryAddSingleton<IPaperExecutionStateSource, PaperExecutionStateNotConfigured>();
         services.TryAddSingleton<IRiskAssessmentSource, RiskAssessmentsNotRecorded>();
+        services.TryAddSingleton<IPaperOperationsReadSource, PaperOperationsReadNotConfigured>();
         services.TryAddSingleton<IRuntimeEnvironmentDescriptor, RuntimeEnvironmentNotDeclared>();
         services.AddScoped<OperationsObservatory>();
 

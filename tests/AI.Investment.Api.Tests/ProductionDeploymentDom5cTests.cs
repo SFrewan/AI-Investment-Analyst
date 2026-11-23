@@ -185,9 +185,18 @@ public sealed class ProductionDeploymentDom5cTests
             // PAPER-HARDENING-1A: migration 17 is declared by its own manifest, in order after 16; neither authorises Production.
             using var hardening = JsonDocument.Parse(File.ReadAllText(Path_("declarations/deployment/paper-hardening-1a-manifest.json")));
 
+            // PAPER-HARDENING-1B: migration 18 likewise, by its own manifest, in order after 17; it authorises nothing either.
+            using var bounded = JsonDocument.Parse(File.ReadAllText(Path_("declarations/deployment/paper-hardening-1b-manifest.json")));
+
             Assert.Equal(
-                [migration.GetProperty("MigrationId").GetString()!, hardening.RootElement.GetProperty("Migration").GetProperty("MigrationId").GetString()!],
+                [migration.GetProperty("MigrationId").GetString()!, hardening.RootElement.GetProperty("Migration").GetProperty("MigrationId").GetString()!,
+                    bounded.RootElement.GetProperty("Migration").GetProperty("MigrationId").GetString()!],
                 onDisk.Skip(15).ToList());
+            Assert.Equal(18, bounded.RootElement.GetProperty("Migration").GetProperty("Number").GetInt32());
+            Assert.Equal(hardening.RootElement.GetProperty("Migration").GetProperty("MigrationId").GetString(),
+                bounded.RootElement.GetProperty("Migration").GetProperty("PreviousMigrationId").GetString());
+            Assert.False(bounded.RootElement.GetProperty("ProductionApplyAuthorized").GetBoolean());
+            Assert.False(bounded.RootElement.GetProperty("Migration18AppliedToProduction").GetBoolean());
             Assert.Equal(16, migration.GetProperty("Order").GetInt32());
             Assert.Equal(17, hardening.RootElement.GetProperty("Migration").GetProperty("Number").GetInt32());
             Assert.False(later.RootElement.GetProperty("ProductionApplyAuthorized").GetBoolean());

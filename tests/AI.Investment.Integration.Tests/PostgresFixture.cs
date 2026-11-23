@@ -108,6 +108,8 @@ public sealed class PostgresFixture : IAsyncLifetime
             "public"."operating_cycles",
             "public"."opportunities",
             "public"."outbox_messages",
+            "public"."paper_account_digest_transitions",
+            "public"."paper_account_snapshots",
             "public"."paper_accounts",
             "public"."paper_audit_entries",
             "public"."paper_fills",

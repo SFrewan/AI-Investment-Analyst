@@ -153,9 +153,16 @@ public sealed class ControlledPaperRuntime
             return disabled;
         }
 
-        if (await LoadAsync(cancellationToken).ConfigureAwait(false) is not null)
+        try
         {
-            return new(ControlledPaperOutcome.NoChange, PaperRefusalCode.None, "the account exists and is already funded; nothing is posted again");
+            if (await LoadAsync(cancellationToken).ConfigureAwait(false) is not null)
+            {
+                return new(ControlledPaperOutcome.NoChange, PaperRefusalCode.None, "the account exists and is already funded; nothing is posted again");
+            }
+        }
+        catch (PaperAccountUnavailableException e)
+        {
+            return Unavailable(e);
         }
 
         if (_options.InitialFunding <= 0m)
@@ -187,7 +194,12 @@ public sealed class ControlledPaperRuntime
             return disabled;
         }
 
-        var account = await LoadAsync(cancellationToken).ConfigureAwait(false);
+        var (account, refused) = await LoadWritableAsync(cancellationToken).ConfigureAwait(false);
+
+        if (refused is not null)
+        {
+            return refused;
+        }
 
         if (account is null)
         {
@@ -253,7 +265,13 @@ public sealed class ControlledPaperRuntime
             return disabled;
         }
 
-        var account = await LoadAsync(cancellationToken).ConfigureAwait(false);
+        var (account, refused) = await LoadWritableAsync(cancellationToken).ConfigureAwait(false);
+
+        if (refused is not null)
+        {
+            return refused;
+        }
+
         var order = account?.FindByIdempotencyKey(idempotencyKey);
 
         if (account is null || order is null)
@@ -316,8 +334,15 @@ public sealed class ControlledPaperRuntime
             return disabled;
         }
 
-        var account = await LoadAsync(cancellationToken).ConfigureAwait(false);
-        var fill = account?.Orders.SelectMany(o => o.Fills).FirstOrDefault(f => string.Equals(f.FillId, fillId, StringComparison.Ordinal));
+        var (account, refused) = await LoadWritableAsync(cancellationToken).ConfigureAwait(false);
+
+        if (refused is not null)
+        {
+            return refused;
+        }
+
+        // PAPER-HARDENING-1B: found wherever it is - in memory, or in the persisted history before the snapshot.
+        var fill = string.IsNullOrWhiteSpace(fillId) ? null : account?.FindFill(fillId);
 
         if (account is null || fill is null)
         {
@@ -349,7 +374,12 @@ public sealed class ControlledPaperRuntime
             return disabled;
         }
 
-        var account = await LoadAsync(cancellationToken).ConfigureAwait(false);
+        var (account, refused) = await LoadWritableAsync(cancellationToken).ConfigureAwait(false);
+
+        if (refused is not null)
+        {
+            return refused;
+        }
 
         if (account is null)
         {
@@ -383,6 +413,7 @@ public sealed class ControlledPaperRuntime
                 PaperSaveOutcome.Saved => new(ControlledPaperOutcome.Persisted, PaperRefusalCode.None, detail),
                 PaperSaveOutcome.NothingToSave => new(ControlledPaperOutcome.NoChange, PaperRefusalCode.None, saved.Detail),
                 PaperSaveOutcome.IdempotencyConflict => new(ControlledPaperOutcome.Refused, PaperRefusalCode.IdempotencyConflict, saved.Detail),
+                PaperSaveOutcome.RequiresDigestTransition => new(ControlledPaperOutcome.Refused, PaperRefusalCode.AccountRequiresDigestTransition, saved.Detail),
                 _ => new(ControlledPaperOutcome.Refused, PaperRefusalCode.InvalidRequest, saved.Outcome + ": " + saved.Detail),
             };
         }
@@ -406,6 +437,31 @@ public sealed class ControlledPaperRuntime
             ProposedBy.Service("controlled-paper-runtime", "1"),
             key,
             atUtc);
+
+    /// <summary>
+    /// PAPER-HARDENING-1B: the account for a write. An @1 account is read-only under this runtime until its operator
+    /// transition; an @2 account that cannot be loaded safely (no valid snapshot, inconsistent tail, oversized tail) refuses
+    /// every write until the operator acts. Neither case writes anything.
+    /// </summary>
+    private async Task<(PaperAccount? Account, ControlledPaperResult? Refused)> LoadWritableAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var account = await LoadAsync(cancellationToken).ConfigureAwait(false);
+
+            return account is { DigestVersion: 1 }
+                ? (null, new(ControlledPaperOutcome.Refused, PaperRefusalCode.AccountRequiresDigestTransition,
+                    PaperAccount.RequiresDigestTransitionCode + ": the account is on the @1 digests and is read-only until the operator transition; nothing was written"))
+                : (account, null);
+        }
+        catch (PaperAccountUnavailableException e)
+        {
+            return (null, Unavailable(e));
+        }
+    }
+
+    private static ControlledPaperResult Unavailable(PaperAccountUnavailableException e) =>
+        new(ControlledPaperOutcome.Refused, PaperRefusalCode.AccountHistoryUnavailable, e.Status + ": " + e.Message + "; nothing was written");
 
     private ControlledPaperResult? Disabled() =>
         Mode == ExecutionMode.Paper && !string.IsNullOrWhiteSpace(_options.AccountId)

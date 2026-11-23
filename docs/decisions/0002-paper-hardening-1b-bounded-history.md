@@ -1,6 +1,6 @@
 # ADR 0002 — Paper account bounded durable history (PAPER-HARDENING-1B)
 
-- **Status:** Accepted design (PAPER-HARDENING-1B-DESIGN). Not implemented. Migration 18 is not created.
+- **Status:** Accepted design (PAPER-HARDENING-1B-DESIGN). **Implemented** by PAPER-HARDENING-1B-IMPLEMENTATION: migration 18 `20261123152034_PaperHardening1B` is CREATED_NOT_DEPLOYED (applied to disposable copies only). The implementation's amendments to this text - canonical binary payload, record-hash domain, policy 3 narrower than §12, nullable @1 digests for @2-native accounts, session-level transition lock, snapshot-before-anchor order, @2 internal state digest in V2 reconciliation records, canonical decimal rendering - are listed with their reasons in `declarations/deployment/paper-hardening-1b-implementation.json`. The design text below is the approved design as it was.
 - **Parent:** PAPER-HARDENING-1A `10454efb3596b6d4721ac016825576b2813c7d36` (migration 17 created, not deployed).
 - **Declaration:** `declarations/deployment/paper-hardening-1b-design.json`.
 - **Evidence:** `artifacts/verify/paper-hardening-1b-design.md`. The prototype and benchmark are `tests/AI.Investment.Integration.Tests/Paper/Design/` (test-only, non-shipping).

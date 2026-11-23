@@ -270,7 +270,7 @@ public static class StatusTone
     {
         "Blocked", "Killed", "Engaged", "Unknown", "Fail", "Refused", "ReconciliationRequired", "Ambiguous", "Stale",
         "QuantityMismatch", "CashMismatch", "MissingInternal", "MissingExternal", "IdentityUnresolved", "Unavailable",
-        "Rejected", "AttentionRequired", "Overdue", "TooLargeToProject", "GapDetected", "Mismatched", "RiskProjectionRepairRequiresSourceEvidence",
+        "Rejected", "AttentionRequired", "Overdue", "TooLargeToProject", "HistoryUnavailable", "GapDetected", "Mismatched", "RiskProjectionRepairRequiresSourceEvidence",
     };
 
     private static readonly HashSet<string> Neutral = new(StringComparer.Ordinal)

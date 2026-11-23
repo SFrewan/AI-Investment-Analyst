@@ -274,6 +274,12 @@ public interface IPaperSoakHost
     void SetKillSwitch(bool engaged);
 
     bool SupportsFaults { get; }
+
+    /// <summary>
+    /// PAPER-HARDENING-1B: the deep history verifier's findings for the account (a database host recomputes both chains from
+    /// genesis and checks every snapshot, the anchor and the header); none where there is no database.
+    /// </summary>
+    Task<IReadOnlyList<string>> VerifyHistoryAsync(string accountId) => Task.FromResult<IReadOnlyList<string>>([]);
 }
 
 /// <summary>Latency samples per operation, in milliseconds.</summary>
@@ -358,6 +364,9 @@ public sealed class SoakCounters
     public int Checkpoints { get; set; }
     public int Restarts { get; set; }
     public int RecoveryFailures { get; set; }
+
+    /// <summary>PAPER-HARDENING-1B: deep-verifier findings (snapshot, anchor, header or chain disagreement).</summary>
+    public int SnapshotIntegrityFailures { get; set; }
     public int UnexpectedExceptions { get; set; }
     public List<string> OutcomeLines { get; } = [];
 
@@ -443,18 +452,26 @@ public sealed partial class PaperSoakEngine
 
     private sealed record Economics(decimal Cash, string Positions, int Fills, int Orders, long Sequence)
     {
-        public static Economics Of(PaperAccount a) => new(a.Cash.Amount,
+        /// <summary>
+        /// PAPER-HARDENING-1B: order and fill counts are the authoritative ones - a resumed @2 account holds only its active
+        /// orders in memory - so a database host counts the rows; the in-memory layer's accounts hold their full history.
+        /// </summary>
+        public static Economics Of(PaperAccount a, long? orders = null, long? fills = null) => new(a.Cash.Amount,
             string.Join(';', a.Positions.Positions.Select(p => p.SecurityId!.Value.Value.ToString("N")[..4] + ":" + p.Quantity.ToString(CultureInfo.InvariantCulture) + "@" + p.CostBasis.Amount.ToString(CultureInfo.InvariantCulture))),
-            a.Orders.Sum(o => o.Fills.Count), a.Orders.Count, a.Sequence);
+            fills is { } f ? (int)f : a.Orders.Sum(o => o.Fills.Count), orders is { } o ? (int)o : a.Orders.Count, a.Sequence);
 
         public bool SameEconomics(Economics other) => Cash == other.Cash && Positions == other.Positions && Fills == other.Fills && Orders == other.Orders;
     }
+
+    private async Task<Economics> EconomicsAsync(PaperAccount a) => Economics.Of(a,
+        await _host.ScalarAsync($"SELECT count(*) FROM paper_orders WHERE account_id = '{_workload.AccountId}'"),
+        await _host.ScalarAsync($"SELECT count(*) FROM paper_fills WHERE account_id = '{_workload.AccountId}'"));
 
     private async Task ExecuteAsync(SoakAction action)
     {
         Counters.Attempts++;
         var account = (await LoadAsync())!;
-        var before = Economics.Of(account);
+        var before = await EconomicsAsync(account);
 
         switch (action.Kind)
         {
@@ -480,7 +497,7 @@ public sealed partial class PaperSoakEngine
 
                 if (ExpectWrite(action, r, before) && r.Reconciliation is { } result)
                 {
-                    var after = Economics.Of((await LoadAsync())!);
+                    var after = (await EconomicsAsync((await LoadAsync())!));
 
                     if (!after.SameEconomics(before))
                     {
@@ -528,9 +545,9 @@ public sealed partial class PaperSoakEngine
                         Fail(action, "an agreeing resolution did not clear the reconciliation");
                     }
 
-                    if (!Economics.Of(after).SameEconomics(before))
+                    if (await EconomicsAsync(after) is var resolved && !resolved.SameEconomics(before))
                     {
-                        Fail(action, "a resolution changed the books");
+                        Fail(action, "a resolution changed the books: " + before + " -> " + resolved);
                     }
                 }
 
@@ -556,7 +573,8 @@ public sealed partial class PaperSoakEngine
             case SoakKind.RedeliverFill:
             {
                 var reference = action.RefSeq >= 0 ? _workload.Actions[(int)action.RefSeq].Key : null;
-                var fills = account.Orders.FirstOrDefault(o => o.Intent.IdempotencyKey == reference)?.Fills;
+                // PAPER-HARDENING-1B: the order is found wherever it is - in memory or before the snapshot.
+                var fills = reference is null ? null : account.FindByIdempotencyKey(reference)?.Fills;
                 var fill = fills is { Count: > 0 } ? fills[0] : null;
 
                 if (fill is null)
@@ -570,7 +588,7 @@ public sealed partial class PaperSoakEngine
 
                 if (ExpectWrite(action, r, before))
                 {
-                    if (r.Detail != "duplicate ignored" || !Economics.Of((await LoadAsync())!).SameEconomics(before))
+                    if (r.Detail != "duplicate ignored" || !(await EconomicsAsync((await LoadAsync())!)).SameEconomics(before))
                     {
                         Counters.DuplicateFillEconomicEffects++;
                         Fail(action, "a redelivered fill had an economic effect");
@@ -649,7 +667,7 @@ public sealed partial class PaperSoakEngine
 
             var after = (await LoadAsync())!;
 
-            if (after.Orders.Count(o => o.Intent.IdempotencyKey == command.IdempotencyKey) != 1 || after.Orders.Count != before.Orders + 1)
+            if (after.FindByIdempotencyKey(command.IdempotencyKey) is null || (await EconomicsAsync(after)).Orders != before.Orders + 1)
             {
                 Counters.DuplicateOrderEconomicEffects++;
                 Fail(action, "the fault retry did not leave exactly one order");
@@ -705,7 +723,7 @@ public sealed partial class PaperSoakEngine
 
             case "NoChange":
                 Counters.NoOps++;
-                if (!Economics.Of(after2!).SameEconomics(before))
+                if (!(await EconomicsAsync(after2!)).SameEconomics(before))
                 {
                     Counters.DuplicateOrderEconomicEffects++;
                     Fail(action, "a duplicate request had an economic effect");
@@ -720,7 +738,7 @@ public sealed partial class PaperSoakEngine
                     Counters.OutOfPolicyRefusals++;
                 }
 
-                if (result.Order is not null || Economics.Of((await LoadAsync())!) is var e && !e.SameEconomics(before))
+                if (result.Order is not null || (await EconomicsAsync((await LoadAsync())!)) is var e && !e.SameEconomics(before))
                 {
                     if (action.Kind is SoakKind.StaleBuy or SoakKind.FutureBuy)
                     {
@@ -1038,8 +1056,9 @@ public sealed partial class PaperSoakEngine
             problems.Add($"ledger positions {account.PositionsAtCost} != replayed cost {carrying}");
         }
 
-        var gains = account.Ledger.Where(e => e.Credit == AI.Investment.Domain.Capital.LedgerAccount.RealisedGains).Sum(e => e.Amount.Amount)
-            - account.Ledger.Where(e => e.Debit == AI.Investment.Domain.Capital.LedgerAccount.RealisedLosses).Sum(e => e.Amount.Amount);
+        // PAPER-HARDENING-1B: from the ledger balances (snapshot plus tail for a resumed account), not the in-memory entries.
+        var running = account.RunningState();
+        var gains = running.Balance(AI.Investment.Domain.Capital.LedgerAccount.RealisedGains).Amount - running.Balance(AI.Investment.Domain.Capital.LedgerAccount.RealisedLosses).Amount;
 
         if (gains != account.RealisedPnL.Amount)
         {
@@ -1067,9 +1086,22 @@ public sealed partial class PaperSoakEngine
             }
         }
 
-        if (account.StateDigest() != PaperAccount.Rehydrate(account.Snapshot()).StateDigest())
+        // A full-history account reproduces its @1 digest through the @1 reload; every account reproduces its @2 state on a
+        // fresh reload; a database host also runs the deep verifier (both chains from genesis, every snapshot and the anchor).
+        if (!account.IsResumed && account.StateDigest() != PaperAccount.Rehydrate(account.Snapshot()).StateDigest())
         {
             problems.Add("state digest not reproduced");
+        }
+
+        if (account.StateDigestV2() != (await LoadAsync())!.StateDigestV2())
+        {
+            problems.Add("@2 state digest not reproduced on reload");
+        }
+
+        foreach (var finding in await _host.VerifyHistoryAsync(_workload.AccountId))
+        {
+            Counters.SnapshotIntegrityFailures++;
+            problems.Add("deep verifier: " + finding);
         }
 
         if (await _host.ScalarAsync("SELECT (SELECT count(*) FROM ledger_entries WHERE paper_account_id IS NULL OR paper_ordinal IS NULL) + (SELECT count(*) FROM position_events WHERE paper_account_id IS NULL OR security_id IS NULL OR sequence IS NULL)") is long unmarked && unmarked != 0)
@@ -1086,14 +1118,22 @@ public sealed partial class PaperSoakEngine
             problems.Add(gaps + " risk projection gaps");
         }
 
-        if (await _host.ScalarAsync($"SELECT count(*) FROM paper_fills WHERE account_id = '{_workload.AccountId}'") is long fillRows && fillRows != fills.Count)
+        // Every applied fill is exactly one fill row, and every admitted intent exactly one order row (authoritative counts).
+        if (await _host.ScalarAsync($"SELECT count(*) FROM paper_fills WHERE account_id = '{_workload.AccountId}'") is long fillRows
+            && await _host.ScalarAsync($"SELECT count(*) FROM paper_audit_entries WHERE account_id = '{_workload.AccountId}' AND kind = 'FillApplied'") is long applied && fillRows != applied)
         {
-            problems.Add($"fill rows {fillRows} != account fills {fills.Count}");
+            problems.Add($"fill rows {fillRows} != FillApplied entries {applied}");
         }
 
-        if (await _host.ScalarAsync($"SELECT count(*) FROM paper_orders WHERE account_id = '{_workload.AccountId}'") is long orderRows && orderRows != account.Orders.Count)
+        if (await _host.ScalarAsync($"SELECT count(*) FROM paper_orders WHERE account_id = '{_workload.AccountId}'") is long orderRows
+            && await _host.ScalarAsync($"SELECT count(*) FROM paper_audit_entries WHERE account_id = '{_workload.AccountId}' AND kind = 'IntentAdmitted'") is long admitted && orderRows != admitted)
         {
-            problems.Add($"order rows {orderRows} != account orders {account.Orders.Count}");
+            problems.Add($"order rows {orderRows} != IntentAdmitted entries {admitted}");
+        }
+
+        if (!account.IsResumed && await _host.ScalarAsync($"SELECT count(*) FROM paper_orders WHERE account_id = '{_workload.AccountId}'") is long allRows && allRows != account.Orders.Count)
+        {
+            problems.Add($"order rows {allRows} != account orders {account.Orders.Count}");
         }
 
         foreach (var problem in problems)
@@ -1108,6 +1148,13 @@ public sealed partial class PaperSoakEngine
     {
         var deterministic = new HashSet<string>(account.Orders.SelectMany(o => new[] { o.Intent.OrderIntentId.ToString("D"), o.Intent.SecurityId.Value.ToString("D") }), StringComparer.OrdinalIgnoreCase);
         string Mask(string text) => Hex64().Replace(GuidPattern().Replace(text, m => deterministic.Contains(m.Value) ? m.Value : "<id>"), "<digest>");
+
+        // PAPER-HARDENING-1B: a resumed account has no @1 digest and holds only its tail; its meaning is its @2 state.
+        if (account.IsResumed)
+        {
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("state2=" + account.StateDigestV2() + "\ncash=" + account.Cash.Amount.ToString(CultureInfo.InvariantCulture)
+                + "\nrealised=" + account.RealisedPnL.Amount.ToString(CultureInfo.InvariantCulture)))).ToLowerInvariant();
+        }
 
         var lines = new List<string> { "state=" + account.StateDigest(), "cash=" + account.Cash.Amount.ToString(CultureInfo.InvariantCulture), "realised=" + account.RealisedPnL.Amount.ToString(CultureInfo.InvariantCulture) };
         lines.AddRange(account.Orders.Select(o => string.Join('|', "order", o.Intent.IdempotencyKey, o.Intent.Side, o.Intent.Quantity, o.FilledQuantity, o.State,

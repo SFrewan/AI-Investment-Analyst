@@ -230,8 +230,9 @@ public sealed class PaperApplicationCompatibilityTests : IClassFixture<ApiFactor
         Assert.Equal("PendingExternalReview", status.GetProperty("finalShariahExecutionEligibility").GetString());
         Assert.False(status.GetProperty("readyToTrade").GetBoolean());
 
-        // The clone is at the newest migration: PAPER-HARDENING-1A's 17 is the schema this build's sources read (16 + paper_reconciliations).
-        Assert.StartsWith("17|1|1|", before, StringComparison.Ordinal);
+        // The clone is at the newest migration: PAPER-HARDENING-1B's 18 is the schema this build's sources read (16 + 17's
+        // paper_reconciliations + 18's @2 columns, snapshots and anchors).
+        Assert.StartsWith("18|1|1|", before, StringComparison.Ordinal);
         Assert.Equal(before, await clone.ScalarAsync(Census));
     }
 }

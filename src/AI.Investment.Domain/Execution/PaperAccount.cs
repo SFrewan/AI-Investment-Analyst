@@ -2,6 +2,7 @@ using System.Globalization;
 using AI.Investment.Domain.Capital;
 using AI.Investment.Domain.Common;
 using AI.Investment.Domain.Exceptions;
+using AI.Investment.Domain.Execution.History;
 using AI.Investment.Domain.Portfolio;
 using AI.Investment.Domain.Risk;
 using AI.Investment.Domain.Securities;
@@ -69,7 +70,7 @@ public sealed partial class PaperAccount
     private readonly List<PositionEvent> _positionEvents = [];
     private readonly Dictionary<Guid, PaperOrder> _orders = [];
     private readonly Dictionary<string, Guid> _byIdempotencyKey = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _appliedFills = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, PaperFill> _fills = new(StringComparer.Ordinal);
     private readonly List<PaperAuditEntry> _audit = [];
     private readonly List<PaperReconciliationRecord> _reconciliations = [];
     private long _sequence;
@@ -108,16 +109,28 @@ public sealed partial class PaperAccount
     public IReadOnlyList<PaperOrder> Orders =>
         [.. _orders.Values.OrderBy(o => o.Intent.CreatedAtUtc).ThenBy(o => o.Intent.OrderIntentId)];
 
-    public Money Cash => CapitalLedger.Balance(LedgerAccount.Cash, _ledger, Currency);
+    public Money Cash => BalanceOf(LedgerAccount.Cash);
 
-    public Money PositionsAtCost => CapitalLedger.Balance(LedgerAccount.Positions, _ledger, Currency);
+    public Money PositionsAtCost => BalanceOf(LedgerAccount.Positions);
 
-    public Money Fees => CapitalLedger.Balance(LedgerAccount.Fees, _ledger, Currency);
+    public Money Fees => BalanceOf(LedgerAccount.Fees);
 
-    public SecurityPositions Positions => PositionCalculator.ReplayBySecurity(_positionEvents);
+    /// <summary>
+    /// Every security ever held. A full account replays all its events; a resumed one (PAPER-HARDENING-1B) continues the
+    /// snapshot's positions with the tail in the same replay order, and refuses a tail event that sorts before the prefix.
+    /// </summary>
+    /// <remarks>
+    /// Every value is at its minimal scale (<see cref="Position.Canonical"/>): the same history renders the same whether its
+    /// decimals came from database columns or a snapshot. Values are never rounded.
+    /// </remarks>
+    public SecurityPositions Positions => (_base is null
+        ? PositionCalculator.ReplayBySecurity(_positionEvents)
+        : PositionCalculator.ResumeBySecurity(_basePositions, _base.PositionOrderBoundary, _positionEvents)) is var p
+            ? new SecurityPositions([.. p.Positions.Select(x => x.Canonical())], p.LegacyIdentityUnresolved)
+            : throw new InvalidOperationException();
 
     /// <summary>Realised P&amp;L before fees, from the positions; subtract <see cref="Fees"/> for the net figure.</summary>
-    public Money RealisedPnL => Positions.Positions.Aggregate(Money.Zero(Currency), (sum, p) => sum.Add(p.RealisedPnL));
+    public Money RealisedPnL => Canonical(Positions.Positions.Aggregate(Money.Zero(Currency), (sum, p) => sum.Add(p.RealisedPnL)));
 
     public decimal Held(SecurityId securityId) => Positions.For(securityId, Currency).Quantity;
 
@@ -132,10 +145,32 @@ public sealed partial class PaperAccount
     public bool HasUnresolvedAmbiguity(SecurityId securityId) =>
         _orders.Values.Any(o => o.Intent.SecurityId == securityId && o.NeedsReconciliation);
 
+    /// <summary>
+    /// The order bound to an idempotency key. A resumed account holds its active orders only; a settled order from the
+    /// snapshotted prefix is found through the persisted history (PAPER-HARDENING-1B), however old it is.
+    /// </summary>
     public PaperOrder? FindByIdempotencyKey(string key) =>
-        _byIdempotencyKey.TryGetValue(key.Trim(), out var id) ? _orders[id] : null;
+        _byIdempotencyKey.TryGetValue(key.Trim(), out var id) ? _orders[id]
+            : _history is null ? null
+            : _history.OrderByIdempotencyKey(AccountId, key.Trim()) is { } stored ? AttachHistorical(stored) : null;
 
-    public PaperOrder? Find(Guid orderIntentId) => _orders.GetValueOrDefault(orderIntentId);
+    public PaperOrder? Find(Guid orderIntentId) =>
+        _orders.TryGetValue(orderIntentId, out var order) ? order
+            : _history is null ? null
+            : _history.Order(AccountId, orderIntentId) is { } stored ? AttachHistorical(stored) : null;
+
+    /// <summary>A fill already applied to this account, wherever it is in its history; null when none has that id.</summary>
+    public PaperFill? FindFill(string fillId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fillId);
+
+        if (_fills.TryGetValue(fillId, out var fill))
+        {
+            return fill;
+        }
+
+        return _history?.OrderByFillId(AccountId, fillId) is { } stored ? AttachHistorical(stored).Fills.Single(f => f.FillId == fillId) : null;
+    }
 
     // ---- funding and state ------------------------------------------------------------------------------
 
@@ -306,6 +341,12 @@ public sealed partial class PaperAccount
         Own(order);
         ArgumentNullException.ThrowIfNull(attempt);
 
+        if (attempt.Fill is { } candidate)
+        {
+            // PAPER-HARDENING-1B: refused before anything is recorded, so a refusal leaves the account unchanged.
+            EnsureFoldable(candidate);
+        }
+
         Record(atUtc, PaperAuditKind.VenueOutcome, order.Intent.OrderIntentId.ToString("D"),
             attempt.Kind + (attempt.Reason.Length > 0 ? ": " + attempt.Reason : string.Empty));
 
@@ -349,7 +390,9 @@ public sealed partial class PaperAccount
                 $"Fill {fill.FillId} must state the positive reference price it was priced from, in the fill's currency.");
         }
 
-        if (!_appliedFills.Add(fill.FillId))
+        // PAPER-HARDENING-1B: a fill from the snapshotted prefix is found in the persisted history, so a redelivery is still
+        // recognised - with zero economic effect - however old the original is.
+        if (FindFill(fill.FillId) is not null)
         {
             Record(fill.FilledAtUtc, PaperAuditKind.FillDuplicateIgnored, fill.FillId, "already applied; nothing changed");
 
@@ -359,6 +402,9 @@ public sealed partial class PaperAccount
         var order = _orders.TryGetValue(fill.OrderIntentId, out var o) && o.IsOpen
             ? o
             : throw new DomainRuleViolationException("PaperAccount.FillWithoutOpenOrder", $"Fill {fill.FillId} names no open order.");
+
+        EnsureFoldable(fill);
+        _fills.Add(fill.FillId, fill);
 
         var change = fill.Side == RiskSide.Buy ? PositionChange.Acquired : PositionChange.Disposed;
         Money? relieved = null;
@@ -401,6 +447,7 @@ public sealed partial class PaperAccount
     {
         ArgumentNullException.ThrowIfNull(statement);
 
+        EnsureReconciliationOrders(statement);
         var basis = Basis(statement);
         var result = Compare(statement, resolving: false, basis.Relevant);
 
@@ -434,7 +481,7 @@ public sealed partial class PaperAccount
     /// PAPER-HARDENING-1A: the sequence through which the last SUCCESSFUL reconciliation compared - clean, nothing failing
     /// to match. Null when there has been none. A mismatch, an ambiguity or a failed reconciliation never advances it.
     /// </summary>
-    public long? ReconciliationWatermark => _reconciliations.LastOrDefault(r => r.Successful)?.Sequence;
+    public long? ReconciliationWatermark => _reconciliations.LastOrDefault(r => r.Successful)?.Sequence ?? _base?.ReconciliationWatermark;
 
     /// <summary>
     /// PAPER-HARDENING-1A: the orders a reconciliation compares. An order is relevant when it is not settled (any state but
@@ -443,8 +490,14 @@ public sealed partial class PaperAccount
     /// A settled order unchanged since a successful reconciliation was compared and agreed then; its history is immutable,
     /// so it need not be listed again. Relevance is by sequence, never by time or by id.
     /// </summary>
-    public IReadOnlyList<PaperOrder> ReconciliationRelevantOrders(long? watermark) =>
-        [.. Orders.Where(o => !o.IsSettled || watermark is null || o.Transitions.Count == 0 || o.Transitions.Max(t => t.Sequence) > watermark.Value)];
+    public IReadOnlyList<PaperOrder> ReconciliationRelevantOrders(long? watermark)
+    {
+        // PAPER-HARDENING-1B: a resumed account first brings in, from the persisted history, every settled order changed
+        // after the watermark - the relevant set is exactly 1A's, wherever its orders live.
+        EnsureOrdersChangedAfter(watermark);
+
+        return [.. Orders.Where(o => !o.IsSettled || watermark is null || o.Transitions.Count == 0 || o.Transitions.Max(t => t.Sequence) > watermark.Value)];
+    }
 
     private sealed record ReconciliationBasis(long? Watermark, HashSet<Guid> Relevant, string StatementDigest, string InternalStateDigest);
 
@@ -452,7 +505,9 @@ public sealed partial class PaperAccount
     {
         var watermark = ReconciliationWatermark;
 
-        return new(watermark, [.. ReconciliationRelevantOrders(watermark).Select(o => o.Intent.OrderIntentId)], StatementDigest(statement), StateDigest());
+        // PAPER-HARDENING-1B: the books' digest in the account's own digest version - paper-account-state@1 for an @1 account
+        // (its full history is in memory), paper-account-state@2 for an @2 account (its prefix is not).
+        return new(watermark, [.. ReconciliationRelevantOrders(watermark).Select(o => o.Intent.OrderIntentId)], StatementDigest(statement), CurrentStateDigest());
     }
 
     private PaperReconciliationRecord V2Record(DateTime atUtc, ReconciliationResult result, ReconciliationBasis basis, PaperReconciliationKind kind)
@@ -507,6 +562,7 @@ public sealed partial class PaperAccount
             throw new DomainRuleViolationException("PaperAccount.NothingToResolve", "No reconciliation is outstanding on account " + AccountId + ".");
         }
 
+        EnsureReconciliationOrders(statement);
         var basis = Basis(statement);
         var result = Compare(statement, resolving: true, basis.Relevant);
 
@@ -589,34 +645,38 @@ public sealed partial class PaperAccount
         var day = nowUtc.Date;
         var losses = _ledger.Where(e => e.Debit == LedgerAccount.RealisedLosses).ToList();
 
+        // PAPER-HARDENING-1B: the prefix contributes through the snapshot's risk day (ADR §3). Every applied fill is exactly
+        // one position event of the same notional and time, so the tail's gross notional is its position events'. A full
+        // account has no prefix and folds everything, as before.
+        var (prefixLosses, prefixNotional) = PrefixRiskDay(day);
+
+        // PAPER-HARDENING-1B: every input at its minimal scale, so the portfolio digest renders the same values identically
+        // whether the account was resumed from a snapshot or replayed from database rows.
         return RiskPortfolioSnapshot.Create(
             Currency,
-            equity,
-            equity,
-            losses.Where(e => e.OccurredAtUtc.Date == day).Aggregate(Money.Zero(Currency), (s, e) => s.Add(e.Amount)),
+            Canonical(equity),
+            Canonical(equity),
+            Canonical(losses.Where(e => e.OccurredAtUtc.Date == day).Aggregate(Money.Create(prefixLosses, Currency), (s, e) => s.Add(e.Amount))),
             Money.Zero(Currency),
-            _orders.Values.SelectMany(o => o.Fills).Where(f => f.FilledAtUtc.Date == day).Aggregate(Money.Zero(Currency), (s, f) => s.Add(f.Notional)),
+            Canonical(_positionEvents.Where(e => e.OccurredAtUtc.Date == day).Aggregate(Money.Create(prefixNotional, Currency), (s, e) => s.Add(e.Notional))),
             null,
-            losses.Count == 0 ? null : losses.Max(e => e.OccurredAtUtc),
+            LastRealisedLossAtUtc(),
             Positions.Positions.Where(p => p.SecurityId is not null && p.Quantity > 0m)
                 .Select(p => new RiskPosition(p.SecurityId!.Value, p.CostBasis, sectors?.GetValueOrDefault(p.SecurityId.Value), p.Instrument, p.Quantity)));
     }
 
-    /// <summary>The state digest: cash, positions, orders and fills - semantic content only, no random ids.</summary>
-    public string StateDigest() => SemanticDigest.Of("paper-account-state@1",
+    /// <summary>
+    /// The state digest (<c>paper-account-state@1</c>): cash, positions, orders and fills - semantic content only, no random
+    /// ids. A one-pass digest over the WHOLE history: only an account holding its full history computes it. A resumed (@2)
+    /// account refuses rather than present a digest of its tail as the account's; see <see cref="StateDigestV2"/>.
+    /// </summary>
+    public string StateDigest() => RequireFullHistory(PaperV1Digests.StateSchema) ?? SemanticDigest.Of(PaperV1Digests.StateSchema,
     [
-        "account=" + AccountId,
-        "state=" + State,
-        "reconciliationRequired=" + ReconciliationRequired,
-        "cash=" + Amount(Cash),
-        "positionsAtCost=" + Amount(PositionsAtCost),
-        "fees=" + Amount(Fees),
-        "realised=" + Amount(RealisedPnL),
-        .. Positions.Positions.Select(p => "position|" + p.SecurityId!.Value.Value.ToString("D") + "|" + Canonical(p.Quantity)
-            + "|" + Amount(p.CostBasis) + "|" + Amount(p.RealisedPnL)),
-        .. Orders.Select(o => "order|" + o.Intent.OrderIntentId.ToString("D") + "|" + o.State + "|" + Canonical(o.FilledQuantity)),
-        .. Orders.SelectMany(o => o.Fills).Select(f => "fill|" + f.FillId + "|" + Canonical(f.Quantity) + "|" + Amount(f.Price) + "|" + Amount(f.Fees) + "|" + Amount(f.ReferencePrice)),
-        .. _ledger.Select(e => "ledger|" + e.Debit + "|" + e.Credit + "|" + Amount(e.Amount) + "|" + e.OccurredAtUtc.ToString("O", CultureInfo.InvariantCulture) + "|" + e.Description),
+        .. PaperV1Digests.HeaderLines(AccountId, State, ReconciliationRequired, Cash, PositionsAtCost, Fees, RealisedPnL),
+        .. Positions.Positions.Select(PaperV1Digests.PositionLine),
+        .. Orders.Select(o => PaperV1Digests.OrderLine(o.Intent.OrderIntentId, o.State, o.FilledQuantity)),
+        .. Orders.SelectMany(o => o.Fills).Select(PaperV1Digests.FillLine),
+        .. _ledger.Select(PaperV1Digests.LedgerLine),
     ]);
 
     /// <summary>The audit digest over every record, in sequence.</summary>
@@ -626,13 +686,15 @@ public sealed partial class PaperAccount
     /// PAPER-PERSISTENCE-1: the audit digest over the records up to and including a sequence. A store uses it to prove an
     /// account continues the history it holds before appending to it.
     /// </summary>
-    public string AuditDigest(long throughSequence) => SemanticDigest.Of("paper-account-audit@1",
-        [.. _audit.Where(a => a.Sequence <= throughSequence).Select(a => string.Join('|', a.Sequence.ToString(CultureInfo.InvariantCulture), a.AtUtc.ToString("O", CultureInfo.InvariantCulture), a.Kind, a.Subject, a.Detail))]);
+    public string AuditDigest(long throughSequence) => RequireFullHistory(PaperV1Digests.AuditSchema) ?? SemanticDigest.Of(PaperV1Digests.AuditSchema,
+        [.. _audit.Where(a => a.Sequence <= throughSequence).Select(PaperV1Digests.AuditLine)]);
 
     private void Transition(PaperOrder order, PaperOrderState to, DateTime atUtc, string reason)
     {
         var from = order.State;
-        order.TransitionTo(to, atUtc, reason, NextSequence());
+        var sequence = NextSequence();
+        order.TransitionTo(to, atUtc, reason, sequence);
+        _transitionLog.Add(new(sequence, order.Intent.OrderIntentId, order.Transitions[^1]));
         Record(atUtc, PaperAuditKind.OrderTransition, order.Intent.OrderIntentId.ToString("D"), from + "->" + to + ": " + reason);
     }
 

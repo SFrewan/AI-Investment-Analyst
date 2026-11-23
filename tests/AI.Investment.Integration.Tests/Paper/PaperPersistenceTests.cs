@@ -178,8 +178,9 @@ public sealed class PaperPersistenceTests : IAsyncLifetime
             Assert.Equal(1, await command.ExecuteNonQueryAsync());
         }
 
-        var refused = await Assert.ThrowsAsync<DomainRuleViolationException>(() => LoadAsync("pp1-tamper"));
-        Assert.Equal("PaperAccount.RehydrationMismatch", refused.Rule);
+        // PAPER-HARDENING-1B: the @2 load fails closed - the tail no longer reproduces the header's commitment and state digest.
+        var refused = await Assert.ThrowsAsync<PaperAccountUnavailableException>(() => LoadAsync("pp1-tamper"));
+        Assert.Equal(PaperAccountUnavailableException.TailInconsistent, refused.Status);
     }
 
     // ---- §6 / §7 / J / K: reference price ---------------------------------------------------------------------

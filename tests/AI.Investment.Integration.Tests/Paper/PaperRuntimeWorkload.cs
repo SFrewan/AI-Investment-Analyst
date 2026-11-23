@@ -33,8 +33,19 @@ internal static partial class PaperRuntimeWorkload
 {
     public const string AccountId = "rollout-derivation";
 
-    /// <summary>Runs the workload on <paramref name="connectionString"/>; returns every command text issued.</summary>
-    public static async Task<IReadOnlyList<string>> RunAsync(string connectionString)
+    /// <summary>PAPER-HARDENING-1B: an @1 account the OPERATOR transitions (setup), which the runtime then loads and advances.</summary>
+    public const string TransitionedId = "rollout-derivation-transitioned";
+
+    /// <summary>PAPER-HARDENING-1B: an @2 account driven past the 500-sequence threshold, so a save writes its snapshot.</summary>
+    public const string ThresholdId = "rollout-derivation-threshold";
+
+    /// <summary>
+    /// Runs the workload on <paramref name="connectionString"/>; returns every command text issued by the RUNTIME. The operator
+    /// setup (an @1 account written as the pre-1B store wrote it, and its transition) runs on
+    /// <paramref name="operatorConnectionString"/> (default: the same connection) and is not captured: paper_runtime never
+    /// transitions.
+    /// </summary>
+    public static async Task<IReadOnlyList<string>> RunAsync(string connectionString, string? operatorConnectionString = null)
     {
         var capture = new CommandCapture();
         var authorization = new ScopedWriteAuthorization();
@@ -105,6 +116,8 @@ internal static partial class PaperRuntimeWorkload
             }
         }
 
+        await RunBoundedHistoryAsync(Context, authorization, operatorConnectionString ?? connectionString);
+
         await using (var db = Context())
         {
             var risk = await new EfRiskAssessmentSource(db).RecentAsync(10);
@@ -112,14 +125,107 @@ internal static partial class PaperRuntimeWorkload
             var environment = await new ConfiguredRuntimeEnvironment(new ConfigurationBuilder().Build(), db).DescribeAsync();
             var killSwitch = await new DatabaseAndEnvironmentKillSwitch(db, new StaticSafety(), NullLogger<DatabaseAndEnvironmentKillSwitch>.Instance).ReadAsync();
 
-            if (risk.State != RiskRecordState.Available || risk.Assessments.Count != 2 || paper.Persistence != PaperPersistenceState.Persisted
-                || environment.MigrationState != "Migration17Applied" || killSwitch == Domain.Enums.KillSwitchState.Unknown)
+            if (risk.State != RiskRecordState.Available || risk.Assessments.Count < 2 || paper.Persistence != PaperPersistenceState.Persisted
+                || environment.MigrationState != "Migration18Applied" || killSwitch == Domain.Enums.KillSwitchState.Unknown)
             {
                 throw new InvalidOperationException($"read sources did not answer: risk {risk.State}, paper {paper.Persistence}, migration {environment.MigrationState}, kill switch {killSwitch}");
             }
         }
 
         return capture.Commands;
+    }
+
+    /// <summary>
+    /// PAPER-HARDENING-1B: the runtime's @2 paths. (1) An @1 account transitioned by the operator: the runtime's @2 load reads
+    /// its Transition snapshot and checks the anchor; a save advances the @2 header. (2) An @2 account whose save crosses the
+    /// 500-sequence threshold (the snapshot INSERT and last_snapshot_sequence); its reload resumes from that snapshot; the
+    /// historical lookups (idempotency key, fill id, orders changed after a watermark) answer for orders before it. (3) The
+    /// bounded dashboard read of both.
+    /// </summary>
+    private static async Task RunBoundedHistoryAsync(Func<AppDbContext> context, ScopedWriteAuthorization authorization, string operatorConnectionString)
+    {
+        // ---- (1) operator setup, not captured -------------------------------------------------------------------------
+        var v1 = new PaperAccount(TransitionedId, Usd);
+        v1.Fund(M(100_000m), T0);
+        var first = Admit(v1, Intent(TransitionedId, A, "AAA", RiskSide.Buy, 10m, "t-buy", T0.AddMinutes(1)), 100.1m, T0.AddMinutes(1));
+        FillFrom(v1, first, 100m, 10m, T0.AddMinutes(2));
+        await PaperTestHistory.SaveV1Async(operatorConnectionString, PaperAccount.Rehydrate(v1.Snapshot()));
+
+        var operatorAuthorization = new ScopedWriteAuthorization();
+
+        await using (var op = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(operatorConnectionString).Options, operatorAuthorization))
+        using (operatorAuthorization.Authorize(SeamTestDecisions.ExecuteDecision(T0)))
+        {
+            var transitioned = await new PaperDigestTransitionOperator(op).TransitionAsync(TransitionedId, "derivation");
+
+            if (transitioned.Outcome != PaperTransitionOutcome.Transitioned)
+            {
+                throw new InvalidOperationException("setup transition: " + transitioned.Code + " " + transitioned.Detail);
+            }
+        }
+
+        // ---- the runtime on the transitioned account ------------------------------------------------------------------
+        PaperAccount loaded;
+
+        await using (var db = context())
+        {
+            loaded = await new EfPaperAccountStore(db).LoadAsync(TransitionedId) ?? throw new InvalidOperationException("transitioned reload found nothing");
+        }
+
+        var sell = Admit(loaded, Intent(TransitionedId, A, "AAA", RiskSide.Sell, 3m, "t-sell", T0.AddMinutes(3)), 100.1m, T0.AddMinutes(3));
+        FillFrom(loaded, sell, 100m, 3m, T0.AddMinutes(4));
+        await SaveAsync(context, authorization, loaded, "transitioned save");
+
+        // ---- (2) the threshold snapshot ----------------------------------------------------------------------------------
+        var account = new PaperAccount(ThresholdId, Usd);
+        account.Fund(M(1_000_000m), T0);
+
+        for (var i = 0; account.Sequence < 300; i++)
+        {
+            FillFrom(account, Admit(account, Intent(ThresholdId, A, "AAA", RiskSide.Buy, 1m, "th-" + i, T0.AddMinutes(10 + i)), 100.1m, T0.AddMinutes(10 + i)), 100m, 1m, T0.AddMinutes(10 + i));
+        }
+
+        await SaveAsync(context, authorization, account, "pre-threshold save");
+
+        for (var i = 1000; account.Sequence < PaperSnapshotRows.Threshold + 20; i++)
+        {
+            FillFrom(account, Admit(account, Intent(ThresholdId, A, "AAA", RiskSide.Buy, 1m, "th-" + i, T0.AddMinutes(10 + i)), 100.1m, T0.AddMinutes(10 + i)), 100m, 1m, T0.AddMinutes(10 + i));
+        }
+
+        await SaveAsync(context, authorization, account, "threshold save");
+
+        await using (var db = context())
+        {
+            var resumed = await new EfPaperAccountStore(db).LoadAsync(ThresholdId) ?? throw new InvalidOperationException("threshold reload found nothing");
+
+            if (!resumed.IsResumed || resumed.StateDigestV2() != account.StateDigestV2())
+            {
+                throw new InvalidOperationException("the threshold account did not resume from its snapshot unchanged");
+            }
+
+            var early = resumed.FindByIdempotencyKey("th-0") ?? throw new InvalidOperationException("historical idempotency lookup found nothing");
+
+            if (resumed.FindFill(early.Fills[0].FillId) is null)
+            {
+                throw new InvalidOperationException("historical fill lookup found nothing");
+            }
+
+            resumed.Reconcile(new ExternalStatement([], [new ExternalPositionRecord(A, resumed.Held(A))], resumed.Cash), T0.AddDays(2));
+            await SaveAsync(context, authorization, resumed, "resumed reconciliation save");
+        }
+
+        // ---- (3) the bounded dashboard read -----------------------------------------------------------------------------
+        foreach (var id in new[] { TransitionedId, ThresholdId })
+        {
+            await using var db = context();
+            var read = await new EfPaperOperationsReadSource(db, Options.Create(new PaperPersistenceOptions { ObservedAccountId = id }), new Application.Execution.ControlledPaperRuntimeOptions())
+                .ReadAsync(Domain.Enums.KillSwitchState.Disengaged, T0);
+
+            if (read.Persistence != PaperPersistenceState.Persisted || read.View?.Account is null)
+            {
+                throw new InvalidOperationException("bounded read of " + id + ": " + read.Persistence);
+            }
+        }
     }
 
     private static async Task SaveAsync(Func<AppDbContext> context, ScopedWriteAuthorization authorization, PaperAccount account, string step)

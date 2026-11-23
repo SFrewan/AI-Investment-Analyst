@@ -226,6 +226,7 @@ public sealed class OperationsObservatoryTests
 
         var source = new FixedPaper(new PaperExecutionState(account, ExecutionMode.Paper));
         var before = await Observatory(paper: source).ReadPaperAsync();
+        var economics = account.StateDigest();
 
         Assert.False(account.ApplyFill(Fill(order, 60m, 2)));
 
@@ -238,8 +239,13 @@ public sealed class OperationsObservatoryTests
 
         var row = Assert.Single(after.Orders);
         Assert.Equal(("Filled", 100m, 0m, 2), (row.State, row.FilledQuantity, row.RemainingQuantity, row.FillCount));
-        Assert.Equal(before.StateDigest, after.StateDigest);
-        Assert.Equal(account.StateDigest(), after.StateDigest);
+        // PAPER-HARDENING-1B: the economics (paper-account-state@1) are unchanged by the duplicate; the view shows the account's own
+        // digest, paper-account-state@2, which binds the history head - so it moves with the FillDuplicateIgnored audit record.
+        Assert.Equal(economics, account.StateDigest());
+        Assert.Equal(before.Account, after.Account);
+        Assert.Equal(before.Positions, after.Positions);
+        Assert.Equal(account.CurrentStateDigest(), after.StateDigest);
+        Assert.NotEqual(before.StateDigest, after.StateDigest);
         Assert.Contains(after.Audit, e => e.Kind == nameof(PaperAuditKind.FillDuplicateIgnored));
     }
 

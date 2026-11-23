@@ -1967,7 +1967,6 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                         .HasColumnName("account_id");
 
                     b.Property<string>("AuditDigest")
-                        .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
                         .HasColumnName("audit_digest");
@@ -1978,9 +1977,40 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(3)")
                         .HasColumnName("currency");
 
+                    b.Property<string>("DigestV2Commitment")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("digest_v2_commitment")
+                        .IsFixedLength();
+
+                    b.Property<int>("DigestVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("digest_version");
+
+                    b.Property<string>("HistoryHead")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("history_head")
+                        .IsFixedLength();
+
+                    b.Property<long>("LastSnapshotSequence")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
+                        .HasColumnName("last_snapshot_sequence");
+
                     b.Property<int>("LedgerEntryCount")
                         .HasColumnType("integer")
                         .HasColumnName("ledger_entry_count");
+
+                    b.Property<string>("LedgerHead")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("ledger_head")
+                        .IsFixedLength();
 
                     b.Property<bool>("ReconciliationRequired")
                         .HasColumnType("boolean")
@@ -1998,14 +2028,139 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                         .HasColumnName("state");
 
                     b.Property<string>("StateDigest")
-                        .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
                         .HasColumnName("state_digest");
 
+                    b.Property<string>("StateDigestV2")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("state_digest_v2")
+                        .IsFixedLength();
+
                     b.HasKey("AccountId");
 
-                    b.ToTable("paper_accounts", (string)null);
+                    b.ToTable("paper_accounts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_paper_accounts_digest_version", "digest_version IN (1, 2)");
+
+                            t.HasCheckConstraint("ck_paper_accounts_last_snapshot", "last_snapshot_sequence >= 0 AND last_snapshot_sequence <= sequence");
+
+                            t.HasCheckConstraint("ck_paper_accounts_v1_digests", "digest_version = 2 OR (state_digest IS NOT NULL AND audit_digest IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_paper_accounts_v2_heads", "digest_version = 1 OR (history_head IS NOT NULL AND ledger_head IS NOT NULL AND digest_v2_commitment IS NOT NULL AND state_digest_v2 IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountSnapshotRecord", b =>
+                {
+                    b.Property<string>("AccountId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("account_id");
+
+                    b.Property<long>("SnapshotSequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("snapshot_sequence");
+
+                    b.Property<string>("AccountingPolicyVersion")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("accounting_policy_version");
+
+                    b.Property<DateTime?>("BoundaryOccurredAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("boundary_occurred_at_utc");
+
+                    b.Property<long?>("BoundarySequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("boundary_sequence");
+
+                    b.Property<string>("Commitment")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("commitment")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<int>("DigestVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("digest_version");
+
+                    b.Property<string>("HistoryChainVersion")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("history_chain_version");
+
+                    b.Property<string>("HistoryHead")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("history_head")
+                        .IsFixedLength();
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("kind");
+
+                    b.Property<long>("LedgerEntryCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("ledger_entry_count");
+
+                    b.Property<string>("LedgerHead")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("ledger_head")
+                        .IsFixedLength();
+
+                    b.Property<byte[]>("Payload")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("payload");
+
+                    b.Property<string>("SnapshotDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("snapshot_digest")
+                        .IsFixedLength();
+
+                    b.Property<int>("SnapshotSchemaVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("snapshot_schema_version");
+
+                    b.Property<string>("StateDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("state_digest")
+                        .IsFixedLength();
+
+                    b.HasKey("AccountId", "SnapshotSequence");
+
+                    b.ToTable("paper_account_snapshots", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_paper_account_snapshots_chain_version", "history_chain_version = 'paper-history-chain@2'");
+
+                            t.HasCheckConstraint("ck_paper_account_snapshots_digest_version", "digest_version = 2");
+
+                            t.HasCheckConstraint("ck_paper_account_snapshots_kind", "kind IN ('Transition', 'Threshold', 'Rebuild')");
+
+                            t.HasCheckConstraint("ck_paper_account_snapshots_payload", "octet_length(payload) > 0");
+
+                            t.HasCheckConstraint("ck_paper_account_snapshots_schema_version", "snapshot_schema_version = 1");
+
+                            t.HasCheckConstraint("ck_paper_account_snapshots_sequence", "snapshot_sequence > 0 AND ledger_entry_count >= 0");
+                        });
                 });
 
             modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperAuditEntryRecord", b =>
@@ -2043,6 +2198,146 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                     b.HasKey("AccountId", "Sequence");
 
                     b.ToTable("paper_audit_entries", (string)null);
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperDigestTransitionRecord", b =>
+                {
+                    b.Property<string>("AccountId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("AccountingPolicyVersion")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("accounting_policy_version");
+
+                    b.Property<int>("DigestVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("digest_version");
+
+                    b.Property<string>("OperatorReference")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("operator_reference");
+
+                    b.Property<string>("SnapshotDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("snapshot_digest")
+                        .IsFixedLength();
+
+                    b.Property<string>("TransitionId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("transition_id")
+                        .IsFixedLength();
+
+                    b.Property<long>("TransitionSequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("transition_sequence");
+
+                    b.Property<string>("TransitionToolVersion")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("transition_tool_version");
+
+                    b.Property<DateTime>("TransitionedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("transitioned_at_utc");
+
+                    b.Property<long>("V1AuditCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("v1_audit_count");
+
+                    b.Property<string>("V1AuditDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("v1_audit_digest")
+                        .IsFixedLength();
+
+                    b.Property<long>("V1FillCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("v1_fill_count");
+
+                    b.Property<long>("V1LedgerCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("v1_ledger_count");
+
+                    b.Property<long>("V1OrderCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("v1_order_count");
+
+                    b.Property<long>("V1PositionEventCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("v1_position_event_count");
+
+                    b.Property<long>("V1ReconciliationCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("v1_reconciliation_count");
+
+                    b.Property<string>("V1StateDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("v1_state_digest")
+                        .IsFixedLength();
+
+                    b.Property<long>("V1TransitionCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("v1_transition_count");
+
+                    b.Property<string>("V2Commitment")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("v2_commitment")
+                        .IsFixedLength();
+
+                    b.Property<string>("V2HistoryHead")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("v2_history_head")
+                        .IsFixedLength();
+
+                    b.Property<string>("V2LedgerHead")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("v2_ledger_head")
+                        .IsFixedLength();
+
+                    b.Property<string>("V2StateDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("v2_state_digest")
+                        .IsFixedLength();
+
+                    b.HasKey("AccountId");
+
+                    b.HasIndex("TransitionId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_paper_account_digest_transitions_transition_id");
+
+                    b.HasIndex("AccountId", "TransitionSequence")
+                        .HasDatabaseName("ix_paper_account_digest_transitions_snapshot");
+
+                    b.ToTable("paper_account_digest_transitions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_paper_account_digest_transitions_counts", "v1_order_count >= 0 AND v1_transition_count >= 0 AND v1_fill_count >= 0 AND v1_audit_count >= 0 AND v1_ledger_count >= 0 AND v1_position_event_count >= 0 AND v1_reconciliation_count >= 0");
+
+                            t.HasCheckConstraint("ck_paper_account_digest_transitions_sequence", "transition_sequence > 0");
+
+                            t.HasCheckConstraint("ck_paper_account_digest_transitions_version", "digest_version = 2");
+                        });
                 });
 
             modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperFillRecord", b =>
@@ -2135,6 +2430,10 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                     b.HasIndex("OrderIntentId", "FillNumber")
                         .IsUnique()
                         .HasDatabaseName("ux_paper_fills_order_fill_number");
+
+                    b.HasIndex("AccountId", "FilledAtUtc", "OrderIntentId", "FillNumber")
+                        .IsDescending(false, true, false, true)
+                        .HasDatabaseName("ix_paper_fills_account_filled");
 
                     b.ToTable("paper_fills", null, t =>
                         {
@@ -2258,9 +2557,20 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
 
                     b.HasKey("OrderIntentId");
 
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_paper_orders_account_active")
+                        .HasFilter("state NOT IN ('Filled', 'Cancelled', 'Rejected', 'Expired', 'Resolved')");
+
                     b.HasIndex("AccountId", "IdempotencyKey")
                         .IsUnique()
                         .HasDatabaseName("ux_paper_orders_account_idempotency_key");
+
+                    b.HasIndex("AccountId", "LastTransitionSequence")
+                        .HasDatabaseName("ix_paper_orders_account_last_transition");
+
+                    b.HasIndex("AccountId", "CreatedAtUtc", "OrderIntentId")
+                        .IsDescending(false, true, false)
+                        .HasDatabaseName("ix_paper_orders_account_created");
 
                     b.ToTable("paper_orders", null, t =>
                         {
@@ -3520,6 +3830,15 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountSnapshotRecord", b =>
+                {
+                    b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperAuditEntryRecord", b =>
                 {
                     b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountRecord", null)
@@ -3527,6 +3846,22 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperDigestTransitionRecord", b =>
+                {
+                    b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountSnapshotRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId", "TransitionSequence")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_paper_account_digest_transitions_snapshot");
                 });
 
             modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperFillRecord", b =>

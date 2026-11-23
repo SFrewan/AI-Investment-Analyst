@@ -410,9 +410,10 @@ public sealed class PaperDeployRehearsalTests
             Assert.Equal(objects, await SchemaObjectsAsync(restored));
 
             // ---- PAPER-HARDENING-1A: this build's store reads and writes migration 17's paper_reconciliations ----------
-            await restored.MigrateToAsync(PaperPersistenceMigration.HardeningId);
+            // PAPER-HARDENING-1B: and migration 18 (the @2 header columns, snapshots and anchors) - its store needs both.
+            await restored.MigrateToAsync(PaperPersistenceMigration.Hardening1BId);
             var applied17 = await restored.AppliedAsync();
-            Assert.Equal([.. applied16, PaperPersistenceMigration.HardeningId], applied17);
+            Assert.Equal([.. applied16, PaperPersistenceMigration.HardeningId, PaperPersistenceMigration.Hardening1BId], applied17);
             var columns17 = await TableFingerprint.ColumnsAsync(restored.ConnectionString);
 
             // ---- §12 representative paper state through the real service ---------------------------------------
@@ -438,7 +439,8 @@ public sealed class PaperDeployRehearsalTests
             var withData = await TableFingerprint.MeasureAsync(restored.ConnectionString, columns17);
             var refusal = await Assert.ThrowsAsync<PostgresException>(() => restored.MigrateToAsync(Fifteen));
 
-            Assert.Contains("PaperHardening1ARollbackRefused", refusal.MessageText, StringComparison.Ordinal);
+            // The account is born on @2, so migration 18's own guard refuses first: a pre-1B schema must never serve it.
+            Assert.Contains("PaperHardening1BRollbackRefusedAfterV2Transition", refusal.MessageText, StringComparison.Ordinal);
             Assert.Equal(applied17, await restored.AppliedAsync());
             Assert.Equal(withData, await TableFingerprint.MeasureAsync(restored.ConnectionString, columns17));
 

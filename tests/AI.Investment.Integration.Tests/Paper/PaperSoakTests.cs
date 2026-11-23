@@ -115,7 +115,10 @@ internal abstract class SoakHostBase : IPaperSoakHost
     }
 }
 
-/// <summary>Layer A: an in-memory store that persists by snapshot and loads by FULL rehydration, with the production precision guard.</summary>
+/// <summary>
+/// Layer A: an in-memory store that persists by snapshot and loads the FULL history as an @2 account (PAPER-HARDENING-1B: what
+/// the 1B store does below an account's first snapshot), with the production precision guard.
+/// </summary>
 internal sealed class InMemorySoakHost(SoakWorkload workload, SoakLatency latency) : SoakHostBase(workload, latency)
 {
     private readonly Dictionary<string, PaperAccountSnapshot> _accounts = new(StringComparer.Ordinal);
@@ -137,7 +140,7 @@ internal sealed class InMemorySoakHost(SoakWorkload workload, SoakLatency latenc
         {
             var s = account.Snapshot();
 
-            if (EfPaperAccountStore.PrecisionProblem(s) is { } problem)
+            if (PaperRecordMapping.PrecisionProblem(account.Records()) is { } problem)
             {
                 return Task.FromResult(new PaperSaveResult(PaperSaveOutcome.PrecisionExceeded, problem));
             }
@@ -166,14 +169,22 @@ internal sealed class InMemorySoakHost(SoakWorkload workload, SoakLatency latenc
         }
 
         public Task<PaperAccount?> LoadAsync(string accountId, CancellationToken cancellationToken = default) =>
-            Task.FromResult(accounts.TryGetValue(accountId, out var s) ? PaperAccount.Rehydrate(s) : null);
+            Task.FromResult(accounts.TryGetValue(accountId, out var s) ? PaperTestHistory.ReloadV2(s) : null);
     }
 
 }
 
 /// <summary>Layer B: the real EF stores on a disposable paper-cluster database, as paper_runtime.</summary>
-internal sealed class DatabaseSoakHost(SoakWorkload workload, SoakLatency latency, string connection) : SoakHostBase(workload, latency)
+internal sealed class DatabaseSoakHost(SoakWorkload workload, SoakLatency latency, string connection) : SoakHostBase(workload, latency), IPaperSoakHost
 {
+    /// <summary>PAPER-HARDENING-1B: the deep verifier, read only, over the authoritative rows.</summary>
+    public async Task<IReadOnlyList<string>> VerifyHistoryAsync(string accountId)
+    {
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connection).Options, new ScopedWriteAuthorization());
+
+        return (await new PaperHistoryVerifier(db).VerifyAsync(accountId, verifyState: true)).Findings;
+    }
+
     public override async Task<long?> ScalarAsync(string sql)
     {
         await using var c = new NpgsqlConnection(connection);
@@ -384,6 +395,168 @@ public sealed class PaperSoakTests
     }
 
     /// <summary>
+    /// PAPER-HARDENING-1B §45: the soak on a disposable MIGRATION-18 paper-cluster copy (a restore of the real-paper backup, taken
+    /// 16 -> 17 -> 18 with the reviewed scripts), as paper_runtime under policy-3 grants. Four new @2 accounts x 500 actions =
+    /// 2,000 attempts: buys, partial fills, partial sells, full closes, ambiguity, reconciliation, duplicate orders and fills,
+    /// injected faults (BeforeRisk inside the one transaction, before and after the save), the kill switch, restarts every 50
+    /// actions, a concurrent BOUNDED dashboard reader per account, and the deep verifier at every checkpoint. Each account
+    /// crosses the 500-sequence threshold several times. Gated: AIINV_PAPER_SOAK_DB and AIINV_PAPER_HARDENING18_SOAK.
+    /// </summary>
+    [SkippableFact]
+    public async Task Hardening_soak_on_migration_eighteen()
+    {
+        var connection = Env("AIINV_PAPER_SOAK_DB");
+        var output = Env("AIINV_PAPER_HARDENING18_SOAK");
+        Skip.If(string.IsNullOrWhiteSpace(connection) || string.IsNullOrWhiteSpace(output), "AIINV_PAPER_SOAK_DB / AIINV_PAPER_HARDENING18_SOAK are not set");
+
+        var target = new NpgsqlConnectionStringBuilder(connection);
+        Assert.Equal(("paper_runtime", 5433), (target.Username, target.Port));
+        Assert.True(PaperDeploymentPreflight.IsDisposableName(target.Database!), "the migration-18 soak runs on a disposable paper-cluster copy only");
+
+        var latency = new SoakLatency();
+        var totals = new SoakCounters();
+        var accounts = new List<object>();
+        var watch = Stopwatch.StartNew();
+        var size = new DatabaseSoakHost(SoakWorkload.Generate("x", 1), latency, connection!);
+        Assert.Equal(18L, await size.ScalarAsync("SELECT count(*) FROM \"__EFMigrationsHistory\""));
+        var sizeBefore = await size.ScalarAsync("SELECT pg_database_size(current_database())");
+        var reads = 0;
+        var readFailures = new List<string>();
+        var unexpectedRebuilds = 0;
+        var tornReads = 0;
+
+        for (var i = 0; i < 4; i++)
+        {
+            var workload = SoakWorkload.Generate("soak-18-" + i.ToString(CultureInfo.InvariantCulture), 500, accountIndex: 400 + i);
+            var host = new DatabaseSoakHost(workload, latency, connection!);
+            var engine = new PaperSoakEngine(host, workload, latency, _output.WriteLine);
+
+            using var stop = new CancellationTokenSource();
+            var reader = Task.Run(async () =>
+            {
+                while (!stop.IsCancellationRequested)
+                {
+                    try
+                    {
+                        // The dashboard's bounded read (one REPEATABLE READ snapshot) and the bounded risk consistency.
+                        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connection).Options, new ScopedWriteAuthorization());
+                        var read = await new EfPaperOperationsReadSource(db, Options.Create(new PaperPersistenceOptions { ObservedAccountId = workload.AccountId }), new ControlledPaperRuntimeOptions())
+                            .ReadAsync(KillSwitchState.Disengaged, SoakWorkload.Start);
+                        var consistency = await new EfRiskAssessmentSource(db).ConsistencyAsync();
+
+                        if (read.Persistence == PaperPersistenceState.HistoryUnavailable)
+                        {
+                            Interlocked.Increment(ref unexpectedRebuilds);
+                        }
+
+                        if (read.View is { } view && (view.Orders.Count > OperationsObservatory.MaxRows || view.Fills.Count > OperationsObservatory.MaxRows || view.Audit.Count > OperationsObservatory.MaxRows))
+                        {
+                            lock (readFailures)
+                            {
+                                readFailures.Add("unbounded dashboard list");
+                            }
+                        }
+
+                        if (consistency.State != RiskProjectionConsistency.Healthy && consistency.State != RiskProjectionConsistency.NotChecked)
+                        {
+                            lock (readFailures)
+                            {
+                                readFailures.Add("risk projection " + consistency.State + " missing " + consistency.MissingAssessmentRows);
+                            }
+                        }
+
+                        Interlocked.Increment(ref reads);
+                    }
+#pragma warning disable CA1031 // The soak counts every failure a concurrent reader sees (a torn read would be one).
+                    catch (Exception e)
+#pragma warning restore CA1031
+                    {
+                        Interlocked.Increment(ref tornReads);
+
+                        lock (readFailures)
+                        {
+                            readFailures.Add(e.GetType().Name + ": " + e.Message);
+                        }
+                    }
+
+                    await Task.Delay(50);
+                }
+            });
+
+            string? lastState = null;
+            string? lastCommitment = null;
+
+            for (var block = 0; block < 10; block++)
+            {
+                if (lastState is not null)
+                {
+                    // A restart: a fresh runtime composition reloads the account (snapshot + tail).
+                    var reloaded = (await host.WithRuntimeAsync(r => r.LoadAsync()))!;
+                    engine.Counters.Restarts++;
+
+                    if (reloaded.StateDigestV2() != lastState || reloaded.RunningState().Commitment != lastCommitment)
+                    {
+                        engine.Counters.RecoveryFailures++;
+                    }
+                }
+
+                await engine.RunAsync(block * 50, (block + 1) * 50, SoakWorkload.Start.AddMinutes(-1));
+                var account = (await host.WithRuntimeAsync(r => r.LoadAsync()))!;
+                (lastState, lastCommitment) = (account.StateDigestV2(), account.RunningState().Commitment);
+            }
+
+            await stop.CancelAsync();
+            await reader;
+
+            var final = (await host.WithRuntimeAsync(r => r.LoadAsync()))!;
+            var snapshots = await size.ScalarAsync($"SELECT count(*) FROM paper_account_snapshots WHERE account_id = '{workload.AccountId}'");
+            var deep = await host.VerifyHistoryAsync(workload.AccountId);
+            engine.Counters.SnapshotIntegrityFailures += deep.Count;
+
+            accounts.Add(new
+            {
+                account = workload.AccountId, sequence = final.Sequence, baseSequence = final.BaseSequence, resumed = final.IsResumed, snapshots,
+                orders = await size.ScalarAsync($"SELECT count(*) FROM paper_orders WHERE account_id = '{workload.AccountId}'"),
+                fills = await size.ScalarAsync($"SELECT count(*) FROM paper_fills WHERE account_id = '{workload.AccountId}'"),
+                cash = final.Cash.Amount, realised = final.RealisedPnL.Amount, stateDigestV2 = final.StateDigestV2(), deepVerifier = deep.Count == 0 ? "Green" : string.Join("; ", deep),
+                counters = Totals(engine.Counters),
+            });
+            Accumulate(totals, engine.Counters);
+        }
+
+        long? Scalar(string sql) => size.ScalarAsync(sql).GetAwaiter().GetResult();
+        await using var checkDb = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connection).Options, new ScopedWriteAuthorization());
+        var risk = await new RiskProjectionConsistencyChecker(checkDb).CheckAsync(null, verifyLimitDigests: true);
+        var unmarked = Scalar("SELECT (SELECT count(*) FROM ledger_entries WHERE paper_account_id IS NULL OR paper_ordinal IS NULL) + (SELECT count(*) FROM position_events WHERE paper_account_id IS NULL OR security_id IS NULL OR sequence IS NULL)");
+
+        var result = new
+        {
+            layer = "hardening-18", migration = 18, seconds = watch.Elapsed.TotalSeconds, accounts, totals = Totals(totals),
+            dashboard = new { reads, failures = readFailures.Count, tornReads, unexpectedRebuilds, samples = readFailures.Take(20).ToList() },
+            risk = new { risk.State, risk.AuthoritativeAssessmentCount, risk.ProjectionAssessmentCount, risk.MissingAssessmentRows, risk.UnexpectedAssessmentRows, risk.AssessmentDigestMismatches, risk.MissingLimitResults, risk.UnexpectedLimitResults },
+            markers = new { unmarkedRows = unmarked },
+            snapshots = Scalar("SELECT count(*) FROM paper_account_snapshots"),
+            database = new { sizeBefore, sizeAfter = await size.ScalarAsync("SELECT pg_database_size(current_database())") },
+            latency = latency.Samples.Keys.Order(StringComparer.Ordinal).Select(latency.Describe).ToList(),
+        };
+        await File.WriteAllTextAsync(output!, JsonSerializer.Serialize(result, Indented));
+
+        Assert.True(totals.Attempts >= 2_000);
+        Assert.Empty(totals.Unexpected);
+        Assert.Empty(totals.InvariantFailures);
+        Assert.Equal(0, totals.RiskReadModelGaps);
+        Assert.Equal(0, totals.DuplicateOrderEconomicEffects + totals.DuplicateFillEconomicEffects);
+        Assert.Equal(0, totals.RecoveryFailures);
+        Assert.Equal(0, totals.SnapshotIntegrityFailures);
+        Assert.Equal(0, tornReads);
+        Assert.Equal(0, unexpectedRebuilds);
+        Assert.Empty(readFailures);
+        Assert.Equal(RiskProjectionConsistency.Healthy, risk.State);
+        Assert.Equal(0L, unmarked);
+        Assert.True(Scalar("SELECT count(*) FROM paper_account_snapshots WHERE kind = 'Threshold'") >= 8, "the soak must cross the snapshot threshold repeatedly");
+    }
+
+    /// <summary>
     /// PAPER-HARDENING-1A §37: the bounded hardening soak on a disposable MIGRATION-17 paper-cluster copy, as paper_runtime under
     /// policy-2 grants. Layer B's workload (2,000 attempts, restarts, faults - BeforeRisk now inside the one transaction -
     /// ambiguity, V2 reconciliation with relevant-only statements) with a concurrent dashboard reader per account, and the
@@ -581,7 +754,7 @@ public sealed class PaperSoakTests
 
     internal static object Summary(SoakWorkload workload, SoakCounters c, PaperAccount account) => new
     {
-        account = workload.AccountId, workloadDigest = workload.Digest, outcomeDigest = c.OutcomeDigest(), stateDigest = account.StateDigest(), semanticDigest = PaperSoakEngine.SemanticDigest(account),
+        account = workload.AccountId, workloadDigest = workload.Digest, outcomeDigest = c.OutcomeDigest(), stateDigest = account.CurrentStateDigest(), semanticDigest = PaperSoakEngine.SemanticDigest(account),
         sequence = account.Sequence, cash = account.Cash.Amount, realised = account.RealisedPnL.Amount, orders = account.Orders.Count, fills = account.Orders.Sum(o => o.Fills.Count),
         partialFillOrders = account.Orders.Count(o => o.Fills.Count > 1 || (o.FilledQuantity > 0m && o.FilledQuantity < o.Intent.Quantity)),
         completedOrders = account.Orders.Count(o => o.State == PaperOrderState.Filled), reconciliations = account.Reconciliations.Count,
@@ -605,6 +778,7 @@ public sealed class PaperSoakTests
         into.RepeatingAllocations += from.RepeatingAllocations; into.FullCloses += from.FullCloses; into.KillSwitchWriteAttempts += from.KillSwitchWriteAttempts;
         into.KillSwitchWrites += from.KillSwitchWrites; into.StaleOrFutureLeaks += from.StaleOrFutureLeaks; into.Checkpoints += from.Checkpoints;
         into.Restarts += from.Restarts; into.RecoveryFailures += from.RecoveryFailures; into.UnexpectedExceptions += from.UnexpectedExceptions;
+        into.SnapshotIntegrityFailures += from.SnapshotIntegrityFailures;
     }
 
     internal static object Totals(SoakCounters c) => new
@@ -613,7 +787,7 @@ public sealed class PaperSoakTests
         c.DuplicateOrderAttempts, c.DuplicateOrderEconomicEffects, c.DuplicateFillAttempts, c.DuplicateFillEconomicEffects, c.AmbiguousOrdersCreated, c.AmbiguousOrdersAutoRetried,
         c.Reconciliations, c.ReconciliationMismatches, c.Resolutions, c.InjectedFaults, c.FaultRecoveries, c.RiskReadModelGaps, c.PrecisionGapRegressions, c.OutOfPolicyRefusals,
         c.Disposals, c.RepeatingAllocations, c.FullCloses, c.KillSwitchWriteAttempts, c.KillSwitchWrites, c.StaleOrFutureLeaks, c.Checkpoints, c.Restarts, c.RecoveryFailures,
-        c.UnexpectedExceptions, byKind = c.ByKind.OrderBy(k => k.Key, StringComparer.Ordinal).ToDictionary(), byOutcome = c.ByOutcome.OrderBy(k => k.Key, StringComparer.Ordinal).ToDictionary(),
+        c.UnexpectedExceptions, c.SnapshotIntegrityFailures, byKind = c.ByKind.OrderBy(k => k.Key, StringComparer.Ordinal).ToDictionary(), byOutcome = c.ByOutcome.OrderBy(k => k.Key, StringComparer.Ordinal).ToDictionary(),
     };
 
     private static async Task<object> Rows(DatabaseSoakHost host)

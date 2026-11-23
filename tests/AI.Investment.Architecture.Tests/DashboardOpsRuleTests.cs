@@ -56,14 +56,19 @@ public sealed partial class DashboardOpsRuleTests
     [Fact]
     public void The_observatory_holds_only_readers_and_exposes_only_reads()
     {
-        var parameters = typeof(OperationsObservatory).GetConstructors().Single().GetParameters().Select(p => p.ParameterType).ToList();
+        // PAPER-HARDENING-1B: a second constructor adds only the bounded persisted paper reader; both take readers alone.
+        var constructors = typeof(OperationsObservatory).GetConstructors().Select(c => c.GetParameters().Select(p => p.ParameterType).ToList()).OrderBy(p => p.Count).ToList();
 
-        Assert.Equal([typeof(IKillSwitch), typeof(IPaperExecutionStateSource), typeof(IRiskAssessmentSource), typeof(IClock), typeof(IRuntimeEnvironmentDescriptor)], parameters);
+        Assert.Equal(2, constructors.Count);
+        Assert.Equal([typeof(IKillSwitch), typeof(IPaperExecutionStateSource), typeof(IRiskAssessmentSource), typeof(IClock), typeof(IRuntimeEnvironmentDescriptor)], constructors[0]);
+        Assert.Equal([.. constructors[0], typeof(IPaperOperationsReadSource)], constructors[1]);
+        Assert.All(typeof(IPaperOperationsReadSource).GetMethods(), m => Assert.Matches(ReadMember(), m.Name));
 
         var methods = typeof(OperationsObservatory).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
             .Select(m => m.Name).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
 
-        Assert.Equal(["Code", "KeyDigest", "Project", "ReadPaperAsync", "ReadRiskAsync", "ReadStatusAsync"], methods);
+        // PAPER-HARDENING-1B: the two pure parsing helpers the bounded source shares are public; both only read their input.
+        Assert.Equal(["Code", "KeyDigest", "OrderStatuses", "ParseReconciliation", "Project", "ReadPaperAsync", "ReadRiskAsync", "ReadStatusAsync"], methods);
 
         Assert.All(new[] { typeof(IPaperExecutionStateSource), typeof(IRiskAssessmentSource) }, source =>
             Assert.All(source.GetMethods(), m => Assert.Matches(ReadMember(), m.Name)));

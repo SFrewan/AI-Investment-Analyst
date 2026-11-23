@@ -91,11 +91,12 @@ public sealed partial class PaperPersistenceRuleTests
             .Order(StringComparer.Ordinal)
             .ToList();
 
-        // PAPER-HARDENING-1A: migration 16 is still the paper schema at position 16; migration 17 (declared by its own manifest)
-        // follows it, and nothing else does.
-        Assert.Equal(17, onDisk.Count);
+        // PAPER-HARDENING-1A/1B: migration 16 is still the paper schema at position 16; migrations 17 and 18 (each declared by
+        // its own manifest) follow it, and nothing else does.
+        Assert.Equal(18, onDisk.Count);
         Assert.Equal(PaperPersistenceMigration.Id, onDisk[15]);
-        Assert.Equal(PaperPersistenceMigration.HardeningId, onDisk[^1]);
+        Assert.Equal(PaperPersistenceMigration.HardeningId, onDisk[16]);
+        Assert.Equal(PaperPersistenceMigration.Hardening1BId, onDisk[^1]);
         Assert.Equal(root.GetProperty("ExpectedProductionPreState").GetProperty("LastMigrationId").GetString(), onDisk[14]);
 
         var preconditions = root.GetProperty("Preconditions").EnumerateArray().Select(p => p.GetProperty("OnFailure").GetString()!).ToList();

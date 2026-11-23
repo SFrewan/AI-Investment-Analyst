@@ -1,3 +1,4 @@
+using AI.Investment.Domain.Enums;
 using AI.Investment.Domain.Execution;
 using AI.Investment.Domain.Risk;
 
@@ -26,6 +27,12 @@ public enum PaperPersistenceState
 
     /// <summary>The persisted history is larger than a dashboard read may load; it is refused, never truncated silently.</summary>
     TooLargeToProject = 5,
+
+    /// <summary>
+    /// PAPER-HARDENING-1B: the @2 account cannot be read safely (no snapshot validates, its tail is inconsistent, or the tail
+    /// exceeds the active-tail guard). Refused, never repaired or guessed; the operator rebuild or an investigation is needed.
+    /// </summary>
+    HistoryUnavailable = 6,
 }
 
 /// <summary>One read of paper state: why it is or is not available, and the state when it is.</summary>
@@ -52,6 +59,29 @@ public interface IPaperExecutionStateSource
 public sealed class PaperExecutionStateNotConfigured : IPaperExecutionStateSource
 {
     public Task<PaperExecutionRead> ReadAsync(CancellationToken cancellationToken = default) => Task.FromResult(PaperExecutionRead.NotConfigured);
+}
+
+/// <summary>PAPER-HARDENING-1B: one bounded read of the paper operations view, straight from persisted projections.</summary>
+public sealed record PaperOperationsRead(PaperPersistenceState Persistence, PaperOperationsView? View)
+{
+    public static PaperOperationsRead NotConfigured { get; } = new(PaperPersistenceState.NotConfigured, null);
+}
+
+/// <summary>
+/// PAPER-HARDENING-1B: the dashboard's bounded paper read. It builds the view from persisted, bounded queries - the account
+/// summary from the newest snapshot plus its tail, the latest 200 orders, fills and audit rows, the latest reconciliation and
+/// the watermark - and never rebuilds the account's full history. Read only; it has no commands.
+/// </summary>
+public interface IPaperOperationsReadSource
+{
+    Task<PaperOperationsRead> ReadAsync(KillSwitchState killSwitch, DateTime projectedAtUtc, CancellationToken cancellationToken = default);
+}
+
+/// <summary>No bounded source is configured; the observatory falls back to <see cref="IPaperExecutionStateSource"/>.</summary>
+public sealed class PaperOperationsReadNotConfigured : IPaperOperationsReadSource
+{
+    public Task<PaperOperationsRead> ReadAsync(KillSwitchState killSwitch, DateTime projectedAtUtc, CancellationToken cancellationToken = default) =>
+        Task.FromResult(PaperOperationsRead.NotConfigured);
 }
 
 /// <summary>A recorded RK-1 assessment, with its sizing analysis when one was made.</summary>
