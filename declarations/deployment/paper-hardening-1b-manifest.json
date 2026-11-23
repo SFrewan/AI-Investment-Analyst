@@ -3,7 +3,8 @@
   "Stage": "PAPER-HARDENING-1B-IMPLEMENTATION",
   "Parent": "PAPER-HARDENING-1B-DESIGN",
   "ParentCommit": "bfdfe0ad763cc050cb7181fca86f79c5d28fee35",
-  "Classification": "CREATED_NOT_DEPLOYED",
+  "Classification": "DEPLOYED_REAL_PAPER",
+  "ClassificationHistory": ["CREATED_NOT_DEPLOYED (PAPER-HARDENING-1B-IMPLEMENTATION, 0a17ad2b5152e7c4e9230f46cba1d754a40adfec)", "DEPLOYED_REAL_PAPER (PAPER-HARDENING-ROLLOUT-1, 5a5e76a30af84d4f09054209f8006b23173d76b0; recorded by PAPER-HARDENING-ROLLOUT-CLOSE)"],
   "Migration": {
     "Number": 18,
     "MigrationId": "20261123152034_PaperHardening1B",
@@ -31,7 +32,7 @@
     "Path": "declarations/deployment/paper-hardening-1b-runtime-privileges.json",
     "Sha256": "04ce92b0c506836f7a32eca54d5d6c8b490c2b6e2be9e7f3cba5aa71633bc11b",
     "PolicyVersion": 3,
-    "DeployedPolicy": "declarations/deployment/paper-rollout-1-runtime-privileges.json (policy 1) stays the grants of ai_investment_paper at migration 16 until the hardening rollout"
+    "DeployedPolicy": "policy 3 (this file) is the deployed grants of ai_investment_paper since PAPER-HARDENING-ROLLOUT-1 (effective privileges verified equal, 10/10 denial probes refused)"
   },
   "SchemaObjects": [
     "CREATE TABLE paper_account_snapshots (PK (account_id, snapshot_sequence); FK paper_accounts RESTRICT; bytea payload; checks: schema version 1, digest version 2, sequence > 0, kind Transition|Threshold|Rebuild, payload non-empty, chain version paper-history-chain@2)",
@@ -66,19 +67,24 @@
   "Rollback": {
     "BeforeV2Data": "Allowed: the down script drops the two empty tables, the indexes, checks and columns, and restores NOT NULL on the @1 digests; every pre-existing row is unchanged",
     "AfterV2Data": "Refused by the migration itself: PaperHardening1BRollbackRefusedAfterV2Transition while any account has digest_version <> 1 or any anchor or snapshot exists. Forward fix only.",
-    "Code": "PaperHardening1BRollbackRefusedAfterV2Transition"
+    "Code": "PaperHardening1BRollbackRefusedAfterV2Transition",
+    "RollbackAllowed": false,
+    "RollbackRefusedReason": "@2 transitions committed on ai_investment_paper (PAPER-HARDENING-ROLLOUT-1): 3 @2 accounts, 3 transition anchors, 3 Transition snapshots"
   },
   "ExpectedProduction": 15,
   "ExpectedRealPaperBefore": 16,
-  "ExpectedRealPaperAfterFutureRollout": 18,
+  "RealPaperCurrentMigrationCount": 18,
+  "RealPaperCurrentState": { "AllExistingAccountsDigestVersion": 2, "V2AccountDataExists": true, "Accounts": 3, "TransitionAnchors": 3, "TransitionSnapshots": 3, "RuntimeGrantPolicy": 3 },
+  "RealPaperDeployment": { "Stage": "PAPER-HARDENING-ROLLOUT-1", "Commit": "5a5e76a30af84d4f09054209f8006b23173d76b0", "PlanCommit": "fd69502bf9a483b52598cdbe921f39df68a7176a", "ExecutedUtc": "2026-11-23", "Evidence": "declarations/deployment/paper-hardening-rollout-1.json", "OwnerApproval": "AUTHORIZE_CONTROLLED_PAPER_HARDENING_ROLLOUT (consumed by that stage; it authorises no further apply)", "ClosedBy": "PAPER-HARDENING-ROLLOUT-CLOSE" },
+  "NoReturn": { "NoReturnPointCrossed": true, "RollbackTo17Allowed": false, "RollbackTo16Allowed": false, "PreferredRecovery": "FORWARD_FIX", "EmergencyHistoricalRecovery": "RESTORE_PRE_NO_RETURN_BACKUP_REQUIRES_EXPLICIT_OWNER_APPROVAL", "PreNoReturnBackup": "ai_investment_paper-20261123T184213Z-fd69502-prenoreturn.dump", "PreNoReturnBackupSha256": "bab28615f4954e90e2f1973d9ba72ea365dc387e9d7009b4a4ac67ec6bb36cf1" },
   "Migration18AppliedToDisposable": true,
-  "Migration18AppliedToRealPaper": false,
+  "Migration18AppliedToRealPaper": true,
   "Migration18AppliedToProduction": false,
-  "Migration17AppliedToRealPaper": false,
+  "Migration17AppliedToRealPaper": true,
   "ProductionApplyAuthorized": false,
   "RealPaperApplyAuthorized": false,
-  "RealPaperApplyStage": "PAPER-HARDENING-ROLLOUT-PLAN-1 then an explicitly approved rollout: 16 -> 17 -> 18 sequentially in one controlled maintenance window, then the operator @1 -> @2 transitions",
-  "ThisBuildAgainstMigration16Or17": "The store, the read sources and the bounded dashboard source require 16, 17 and 18. Against 16 or 17 they report SchemaNotDeployed (the store refuses with PaperAccountUnavailableException SchemaNotDeployed) before any statement names a missing table or column; nothing is fabricated. The real environment keeps running its current build until the rollout.",
+  "RealPaperApplyStage": "EXECUTED: PAPER-HARDENING-ROLLOUT-1 applied 17 -> 18 (297 ms, regenerated = reviewed script) on 2026-11-23, then the operator @1 -> @2 transitions after the separate AUTHORIZE_REAL_PAPER_V1_TO_V2_TRANSITION",
+  "ThisBuildAgainstMigration16Or17": "The store, the read sources and the bounded dashboard source require 16, 17 and 18. Against 16 or 17 they report SchemaNotDeployed (the store refuses with PaperAccountUnavailableException SchemaNotDeployed) before any statement names a missing table or column; nothing is fabricated. The real environment is at migration 18 since PAPER-HARDENING-ROLLOUT-1 and runs this build family (0a17ad2b5152e7c4e9230f46cba1d754a40adfec).",
   "Secrets": "none"
 }
 

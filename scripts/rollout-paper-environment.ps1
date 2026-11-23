@@ -83,6 +83,11 @@
     HardeningDeepVerify  every account @2 deep-verified; records heads and economics
     HardeningRestoreContinuation -File   restore the posttransition backup to a disposable copy, compare, continue there, drop it
     HardeningSmoke       one historical fill redelivered through the runtime (zero economic effect), deep verifier
+
+  PAPER-HARDENING-ROLLOUT-CLOSE: the rollout was executed (PAPER-HARDENING-ROLLOUT-1); ai_investment_paper is at 18 with every
+  account @2. Against such a completed database (Get-RolloutCompletion, read only) HardeningApply17/18 verify and apply nothing
+  (exit 0, ALREADY APPLIED), HardeningValidate18 refuses (171), HardeningTransition of an @2 account refuses (172) and both
+  rollbacks refuse (173) before any statement that could change it. Forward fix only.
   ---------------------------------------------------------------------------
 #>
 [CmdletBinding()]
@@ -413,7 +418,8 @@ function Grant-Disposable([string] $Name, [string] $PolicyPath = $privilegePath)
 # migration 17 with the REVIEWED script and policy-2 grants. Only ever a disposable name on the guarded paper cluster.
 function Get-Manifest17 {
     $m = Get-Content -Raw $manifest17Path | ConvertFrom-Json
-    if ($m.Migration.MigrationId -ne $Migration17 -or $m.Migration17AppliedToRealPaper -ne $false -or $m.Migration17AppliedToProduction -ne $false) { Write-Host 'STOP: the migration 17 manifest does not declare a created-not-deployed migration 17.'; exit 120 }
+    $known17 = ($m.Classification -eq 'CREATED_NOT_DEPLOYED' -and $m.Migration17AppliedToRealPaper -eq $false) -or ($m.Classification -eq 'DEPLOYED_REAL_PAPER' -and $m.Migration17AppliedToRealPaper -eq $true)
+    if ($m.Migration.MigrationId -ne $Migration17 -or -not $known17 -or $m.Migration17AppliedToProduction -ne $false -or $m.ProductionApplyAuthorized -ne $false) { Write-Host 'STOP: the migration 17 manifest does not declare migration 17 as created-not-deployed or deployed to real Paper only.'; exit 120 }
     foreach ($s in @($m.ReviewedScripts.Up, $m.ReviewedScripts.Down, $m.RuntimePrivilegePolicy)) { if ((Sha256Text (Normalised $s.Path)) -ne $s.Sha256) { Write-Host "STOP: $($s.Path) does not match its reviewed digest."; exit 121 } }
     $m
 }
@@ -448,7 +454,8 @@ function Invoke-Apply17([string] $Name) {
 # PAPER-HARDENING-1B: migration 18 by its REVIEWED script, then policy-3 grants - on a disposable copy only.
 function Get-Manifest18 {
     $m = Get-Content -Raw $manifest18Path | ConvertFrom-Json
-    if ($m.Migration.MigrationId -ne $Migration18 -or $m.Migration.PreviousMigrationId -ne $Migration17 -or $m.Migration18AppliedToRealPaper -ne $false -or $m.Migration18AppliedToProduction -ne $false) { Write-Host 'STOP: the migration 18 manifest does not declare a created-not-deployed migration 18 after 17.'; exit 130 }
+    $known18 = ($m.Classification -eq 'CREATED_NOT_DEPLOYED' -and $m.Migration18AppliedToRealPaper -eq $false) -or ($m.Classification -eq 'DEPLOYED_REAL_PAPER' -and $m.Migration18AppliedToRealPaper -eq $true -and $m.Rollback.RollbackAllowed -eq $false)
+    if ($m.Migration.MigrationId -ne $Migration18 -or $m.Migration.PreviousMigrationId -ne $Migration17 -or -not $known18 -or $m.Migration18AppliedToProduction -ne $false -or $m.ProductionApplyAuthorized -ne $false) { Write-Host 'STOP: the migration 18 manifest does not declare migration 18 after 17 as created-not-deployed or deployed to real Paper only (rollback refused).'; exit 130 }
     foreach ($s in @($m.ReviewedScripts.Up, $m.ReviewedScripts.Down, $m.RuntimePrivilegePolicy)) { if ((Sha256Text (Normalised $s.Path)) -ne $s.Sha256) { Write-Host "STOP: $($s.Path) does not match its reviewed digest."; exit 131 } }
     $m
 }
@@ -505,6 +512,19 @@ function Get-Descendants([int] $Root) {
 
 
 # ---- PAPER-HARDENING-ROLLOUT-PLAN-1 helpers -------------------------------------------------------------------------
+
+# PAPER-HARDENING-ROLLOUT-CLOSE: the completed rollout, read only. Completed = migration 18 with at least one account and every
+# account @2; AnyV2 = any @2 account or transition anchor (the no-return point is behind this database).
+function Get-RolloutCompletion([string] $Name) {
+    $c = Get-Census $migrator -Database $Name
+    $h = @{ Migrations = $c.Migrations; Last = $c.LastMigration; Accounts = 0; V2 = 0; Anchors = 0; AnyV2 = $false; Completed = $false }
+    if ($c.Migrations -lt 18) { return $h }
+    $r = (Sql $migrator 'select count(*)||''|''||count(*) filter (where digest_version = 2)||''|''||(select count(*) from paper_account_digest_transitions) from paper_accounts' -ReadOnly -Database $Name) -split '\|'
+    $h['Accounts'] = [int]$r[0]; $h['V2'] = [int]$r[1]; $h['Anchors'] = [int]$r[2]
+    $h['AnyV2'] = ($h['V2'] -gt 0 -or $h['Anchors'] -gt 0)
+    $h['Completed'] = ($c.Migrations -eq 18 -and $c.LastMigration -eq $Migration18 -and $h['Accounts'] -gt 0 -and $h['V2'] -eq $h['Accounts'])
+    $h
+}
 
 # Objective quiesce: no paper_runtime session on the target and no API process on this host. Refuses otherwise.
 function Assert-WriterQuiesced([string] $Name) {
@@ -1549,6 +1569,8 @@ select string_agg(line, E'\n' order by line) from (
 
     'HardeningApply17' {
         Assert-PaperRolloutTarget
+        $done = Get-RolloutCompletion $Database
+        if ($done.Completed) { Write-Host "ALREADY APPLIED  (completed rollout) ${Database}: migrations=$($done.Migrations) last=$($done.Last) accounts @2=$($done.V2)/$($done.Accounts) anchors=$($done.Anchors) - 16 -> 17 applies nothing; PAPER-HARDENING-ROLLOUT-1 is closed"; exit 0 }
         $m = Get-Manifest17
         Assert-WriterQuiesced $Database
         Assert-ReviewedScript $Migration16 $Migration17 $m.ReviewedScripts.Up
@@ -1584,6 +1606,8 @@ select string_agg(line, E'\n' order by line) from (
 
     'HardeningRollback17' {
         Assert-PaperRolloutTarget
+        $done = Get-RolloutCompletion $Database
+        if ($done.AnyV2) { Write-Host "REFUSED_COMPLETED_STATE  17 -> 16 on ${Database}: @2 data exists (accounts @2=$($done.V2)/$($done.Accounts), anchors=$($done.Anchors)); NoReturnPointCrossed - forward fix only, or an owner-approved restore of the prenoreturn backup"; exit 173 }
         $m = Get-Manifest17
         Assert-WriterQuiesced $Database
         $c = Get-Census $migrator -Database $Database
@@ -1596,6 +1620,8 @@ select string_agg(line, E'\n' order by line) from (
 
     'HardeningApply18' {
         Assert-PaperRolloutTarget
+        $done = Get-RolloutCompletion $Database
+        if ($done.Completed) { Write-Host "ALREADY APPLIED  (completed rollout) ${Database}: migrations=$($done.Migrations) last=$($done.Last) accounts @2=$($done.V2)/$($done.Accounts) anchors=$($done.Anchors) - 17 -> 18 applies nothing; PAPER-HARDENING-ROLLOUT-1 is closed"; exit 0 }
         $m = Get-Manifest18
         Assert-WriterQuiesced $Database
         if (-not $state["M17Validation_$Database"] -or -not $state["M17Validation_$Database"]['Green']) { Write-Host 'STOP: M17ValidationGreen is not YES for this database.'; exit 147 }
@@ -1633,6 +1659,8 @@ select string_agg(line, E'\n' order by line) from (
 
     'HardeningRollback18' {
         Assert-PaperRolloutTarget
+        $done = Get-RolloutCompletion $Database
+        if ($done.AnyV2) { Write-Host "REFUSED_COMPLETED_STATE  18 -> 17 on ${Database}: @2 data exists (accounts @2=$($done.V2)/$($done.Accounts), anchors=$($done.Anchors)); NoReturnPointCrossed - forward fix only, or an owner-approved restore of the prenoreturn backup"; exit 173 }
         $m = Get-Manifest18
         Assert-WriterQuiesced $Database
         $c = Get-Census $migrator -Database $Database
@@ -1645,6 +1673,8 @@ select string_agg(line, E'\n' order by line) from (
 
     'HardeningValidate18' {
         Assert-PaperRolloutTarget
+        $done = Get-RolloutCompletion $Database
+        if ($done.AnyV2) { Write-Host "REFUSED_COMPLETED_STATE  the @1 validation on ${Database}: @2 data exists (accounts @2=$($done.V2)/$($done.Accounts), anchors=$($done.Anchors)); NoReturnPointCrossed - forward fix only, or an owner-approved restore of the prenoreturn backup"; exit 171 }
         if (-not $state["M18Validation_$Database"] -or -not $state["M18Validation_$Database"]['Green']) { Write-Host 'STOP: M18ValidationGreen is not YES for this database.'; exit 153 }
         Assert-WriterQuiesced $Database
         Invoke-RolloutOperator 'validate18' $Database '' "validate18-$Database"
@@ -1654,6 +1684,8 @@ select string_agg(line, E'\n' order by line) from (
     'HardeningTransition' {
         Assert-PaperRolloutTarget
         if (-not $Account) { Write-Host 'STOP: -Account names the one account to transition.'; exit 154 }
+        $done = Get-RolloutCompletion $Database
+        if ($done.Migrations -eq 18 -and (Sql $migrator "select count(*) from paper_accounts where account_id = '$Account' and digest_version = 2" -ReadOnly -Database $Database) -eq '1') { Write-Host "REFUSED_COMPLETED_STATE  $Account on ${Database} is already @2 (accounts @2=$($done.V2)/$($done.Accounts)); nothing to transition"; exit 172 }
         $pnr = $state[(Get-BackupKey 'prenoreturn' $Database)]
         if ($null -eq $pnr -or -not $pnr['RestoreVerified'] -or (Sha256File $pnr['File']) -ne $pnr['Sha256']) { Write-Host 'STOP: the MANDATORY pre-no-return backup of this database is missing, changed or not restore-verified.'; exit 159 }
         if (-not $state["M18Validation_$Database"] -or -not $state["M18Validation_$Database"]['Green'] -or -not $state["V1Validation_$Database"]) { Write-Host 'STOP: M18ValidationGreen and HardeningValidate18 must both be recorded for this database.'; exit 153 }

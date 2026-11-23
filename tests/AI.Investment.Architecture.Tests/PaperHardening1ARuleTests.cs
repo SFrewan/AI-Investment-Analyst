@@ -43,15 +43,20 @@ public sealed partial class PaperHardening1ARuleTests
     }
 
     [Fact]
-    public void The_manifest_pins_migration_seventeen_as_created_not_deployed_with_reviewed_digests()
+    public void The_manifest_pins_migration_seventeen_as_deployed_to_real_paper_only_with_reviewed_digests()
     {
         var m = Json("declarations/deployment/paper-hardening-1a-manifest.json");
 
-        Assert.Equal("CREATED_NOT_DEPLOYED", m.GetProperty("Classification").GetString());
+        // PAPER-HARDENING-ROLLOUT-CLOSE: deployed to ai_investment_paper by PAPER-HARDENING-ROLLOUT-1; never to Production.
+        Assert.Equal("DEPLOYED_REAL_PAPER", m.GetProperty("Classification").GetString());
         Assert.Equal(PaperPersistenceMigration.HardeningId, m.GetProperty("Migration").GetProperty("MigrationId").GetString());
         Assert.Equal(PaperPersistenceMigration.Id, m.GetProperty("Migration").GetProperty("PreviousMigrationId").GetString());
-        Assert.Equal((15, 16, 17), (m.GetProperty("ExpectedProduction").GetInt32(), m.GetProperty("ExpectedRealPaperBefore").GetInt32(), m.GetProperty("ExpectedRealPaperAfterFutureRollout").GetInt32()));
-        Assert.False(m.GetProperty("Migration17AppliedToRealPaper").GetBoolean());
+        Assert.Equal((15, 16, 18), (m.GetProperty("ExpectedProduction").GetInt32(), m.GetProperty("ExpectedRealPaperBefore").GetInt32(), m.GetProperty("RealPaperCurrentMigrationCount").GetInt32()));
+        Assert.True(m.GetProperty("Migration17AppliedToDisposable").GetBoolean());
+        Assert.True(m.GetProperty("Migration17AppliedToRealPaper").GetBoolean());
+        Assert.Equal("5a5e76a30af84d4f09054209f8006b23173d76b0", m.GetProperty("RealPaperDeployment").GetProperty("Commit").GetString());
+        Assert.Equal("declarations/deployment/paper-hardening-rollout-1.json", m.GetProperty("RealPaperDeployment").GetProperty("Evidence").GetString());
+        Assert.False(m.GetProperty("Rollback").GetProperty("RollbackAllowed").GetBoolean());
         Assert.False(m.GetProperty("Migration17AppliedToProduction").GetBoolean());
         Assert.False(m.GetProperty("ProductionApplyAuthorized").GetBoolean());
         Assert.False(m.GetProperty("RealPaperApplyAuthorized").GetBoolean());

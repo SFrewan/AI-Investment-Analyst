@@ -186,7 +186,7 @@ public sealed partial class PaperHardeningRolloutPlanRuleTests
     }
 
     [Fact]
-    public void The_manifests_still_declare_17_and_18_not_applied_to_real_paper_or_production()
+    public void The_manifests_declare_17_and_18_applied_to_real_paper_and_never_to_production()
     {
         foreach (var (path, real, production) in new[]
         {
@@ -195,7 +195,9 @@ public sealed partial class PaperHardeningRolloutPlanRuleTests
         })
         {
             using var manifest = JsonDocument.Parse(Read(path));
-            Assert.False(manifest.RootElement.GetProperty(real).GetBoolean());
+            // PAPER-HARDENING-ROLLOUT-CLOSE: the plan was executed by PAPER-HARDENING-ROLLOUT-1.
+            Assert.True(manifest.RootElement.GetProperty(real).GetBoolean());
+            Assert.Equal("DEPLOYED_REAL_PAPER", manifest.RootElement.GetProperty("Classification").GetString());
             Assert.False(manifest.RootElement.GetProperty(production).GetBoolean());
         }
     }

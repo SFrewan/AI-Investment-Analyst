@@ -3,7 +3,8 @@
   "Stage": "PAPER-HARDENING-1A",
   "Parent": "PAPER-SOAK-1",
   "ParentCommit": "a075b89c5a73fd6d9d4c965dbddf2dbfaf98031e",
-  "Classification": "CREATED_NOT_DEPLOYED",
+  "Classification": "DEPLOYED_REAL_PAPER",
+  "ClassificationHistory": ["CREATED_NOT_DEPLOYED (PAPER-HARDENING-1A, 10454efb3596b6d4721ac016825576b2813c7d36)", "DEPLOYED_REAL_PAPER (PAPER-HARDENING-ROLLOUT-1, 5a5e76a30af84d4f09054209f8006b23173d76b0; recorded by PAPER-HARDENING-ROLLOUT-CLOSE)"],
   "Migration": {
     "Number": 17,
     "MigrationId": "20261122131100_PaperHardening1A",
@@ -21,7 +22,7 @@
     "Path": "declarations/deployment/paper-hardening-1a-runtime-privileges.json",
     "Sha256": "cc7af907014cb91105cda8c88fec1579bb262dbc9c7d734750a7e1ea2f6c7b91",
     "PolicyVersion": 2,
-    "DeployedPolicy": "declarations/deployment/paper-rollout-1-runtime-privileges.json (policy 1) stays the grants of ai_investment_paper at migration 16"
+    "DeployedPolicy": "Historical: policy 1 was the grants of ai_investment_paper at migration 16; policy 2 (this file) was applied at migration 17 during PAPER-HARDENING-ROLLOUT-1; the deployed policy is now policy 3 (declarations/deployment/paper-hardening-1b-runtime-privileges.json)"
   },
   "Contents": [
     "CREATE TABLE paper_reconciliations (reconciliation-persistence@2 summaries; PK (account_id, sequence); FK paper_accounts RESTRICT; checks: version 2, compared_through = sequence, watermark < sequence, counts >= 0, status Matched iff mismatch_count = 0, kind Reconcile|Resolve)",
@@ -39,17 +40,20 @@
   },
   "Rollback": {
     "BeforeV2Data": "Allowed: the down script drops the guard and the empty table; every pre-existing row is unchanged",
-    "AfterV2Data": "Refused by the migration itself (PaperHardening1ARollbackRefused): a downgrade would discard V2 summaries and misread their exception items as complete V1 records. Forward fix only."
+    "AfterV2Data": "Refused by the migration itself (PaperHardening1ARollbackRefused): a downgrade would discard V2 summaries and misread their exception items as complete V1 records. Forward fix only.",
+    "RealPaper": "NOT ALLOWED: ai_investment_paper is at migration 18 with @2 account data; migration 18 cannot be rolled back (PaperHardening1BRollbackRefusedAfterV2Transition), so migration 17 cannot be either",
+    "RollbackAllowed": false
   },
   "ExpectedProduction": 15,
   "ExpectedRealPaperBefore": 16,
-  "ExpectedRealPaperAfterFutureRollout": 17,
+  "RealPaperCurrentMigrationCount": 18,
+  "RealPaperDeployment": { "Stage": "PAPER-HARDENING-ROLLOUT-1", "Commit": "5a5e76a30af84d4f09054209f8006b23173d76b0", "PlanCommit": "fd69502bf9a483b52598cdbe921f39df68a7176a", "ExecutedUtc": "2026-11-23", "Evidence": "declarations/deployment/paper-hardening-rollout-1.json", "OwnerApproval": "AUTHORIZE_CONTROLLED_PAPER_HARDENING_ROLLOUT (consumed by that stage; it authorises no further apply)", "ClosedBy": "PAPER-HARDENING-ROLLOUT-CLOSE" },
   "Migration17AppliedToDisposable": true,
-  "Migration17AppliedToRealPaper": false,
+  "Migration17AppliedToRealPaper": true,
   "Migration17AppliedToProduction": false,
   "ProductionApplyAuthorized": false,
   "RealPaperApplyAuthorized": false,
-  "RealPaperApplyStage": "PAPER-HARDENING-ROLLOUT-1, after PAPER-HARDENING-1B decides whether 17 rolls out alone or with 18",
-  "ThisBuildAgainstMigration16": "The paper store reads paper_reconciliations, so against a migration-16 database the read sources report SchemaNotDeployed and the environment descriptor Migration16Applied (17 pending); no query is made for a table that does not exist and nothing is fabricated. The real environment keeps running the PAPER-SOAK-1 build until its rollout.",
+  "RealPaperApplyStage": "EXECUTED: PAPER-HARDENING-ROLLOUT-1 applied 16 -> 17 (111 ms, regenerated = reviewed script) and then 17 -> 18 in one window on 2026-11-23",
+  "ThisBuildAgainstMigration16": "The paper store reads paper_reconciliations, so against a migration-16 database the read sources report SchemaNotDeployed and the environment descriptor Migration16Applied (17 pending); no query is made for a table that does not exist and nothing is fabricated. Historical (the 1A build 10454ef): the real environment is now at migration 18 and runs the schema-18 build family (0a17ad2b5152e7c4e9230f46cba1d754a40adfec).",
   "Secrets": "none"
 }
