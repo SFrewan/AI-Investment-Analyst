@@ -79,7 +79,7 @@ public sealed partial class PaperRolloutRuleTests
         var param = ParamBlock().Match(script);
 
         Assert.True(param.Success);
-        Assert.Equal(["Step", "Label", "File", "ExpectedMigrations", "Phase", "Database", "WriterEnabled", "SoakAccount"], ParamName().Matches(param.Value).Select(m => m.Groups["n"].Value));
+        Assert.Equal(["Step", "Label", "File", "ExpectedMigrations", "Phase", "Database", "WriterEnabled", "SoakAccount", "Account", "RolloutApproval", "TransitionApproval"], ParamName().Matches(param.Value).Select(m => m.Groups["n"].Value));
 
         // PAPER-ENABLEMENT-1: -Database can name only the paper database or a disposable copy on the same guarded cluster.
         Assert.Contains("[ValidatePattern('^(ai_investment_paper|ai_investment_penv1_[0-9a-f]{12}_disposable)$')][string] $Database", param.Value, StringComparison.Ordinal);
@@ -112,8 +112,8 @@ public sealed partial class PaperRolloutRuleTests
         }
 
         // 22 through PAPER-SOAK-1; PAPER-HARDENING-1A adds Rehearse17 and SoakHardening, PAPER-HARDENING-1B Rehearse18 and
-        // SoakHardening18 (disposable copies only).
-        Assert.Equal(26, StepBlock().Matches(script).Count);
+        // SoakHardening18 (disposable copies only); PAPER-HARDENING-ROLLOUT-PLAN-1 the eleven Hardening* rollout steps.
+        Assert.Equal(37, StepBlock().Matches(script).Count);
         Assert.Contains(StepBlock().Matches(script), m => m.Groups["s"].Value == "Rehearse18");
         Assert.Contains(StepBlock().Matches(script), m => m.Groups["s"].Value == "SoakHardening18");
 

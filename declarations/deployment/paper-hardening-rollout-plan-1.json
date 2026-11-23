@@ -1,0 +1,153 @@
+{
+  "Schema": "paper-rollout-plan@1",
+  "Stage": "PAPER-HARDENING-ROLLOUT-PLAN-1",
+  "Parent": "PAPER-HARDENING-1B-IMPLEMENTATION",
+  "ParentCommit": "0a17ad2b5152e7c4e9230f46cba1d754a40adfec",
+  "Status": "PLANNED_DRESS_REHEARSED_NOT_EXECUTED",
+  "Report": "artifacts/verify/paper-hardening-rollout-plan-1.md",
+  "Script": "scripts/rollout-paper-environment.ps1",
+  "OperatorActions": "tests/AI.Investment.Integration.Tests/Paper/PaperHardeningRolloutOperatorTests.cs",
+  "Target": {
+    "EnvironmentClass": "ControlledPaperEnvironment",
+    "Service": "postgresql-x64-16-paper",
+    "Host": "127.0.0.1",
+    "Port": 5433,
+    "Database": "ai_investment_paper",
+    "Owner": "paper_migrator",
+    "ClusterSystemIdentifier": "7703897153962947100",
+    "ProductionClusterSystemIdentifier": "7678349747360292516",
+    "Guard": "Assert-PaperRolloutTarget (declaration, service, data directory, loopback-only listener, server identity, cluster id, not Production); refusal PAPER_ROLLOUT_TARGET_MISMATCH exit 10",
+    "Roles": { "Migrator": "paper_migrator (non-superuser, no CREATEDB/CREATEROLE/REPLICATION/BYPASSRLS)", "Runtime": "paper_runtime (same)", "Admin": "paper_admin (disposable databases only)" }
+  },
+  "PreflightCensus": {
+    "TakenUtc": "2026-11-23",
+    "Migrations": 16,
+    "LastMigration": "20261103075910_PaperPersistence1",
+    "SchemaFingerprint": "7d9ec16b87bf167f64c2f204d82ff63089d6cc31dc9e1fc4a3075c2cdc8a3abd",
+    "Rows": 12937,
+    "PaperContent": "e80cb81af6b56e2eec14622ce092f1bc9879286995e174bbff2be600cb692931",
+    "EconomicContent": "63a353f0faf5b070ff9d07488aafb815f6dd8ec6faeb12998812c296a4fe3df8",
+    "DatabaseSizeBytes": 15186967,
+    "Accounts": [
+      { "AccountId": "controlled-paper-soak-1", "Sequence": 3146, "LedgerEntries": 238, "State": "Normal", "ReconciliationRequired": false, "V1StateDigest": "b5f8cb3ba2f0d32cc44d515462ca2744db53980327e9567c31f87f051a089eea", "V1AuditDigest": "ab9467cc0a6afc773be90bafcb7f411dcf75b72302c87d2dc2c1794bc8eb499e" },
+      { "AccountId": "controlled-paper-soak-2", "Sequence": 2959, "LedgerEntries": 223, "State": "Normal", "ReconciliationRequired": false, "V1StateDigest": "67357acf75d999408331273287114cd565baab52bf11c04896a1be7321619581", "V1AuditDigest": "3bf3a32168a7324c2bf81e5d9308516937effa3d7f557a52c6fdd5a2e265be0c" },
+      { "AccountId": "controlled-paper-synthetic-1", "Sequence": 192, "LedgerEntries": 13, "State": "Normal", "ReconciliationRequired": false, "V1StateDigest": "76edb3a9f452c025ca1694a9188bffd00fc5d7f1527917c4b336ca7f122483da", "V1AuditDigest": "410e6f879a1fb9e4942c988f08f876aaf83590e973e9ac56c65288bfdcfc5188" }
+    ],
+    "Risk": { "Authoritative": 469, "Projection": 469, "MissingOrMismatched": 0, "State": "Healthy" },
+    "ReconciliationV1Items": 4092,
+    "ReconciliationV2Summaries": "absent (migration 17 not applied)",
+    "UnmarkedLedgerOrPositionRows": 0,
+    "ActivePaperWriterSessions": 0,
+    "ApiProcesses": 0,
+    "LatestRestoreVerifiedBackup": { "File": "ai_investment_paper-20261123T162415Z-bfdfe0a-hardening1b.dump", "Sha256": "864c8eae1323fd8a6186bac16eff8b2207cbbfad304b9952f0ac9af206655c0d", "PaperContentEqualsCurrent": true },
+    "Production": { "Migrations": 15, "Census": "322e95544e553d1b7b7af330cb624ff4c0383015a01b4a83821d3b272f7d8186", "PaperRoles": 0, "PaperDatabases": 0 }
+  },
+  "Migrations": {
+    "Migration16": "20261103075910_PaperPersistence1",
+    "Migration17": { "Id": "20261122131100_PaperHardening1A", "Up": "declarations/deployment/paper-hardening-1a-migration-16-to-17.sql", "UpSha256": "a662c9f2eee8c9a9b376f5dbe9aded1cfeb359c16f2446508af59d64e77ed370", "Down": "declarations/deployment/paper-hardening-1a-migration-17-to-16.sql", "DownSha256": "1f47742b09826adbf1f2ca49fadb8cc3d5d4026c154b7953bea894b8eb93f853", "Grants": "policy 2 (declarations/deployment/paper-hardening-1a-runtime-privileges.json, cc7af907014cb91105cda8c88fec1579bb262dbc9c7d734750a7e1ea2f6c7b91)", "RegeneratedEqualsReviewed": true },
+    "Migration18": { "Id": "20261123152034_PaperHardening1B", "Up": "declarations/deployment/paper-hardening-1b-migration-17-to-18.sql", "UpSha256": "a6d496fd4193a244c636c95e7a876fe0acb57cfffcec0d0b2517331f3b6c5f13", "Down": "declarations/deployment/paper-hardening-1b-migration-18-to-17.sql", "DownSha256": "610dc3b4742ce035abb4d99d1bdf67341f24ecbb346d9b60a8a5e663ae862820", "Grants": "policy 3 (declarations/deployment/paper-hardening-1b-runtime-privileges.json, 04ce92b0c506836f7a32eca54d5d6c8b490c2b6e2be9e7f3cba5aa71633bc11b)", "RegeneratedEqualsReviewed": true },
+    "Preflight": "each apply step regenerates its script with dotnet ef migrations script <from> <to> and refuses unless it equals the reviewed script and its manifest digest"
+  },
+  "BuildMatrix": [
+    { "Schema": 16, "Build": "a075b89c5a73fd6d9d4c965dbddf2dbfaf98031e", "Requires": ["20261103075910_PaperPersistence1"], "Note": "PAPER-SOAK-1 build; the last build that runs against 16" },
+    { "Schema": 17, "Build": "10454efb3596b6d4721ac016825576b2813c7d36", "Requires": ["20261103075910_PaperPersistence1", "20261122131100_PaperHardening1A"], "Note": "only for a halt between 17 and 18; not planned to run" },
+    { "Schema": 18, "Build": "0a17ad2b5152e7c4e9230f46cba1d754a40adfec", "Requires": ["20261103075910_PaperPersistence1", "20261122131100_PaperHardening1A", "20261123152034_PaperHardening1B"], "Note": "any commit whose src/ equals 0a17ad2 (HardeningPreflight prints src-equals-schema18-build); this plan commit changes no src/ file" },
+    { "Rule": "A newer build against an older schema reports SchemaNotDeployed and writes nothing; an older build is never started against a newer schema" }
+  ],
+  "Approvals": {
+    "InitialRollout": "AUTHORIZE_CONTROLLED_PAPER_HARDENING_ROLLOUT",
+    "NoReturnTransition": "AUTHORIZE_REAL_PAPER_V1_TO_V2_TRANSITION",
+    "Enforcement": "checked at script load before any connection (exit 9); the transition and smoke tokens are checked again inside the operator process; disposable copies need neither",
+    "MutatingStepsRequiringRolloutApproval": ["HardeningApply17", "HardeningRollback17", "HardeningApply18", "HardeningRollback18", "HardeningValidate18", "HardeningTransition", "HardeningSmoke"],
+    "StepsRequiringTransitionApproval": ["HardeningTransition"]
+  },
+  "Phases": [
+    { "Phase": "A", "Name": "Quiesce and back up at 16", "Steps": ["HardeningPreflight", "HardeningQuiesce", "Backup -Label pre17", "RestoreVerify (pre17)"], "Reversible": "nothing changed" },
+    { "Phase": "B", "Name": "Migration 17", "Steps": ["HardeningApply17", "Backup -Label post17 (optional)", "RestoreVerify (post17, optional)"], "Reversible": "HardeningRollback17 (clean while no V2 evidence; no writer runs in the window)" },
+    { "Phase": "C", "Name": "Migration 18 and @1 validation", "Steps": ["HardeningApply18", "HardeningValidate18", "Backup -Label prenoreturn (MANDATORY)", "RestoreVerify (prenoreturn, MANDATORY)"], "Reversible": "HardeningRollback18 then HardeningRollback17 (rehearsed: returns exactly schema 7d9ec16b and content e80cb81a)" },
+    { "Phase": "OWNER GO/NO-GO", "Name": "No-return checkpoint", "Requires": "the owner's separate AUTHORIZE_REAL_PAPER_V1_TO_V2_TRANSITION after reviewing the C evidence", "NoGo": "roll back 18 -> 17 -> 16 and resume on a075b89, or stay at 18 with every account @1 (read-only)" },
+    { "Phase": "D", "Name": "Transitions (NO-RETURN POINT at the first)", "Steps": ["HardeningTransition -Account controlled-paper-soak-1", "HardeningTransition -Account controlled-paper-soak-2", "HardeningTransition -Account controlled-paper-synthetic-1", "HardeningDeepVerify", "Backup -Label posttransition", "RestoreVerify (posttransition)", "HardeningRestoreContinuation", "HardeningSmoke", "resume"], "Reversible": "NO: Migration 18 rollback is refused (PaperHardening1BRollbackRefusedAfterV2Transition); forward fix only, or an owner-approved restore of the prenoreturn backup" }
+  ],
+  "AccountTransitionOrder": ["controlled-paper-soak-1", "controlled-paper-soak-2", "controlled-paper-synthetic-1"],
+  "AccountTransitionOrderRule": "ascending AccountId (ordinal); HardeningTransition refuses an account while an earlier one is still @1 (exit 156)",
+  "PerAccountValidation": [
+    "risk projection Healthy before and after",
+    "@1 deep verifier green and the @1 state/audit digests captured before",
+    "operator transition Transitioned or AlreadyApplied, anchor binds exactly the captured @1 digests",
+    "reload as paper_runtime: digest_version 2, economics (cash, positions at cost, fees, realised, positions, open orders, reconciliation state) identical",
+    "@2 deep verifier green",
+    "historical idempotency key and historical fill found through the bounded lookups"
+  ],
+  "Backups": {
+    "Directory": "C:\\PostgreSQL\\paper-16\\backups",
+    "Pre17": { "Required": true, "RestoreVerification": true },
+    "Post17": { "Required": false, "RestoreVerification": true },
+    "PreNoReturn": { "Required": true, "RestoreVerification": true, "EnforcedBy": "HardeningTransition refuses without a recorded, unchanged, restore-verified prenoreturn backup (exit 159)", "Preconditions": "migration 18 validated, every account @1" },
+    "PostTransition": { "Required": true, "RestoreVerification": true, "Continuation": "HardeningRestoreContinuation: restore to a disposable copy, heads and economics equal the source record, 100 synthetic attempts, historical fill redelivery, reconciliation, deep verifier; dropped" },
+    "NeverOverwritten": "a backup path that exists refuses (exit 25); a re-taken label keeps the earlier record as <key>_superseded_<utc>",
+    "RestoreSchemaComparison": "strict fingerprint, or equal after deparse normalisation only (PostgreSQL re-deparses IN-list checks and partial-index predicates after a dump/restore round trip); the count of such lines is printed",
+    "Retention": "do not run -Step Retention during the window; every rollout backup is restore-verified and so is never removed by it"
+  },
+  "Quiesce": {
+    "Definition": "ActivePaperWriterSessions = 0 (pg_stat_activity, usename paper_runtime, the target database) and no AI.Investment.Api process on the host",
+    "Enforced": "HardeningQuiesce, and again at the start of every mutating step (exit 140)",
+    "WriterStoppedFrom": "HardeningQuiesce",
+    "WriterResumedAfter": "HardeningSmoke green"
+  },
+  "StopRule": "Any exit code other than 0 (or a refusal the checklist expects) stops the rollout at that step: nothing further runs, the writer stays stopped, and the recovery matrix row for that step applies. No step is retried with different inputs without the owner.",
+  "TimingMeasured": {
+    "Source": "dress rehearsal on a disposable restore of the restore-verified hardening1b backup whose paper content equals the current real database (e80cb81a)",
+    "StepSeconds": {
+      "HardeningPreflight": 8.4, "HardeningQuiesce": 3.5, "BackupPre17": 5.5, "RestoreVerifyPre17": 7.2,
+      "HardeningApply17": 49.6, "Apply17SqlMs": 134, "BackupPost17": 5.6, "RestoreVerifyPost17": 7.6,
+      "HardeningApply18": 35.0, "Apply18SqlMs": 215, "HardeningValidate18": 15.4, "BackupPreNoReturn": 6.9, "RestoreVerifyPreNoReturn": 9.0,
+      "TransitionSoak1": 12.4, "TransitionSoak2": 13.4, "TransitionSynthetic1": 14.4,
+      "HardeningDeepVerify": 13.8, "BackupPostTransition": 4.8, "RestoreVerifyPostTransition": 7.0, "HardeningRestoreContinuation": 146.4, "HardeningSmoke": 17.7, "DeepVerifyAfterSmoke": 12.9,
+      "Rollback18": 5.0, "Rollback17": 6.0
+    },
+    "ForwardPathMachineSeconds": 396.5,
+    "WriterDowntimeExcludingOwnerDecisionMinutes": 7,
+    "PlannedWindowMinutes": 30,
+    "AbortIfWindowExceedsMinutes": 60
+  },
+  "ReadinessFlags": {
+    "PlanOnly": "YES",
+    "RealPaperWrite": "NO",
+    "ProductionWrite": "NO",
+    "Migration17ExactIdVerified": "YES",
+    "Migration18ExactIdVerified": "YES",
+    "Schema17BuildPinned": "YES",
+    "Schema18BuildPinned": "YES",
+    "Pre17BackupPlanned": "YES",
+    "Pre17RestoreVerificationPlanned": "YES",
+    "PreNoReturnBackupMandatory": "YES",
+    "PreNoReturnRestoreVerificationMandatory": "YES",
+    "InitialRolloutApprovalRequired": "YES",
+    "SeparateV1ToV2NoReturnApprovalRequired": "YES",
+    "AccountTransitionOrderDefined": "YES",
+    "TransitionPerAccountValidationDefined": "YES",
+    "DeepVerifierPlanned": "YES",
+    "PostTransitionBackupPlanned": "YES",
+    "RestoreContinuationPlanned": "YES",
+    "RuntimeSmokePlanned": "YES",
+    "RecoveryMatrixComplete": "YES",
+    "ExactCommandsPrepared": "YES",
+    "OperatorChecklistPrepared": "YES",
+    "ProductionExpectedMigrationCount": "15",
+    "RealPaperCurrentMigrationCount": "16",
+    "RealPaperFutureMigrationCount": "18",
+    "SyntheticOnly": "YES",
+    "RealSecurityPaperEnabled": "NO",
+    "LiveVenueEnabled": "NO"
+  },
+  "NotDoneInThisStage": [
+    "Migration 17 or 18 applied to ai_investment_paper",
+    "real Paper grants changed",
+    "any real account transitioned, any snapshot created in ai_investment_paper",
+    "the new writer run against ai_investment_paper",
+    "any Production change",
+    "any provider, broker or network call"
+  ],
+  "NextStage": "PAPER-HARDENING-ROLLOUT-1 (execution), only after the owner's AUTHORIZE_CONTROLLED_PAPER_HARDENING_ROLLOUT, and phase D only after the separate AUTHORIZE_REAL_PAPER_V1_TO_V2_TRANSITION",
+  "Secrets": "none"
+}

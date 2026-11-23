@@ -65,25 +65,60 @@
                      drop all three
     SoakHardening18  the migration-18 soak (>= 2,000 attempts, snapshot crossings, faults, restarts, bounded dashboard reader,
                      deep verifier) on a fresh migration-18 disposable restore of -File; dropped afterwards
+
+  PAPER-HARDENING-ROLLOUT-PLAN-1 (PLANNED; executed against ai_investment_paper only in PAPER-HARDENING-ROLLOUT-1, after the
+  owner's approvals). Against ai_investment_paper the mutating steps (HardeningApply17/Rollback17/Apply18/Rollback18/Validate18/
+  Transition/Smoke) refuse with exit 9 unless -RolloutApproval AUTHORIZE_CONTROLLED_PAPER_HARDENING_ROLLOUT is given, and
+  HardeningTransition (the no-return point) also unless -TransitionApproval AUTHORIZE_REAL_PAPER_V1_TO_V2_TRANSITION. Every step
+  runs Assert-PaperRolloutTarget first; a disposable -Database runs them without approvals (the dress rehearsal).
+    HardeningPreflight   read-only census: manifests, owner/roles, per-account @1 digests, risk, markers, writers, backups, Production
+    HardeningQuiesce     refuses unless ActivePaperWriterSessions = 0 and no API process runs
+    Backup -Label pre17 | post17 | prenoreturn | posttransition   (never overwrites; prenoreturn needs validated 18 with every account @1)
+    HardeningApply17     regenerate 16 -> 17 = reviewed script, apply once (idempotent re-run verifies only), policy-2 grants, validate
+    HardeningRollback17  the reviewed 17 -> 16 (refused by the migration itself once V2 evidence exists)
+    HardeningApply18     requires M17ValidationGreen; regenerate 17 -> 18 = reviewed, apply once, policy-3 grants, validate
+    HardeningRollback18  the reviewed 18 -> 17 (refused once any account is @2: PaperHardening1BRollbackRefusedAfterV2Transition)
+    HardeningValidate18  every account @1, readable, write-refused (AccountRequiresDigestTransition), deep verifier green
+    HardeningTransition -Account   ONE account, ascending AccountId order, after a restore-verified prenoreturn backup
+    HardeningDeepVerify  every account @2 deep-verified; records heads and economics
+    HardeningRestoreContinuation -File   restore the posttransition backup to a disposable copy, compare, continue there, drop it
+    HardeningSmoke       one historical fill redelivered through the runtime (zero economic effect), deep verifier
   ---------------------------------------------------------------------------
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidateSet('Guard', 'Census', 'Apply15', 'Backup', 'RestoreVerify', 'Preflight16', 'Apply16', 'Grants', 'Verify', 'RuntimeRehearsal', 'AppStart', 'Retention',
         'Disposable', 'DropDisposable', 'ResetDisposable', 'Scenario', 'PaperContent', 'PrecisionSale', 'SoakGenerate', 'SoakLayerB', 'SoakLayerC', 'SoakContinue',
-        'Rehearse17', 'SoakHardening', 'Rehearse18', 'SoakHardening18')]
+        'Rehearse17', 'SoakHardening', 'Rehearse18', 'SoakHardening18',
+        'HardeningPreflight', 'HardeningQuiesce', 'HardeningApply17', 'HardeningRollback17', 'HardeningApply18', 'HardeningRollback18', 'HardeningValidate18',
+        'HardeningTransition', 'HardeningDeepVerify', 'HardeningRestoreContinuation', 'HardeningSmoke')]
     [string] $Step,
-    [ValidateSet('pre16', 'post16', 'enablement', 'soak', 'hardening', 'hardening1b')][string] $Label = 'pre16',
+    [ValidateSet('pre16', 'post16', 'enablement', 'soak', 'hardening', 'hardening1b', 'pre17', 'post17', 'prenoreturn', 'posttransition')][string] $Label = 'pre16',
     [string] $File = '',
     [int] $ExpectedMigrations = -1,
     [ValidateRange(1, 6)][int] $Phase = 1,
     [ValidatePattern('^(ai_investment_paper|ai_investment_penv1_[0-9a-f]{12}_disposable)$')][string] $Database = 'ai_investment_paper',
     [switch] $WriterEnabled,
-    [ValidatePattern('^controlled-paper-soak-[1-9]$')][string] $SoakAccount = 'controlled-paper-soak-1'
+    [ValidatePattern('^controlled-paper-soak-[1-9]$')][string] $SoakAccount = 'controlled-paper-soak-1',
+    [ValidatePattern('^controlled-paper-[a-z0-9-]{1,48}$')][string] $Account = '',
+    [string] $RolloutApproval = '',
+    [string] $TransitionApproval = ''
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+# PAPER-HARDENING-ROLLOUT-PLAN-1: the owner's typed approvals, checked before anything connects. Against ai_investment_paper
+# every step that changes it needs the rollout approval; the first @1 -> @2 transition (the no-return point) and every later
+# one additionally needs the separate transition approval. A disposable -Database needs neither.
+$RolloutToken = 'AUTHORIZE_CONTROLLED_PAPER_HARDENING_ROLLOUT'
+$TransitionToken = 'AUTHORIZE_REAL_PAPER_V1_TO_V2_TRANSITION'
+$HardeningLabels = @('pre17', 'post17', 'prenoreturn', 'posttransition')
+$HardeningMutatingSteps = @('HardeningApply17', 'HardeningRollback17', 'HardeningApply18', 'HardeningRollback18', 'HardeningValidate18', 'HardeningTransition', 'HardeningSmoke')
+if ($Database -eq 'ai_investment_paper' -and $Step -in $HardeningMutatingSteps) {
+    if ($RolloutApproval -cne $RolloutToken) { Write-Host "REFUSED: $Step on ai_investment_paper requires -RolloutApproval $RolloutToken (owner approval)."; exit 9 }
+    if ($Step -eq 'HardeningTransition' -and $TransitionApproval -cne $TransitionToken) { Write-Host "REFUSED: the @1 -> @2 transition is the no-return point; it requires -TransitionApproval $TransitionToken (separate owner approval)."; exit 9 }
+}
 
 $repo = Split-Path -Parent $PSScriptRoot
 $pgBin = 'C:\Program Files\PostgreSQL\16\bin'
@@ -109,6 +144,11 @@ $Migration16 = '20261103075910_PaperPersistence1'
 $Migration17 = '20261122131100_PaperHardening1A'
 $Migration18 = '20261123152034_PaperHardening1B'
 $Mismatch = 'PAPER_ROLLOUT_TARGET_MISMATCH'
+# PAPER-HARDENING-ROLLOUT-PLAN-1 build / schema matrix (verified from each commit's migrations and EfPaperSources): the newest
+# build that requires exactly 16, exactly 16+17, and 16+17+18.
+$Schema16Build = 'a075b89c5a73fd6d9d4c965dbddf2dbfaf98031e'
+$Schema17Build = '10454efb3596b6d4721ac016825576b2813c7d36'
+$Schema18Build = '0a17ad2b5152e7c4e9230f46cba1d754a40adfec'
 
 function Parts([string] $cs) { $h = @{}; foreach ($kv in ($cs -split ';')) { if ($kv -match '^\s*([^=]+?)\s*=\s*(.*)$') { $h[$matches[1].ToLowerInvariant().Replace(' ', '')] = $matches[2].Trim() } }; $h }
 
@@ -225,10 +265,20 @@ select 'T|'||table_name from information_schema.tables where table_schema='publi
 "@
 
 # Privilege-independent: columns, constraints (with definitions), indexes, tables. No ACL enters it.
+# PostgreSQL deparses an IN-list check or partial-index predicate created by DDL as ((ARRAY['a'::character varying, ...])::text[]),
+# and the same expression after a dump/restore round trip as ARRAY[('a'::character varying)::text, ...]: one meaning, two texts.
+# The normalised digest maps both to (ARRAY['a'::character varying, ...]); a restore is schema-equal when the strict digests are
+# equal, or the normalised ones are (the restore check reports how many lines differed only by that deparse form).
+function Normalize-Deparse([string] $Line) {
+    $x = [regex]::Replace($Line, "\('((?:[^']|'')*)'::character varying\)::text", "'`$1'::character varying")
+    [regex]::Replace($x, '\(\(ARRAY\[([^\]]*)\]\)::text\[\]\)', '(ARRAY[$1])')
+}
+
 function Get-SchemaFingerprint([hashtable] $C, [string] $Database = '') {
     $lines = [string[]]@((Sql $C $FingerprintSql -ReadOnly -Database $Database) -split "`n" | ForEach-Object { $_.TrimEnd("`r") } | Where-Object { $_ -ne '' })
     [Array]::Sort($lines, [StringComparer]::Ordinal)
-    @{ Lines = $lines.Count; Sha256 = (Sha256Text ($lines -join "`n")) }
+    $normalised = [string[]]@($lines | ForEach-Object { Normalize-Deparse $_ }); [Array]::Sort($normalised, [StringComparer]::Ordinal)
+    @{ Lines = $lines.Count; Sha256 = (Sha256Text ($lines -join "`n")); Normalised = (Sha256Text ($normalised -join "`n")); DeparseVariant = @($lines | Where-Object { (Normalize-Deparse $_) -cne $_ }).Count }
 }
 
 function Get-Census([hashtable] $C, [string] $Database = '') {
@@ -453,6 +503,162 @@ function Get-Descendants([int] $Root) {
     @($ids)
 }
 
+
+# ---- PAPER-HARDENING-ROLLOUT-PLAN-1 helpers -------------------------------------------------------------------------
+
+# Objective quiesce: no paper_runtime session on the target and no API process on this host. Refuses otherwise.
+function Assert-WriterQuiesced([string] $Name) {
+    $sessions = Sql $migrator "select count(*) from pg_stat_activity where datname = '$Name' and usename = 'paper_runtime'" -ReadOnly
+    $procs = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'AI\.Investment\.Api(\.dll|\.exe)' })
+    Write-Host "QUIESCE     $Name  ActivePaperWriterSessions=$sessions  ApiProcesses=$($procs.Count)"
+    if ($sessions -ne '0' -or $procs.Count -gt 0) { Write-Host 'STOP: a paper writer is active; stop it first (ActivePaperWriterSessions must be 0).'; exit 140 }
+}
+
+# The reviewed script must still be exactly what the repository's migrations generate (normalised), and match its digest.
+function Assert-ReviewedScript([string] $From, [string] $To, $Reviewed) {
+    if ((Sha256Text (Normalised $Reviewed.Path)) -ne $Reviewed.Sha256) { Write-Host "STOP: $($Reviewed.Path) does not match its reviewed digest."; exit 160 }
+    $out = Join-Path ([IO.Path]::GetTempPath()) ("paper-regen-" + [Guid]::NewGuid().ToString('N') + '.sql')
+    $start = New-Object System.Diagnostics.ProcessStartInfo 'dotnet'
+    foreach ($a in @('ef', 'migrations', 'script', $From, $To, '--project', 'src\AI.Investment.Infrastructure', '--startup-project', 'src\AI.Investment.Api', '--configuration', 'Release', '--output', $out)) { $start.ArgumentList.Add($a) }
+    $start.WorkingDirectory = $repo
+    $start.Environment['AIINV_DESIGNTIME_DB'] = "Host=127.0.0.1;Port=$PaperPort;Database=$PaperDatabase"
+    $start.Environment['Database__ConnectionString'] = "Host=127.0.0.1;Port=$PaperPort;Database=$PaperDatabase"
+    $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true; $start.UseShellExecute = $false
+    $g = [System.Diagnostics.Process]::Start($start); $null = $g.StandardError.ReadToEndAsync(); $null = $g.StandardOutput.ReadToEnd(); $g.WaitForExit()
+    if ($g.ExitCode -ne 0 -or -not (Test-Path $out)) { Write-Host "STOP: regenerating $From -> $To failed."; exit 161 }
+    $regenerated = [IO.File]::ReadAllText($out).Replace("`r`n", "`n").TrimStart([char]0xFEFF).Trim(); Remove-Item $out
+    $reviewedText = (Normalised $Reviewed.Path).TrimStart([char]0xFEFF).Trim()
+    if ($regenerated -ne $reviewedText) { Write-Host "STOP: the regenerated $From -> $To script differs from the reviewed $($Reviewed.Path)."; exit 162 }
+    Write-Host "SCRIPT      $From -> $To regenerated = reviewed ($($Reviewed.Sha256.Substring(0,16)))"
+}
+
+# The grants of a policy, on the real target or a disposable copy - nothing else.
+function Grant-Target([string] $Name, [string] $PolicyPath) {
+    if ($Name -ne $PaperDatabase -and $Name -notmatch $DisposablePattern) { Refuse "grants on $Name" }
+    $grantFile = Join-Path ([IO.Path]::GetTempPath()) ("paper-grants-" + [Guid]::NewGuid().ToString('N') + '.sql')
+    [IO.File]::WriteAllText($grantFile, (New-GrantSql (Get-Content -Raw $PolicyPath | ConvertFrom-Json)))
+    $g = Invoke-Pg 'psql.exe' $migrator @('-f', $grantFile) -Database $Name
+    Remove-Item $grantFile
+    if (-not $g.Ok) { Write-Host "STOP: grants failed: $($g.Err)"; exit 163 }
+    Write-Host "GRANTS      $Name  policy=$(Split-Path -Leaf $PolicyPath)"
+}
+
+# Effective paper_runtime table/column privileges against a policy declaration: the differences (empty = equal).
+function Get-PrivilegeDiff([string] $Name, [string] $PolicyPath) {
+    $policy = Get-Content -Raw $PolicyPath | ConvertFrom-Json
+    $observed = Sql $migrator @"
+select string_agg(line, E'\n' order by line) from (
+  select table_name||'|'||string_agg(privilege_type, ',' order by privilege_type) as line from information_schema.role_table_grants where grantee='paper_runtime' and table_schema='public' group by table_name
+  union all
+  select table_name||'|UPDATE('||string_agg(column_name, ',' order by column_name)||')' from information_schema.column_privileges where grantee='paper_runtime' and table_schema='public' and privilege_type='UPDATE'
+    and not exists (select 1 from information_schema.role_table_grants g where g.grantee='paper_runtime' and g.table_schema='public' and g.table_name=column_privileges.table_name and g.privilege_type='UPDATE')
+  group by table_name) x
+"@ -ReadOnly -Database $Name
+    $expected = [System.Collections.Generic.List[string]]::new()
+    foreach ($t in $policy.Tables) {
+        $w = @(); if ($t.Insert) { $w += 'INSERT' }; if ($t.Select) { $w += 'SELECT' }
+        if ($w.Count) { $expected.Add("$($t.Table)|$($w -join ',')") }
+        if (@($t.UpdateColumns).Count) { $c = [string[]]@($t.UpdateColumns); [Array]::Sort($c, [StringComparer]::Ordinal); $expected.Add("$($t.Table)|UPDATE($($c -join ','))") }
+    }
+    $e = [string[]]$expected.ToArray(); [Array]::Sort($e, [StringComparer]::Ordinal)
+    $o = [string[]]@(($observed -replace "`r", '') -split "`n" | Where-Object { $_ }); [Array]::Sort($o, [StringComparer]::Ordinal)
+    @(Compare-Object $e $o -CaseSensitive | ForEach-Object { "$($_.SideIndicator)$($_.InputObject)" })
+}
+
+# Denial probes AS paper_runtime, each in its own transaction that is rolled back: every one must be refused.
+function Invoke-DenialProbes([string] $Name, [switch] $Policy3) {
+    $rt = Retarget-Database (Get-Runtime) $Name
+    $probes = [ordered]@{
+        'DELETE' = 'DELETE FROM paper_fills'  # inside BEGIN; ...; ROLLBACK
+        'TRUNCATE' = 'TRUNCATE paper_audit_entries'  # inside BEGIN; ...; ROLLBACK
+        'DDL' = 'CREATE TABLE paper_probe (x int)'
+        'trigger control' = 'ALTER TABLE ledger_entries DISABLE TRIGGER trg_ledger_entries_paper_marker_guard'
+        'unmarked ledger insert' = "INSERT INTO ledger_entries (id, debit_account, debit_account_kind, credit_account, credit_account_kind, amount, currency, occurred_at_utc, description) VALUES (gen_random_uuid(), 'cash', 'Asset', 'contributed-capital', 'Equity', 1.0000, 'USD', now(), 'rollout probe')"
+        'unmarked position insert' = "INSERT INTO position_events (id, instrument, change, quantity, price, price_currency, fees, fees_currency, venue_reference, opportunity_id, occurred_at_utc) VALUES (gen_random_uuid(), 'CPA', 'Acquired', 1, 100.0000, 'USD', 0, 'USD', 'rollout-probe', '7a7a7a7a-0000-4000-8000-0000000000ff', now())"
+    }
+    if ($Policy3) {
+        $probes['digest_version mutation'] = 'UPDATE paper_accounts SET digest_version = digest_version'
+        $probes['V1 digest mutation'] = 'UPDATE paper_accounts SET state_digest = state_digest, audit_digest = audit_digest'
+        $probes['anchor insert'] = 'INSERT INTO paper_account_digest_transitions SELECT * FROM paper_account_digest_transitions WHERE false'
+        $probes['snapshot delete'] = 'DELETE FROM paper_account_snapshots'  # inside BEGIN; ...; ROLLBACK
+    }
+    $all = $true
+    foreach ($p in $probes.GetEnumerator()) {
+        $r = Invoke-Pg 'psql.exe' $rt @('-c', "BEGIN; $($p.Value); ROLLBACK;") -Database $Name
+        $refused = (-not $r.Ok) -and ($r.Err -match 'permission denied|must be owner|paper_marker_guard|PaperMarkerRequired')
+        if (-not $refused) { $all = $false; Write-Host "PROBE FAIL  $($p.Key) was not refused" }
+    }
+    Write-Host "PROBES      $($probes.Count) as paper_runtime: all refused=$all"
+    $all
+}
+
+# The machine-readable census a rollout compares against: economics, @1 digests, risk, reconciliation, markers, writers.
+function Get-HardeningCensus([string] $Name) {
+    $c = Get-Census $migrator -Database $Name
+    $fp = Get-SchemaFingerprint $migrator -Database $Name
+    $content = Get-PaperContent $migrator -Database $Name
+    $accounts = @(((Sql $migrator "select string_agg(account_id||' seq='||sequence||' ledger='||ledger_entry_count||' state='||state||' reconciliation_required='||reconciliation_required||' v1-state='||state_digest||' v1-audit='||audit_digest, E'\n' order by account_id collate ""C"") from paper_accounts" -ReadOnly -Database $Name) -replace "`r", '') -split "`n" | Where-Object { $_ })
+    $risk = Sql $migrator @"
+with a as (select distinct substring(detail from 'assessment=([0-9a-f-]{36})')::uuid as id, substring(detail from '\|digest=([0-9a-f]{64})$') as digest from paper_audit_entries where kind = 'RiskAssessed')
+select (select count(*) from a)||'|'||(select count(*) from risk_assessments r where exists (select 1 from a where a.id = r.assessment_id))||'|'||
+  ((select count(*) from a where not exists (select 1 from risk_assessments r where r.assessment_id = a.id))
+   + (select count(*) from a join risk_assessments r on r.assessment_id = a.id where a.digest is null or r.assessment_digest <> a.digest)
+   + (select count(*) from risk_assessments r where not exists (select 1 from a where a.id = r.assessment_id)))
+"@ -ReadOnly -Database $Name
+    $rk = $risk -split '\|'
+    $v2 = if ($c.Rows.Contains('paper_reconciliations')) { "$($c.Rows['paper_reconciliations'])" } else { 'absent' }
+    $digests = Sql $migrator "select string_agg(account_id||'='||currency||'/'||state||'/'||reconciliation_required||'/'||sequence||'/'||ledger_entry_count||'/'||state_digest||'/'||audit_digest, ';' order by account_id) from paper_accounts" -ReadOnly -Database $Name
+    $economic = Sha256Text ((@($content.Tables | Where-Object { $_ -notlike 'paper_accounts=*' }) -join "`n") + "`n" + $digests)
+    $unmarked = Sql $migrator 'select (select count(*) from ledger_entries where paper_account_id is null or paper_ordinal is null) + (select count(*) from position_events where paper_account_id is null or security_id is null or sequence is null)' -ReadOnly -Database $Name
+    $sessions = Sql $migrator "select count(*) from pg_stat_activity where datname = '$Name' and usename = 'paper_runtime'" -ReadOnly
+    $api = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'AI\.Investment\.Api(\.dll|\.exe)' }).Count
+    $h = [ordered]@{
+        Database = $Name; Migrations = $c.Migrations; LastMigration = $c.LastMigration; Schema = $fp.Sha256; TotalRows = $c.TotalRows; Census = $c.CensusSha256
+        Content = $content.Sha256; Economic = $economic; AccountDigests = $digests; Accounts = $accounts
+        RiskAuthoritative = $rk[0]; RiskProjection = $rk[1]; RiskMissing = $rk[2]; Risk = $(if ($rk[2] -eq '0') { 'Healthy' } else { 'GapDetected' })
+        ReconciliationItems = "$($c.Rows['paper_reconciliation_items'])"; ReconciliationSummaries = $v2; Unmarked = $unmarked; WriterSessions = $sessions; ApiProcesses = $api
+    }
+    $h['Sha256'] = Sha256Text (($h.Keys | ForEach-Object { "$_=$($h[$_] -join ',')" }) -join "`n")
+    $h
+}
+
+# A disposable paper-cluster copy of a recorded, restore-verified backup at ANY migration (16 or 18), left without grants.
+function New-DisposableFrom([string] $From) {
+    $entry = $state.Values | Where-Object { $_ -is [System.Collections.IDictionary] -and $_.ContainsKey('File') -and $_['File'] -eq $From } | Select-Object -First 1
+    if ($null -eq $entry -or (Sha256File $From) -ne $entry['Sha256']) { Write-Host 'STOP: -File must be a backup recorded by this script, unchanged.'; exit 164 }
+    $admin = Get-Admin
+    $name = New-DisposableName
+    Sql $admin "create database ""$name"" owner paper_migrator" | Out-Null
+    Sql $admin "revoke all on database ""$name"" from public; grant connect on database ""$name"" to paper_runtime" | Out-Null
+    $admin = $null
+    $r = Invoke-Pg 'pg_restore.exe' $migrator @('--no-owner', '--no-privileges', '--exit-on-error', '--dbname', $name, $From)
+    if (-not $r.Ok) { Write-Host "STOP: pg_restore: $($r.Err)"; exit 165 }
+    Write-Host "RESTORED    $(Split-Path -Leaf $From) -> $name"
+    $name
+}
+
+$script:ExpectedRecord = ''
+
+# The gated operator action (PaperHardeningRolloutOperatorTests) in its own process, credentials masked in its log.
+function Invoke-RolloutOperator([string] $Action, [string] $Name, [string] $AccountId, [string] $Tag) {
+    $rt = Get-Runtime
+    $runtimeCs = "Host=127.0.0.1;Port=$PaperPort;Database=$Name;Username=$($rt['username']);Password=$($rt['password']);Pooling=false"
+    $operatorCs = "Host=127.0.0.1;Port=$PaperPort;Database=$Name;Username=$($migrator['username']);Password=$($migrator['password']);Pooling=false"
+    $dir = 'artifacts\verify\paper-hardening-rollout'
+    $outFile = Join-Path (Join-Path $repo $dir) "$Tag.json"
+    $token = if ($Action -eq 'transition') { $TransitionApproval } elseif ($Action -eq 'smoke') { $RolloutApproval } else { '' }
+    $envT = @{ AIINV_PAPER_ROLLOUT_ACTION = $Action; AIINV_PAPER_ROLLOUT_RUNTIME_DB = $runtimeCs; AIINV_PAPER_ROLLOUT_OPERATOR_DB = $operatorCs; AIINV_PAPER_ROLLOUT_OUTPUT = $outFile; AIINV_PAPER_ROLLOUT_TOKEN = $token }
+    if ($AccountId) { $envT['AIINV_PAPER_ROLLOUT_ACCOUNT'] = $AccountId }
+    if ($script:ExpectedRecord) { $envT['AIINV_PAPER_ROLLOUT_EXPECTED'] = $script:ExpectedRecord }
+    $t0 = [DateTime]::UtcNow
+    Invoke-GatedTests 'FullyQualifiedName~PaperHardeningRolloutOperatorTests.Rollout_operator_action' $envT $Tag @($rt['password'], $migrator['password']) $dir
+    Write-Host ("OPERATOR    {0} on {1}{2} in {3:N0} ms" -f $Action, $Name, $(if ($AccountId) { " ($AccountId)" } else { '' }), ([DateTime]::UtcNow - $t0).TotalMilliseconds)
+    $rt = $null
+}
+
+# The state key of a backup: the real target's by label, a rehearsal copy's by label and database.
+function Get-BackupKey([string] $L, [string] $Name) { if ($Name -eq $PaperDatabase) { "Backup_$L" } else { "Backup_$($L)_$Name" } }
+
 # ---- steps ---------------------------------------------------------------------------------------------------------
 $state = Load-State
 
@@ -522,21 +728,37 @@ switch ($Step) {
 
     'Backup' {
         Assert-PaperRolloutTarget
-        $c = Get-Census $migrator
-        $expected = if ($Label -eq 'pre16') { 15 } else { 16 }
-        $content = Get-PaperContent $migrator
+        # PAPER-HARDENING-ROLLOUT-PLAN-1 labels (pre17 / post17 / prenoreturn / posttransition) may name a disposable -Database for
+        # the dress rehearsal; its dumps go to backups\rehearsal, never among the real ones. Earlier labels: the real target only.
+        if ($Database -ne $PaperDatabase -and $Label -notin $HardeningLabels) { Write-Host "STOP: the $Label backup is of $PaperDatabase only."; exit 22 }
+        $c = Get-Census $migrator -Database $Database
+        $expected = switch ($Label) { 'pre16' { 15 } 'post17' { 17 } 'prenoreturn' { 18 } 'posttransition' { 18 } default { 16 } }
+        $content = Get-PaperContent $migrator -Database $Database
         if ($c.Migrations -ne $expected) { Write-Host "STOP: $Label backup expects $expected migrations, found $($c.Migrations)."; exit 20 }
+        if ($Label -eq 'prenoreturn') {
+            $v2 = Sql $migrator 'select count(*) from paper_accounts where digest_version <> 1' -ReadOnly -Database $Database
+            if ($v2 -ne '0' -or -not $state["M18Validation_$Database"] -or -not $state["M18Validation_$Database"]['Green']) { Write-Host 'STOP: the pre-no-return backup is taken at a validated migration 18 with every account still @1.'; exit 23 }
+        }
+        if ($Label -eq 'posttransition') {
+            $v1 = Sql $migrator 'select count(*) from paper_accounts where digest_version <> 2' -ReadOnly -Database $Database
+            if ($v1 -ne '0') { Write-Host "STOP: the post-transition backup follows every transition ($v1 account(s) still @1)."; exit 24 }
+        }
         $short = (git -C $repo rev-parse --short HEAD).Trim()
-        $name = "$PaperDatabase-$((Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'))-$short-$Label.dump"
-        $path = Join-Path $backupDir $name
-        $r = Invoke-Pg 'pg_dump.exe' $migrator @('--format=custom', '--file', $path, '--dbname', $PaperDatabase) -ReadOnly
+        $name = "$Database-$((Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'))-$short-$Label.dump"
+        $folder = if ($Database -eq $PaperDatabase) { $backupDir } else { Join-Path $backupDir 'rehearsal' }
+        if (-not (Test-Path $folder)) { New-Item -ItemType Directory -Force $folder | Out-Null }
+        $path = Join-Path $folder $name
+        if (Test-Path -LiteralPath $path) { Write-Host "STOP: $path exists; a backup is never overwritten."; exit 25 }
+        $key = Get-BackupKey $Label $Database
+        if ($state.ContainsKey($key)) { $state["$($key)_superseded_$((Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'))"] = $state[$key] }
+        $r = Invoke-Pg 'pg_dump.exe' $migrator @('--format=custom', '--file', $path, '--dbname', $Database) -ReadOnly
         if (-not $r.Ok) { Write-Host "FAILED: pg_dump: $($r.Err)"; exit 21 }
         $sha = Sha256File $path; $size = (Get-Item $path).Length
         $list = & (Join-Path $pgBin 'pg_restore.exe') --list $path
         $aclEntries = @($list | Where-Object { $_ -match ' ACL ' }).Count
         $defaultAcl = @($list | Where-Object { $_ -match 'DEFAULT ACL' }).Count
         Write-Host "BACKUP      $Label  file=$name  size=$size  sha256=$sha  migrations=$($c.Migrations)  acl-entries=$aclEntries  default-acl-entries=$defaultAcl"
-        $state["Backup_$Label"] = @{ File = $path; Name = $name; Size = $size; Sha256 = $sha; Migrations = $c.Migrations; Census = $c.CensusSha256; Rows = $c.Rows; Schema = (Get-SchemaFingerprint $migrator); AclEntries = $aclEntries; DefaultAclEntries = $defaultAcl; Content = $content.Sha256; RestoreVerified = $false }
+        $state[$key] = @{ File = $path; Name = $name; Size = $size; Sha256 = $sha; Migrations = $c.Migrations; Census = $c.CensusSha256; Rows = $c.Rows; Schema = (Get-SchemaFingerprint $migrator -Database $Database); AclEntries = $aclEntries; DefaultAclEntries = $defaultAcl; Content = $content.Sha256; RestoreVerified = $false }
         Write-Host "BACKUP      paper-content=$($content.Sha256)  $($content.Tables -join '  ')"
         Save-State $state
     }
@@ -560,7 +782,9 @@ switch ($Step) {
             $schema = Get-SchemaFingerprint $admin -Database $name
             $activity = Get-PaperActivity $admin -Database $name
             $sameRows = ($restored.CensusSha256 -eq $entry['Census'])
-            $sameSchema = ($schema.Sha256 -eq $entry['Schema']['Sha256'])
+            $strictSchema = ($schema.Sha256 -eq $entry['Schema']['Sha256'])
+            $sameSchema = $strictSchema -or ($entry['Schema'].ContainsKey('Normalised') -and $schema.Normalised -eq $entry['Schema']['Normalised'])
+            if ($sameSchema -and -not $strictSchema) { Write-Host "RESTORE     schema equal after deparse normalisation only (restored lines in round-trip form: $($schema.DeparseVariant); source: $($entry['Schema']['DeparseVariant']))" }
             Write-Host ("RESTORE     {0} -> {1}  exit=0 duration_ms={2:N0}  migrations={3} (expected {4})  census-equal={5}  schema-equal={6} ({7}/{8})  paper-activity={9}" -f (Split-Path -Leaf $File), $name, ($t1 - $t0).TotalMilliseconds, $restored.Migrations, $entry['Migrations'], $sameRows, $sameSchema, $schema.Sha256, $schema.Lines, $activity)
             $content = Get-PaperContent $admin -Database $name
             $sameContent = (-not $entry.ContainsKey('Content')) -or ($content.Sha256 -eq $entry['Content'])
@@ -1278,5 +1502,199 @@ select string_agg(line, E'\n' order by line) from (
         if ($verified.Count -eq 0) { $remove = @() }
         foreach ($d in $remove) { if ($d.DirectoryName -eq $backupDir -and $d.Name -like "$PaperDatabase-*.dump") { Remove-Item -LiteralPath $d.FullName } }
         Write-Host "RETENTION   kept=$($dumps.Count - $remove.Count) removed=$($remove.Count) limit=$keep verified-points=$($verified.Count) (only $backupDir; Production backups are never listed)"
+    }
+
+    # ===================================================================================================================
+    # PAPER-HARDENING-ROLLOUT-PLAN-1: the steps of the controlled 16 -> 17 -> 18 rollout and the @1 -> @2 transitions.
+    # PLANNED, NOT EXECUTED against ai_investment_paper in this stage. Against ai_investment_paper every mutating step needs
+    # -RolloutApproval AUTHORIZE_CONTROLLED_PAPER_HARDENING_ROLLOUT, and HardeningTransition additionally -TransitionApproval
+    # AUTHORIZE_REAL_PAPER_V1_TO_V2_TRANSITION - both checked at load, before any connection (exit 9). On a disposable copy
+    # (-Database ai_investment_penv1_<12 hex>_disposable) they run without, which is how the plan is dress-rehearsed.
+    # ===================================================================================================================
+
+    'HardeningPreflight' {
+        Assert-PaperRolloutTarget
+        $m17 = Get-Manifest17
+        $m18 = Get-Manifest18
+        $census = Get-HardeningCensus $Database
+        $prodCensus = Get-Census $prod -Database $ProductionDatabase
+        $prodRoles = Sql $prod "select count(*) from pg_roles where rolname like 'paper\_%'" -ReadOnly -Database 'postgres'
+        $prodDbs = Sql $prod "select count(*) from pg_database where datname like '%paper%'" -ReadOnly -Database 'postgres'
+        $owner = Sql $migrator "select pg_get_userbyid(datdba) from pg_database where datname = '$Database'" -ReadOnly
+        $roles = Sql $migrator "select string_agg(rolname||':super='||rolsuper||',createdb='||rolcreatedb||',createrole='||rolcreaterole||',replication='||rolreplication||',bypassrls='||rolbypassrls||',login='||rolcanlogin, '; ' order by rolname) from pg_roles where rolname in ('paper_migrator','paper_runtime')" -ReadOnly
+        $size = Sql $migrator "select pg_database_size('$Database')" -ReadOnly
+        $verifiedFiles = @($state.Values | Where-Object { $_ -is [System.Collections.IDictionary] -and $_.ContainsKey('File') -and $_['RestoreVerified'] } | ForEach-Object { $_['File'] })
+        $backups = @(Get-ChildItem $backupDir -Filter "$PaperDatabase-*.dump" | Sort-Object Name | ForEach-Object { "$($_.Name) size=$($_.Length) restore-verified=$($_.FullName -in $verifiedFiles)" })
+        $head = (git -C $repo rev-parse HEAD).Trim()
+        git -C $repo diff --quiet $Schema18Build HEAD -- src; $srcSame = ($LASTEXITCODE -eq 0)
+        $dirty = @(git -C $repo status --porcelain -- src).Count
+        Write-Host "BUILD       HEAD=$head  src-equals-schema18-build($($Schema18Build.Substring(0,7)))=$srcSame  dirty-src-files=$dirty  schema16-build=$($Schema16Build.Substring(0,7)) schema17-build=$($Schema17Build.Substring(0,7))"
+        Write-Host "MANIFESTS   17=$($m17.Migration.MigrationId) 18=$($m18.Migration.MigrationId) reviewed-digests=verified policy2=$($m17.RuntimePrivilegePolicy.Sha256.Substring(0,16)) policy3=$($m18.RuntimePrivilegePolicy.Sha256.Substring(0,16))"
+        Write-Host "TARGET      $Database owner=$owner size=$size roles: $roles"
+        Write-Host "CENSUS      migrations=$($census.Migrations) last=$($census.LastMigration) schema=$($census.Schema) rows=$($census.TotalRows) content=$($census.Content) economic=$($census.Economic) digest=$($census.Sha256)"
+        foreach ($a in $census.Accounts) { Write-Host "ACCOUNT     $a" }
+        Write-Host "RISK        authoritative=$($census.RiskAuthoritative) projection=$($census.RiskProjection) missing=$($census.RiskMissing) -> $($census.Risk)"
+        Write-Host "RECON       v1-items=$($census.ReconciliationItems) v2-summaries=$($census.ReconciliationSummaries)  MARKERS unmarked=$($census.Unmarked)  WRITERS sessions=$($census.WriterSessions) api-processes=$($census.ApiProcesses)"
+        Write-Host "BACKUPS     $($backups.Count): $($backups -join '; ')"
+        Write-Host "PRODUCTION  migrations=$($prodCensus.Migrations) census=$($prodCensus.CensusSha256) paper-roles=$prodRoles paper-dbs=$prodDbs"
+        $dir = Join-Path $repo 'artifacts\verify\paper-hardening-rollout'; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+        [IO.File]::WriteAllText((Join-Path $dir "preflight-$Database.json"), (@{ Census = $census; Production = @{ Migrations = $prodCensus.Migrations; Census = $prodCensus.CensusSha256; PaperRoles = $prodRoles; PaperDatabases = $prodDbs }; Owner = $owner; Roles = $roles; Size = $size; Backups = $backups } | ConvertTo-Json -Depth 6))
+    }
+
+    'HardeningQuiesce' {
+        Assert-PaperRolloutTarget
+        Assert-WriterQuiesced $Database
+        Write-Host "QUIESCED    ${Database}: ActivePaperWriterSessions=0, no API process"
+    }
+
+    'HardeningApply17' {
+        Assert-PaperRolloutTarget
+        $m = Get-Manifest17
+        Assert-WriterQuiesced $Database
+        Assert-ReviewedScript $Migration16 $Migration17 $m.ReviewedScripts.Up
+        $c = Get-Census $migrator -Database $Database
+        $key = "Hardening17_$Database"
+        if ($c.Migrations -eq 17 -and $c.LastMigration -eq $Migration17 -and $state.ContainsKey($key)) {
+            Write-Host "ALREADY     migration 17 is applied to $Database; verifying only (no second apply)"
+            $pre = $state[$key]
+        }
+        elseif ($c.Migrations -ne 16 -or $c.LastMigration -ne $Migration16) { Write-Host "STOP: $Database is at $($c.Migrations) ($($c.LastMigration)), not migration 16."; exit 141 }
+        else {
+            $pre = Get-HardeningCensus $Database
+            if ($pre.Risk -ne 'Healthy' -or $pre.Unmarked -ne '0') { Write-Host 'STOP: the pre-17 census is not Healthy.'; exit 142 }
+            $t0 = [DateTime]::UtcNow
+            $r = Invoke-Pg 'psql.exe' $migrator @('-f', (Join-Path $repo $m.ReviewedScripts.Up.Path)) -Database $Database
+            $ms = [int]([DateTime]::UtcNow - $t0).TotalMilliseconds
+            if (-not $r.Ok) { Write-Host "STOP: 16 -> 17 failed (the script is one transaction; nothing applied): $($r.Err)"; exit 143 }
+            $pre['ApplyMs'] = $ms
+            $state[$key] = $pre; Save-State $state
+            Write-Host "APPLIED     16 -> 17 on $Database in $ms ms"
+        }
+        Grant-Target $Database $privilegePath17
+        $post = Get-HardeningCensus $Database
+        $guard = Sql $migrator "select count(*) from pg_trigger where tgname in ('trg_ledger_entries_paper_marker_guard','trg_position_events_paper_marker_guard') and tgenabled = 'O'" -ReadOnly -Database $Database
+        $privileges = @(Get-PrivilegeDiff $Database $privilegePath17)
+        $probes = Invoke-DenialProbes $Database
+        $ok = ($post.Migrations -eq 17) -and ($post.Content -eq $pre.Content) -and ($post.AccountDigests -eq $pre.AccountDigests) -and ($post.Risk -eq 'Healthy') -and ($post.Unmarked -eq '0') -and ($guard -eq '2') -and ($post.ReconciliationSummaries -eq '0') -and ($privileges.Count -eq 0) -and $probes
+        Write-Host "VERIFY-17   migrations=$($post.Migrations) content-equal=$($post.Content -eq $pre.Content) account-digests-equal=$($post.AccountDigests -eq $pre.AccountDigests) risk=$($post.Risk) unmarked=$($post.Unmarked) guard-triggers=$guard v2-summaries=$($post.ReconciliationSummaries) policy2-diff=$($privileges.Count) denial-probes=$probes"
+        $state["M17Validation_$Database"] = @{ Green = $ok; At = [DateTime]::UtcNow.ToString('o') }; Save-State $state
+        if (-not $ok) { Write-Host 'M17ValidationGreen = NO. STOP: do not continue to 18; see the recovery matrix (HardeningRollback17 while no V2 evidence exists).'; exit 144 }
+        Write-Host 'M17ValidationGreen = YES'
+    }
+
+    'HardeningRollback17' {
+        Assert-PaperRolloutTarget
+        $m = Get-Manifest17
+        Assert-WriterQuiesced $Database
+        $c = Get-Census $migrator -Database $Database
+        if ($c.Migrations -ne 17) { Write-Host "STOP: $Database is at $($c.Migrations), not 17."; exit 145 }
+        $r = Invoke-Pg 'psql.exe' $migrator @('-f', (Join-Path $repo $m.ReviewedScripts.Down.Path)) -Database $Database
+        if (-not $r.Ok) { Write-Host "REFUSED     17 -> 16 ($(($r.Err -split "`n" | Select-String 'Refused' | Select-Object -First 1))): forward fix only."; exit 146 }
+        Grant-Target $Database $privilegePath
+        Write-Host "ROLLED BACK 17 -> 16 on $Database; restore the schema-16 build (a075b89) before any writer starts."
+    }
+
+    'HardeningApply18' {
+        Assert-PaperRolloutTarget
+        $m = Get-Manifest18
+        Assert-WriterQuiesced $Database
+        if (-not $state["M17Validation_$Database"] -or -not $state["M17Validation_$Database"]['Green']) { Write-Host 'STOP: M17ValidationGreen is not YES for this database.'; exit 147 }
+        Assert-ReviewedScript $Migration17 $Migration18 $m.ReviewedScripts.Up
+        $c = Get-Census $migrator -Database $Database
+        $key = "Hardening18_$Database"
+        if ($c.Migrations -eq 18 -and $c.LastMigration -eq $Migration18 -and $state.ContainsKey($key)) {
+            Write-Host "ALREADY     migration 18 is applied to $Database; verifying only (no second apply)"
+            $pre = $state[$key]
+        }
+        elseif ($c.Migrations -ne 17 -or $c.LastMigration -ne $Migration17) { Write-Host "STOP: $Database is at $($c.Migrations) ($($c.LastMigration)), not migration 17."; exit 148 }
+        else {
+            $pre = Get-HardeningCensus $Database
+            $t0 = [DateTime]::UtcNow
+            $r = Invoke-Pg 'psql.exe' $migrator @('-f', (Join-Path $repo $m.ReviewedScripts.Up.Path)) -Database $Database
+            $ms = [int]([DateTime]::UtcNow - $t0).TotalMilliseconds
+            if (-not $r.Ok) { Write-Host "STOP: 17 -> 18 failed (one transaction; nothing applied): $($r.Err)"; exit 149 }
+            $pre['ApplyMs'] = $ms
+            $state[$key] = $pre; Save-State $state
+            Write-Host "APPLIED     17 -> 18 on $Database in $ms ms"
+        }
+        Grant-Target $Database $privilegePath18
+        $post = Get-HardeningCensus $Database
+        $v1 = Sql $migrator 'select count(*) from paper_accounts where digest_version = 1 and last_snapshot_sequence = 0 and history_head is null' -ReadOnly -Database $Database
+        $fabricated = Sql $migrator 'select (select count(*) from paper_account_snapshots) + (select count(*) from paper_account_digest_transitions)' -ReadOnly -Database $Database
+        $guard = Sql $migrator "select count(*) from pg_trigger where tgname in ('trg_ledger_entries_paper_marker_guard','trg_position_events_paper_marker_guard') and tgenabled = 'O'" -ReadOnly -Database $Database
+        $privileges = @(Get-PrivilegeDiff $Database $privilegePath18)
+        $probes = Invoke-DenialProbes $Database -Policy3
+        $ok = ($post.Migrations -eq 18) -and ($post.Economic -eq $pre.Economic) -and ($post.AccountDigests -eq $pre.AccountDigests) -and ("$v1" -eq "$($post.Accounts.Count)") -and ($fabricated -eq '0') -and ($guard -eq '2') -and ($post.Risk -eq 'Healthy') -and ($post.Unmarked -eq '0') -and ($privileges.Count -eq 0) -and $probes
+        Write-Host "VERIFY-18   migrations=$($post.Migrations) economic-equal=$($post.Economic -eq $pre.Economic) account-digests-equal=$($post.AccountDigests -eq $pre.AccountDigests) accounts-@1=$v1/$($post.Accounts.Count) snapshots+anchors=$fabricated guard-triggers=$guard risk=$($post.Risk) unmarked=$($post.Unmarked) policy3-diff=$($privileges.Count) denial-probes=$probes"
+        $state["M18Validation_$Database"] = @{ Green = $ok; At = [DateTime]::UtcNow.ToString('o') }; Save-State $state
+        if (-not $ok) { Write-Host 'M18ValidationGreen = NO. STOP: no transition; see the recovery matrix (HardeningRollback18 while no @2 data exists).'; exit 150 }
+        Write-Host 'M18ValidationGreen = YES'
+    }
+
+    'HardeningRollback18' {
+        Assert-PaperRolloutTarget
+        $m = Get-Manifest18
+        Assert-WriterQuiesced $Database
+        $c = Get-Census $migrator -Database $Database
+        if ($c.Migrations -ne 18) { Write-Host "STOP: $Database is at $($c.Migrations), not 18."; exit 151 }
+        $r = Invoke-Pg 'psql.exe' $migrator @('-f', (Join-Path $repo $m.ReviewedScripts.Down.Path)) -Database $Database
+        if (-not $r.Ok) { Write-Host "REFUSED     18 -> 17 ($(($r.Err -split "`n" | Select-String 'PaperHardening1BRollbackRefusedAfterV2Transition' | Select-Object -First 1))): the no-return point is behind us - forward fix only."; exit 152 }
+        Grant-Target $Database $privilegePath17
+        Write-Host "ROLLED BACK 18 -> 17 on $Database; only the schema-17 build (10454ef) may run against it."
+    }
+
+    'HardeningValidate18' {
+        Assert-PaperRolloutTarget
+        if (-not $state["M18Validation_$Database"] -or -not $state["M18Validation_$Database"]['Green']) { Write-Host 'STOP: M18ValidationGreen is not YES for this database.'; exit 153 }
+        Assert-WriterQuiesced $Database
+        Invoke-RolloutOperator 'validate18' $Database '' "validate18-$Database"
+        $state["V1Validation_$Database"] = [DateTime]::UtcNow.ToString('o'); Save-State $state
+    }
+
+    'HardeningTransition' {
+        Assert-PaperRolloutTarget
+        if (-not $Account) { Write-Host 'STOP: -Account names the one account to transition.'; exit 154 }
+        $pnr = $state[(Get-BackupKey 'prenoreturn' $Database)]
+        if ($null -eq $pnr -or -not $pnr['RestoreVerified'] -or (Sha256File $pnr['File']) -ne $pnr['Sha256']) { Write-Host 'STOP: the MANDATORY pre-no-return backup of this database is missing, changed or not restore-verified.'; exit 159 }
+        if (-not $state["M18Validation_$Database"] -or -not $state["M18Validation_$Database"]['Green'] -or -not $state["V1Validation_$Database"]) { Write-Host 'STOP: M18ValidationGreen and HardeningValidate18 must both be recorded for this database.'; exit 153 }
+        Assert-WriterQuiesced $Database
+        $accounts = @((Sql $migrator 'select string_agg(account_id, '','' order by account_id collate "C") from paper_accounts' -ReadOnly -Database $Database) -split ',' | Where-Object { $_ })
+        if ($Account -notin $accounts) { Write-Host "STOP: $Account is not an account of $Database."; exit 155 }
+        $prior = @($accounts | Where-Object { [string]::CompareOrdinal($_, $Account) -lt 0 })
+        $pendingPrior = @($prior | Where-Object { (Sql $migrator "select digest_version from paper_accounts where account_id = '$_'" -ReadOnly -Database $Database) -ne '2' })
+        if ($pendingPrior.Count -gt 0) { Write-Host "STOP: accounts transition in ascending AccountId order; $($pendingPrior -join ', ') must transition (and verify) first."; exit 156 }
+        Invoke-RolloutOperator 'transition' $Database $Account "transition-$Account-$Database"
+        $state["NoReturnPointCrossed_$Database"] = $true; Save-State $state
+        Write-Host "TRANSITION  $Account on $Database verified. NoReturnPointCrossed = YES: no Migration 18 rollback, no @1-only build, forward fix only."
+    }
+
+    'HardeningDeepVerify' {
+        Assert-PaperRolloutTarget
+        Invoke-RolloutOperator 'verify' $Database '' "deep-verify-$Database"
+    }
+
+    'HardeningRestoreContinuation' {
+        Assert-PaperRolloutTarget
+        $dir = Join-Path $repo 'artifacts\verify\paper-hardening-rollout'
+        $expected = Join-Path $dir "deep-verify-$Database.json"
+        if (-not (Test-Path $expected)) { Write-Host 'STOP: run HardeningDeepVerify on the source first (its record is the expectation).'; exit 157 }
+        $copy = $null
+        try {
+            $copy = New-DisposableFrom $File
+            Grant-Target $copy $privilegePath18
+            $script:ExpectedRecord = $expected
+            Invoke-RolloutOperator 'verify' $copy '' "restore-verify-$Database"
+            $script:ExpectedRecord = ''
+            Invoke-RolloutOperator 'continuation' $copy '' "restore-continuation-$Database"
+        }
+        finally { if ($copy) { Drop-Disposable $copy } }
+    }
+
+    'HardeningSmoke' {
+        Assert-PaperRolloutTarget
+        $pending = Sql $migrator 'select count(*) from paper_accounts where digest_version <> 2' -ReadOnly -Database $Database
+        if ($pending -ne '0') { Write-Host "STOP: $pending account(s) are still @1; the smoke follows the transitions."; exit 158 }
+        Assert-WriterQuiesced $Database
+        Invoke-RolloutOperator 'smoke' $Database $Account "smoke-$Database"
     }
 }
