@@ -411,12 +411,21 @@ public sealed class PaperDeployRehearsalTests
 
             // ---- PAPER-HARDENING-1A: this build's store reads and writes migration 17's paper_reconciliations ----------
             // PAPER-HARDENING-1B: and migration 18 (the @2 header columns, snapshots and anchors) - its store needs both.
-            await restored.MigrateToAsync(PaperPersistenceMigration.Hardening1BId);
+            // PAPER-REAL-READINESS-1: and migration 19 (the instrument registry and strategy columns).
+            await restored.MigrateToAsync(PaperPersistenceMigration.RealReadiness1Id);
             var applied17 = await restored.AppliedAsync();
-            Assert.Equal([.. applied16, PaperPersistenceMigration.HardeningId, PaperPersistenceMigration.Hardening1BId], applied17);
+            Assert.Equal([.. applied16, PaperPersistenceMigration.HardeningId, PaperPersistenceMigration.Hardening1BId, PaperPersistenceMigration.RealReadiness1Id], applied17);
             var columns17 = await TableFingerprint.ColumnsAsync(restored.ConnectionString);
 
             // ---- §12 representative paper state through the real service ---------------------------------------
+            // PAPER-REAL-READINESS-1: the operator registers the instruments first; an unregistered SecurityId is refused.
+            await using (var registration = new NpgsqlConnection(restored.ConnectionString))
+            {
+                await registration.OpenAsync();
+                await using var register = new NpgsqlCommand(PostgresFixture.RegisterFixtureInstrumentsStatement, registration);
+                await register.ExecuteNonQueryAsync();
+            }
+
             var (account, assessments) = await ScenarioAsync();
             var authorization = new ScopedWriteAuthorization();
 
@@ -439,8 +448,9 @@ public sealed class PaperDeployRehearsalTests
             var withData = await TableFingerprint.MeasureAsync(restored.ConnectionString, columns17);
             var refusal = await Assert.ThrowsAsync<PostgresException>(() => restored.MigrateToAsync(Fifteen));
 
-            // The account is born on @2, so migration 18's own guard refuses first: a pre-1B schema must never serve it.
-            Assert.Contains("PaperHardening1BRollbackRefusedAfterV2Transition", refusal.MessageText, StringComparison.Ordinal);
+            // PAPER-REAL-READINESS-1: the instruments are operator-registered, so migration 19's own guard refuses first: the
+            // registry's proof of identity is never discarded by a downgrade. (Behind it, 18's guard would refuse the @2 account.)
+            Assert.Contains("PaperRealReadiness1RollbackRefused", refusal.MessageText, StringComparison.Ordinal);
             Assert.Equal(applied17, await restored.AppliedAsync());
             Assert.Equal(withData, await TableFingerprint.MeasureAsync(restored.ConnectionString, columns17));
 

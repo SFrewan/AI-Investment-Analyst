@@ -106,9 +106,9 @@ public sealed class PaperHardening1AMigrationTests
             Assert.Equal(2L, await LongAsync(sixteen, "SELECT count(*) FROM pg_trigger WHERE tgname IN ('trg_ledger_entries_paper_marker_guard', 'trg_position_events_paper_marker_guard') AND tgenabled = 'O'"));
             Assert.Equal(17, (await sixteen.AppliedAsync()).Count);
 
-            // V1 history reads unchanged through this build's store - which needs migration 18 (PAPER-HARDENING-1B), and reads
-            // an account that 18 leaves at digest_version = 1 through the @1 full path.
-            await sixteen.MigrateToAsync(PaperPersistenceMigration.Hardening1BId);
+            // V1 history reads unchanged through this build's store - which needs migrations 18 (PAPER-HARDENING-1B) and 19
+            // (PAPER-REAL-READINESS-1), and reads an account that 18 leaves at digest_version = 1 through the @1 full path.
+            await sixteen.MigrateToAsync(PaperPersistenceMigration.RealReadiness1Id);
             Assert.Equal(1L, await LongAsync(sixteen, "SELECT digest_version FROM paper_accounts WHERE account_id = 'm17'"));
             var reloaded = (await LoadAsync(sixteen, "m17"))!;
             Assert.Equal(1, reloaded.DigestVersion);
@@ -158,8 +158,8 @@ public sealed class PaperHardening1AMigrationTests
             Assert.Equal(17, (await sixteen.AppliedAsync()).Count);
             Assert.Equal(withV2, await ContentAsync(sixteen) + "|" + await sixteen.ScalarAsync("SELECT count(*) FROM paper_reconciliations"));
 
-            // This build reads it through migration 18, still @1, unchanged.
-            await sixteen.MigrateToAsync(PaperPersistenceMigration.Hardening1BId);
+            // This build reads it through migrations 18 and 19, still @1, unchanged.
+            await sixteen.MigrateToAsync(PaperPersistenceMigration.RealReadiness1Id);
             Assert.Equal(reloaded.StateDigest(), (await LoadAsync(sixteen, "m17"))!.StateDigest());
         }
     }

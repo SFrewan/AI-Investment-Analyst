@@ -238,8 +238,9 @@ public sealed class ExecutionRuleTests
             .Select(method => method.Name)
             .ToList();
 
-        // One private Check* method per configurable kind, plus the currency guard.
-        var expected = Enum.GetValues<LimitKind>().Count(kind => kind != LimitKind.Unknown);
+        // One private Check* method per configurable kind, plus the currency guard. PAPER-REAL-READINESS-1: the per-strategy
+        // kinds are evaluated by StrategyRiskEvaluator over a strategy's own exposure, never by the account LimitEngine.
+        var expected = Enum.GetValues<LimitKind>().Count(kind => kind != LimitKind.Unknown && !kind.ToString().StartsWith("Strategy", StringComparison.Ordinal));
 
         Assert.Equal(expected, covered.Count(name => name.StartsWith("Check", StringComparison.Ordinal)));
     }

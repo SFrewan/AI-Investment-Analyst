@@ -113,6 +113,7 @@ public sealed class PostgresFixture : IAsyncLifetime
             "public"."paper_accounts",
             "public"."paper_audit_entries",
             "public"."paper_fills",
+            "public"."paper_instruments",
             "public"."paper_order_transitions",
             "public"."paper_orders",
             "public"."paper_reconciliation_items",
@@ -238,7 +239,30 @@ public sealed class PostgresFixture : IAsyncLifetime
         await using var context = CreateContext(new NeverAuthorized());
 
         await context.Database.ExecuteSqlRawAsync(TruncateStatement).ConfigureAwait(false);
+        await context.Database.ExecuteSqlRawAsync(RegisterFixtureInstrumentsStatement).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// PAPER-REAL-READINESS-1: migration 19 refuses a new paper row whose SecurityId is not in the paper instrument registry.
+    /// After every reset the test world registers - as Synthetic, the way an operator would - the fixed fixture identities
+    /// its paper tests execute with. The real-shaped probe (4e1d5a6b-...) is deliberately NOT registered, and a test that
+    /// proves the refusal uses an identity that is not on this list.
+    /// </summary>
+    internal const string RegisterFixtureInstrumentsStatement =
+        """
+        INSERT INTO paper_instruments (security_id, instrument_kind, master_security_id, display_symbol, registered_at_utc, registered_by)
+        SELECT id::uuid, 'Synthetic', NULL, 'fixture', now(), 'integration-test fixture registration'
+        FROM unnest(ARRAY[
+            'c0a7ed00-0000-0000-0000-000000000001', 'c0a7ed00-0000-0000-0000-000000000002', 'c0a7ed00-0000-0000-0000-000000000003',
+            'c0a7ed00-0000-0000-0000-000000000004', 'c0a7ed00-0000-0000-0000-000000000005', 'c0a7ed00-0000-0000-0000-000000000006',
+            'c0a7ed00-0000-0000-0000-000000000007', 'c0a7ed00-0000-0000-0000-000000000008',
+            'a1a1a1a1-0000-4000-8000-00000000000a', 'b2b2b2b2-0000-4000-8000-00000000000b',
+            '5e5e5e5e-0000-0000-0000-000000000001', '5e5e5e5e-0000-0000-0000-000000000002', '5e5e5e5e-0000-0000-0000-000000000003',
+            '5e5e5e5e-0000-0000-0000-000000000004', '5e5e5e5e-0000-0000-0000-000000000005', '5e5e5e5e-0000-0000-0000-000000000006',
+            '5e5e5e5e-0000-0000-0000-000000000007', '5e5e5e5e-0000-0000-0000-000000000008',
+            'f8000000-0000-0000-0000-000000000001', 'f8000000-0000-0000-0000-000000000002',
+            '33333333-3333-3333-3333-333333333333', '44444444-4444-4444-4444-444444444444', '99999999-9999-9999-9999-999999999999']) AS id;
+        """;
 
     /// <summary>
     /// Refuses a connection string that does not name a database dedicated to these tests.

@@ -90,6 +90,9 @@ public sealed class PaperHardening1BMigrationTests
         Assert.Equal(0L, await LongAsync(db, "SELECT count(*) FROM paper_account_snapshots"));
         Assert.Equal(0L, await LongAsync(db, "SELECT count(*) FROM paper_account_digest_transitions"));
 
+        // PAPER-REAL-READINESS-1: this build's store needs migration 19 too; it reads the account 18 left at @1 unchanged.
+        await db.MigrateToAsync(PaperPersistenceMigration.RealReadiness1Id);
+
         await using (var context = db.Context())
         {
             var loaded = (await new EfPaperAccountStore(context).LoadAsync("m18-v1"))!;
@@ -105,8 +108,8 @@ public sealed class PaperHardening1BMigrationTests
         Assert.Equal(0L, await LongAsync(db, "SELECT count(*) FROM information_schema.tables WHERE table_name IN ('paper_account_snapshots', 'paper_account_digest_transitions')"));
         Assert.Equal(0L, await LongAsync(db, "SELECT count(*) FROM information_schema.columns WHERE table_name = 'paper_accounts' AND column_name IN ('state_digest', 'audit_digest') AND (is_nullable = 'YES' OR column_default IS NOT NULL)"));
 
-        // Forward again; an @2-native account exists: the downgrade refuses, changing nothing.
-        await db.MigrateToAsync(PaperPersistenceMigration.Hardening1BId);
+        // Forward again (to this build's 19); an @2-native account exists: the 18 downgrade refuses, changing nothing.
+        await db.MigrateToAsync(PaperPersistenceMigration.RealReadiness1Id);
         var native = new PaperAccount("m18-native", Usd);
         native.Fund(M(1_000m), T0);
         var authorization = new ScopedWriteAuthorization();
@@ -117,13 +120,16 @@ public sealed class PaperHardening1BMigrationTests
             Assert.Equal(PaperSaveOutcome.Saved, (await new EfPaperAccountStore(context).SaveAsync(native)).Outcome);
         }
 
+        // 19 -> 18 is clean (no strategy or SecurityMaster data); the 18 -> 17 downgrade then refuses, changing nothing.
+        await db.MigrateToAsync(PaperPersistenceMigration.Hardening1BId);
         var withV2 = await EconomicContentAsync(db);
         var refusal = await Assert.ThrowsAsync<PostgresException>(() => db.MigrateToAsync(PaperPersistenceMigration.HardeningId));
         Assert.Contains("PaperHardening1BRollbackRefusedAfterV2Transition", refusal.MessageText, StringComparison.Ordinal);
         Assert.Equal(18, (await db.AppliedAsync()).Count);
         Assert.Equal(withV2, await EconomicContentAsync(db));
 
-        // And after an operator transition of the @1 account: still refused.
+        // And after an operator transition of the @1 account (through this build, at 19): still refused.
+        await db.MigrateToAsync(PaperPersistenceMigration.RealReadiness1Id);
         Assert.Equal(PaperTransitionOutcome.Transitioned, (await TransitionAsync(db, "m18-v1")).Outcome);
         Assert.Contains("PaperHardening1BRollbackRefusedAfterV2Transition", (await Assert.ThrowsAsync<PostgresException>(() => db.MigrateToAsync(PaperPersistenceMigration.HardeningId))).MessageText, StringComparison.Ordinal);
         Assert.Equal(1L, await LongAsync(db, "SELECT count(*) FROM paper_account_digest_transitions"));
@@ -136,7 +142,9 @@ public sealed class PaperHardening1BMigrationTests
 
         await using var db = await DisposableDatabase.CreateAsync(Base!, "pp1");
 
-        foreach (var (migration, expected) in new[] { (PaperPersistenceMigration.Id, "Migration16Applied"), (PaperPersistenceMigration.HardeningId, "Migration17Applied") })
+        // PAPER-REAL-READINESS-1: this build needs migration 19 as well, so an 18 database is "not deployed" for it too.
+        foreach (var (migration, expected) in new[] { (PaperPersistenceMigration.Id, "Migration16Applied"), (PaperPersistenceMigration.HardeningId, "Migration17Applied"),
+            (PaperPersistenceMigration.Hardening1BId, "Migration18Applied") })
         {
             await db.MigrateToAsync(migration);
             var options = Options.Create(new PaperPersistenceOptions { ObservedAccountId = "any" });
@@ -154,11 +162,11 @@ public sealed class PaperHardening1BMigrationTests
             Assert.Equal(PaperAccountUnavailableException.SchemaNotDeployed, save.Status);
         }
 
-        await db.MigrateToAsync(PaperPersistenceMigration.Hardening1BId);
+        await db.MigrateToAsync(PaperPersistenceMigration.RealReadiness1Id);
 
         await using (var context = db.Context())
         {
-            Assert.Equal("Migration18Applied", (await new ConfiguredRuntimeEnvironment(new ConfigurationBuilder().Build(), context).DescribeAsync()).MigrationState);
+            Assert.Equal("Migration19Applied", (await new ConfiguredRuntimeEnvironment(new ConfigurationBuilder().Build(), context).DescribeAsync()).MigrationState);
             Assert.Equal(PaperPersistenceState.NoAccount, (await new EfPaperOperationsReadSource(context, Options.Create(new PaperPersistenceOptions { ObservedAccountId = "any" }), new ControlledPaperRuntimeOptions())
                 .ReadAsync(KillSwitchState.Disengaged, T0)).Persistence);
         }

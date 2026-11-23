@@ -126,9 +126,24 @@ internal static partial class PaperRuntimeWorkload
             var killSwitch = await new DatabaseAndEnvironmentKillSwitch(db, new StaticSafety(), NullLogger<DatabaseAndEnvironmentKillSwitch>.Instance).ReadAsync();
 
             if (risk.State != RiskRecordState.Available || risk.Assessments.Count < 2 || paper.Persistence != PaperPersistenceState.Persisted
-                || environment.MigrationState != "Migration18Applied" || killSwitch == Domain.Enums.KillSwitchState.Unknown)
+                || environment.MigrationState != "Migration19Applied" || killSwitch == Domain.Enums.KillSwitchState.Unknown)
             {
                 throw new InvalidOperationException($"read sources did not answer: risk {risk.State}, paper {paper.Persistence}, migration {environment.MigrationState}, kill switch {killSwitch}");
+            }
+
+            // PAPER-REAL-READINESS-1: the strategy panel and the eligibility breakdown read the registry, the Security Master,
+            // the observed account and its orders; the exposure source reads the strategy's orders and fills.
+            var strategy = Domain.Strategies.StrategyId.Create(Guid.Parse("5a7e6100-c0a7-4ed0-8000-000000000001"));
+            var readiness = new Infrastructure.Execution.EfPaperReadinessSource(db, Options.Create(new PaperPersistenceOptions { ObservedAccountId = AccountId }),
+                new Application.Execution.ControlledPaperRuntimeOptions { Strategies = Domain.Strategies.PaperStrategyRegistry.Create([Domain.Strategies.StrategyDefinition.Create(
+                    strategy, "derivation", 1, "strategy.derivation", true, true, false, "derivation", Domain.ValueObjects.Currency.Create("USD"), Domain.Strategies.StrategyLimits.None)]) },
+                new FinalShariahExecutionEligibilityGate(), new ConfigurationBuilder().Build());
+            var panel = await readiness.ReadStrategiesAsync(DateTime.UtcNow);
+            var facts = await readiness.ReadFactsAsync(new Domain.Securities.SecurityId(Guid.Parse("c0a7ed00-0000-0000-0000-000000000001")), Domain.Enums.KillSwitchState.Disengaged, DateTime.UtcNow);
+
+            if (panel.State != "Available" || facts.InSecurityMaster is null || facts.AccountState is null)
+            {
+                throw new InvalidOperationException($"readiness sources did not answer: panel {panel.State}, master {facts.InSecurityMaster}, account {facts.AccountState}");
             }
         }
 

@@ -14,7 +14,8 @@ public sealed class PaperRuntimePrivilegeDerivationTests : IAsyncLifetime
 {
     // PAPER-HARDENING-1B: the shipping code at the newest migration (18) is measured against policy 3. Policy 2 (17) and policy 1
     // (16, the grants deployed on ai_investment_paper today) stay the records of their stages.
-    private const string Policy = "declarations/deployment/paper-hardening-1b-runtime-privileges.json";
+    // PAPER-REAL-READINESS-1: at migration 19 the shipping code is measured against policy 4.
+    private const string Policy = "declarations/deployment/paper-real-readiness-1-runtime-privileges.json";
 
     private readonly PostgresFixture _fixture;
     private readonly ITestOutputHelper _output;
@@ -73,7 +74,8 @@ public sealed class PaperRuntimePrivilegeDerivationTests : IAsyncLifetime
         var tables = root.GetProperty("Tables").EnumerateArray().Select(t => t.GetProperty("Table").GetString()!).ToList();
 
         Assert.Equal("paper_runtime", root.GetProperty("Role").GetString());
-        Assert.Equal(44, tables.Count);
+        // PAPER-REAL-READINESS-1: migration 19 adds paper_instruments.
+        Assert.Equal(45, tables.Count);
         Assert.Equal(tables.Count, tables.Distinct(StringComparer.Ordinal).Count());
         Assert.Empty(root.GetProperty("Sequences").EnumerateArray());
         Assert.Equal(["USAGE"], root.GetProperty("SchemaPrivileges").EnumerateArray().Select(p => p.GetString()));

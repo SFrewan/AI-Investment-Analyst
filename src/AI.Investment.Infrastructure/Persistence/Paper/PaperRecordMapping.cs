@@ -5,6 +5,7 @@ using AI.Investment.Domain.Portfolio;
 using AI.Investment.Domain.Risk;
 using AI.Investment.Domain.Securities;
 using AI.Investment.Domain.ValueObjects;
+using AI.Investment.Domain.Strategies;
 
 namespace AI.Investment.Infrastructure.Persistence.Paper;
 
@@ -24,7 +25,8 @@ internal static class PaperRecordMapping
             Enum.Parse<PaperTimeInForce>(o.TimeInForce), o.CreatedAtUtc, o.RiskAssessmentId, o.PolicyDecisionId, o.IdempotencyKey,
             Enum.Parse<ExecutionMode>(o.ExecutionMode), new OpportunityId(o.OpportunityId), Money.Create(o.ReservationPrice, currency),
             [.. transitions.OrderBy(t => t.Sequence).Select(Transition)],
-            [.. fills.OrderBy(f => f.FillNumber).Select(Fill)]);
+            [.. fills.OrderBy(f => f.FillNumber).Select(Fill)],
+            o.StrategyId is { } strategy ? new StrategyId(strategy) : null);
     }
 
     internal static PaperOrderTransition Transition(PaperOrderTransitionRecord t) =>
@@ -136,6 +138,7 @@ internal static class PaperRecordMapping
                     IdempotencyKey = o.IdempotencyKey,
                     ExecutionMode = o.ExecutionMode.ToString(),
                     OpportunityId = o.OpportunityId.Value,
+                    StrategyId = o.StrategyId?.Value,
                     Currency = o.ReservationPrice.Currency.Code,
                     ReservationPrice = o.ReservationPrice.Amount,
                     State = state.ToString(),

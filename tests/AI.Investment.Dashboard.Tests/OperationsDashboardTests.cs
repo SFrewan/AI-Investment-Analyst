@@ -55,7 +55,8 @@ public sealed class OperationsDashboardTests
             new("FinalShariahExecutionGateBlocked", "d", "s"),
             new("RealSecurityPaperEligibilityBlocked", "d", "s"),
             new("PaperPersistenceDeferred", "d", "s"),
-            new("PerStrategyCapIdentityPrerequisite", "d", "s"),
+            new("StrategyCapValuesOwnerDecisionPending", "d", "s"),
+            new("ProjectContactDeploymentValuePending", "d", "s"),
         ]);
 
     internal static PaperOperationsDto PaperNotConfigured(string killSwitch = "Disengaged") => new(
@@ -156,7 +157,7 @@ public sealed class OperationsDashboardTests
 
         var page = host.RenderComponent<Overview>();
 
-        foreach (var code in new[] { "OwnershipShariahReviewPending", "FinalShariahExecutionGateBlocked", "RealSecurityPaperEligibilityBlocked", "PaperPersistenceDeferred", "PerStrategyCapIdentityPrerequisite" })
+        foreach (var code in new[] { "OwnershipShariahReviewPending", "FinalShariahExecutionGateBlocked", "RealSecurityPaperEligibilityBlocked", "PaperPersistenceDeferred", "StrategyCapValuesOwnerDecisionPending", "ProjectContactDeploymentValuePending" })
         {
             var blocker = page.Find($"[data-blocker='{code}']");
             Assert.DoesNotContain("«", blocker.TextContent, StringComparison.Ordinal);

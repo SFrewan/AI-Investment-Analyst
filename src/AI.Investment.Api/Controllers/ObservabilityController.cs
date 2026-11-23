@@ -47,4 +47,19 @@ public sealed class ObservabilityController : ControllerBase
     [ProducesResponseType(typeof(PaperOperationsView), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPaperAsync(CancellationToken cancellationToken = default) =>
         Ok(await _observatory.ReadPaperAsync(cancellationToken).ConfigureAwait(false));
+
+    /// <summary>PAPER-REAL-READINESS-1: registered strategies and their exposure. Read only.</summary>
+    [HttpGet("strategies")]
+    [ProducesResponseType(typeof(StrategyPanelView), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetStrategiesAsync(CancellationToken cancellationToken = default) =>
+        Ok(await _observatory.ReadStrategiesAsync(cancellationToken).ConfigureAwait(false));
+
+    /// <summary>PAPER-REAL-READINESS-1: the real-security eligibility breakdown for one SecurityId, gate by gate. Read only.</summary>
+    [HttpGet("eligibility/{securityId:guid}")]
+    [ProducesResponseType(typeof(EligibilityBreakdownView), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetEligibilityAsync(Guid securityId, CancellationToken cancellationToken = default) =>
+        securityId == Guid.Empty
+            ? BadRequest()
+            : Ok(await _observatory.ReadEligibilityAsync(securityId, cancellationToken).ConfigureAwait(false));
 }

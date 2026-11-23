@@ -79,7 +79,9 @@ public sealed class ObservabilityEndpointTests : IClassFixture<ApiFactory>
         Assert.Contains("FinalShariahExecutionGateBlocked", blockers);
         Assert.Contains("RealSecurityPaperEligibilityBlocked", blockers);
         Assert.Contains("PaperPersistenceDeferred", blockers);
-        Assert.Contains("PerStrategyCapIdentityPrerequisite", blockers);
+        Assert.Contains("StrategyCapValuesOwnerDecisionPending", blockers);
+        Assert.Contains("ProjectContactDeploymentValuePending", blockers);
+        Assert.DoesNotContain("PerStrategyCapIdentityPrerequisite", blockers);
         Assert.Contains("KillSwitchNotDisengaged", blockers);
     }
 

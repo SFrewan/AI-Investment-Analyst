@@ -6,6 +6,7 @@ using AI.Investment.Domain.Opportunities;
 using AI.Investment.Domain.Risk;
 using AI.Investment.Domain.Securities;
 using AI.Investment.Domain.ValueObjects;
+using AI.Investment.Domain.Strategies;
 
 namespace AI.Investment.Application.Execution;
 
@@ -62,7 +63,8 @@ public sealed record PaperOrderRequest(
     OpportunityId OpportunityId,
     PaperMarketSnapshot Snapshot,
     decimal? AverageDailyVolume,
-    string? Sector);
+    string? Sector,
+    StrategyRiskInput? Strategy = null);
 
 public enum PaperSubmissionStatus
 {
@@ -141,7 +143,7 @@ public sealed class PaperExecutionService
 
         // 2. Idempotency, before anything is re-evaluated: a duplicate repeats nothing, a conflict is refused.
         var fingerprint = OrderIntent.Fingerprint(request.Proposal.ProposalId, request.SecurityId, request.Side, request.Quantity,
-            request.OrderType, request.LimitPrice, request.TimeInForce);
+            request.OrderType, request.LimitPrice, request.TimeInForce, request.Strategy?.Strategy.StrategyId);
         var idempotency = account.CheckIdempotency(request.IdempotencyKey, fingerprint);
 
         if (idempotency.Duplicate)
@@ -190,7 +192,8 @@ public sealed class PaperExecutionService
             new RiskAssessmentRequest(
                 request.Proposal, request.SecurityId, request.Side, request.Quantity, request.Snapshot.ReferencePrice,
                 request.Snapshot.ObservedAtUtc, request.AverageDailyVolume, request.Sector,
-                account.RiskSnapshot(now, request.Sector is null ? null : new Dictionary<SecurityId, string> { [request.SecurityId] = request.Sector })),
+                account.RiskSnapshot(now, request.Sector is null ? null : new Dictionary<SecurityId, string> { [request.SecurityId] = request.Sector }),
+                request.Strategy),
             riskPolicy,
             now);
 
@@ -205,7 +208,7 @@ public sealed class PaperExecutionService
         // 7. Account state and books, then the intent.
         var intent = OrderIntent.Create(account.AccountId, request.Proposal.ProposalId, request.SecurityId, request.DisplayInstrument, request.Side,
             request.Quantity, request.OrderType, request.LimitPrice, request.TimeInForce, now, risk.AssessmentId, request.PolicyDecision.DecisionId,
-            request.IdempotencyKey, ExecutionMode.Paper, request.OpportunityId);
+            request.IdempotencyKey, ExecutionMode.Paper, request.OpportunityId, request.Strategy?.Strategy.StrategyId);
 
         var reservation = request.LimitPrice ?? fillPolicy.ExecutionPrice(request.Snapshot.ReferencePrice, request.Side);
         var admission = account.Admit(intent, reservation, killSwitchEngaged: false, now);

@@ -3,6 +3,7 @@ using AI.Investment.Application.Abstractions;
 using AI.Investment.Application.Execution;
 using AI.Investment.Domain.Actions;
 using AI.Investment.Domain.Enums;
+using AI.Investment.Domain.Execution;
 using AI.Investment.Infrastructure.Actions;
 using AI.Investment.Infrastructure.Configuration;
 using AI.Investment.Infrastructure.Execution;
@@ -203,8 +204,17 @@ public sealed class ControlledPaperRealSecurityWallTests
             Assert.False(Domain.Execution.ControlledPaperInstrument.IsReservedIdentity(id));
             Assert.False(eligibility.Evaluate(id).Eligible);
             Assert.Equal(gate.Evaluate(id), eligibility.Evaluate(id));
+
+            // PAPER-REAL-READINESS-1: the future AND-gate refuses it too, with the Shari'ah gate failing on its own line -
+            // even granting it every other fact (in the master, listed, fresh data, risk accepted, switches set).
+            var breakdown = RealSecurityEligibilityEvaluator.Evaluate(new RealSecurityEligibilityFacts(
+                id, DateTime.UtcNow, true, "SecurityMaster", true, Domain.Securities.ListingStatus.Listed,
+                new RealSecurityMarketData(Domain.ValueObjects.Money.Create(1m, Domain.ValueObjects.Currency.Create("USD")), DateTime.UtcNow.AddMinutes(-1), "evidence", true), TimeSpan.FromMinutes(15),
+                Domain.Risk.RiskDecision.Accepted, Domain.Risk.RiskDecision.Accepted, AccountExecutionState.Normal, false, eligibility.Evaluate(id), true, false, Domain.Enums.KillSwitchState.Disengaged));
+            Assert.Equal(RealSecurityEligibilityDecision.Refused, breakdown.Decision);
+            Assert.Equal(("Fail", "QualifiedExternalShariahApprovalPending"), breakdown.Gates.Single(g => g.Gate == RealSecurityGate.Shariah) is var s ? (s.Status.ToString(), s.Reason) : default);
         }
 
-        Console.WriteLine($"real securities checked: {ids.Count}, eligible: 0");
+        Console.WriteLine($"real securities checked: {ids.Count}, eligible: 0, real-security breakdown refused: {ids.Count}");
     }
 }

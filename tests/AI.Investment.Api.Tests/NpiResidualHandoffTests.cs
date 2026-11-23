@@ -352,7 +352,9 @@ public sealed partial class NpiResidualHandoffTests
         var blocker = JsonDocument.Parse(File.ReadAllText(path)).RootElement;
 
         Assert.Equal("ExternalHttpPersonalContactConfiguration", blocker.GetProperty("Id").GetString());
-        Assert.Equal("REQUIRES_REPLACEMENT_BEFORE_NEXT_NETWORK_STAGE", blocker.GetProperty("Status").GetString());
+        // PAPER-REAL-READINESS-1: resolved in code (ProjectContactPolicy); the non-personal deployment value is still required.
+        Assert.Equal("ENGINEERING_RESOLVED_DEPLOYMENT_VALUE_REQUIRED", blocker.GetProperty("Status").GetString());
+        Assert.False(blocker.GetProperty("ProviderNetworkEnabled").GetBoolean());
         Assert.False(blocker.GetProperty("PersonalValueStoredHere").GetBoolean());
         Assert.DoesNotMatch(Email(), File.ReadAllText(path));
     }

@@ -4,6 +4,7 @@ using AI.Investment.Infrastructure.Persistence;
 using AI.Investment.Infrastructure.Persistence.Paper;
 using AI.Investment.Infrastructure.Actions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 
@@ -29,13 +30,42 @@ internal static class PaperTestHistory
     /// or 18 database - are built here. The header goes through SQL naming only the columns migration 16 has, so it works at
     /// every schema; an 18 database gives it digest_version = 1 by default.
     /// </summary>
+    /// <summary>
+    /// PAPER-REAL-READINESS-1: a migration 16, 17 or 18 database has no strategy columns and no instrument registry, so a
+    /// pre-1B fixture written there uses the model as it was before migration 19 (those two columns and the registry
+    /// ignored). Nothing about the database under test changes; the writer only stops naming what it does not have.
+    /// </summary>
+    internal static async Task<DbContextOptions<AppDbContext>> OptionsAtSchemaAsync(string connectionString)
+    {
+        await using (var probe = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connectionString).Options, new ScopedWriteAuthorization()))
+        {
+            if ((await probe.Database.GetAppliedMigrationsAsync()).Contains(PaperPersistenceMigration.RealReadiness1Id, StringComparer.Ordinal))
+            {
+                return new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connectionString).Options;
+            }
+        }
+
+        return new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connectionString).ReplaceService<IModelCustomizer, Pre19ModelCustomizer>().Options;
+    }
+
+    private sealed class Pre19ModelCustomizer(ModelCustomizerDependencies dependencies) : ModelCustomizer(dependencies)
+    {
+        public override void Customize(ModelBuilder modelBuilder, DbContext context)
+        {
+            base.Customize(modelBuilder, context);
+            modelBuilder.Entity<PaperOrderRecord>().Ignore(o => o.StrategyId);
+            modelBuilder.Entity<RiskAssessmentRecord>().Ignore(r => r.StrategyId);
+            modelBuilder.Ignore<PaperInstrumentRecord>();
+        }
+    }
+
     public static async Task SaveV1Async(string connectionString, PaperAccount account)
     {
         var s = account.Snapshot();
         var records = account.Records();
         var authorization = new ScopedWriteAuthorization();
 
-        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connectionString).Options, authorization);
+        await using var db = new AppDbContext(await OptionsAtSchemaAsync(connectionString), authorization);
         using var window = authorization.Authorize(SeamTestDecisions.ExecuteDecision(DateTime.SpecifyKind(new DateTime(2026, 11, 22), DateTimeKind.Utc)));
 
         await db.Database.OpenConnectionAsync();

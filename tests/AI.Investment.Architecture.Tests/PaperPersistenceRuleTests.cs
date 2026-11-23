@@ -93,10 +93,12 @@ public sealed partial class PaperPersistenceRuleTests
 
         // PAPER-HARDENING-1A/1B: migration 16 is still the paper schema at position 16; migrations 17 and 18 (each declared by
         // its own manifest) follow it, and nothing else does.
-        Assert.Equal(18, onDisk.Count);
+        // PAPER-REAL-READINESS-1 appends migration 19.
+        Assert.Equal(19, onDisk.Count);
         Assert.Equal(PaperPersistenceMigration.Id, onDisk[15]);
         Assert.Equal(PaperPersistenceMigration.HardeningId, onDisk[16]);
-        Assert.Equal(PaperPersistenceMigration.Hardening1BId, onDisk[^1]);
+        Assert.Equal(PaperPersistenceMigration.Hardening1BId, onDisk[17]);
+        Assert.Equal(PaperPersistenceMigration.RealReadiness1Id, onDisk[^1]);
         Assert.Equal(root.GetProperty("ExpectedProductionPreState").GetProperty("LastMigrationId").GetString(), onDisk[14]);
 
         var preconditions = root.GetProperty("Preconditions").EnumerateArray().Select(p => p.GetProperty("OnFailure").GetString()!).ToList();
@@ -167,7 +169,12 @@ public sealed partial class PaperPersistenceRuleTests
             .ToList();
 
         Assert.True(properties.Count > 60);
-        Assert.DoesNotContain(properties, p => ForbiddenColumn().IsMatch(p));
+
+        // PAPER-REAL-READINESS-1: a paper order and an RK-1 assessment carry the strategy's IDENTITY (a GUID), which the brief
+        // requires to be persisted. Nothing else about a strategy - its enabled or eligible state, its limits, its name - is
+        // stored on a paper record; those stay in the registry.
+        Assert.Equal(["PaperOrderRecord.StrategyId", "RiskAssessmentRecord.StrategyId"], properties.Where(p => p.Contains("Strategy", StringComparison.Ordinal)).Order(StringComparer.Ordinal));
+        Assert.DoesNotContain(properties.Where(p => !p.EndsWith(".StrategyId", StringComparison.Ordinal)), p => ForbiddenColumn().IsMatch(p));
     }
 
     /// <summary>O / §20: storing paper changes no runtime policy. Nothing registers the paper executor, and the persisted source reports Disabled.</summary>

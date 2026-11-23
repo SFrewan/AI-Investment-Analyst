@@ -7,6 +7,7 @@ using AI.Investment.Domain.Portfolio;
 using AI.Investment.Domain.Risk;
 using AI.Investment.Domain.Securities;
 using AI.Investment.Domain.ValueObjects;
+using AI.Investment.Domain.Strategies;
 
 namespace AI.Investment.Domain.Execution;
 
@@ -244,7 +245,9 @@ public sealed partial class PaperAccount
             "security=" + intent.SecurityId.Value.ToString("D"), intent.Side, intent.Quantity.ToString(CultureInfo.InvariantCulture),
             intent.OrderType, intent.LimitPrice is { } l ? Amount(l) : "-", intent.TimeInForce,
             "risk=" + intent.RiskAssessmentId.ToString("D"), "policy=" + intent.PolicyDecisionId.ToString("D"),
-            "reservation=" + Amount(reservationPrice), "state=" + State));
+            "reservation=" + Amount(reservationPrice), "state=" + State)
+            // PAPER-REAL-READINESS-1: present only for an order with a strategy, so every legacy audit record is unchanged.
+            + (intent.StrategyId is { } strategy ? "|strategy=" + strategy : string.Empty));
 
         Transition(order, PaperOrderState.RiskAccepted, atUtc, "risk assessment " + intent.RiskAssessmentId.ToString("D"));
         Transition(order, PaperOrderState.PolicyAccepted, atUtc, "policy decision " + intent.PolicyDecisionId.ToString("D"));

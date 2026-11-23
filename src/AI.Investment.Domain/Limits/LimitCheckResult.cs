@@ -114,6 +114,29 @@ public enum RiskReasonCode
 
     /// <summary>No configured limit bounds quantity, so no size can be derived. Never "unbounded".</summary>
     NoQuantityConstraint = 29,
+
+    // PAPER-REAL-READINESS-1: strategy risk. Appended only.
+
+    StrategyGrossNotionalExceeded = 30,
+
+    StrategyNetNotionalExceeded = 31,
+
+    StrategyOpenPositionsExceeded = 32,
+
+    StrategySingleSecurityExposureExceeded = 33,
+
+    StrategyDailyNewNotionalExceeded = 34,
+
+    StrategyLiquidityParticipationExceeded = 35,
+
+    /// <summary>A strategy may only sell what it holds: it never consumes another strategy's or a legacy position.</summary>
+    StrategySellExceedsStrategyHolding = 36,
+
+    /// <summary>The strategy's exposure could not be read; nothing is assumed.</summary>
+    StrategyExposureUnavailable = 37,
+
+    /// <summary>The strategy's currency differs from the order's; no exchange rate is assumed.</summary>
+    StrategyCurrencyMismatch = 38,
 }
 
 /// <summary>

@@ -10,6 +10,7 @@ using AI.Investment.Domain.Securities;
 using AI.Investment.Domain.ValueObjects;
 using AI.Investment.Infrastructure.Configuration;
 using Microsoft.Extensions.Configuration;
+using AI.Investment.Domain.Strategies;
 
 namespace AI.Investment.Infrastructure.Execution;
 
@@ -24,7 +25,7 @@ public sealed class ControlledPaperDeclaration
 
     private ControlledPaperDeclaration(
         string accountId, Currency currency, decimal initialFunding, IReadOnlyDictionary<SecurityId, ControlledPaperInstrument> instruments,
-        RiskPolicy riskPolicy, PaperFillPolicyV1 fillPolicy, IReadOnlyDictionary<long, PaperMarketSnapshot> snapshots, string sha256)
+        RiskPolicy riskPolicy, PaperFillPolicyV1 fillPolicy, IReadOnlyDictionary<long, PaperMarketSnapshot> snapshots, string sha256, PaperStrategyRegistry strategies)
     {
         AccountId = accountId;
         Currency = currency;
@@ -34,6 +35,7 @@ public sealed class ControlledPaperDeclaration
         FillPolicy = fillPolicy;
         Snapshots = snapshots;
         Sha256 = sha256;
+        Strategies = strategies;
     }
 
     public string AccountId { get; }
@@ -52,6 +54,12 @@ public sealed class ControlledPaperDeclaration
 
     /// <summary>SHA-256 of the file's UTF-8 bytes with CRLF normalised to LF.</summary>
     public string Sha256 { get; }
+
+    /// <summary>
+    /// PAPER-REAL-READINESS-1: the strategies this environment may execute for. Empty when the declaration names none - then
+    /// every new order is refused (StrategyRequired / StrategyUnknown). No strategy is ever live-eligible.
+    /// </summary>
+    public PaperStrategyRegistry Strategies { get; }
 
     public static ControlledPaperDeclaration Load(string path) =>
         Parse(File.ReadAllText(path ?? throw new ArgumentNullException(nameof(path)), Encoding.UTF8), requireDigests: true);
@@ -137,10 +145,40 @@ public sealed class ControlledPaperDeclaration
 
         Require(root.GetProperty("Secrets").GetString() == "none", "Secrets must be none");
 
+        var strategies = new List<StrategyDefinition>();
+
+        if (root.TryGetProperty(nameof(Strategies), out var declared))
+        {
+            foreach (var s in declared.EnumerateArray())
+            {
+                var limits = s.GetProperty("Limits");
+                strategies.Add(StrategyDefinition.Create(
+                    StrategyId.Create(Guid.Parse(s.GetProperty("StrategyId").GetString()!)),
+                    s.GetProperty("StrategyKey").GetString()!,
+                    s.GetProperty("Version").GetInt32(),
+                    s.GetProperty("DisplayNameKey").GetString()!,
+                    s.GetProperty("Enabled").GetBoolean(),
+                    s.GetProperty("PaperEligible").GetBoolean(),
+                    s.GetProperty("LiveEligible").GetBoolean(),
+                    s.GetProperty("RiskPolicyReference").GetString()!,
+                    currency,
+                    new StrategyLimits(
+                        Optional(limits, "MaxGrossNotional"), Optional(limits, "MaxNetNotional"),
+                        Optional(limits, "MaxOpenPositions") is { } open ? (int)open : null,
+                        Optional(limits, "MaxSingleSecurityExposure"), Optional(limits, "MaxDailyNewNotional"),
+                        Optional(limits, "MaxLiquidityParticipation"))));
+            }
+        }
+
         var sha = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalised))).ToLowerInvariant();
 
-        return new ControlledPaperDeclaration(account.GetProperty(nameof(AccountId)).GetString()!, currency, funding, instruments, riskPolicy, fillPolicy, snapshots, sha);
+        return new ControlledPaperDeclaration(account.GetProperty(nameof(AccountId)).GetString()!, currency, funding, instruments, riskPolicy, fillPolicy, snapshots, sha,
+            PaperStrategyRegistry.Create(strategies));
     }
+
+    /// <summary>A limit the declaration states, or null when it is absent or null (never read as unlimited).</summary>
+    private static decimal? Optional(JsonElement limits, string name) =>
+        limits.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null ? value.GetDecimal() : null;
 
     private static void Require(bool condition, string what)
     {
@@ -239,6 +277,7 @@ public sealed class ControlledPaperComposition
                 InitialFunding = declaration.InitialFunding,
                 RiskPolicy = declaration.RiskPolicy,
                 FillPolicy = declaration.FillPolicy,
+                Strategies = declaration.Strategies,
             },
             new ControlledPaperInstrumentEligibility(declaration),
             new ControlledPaperMarketData(declaration),

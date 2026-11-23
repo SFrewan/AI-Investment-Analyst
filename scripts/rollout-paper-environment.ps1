@@ -94,7 +94,7 @@
 param(
     [Parameter(Mandatory)][ValidateSet('Guard', 'Census', 'Apply15', 'Backup', 'RestoreVerify', 'Preflight16', 'Apply16', 'Grants', 'Verify', 'RuntimeRehearsal', 'AppStart', 'Retention',
         'Disposable', 'DropDisposable', 'ResetDisposable', 'Scenario', 'PaperContent', 'PrecisionSale', 'SoakGenerate', 'SoakLayerB', 'SoakLayerC', 'SoakContinue',
-        'Rehearse17', 'SoakHardening', 'Rehearse18', 'SoakHardening18',
+        'Rehearse17', 'SoakHardening', 'Rehearse18', 'SoakHardening18', 'Rehearse19',
         'HardeningPreflight', 'HardeningQuiesce', 'HardeningApply17', 'HardeningRollback17', 'HardeningApply18', 'HardeningRollback18', 'HardeningValidate18',
         'HardeningTransition', 'HardeningDeepVerify', 'HardeningRestoreContinuation', 'HardeningSmoke')]
     [string] $Step,
@@ -148,6 +148,9 @@ $Migration15 = '20260918135130_DOM5BCorporateActionSecurityFk'
 $Migration16 = '20261103075910_PaperPersistence1'
 $Migration17 = '20261122131100_PaperHardening1A'
 $Migration18 = '20261123152034_PaperHardening1B'
+$Migration19 = '20261123203502_PaperRealReadiness1'
+$privilegePath19 = Join-Path $repo 'declarations/deployment/paper-real-readiness-1-runtime-privileges.json'
+$manifest19Path = Join-Path $repo 'declarations/deployment/paper-real-readiness-1-manifest.json'
 $Mismatch = 'PAPER_ROLLOUT_TARGET_MISMATCH'
 # PAPER-HARDENING-ROLLOUT-PLAN-1 build / schema matrix (verified from each commit's migrations and EfPaperSources): the newest
 # build that requires exactly 16, exactly 16+17, and 16+17+18.
@@ -452,6 +455,30 @@ function Invoke-Apply17([string] $Name) {
 }
 
 # PAPER-HARDENING-1B: migration 18 by its REVIEWED script, then policy-3 grants - on a disposable copy only.
+# PAPER-REAL-READINESS-1: migration 19's manifest - created, applied to disposable copies only - with its reviewed digests.
+function Get-Manifest19 {
+    $m = Get-Content -Raw $manifest19Path | ConvertFrom-Json
+    if ($m.Migration.MigrationId -ne $Migration19 -or $m.Migration.PreviousMigrationId -ne $Migration18 -or $m.Classification -ne 'CREATED_NOT_DEPLOYED' -or $m.Migration19AppliedToRealPaper -ne $false -or $m.Migration19AppliedToProduction -ne $false -or $m.ProductionApplyAuthorized -ne $false -or $m.RealPaperApplyAuthorized -ne $false) { Write-Host 'STOP: the migration 19 manifest does not declare a created-not-deployed migration 19 after 18.'; exit 135 }
+    foreach ($s in @($m.ReviewedScripts.Up, $m.ReviewedScripts.Down, $m.RuntimePrivilegePolicy)) { if ((Sha256Text (Normalised $s.Path)) -ne $s.Sha256) { Write-Host "STOP: $($s.Path) does not match its reviewed digest."; exit 136 } }
+    $m
+}
+
+# PAPER-REAL-READINESS-1: one phase of the gated migration-19 rehearsal, in its own process, against two disposable copies.
+function Invoke-Rehearse19([string] $Phase, [string] $A, [string] $B, [string] $Record, $Manifest) {
+    if ($A -notmatch $DisposablePattern -or $B -notmatch $DisposablePattern) { Refuse 'the migration-19 rehearsal runs on disposable copies only' }
+    $rt = Get-Runtime
+    $envT = @{
+        AIINV_PAPER_R19_PHASE = $Phase
+        AIINV_PAPER_R19_RUNTIME_DB = "Host=127.0.0.1;Port=$PaperPort;Database=$A;Username=$($rt['username']);Password=$($rt['password']);Pooling=false"
+        AIINV_PAPER_R19_OPERATOR_DB = "Host=127.0.0.1;Port=$PaperPort;Database=$A;Username=$($migrator['username']);Password=$($migrator['password']);Pooling=false"
+        AIINV_PAPER_R19_CLEAN_DB = "Host=127.0.0.1;Port=$PaperPort;Database=$B;Username=$($migrator['username']);Password=$($migrator['password']);Pooling=false"
+        AIINV_PAPER_R19_RECORD = $Record
+        AIINV_PAPER_R19_DOWN_SQL = (Join-Path $repo $Manifest.ReviewedScripts.Down.Path)
+    }
+    Invoke-GatedTests 'FullyQualifiedName~PaperRealReadinessRehearsalTests.Migration_nineteen_rehearsal' $envT "r19-$Phase" @($rt['password'], $migrator['password']) 'artifacts/verify/paper-real-readiness-1'
+    $rt = $null
+}
+
 function Get-Manifest18 {
     $m = Get-Content -Raw $manifest18Path | ConvertFrom-Json
     $known18 = ($m.Classification -eq 'CREATED_NOT_DEPLOYED' -and $m.Migration18AppliedToRealPaper -eq $false) -or ($m.Classification -eq 'DEPLOYED_REAL_PAPER' -and $m.Migration18AppliedToRealPaper -eq $true -and $m.Rollback.RollbackAllowed -eq $false)
@@ -1531,6 +1558,34 @@ select string_agg(line, E'\n' order by line) from (
     # AUTHORIZE_REAL_PAPER_V1_TO_V2_TRANSITION - both checked at load, before any connection (exit 9). On a disposable copy
     # (-Database ai_investment_penv1_<12 hex>_disposable) they run without, which is how the plan is dress-rehearsed.
     # ===================================================================================================================
+
+    # PAPER-REAL-READINESS-1 §30: migration 19 on two DISPOSABLE restores of -File (a recorded backup of the real paper data).
+    # Never ai_investment_paper: the copies are created here, used, and dropped. Copy A: record the 18 state, apply the reviewed
+    # 18 -> 19 script and policy-4 grants, prove everything unchanged, execute with a strategy as paper_runtime, and prove the
+    # downgrade refused; copy B: the same apply, then the clean 19 -> 18 downgrade.
+    'Rehearse19' {
+        Assert-PaperRolloutTarget
+        $m = Get-Manifest19
+        Assert-ReviewedScript $Migration18 $Migration19 $m.ReviewedScripts.Up
+        $dir = Join-Path $repo 'artifacts/verify/paper-real-readiness-1'; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+        $record = Join-Path $dir 'r19-pre-state.json'
+        $a = $null; $b = $null
+        try {
+            $a = New-DisposableFrom $File
+            $b = New-DisposableFrom $File
+            foreach ($x in @($a, $b)) { Grant-Target $x $privilegePath18 }
+            Invoke-Rehearse19 'pre' $a $b $record $m
+            foreach ($x in @($a, $b)) {
+                $t0 = [DateTime]::UtcNow
+                $r = Invoke-Pg 'psql.exe' $migrator @('-v', 'ON_ERROR_STOP=1', '-f', (Join-Path $repo $m.ReviewedScripts.Up.Path)) -Database $x
+                if (-not $r.Ok) { Write-Host "FAILED: 18 -> 19 on ${x}: $($r.Err)"; exit 137 }
+                Write-Host ("APPLIED     18 -> 19 on {0} in {1:N0} ms" -f $x, ([DateTime]::UtcNow - $t0).TotalMilliseconds)
+                Grant-Target $x $privilegePath19
+            }
+            Invoke-Rehearse19 'post' $a $b $record $m
+        }
+        finally { foreach ($x in @($a, $b)) { if ($x) { Drop-Disposable $x } } }
+    }
 
     'HardeningPreflight' {
         Assert-PaperRolloutTarget

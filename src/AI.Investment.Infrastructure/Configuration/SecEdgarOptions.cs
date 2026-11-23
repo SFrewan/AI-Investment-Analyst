@@ -51,6 +51,18 @@ public sealed class SecEdgarOptions : IValidatableObject
     [EmailAddress]
     public string ContactEmail { get; init; } = string.Empty;
 
+    /// <summary>
+    /// PAPER-REAL-READINESS-1: the project's https website (optional). When given, the contact address must be on its domain.
+    /// </summary>
+    [MaxLength(200)]
+    public string ProjectWebsite { get; init; } = string.Empty;
+
+    /// <summary>
+    /// PAPER-REAL-READINESS-1: whether <see cref="ApplicationName"/> and <see cref="ContactEmail"/> form a non-personal project
+    /// contact (<see cref="ProjectContactPolicy"/>). It never carries the value.
+    /// </summary>
+    public ProjectContactEvaluation Contact => ProjectContactPolicy.Evaluate(ApplicationName, ContactEmail, ProjectWebsite);
+
     /// <summary>The EDGAR data host.</summary>
     /// <remarks>
     /// The JSON API: submissions, company facts and frames. It is NOT where filing documents live -
@@ -114,6 +126,15 @@ public sealed class SecEdgarOptions : IValidatableObject
             yield return new ValidationResult(
                 "A contact e-mail is required when the SEC EDGAR connector is enabled. It is how the " +
                 "SEC reaches whoever is responsible for this client.",
+                [nameof(ContactEmail)]);
+        }
+
+        // PAPER-REAL-READINESS-1: a present contact must be a non-personal project contact. A person's mailbox is refused,
+        // and there is no fallback to any other identity.
+        if (!string.IsNullOrWhiteSpace(ApplicationName) && !string.IsNullOrWhiteSpace(ContactEmail) && Contact is { Configured: false } contact)
+        {
+            yield return new ValidationResult(
+                "The SEC EDGAR contact is not a non-personal project contact (" + contact.Reason + "). Configure a project name and a project mailbox.",
                 [nameof(ContactEmail)]);
         }
 

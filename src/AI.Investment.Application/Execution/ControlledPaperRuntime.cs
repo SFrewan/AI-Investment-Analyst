@@ -8,6 +8,7 @@ using AI.Investment.Domain.Opportunities;
 using AI.Investment.Domain.Risk;
 using AI.Investment.Domain.Securities;
 using AI.Investment.Domain.ValueObjects;
+using AI.Investment.Domain.Strategies;
 
 namespace AI.Investment.Application.Execution;
 
@@ -30,6 +31,22 @@ public sealed class ControlledPaperRuntimeOptions
     public RiskPolicy? RiskPolicy { get; init; }
 
     public PaperFillPolicyV1? FillPolicy { get; init; }
+
+    /// <summary>
+    /// PAPER-REAL-READINESS-1: the registered strategies. When set - as the shipping composition always sets it - every new
+    /// order must name an enabled, paper-eligible strategy and passes that strategy's own risk limits as well as the
+    /// account's. Null only where options are built by hand without a registry (the legacy, strategy-less path).
+    /// </summary>
+    public PaperStrategyRegistry? Strategies { get; init; }
+}
+
+/// <summary>
+/// PAPER-REAL-READINESS-1: a strategy's exposure inside an account, measured from every persisted order that carries the
+/// strategy (not only the records a bounded account holds in memory).
+/// </summary>
+public interface IPaperStrategyExposureSource
+{
+    Task<StrategyExposure> ReadAsync(string accountId, StrategyId strategyId, Currency currency, DateTime dayUtc, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Deterministic, local market snapshots, addressed by their declared sequence. Nothing is fetched.</summary>
@@ -47,7 +64,8 @@ public sealed record ControlledPaperOrderCommand(
     RiskSide Side,
     decimal Quantity,
     long SnapshotSequence,
-    DateTime AtUtc);
+    DateTime AtUtc,
+    StrategyId? StrategyId = null);
 
 public enum ControlledPaperOutcome
 {
@@ -111,6 +129,7 @@ public sealed class ControlledPaperRuntime
     private readonly IPaperExecutionEligibility _eligibility;
     private readonly IPaperVenue _venue;
     private readonly IControlledPaperMarketData _market;
+    private readonly IPaperStrategyExposureSource? _strategyExposure;
 
     public ControlledPaperRuntime(
         ControlledPaperRuntimeOptions options,
@@ -121,7 +140,8 @@ public sealed class ControlledPaperRuntime
         IKillSwitch killSwitch,
         IPaperExecutionEligibility eligibility,
         IPaperVenue venue,
-        IControlledPaperMarketData market)
+        IControlledPaperMarketData market,
+        IPaperStrategyExposureSource? strategyExposure = null)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _store = store ?? throw new ArgumentNullException(nameof(store));
@@ -132,6 +152,7 @@ public sealed class ControlledPaperRuntime
         _eligibility = eligibility ?? throw new ArgumentNullException(nameof(eligibility));
         _venue = venue ?? throw new ArgumentNullException(nameof(venue));
         _market = market ?? throw new ArgumentNullException(nameof(market));
+        _strategyExposure = strategyExposure;
     }
 
     public ExecutionMode Mode => _options.Mode == ExecutionMode.Paper ? ExecutionMode.Paper : ExecutionMode.Disabled;
@@ -211,7 +232,8 @@ public sealed class ControlledPaperRuntime
         // an idempotency conflict and audits the refusal.
         if (account.FindByIdempotencyKey(command.IdempotencyKey) is { } existing
             && existing.Intent.SecurityId == command.SecurityId && existing.Intent.Side == command.Side && existing.Intent.Quantity == command.Quantity
-            && existing.Intent.OrderType == PaperOrderType.Market && existing.Intent.TimeInForce == PaperTimeInForce.Day)
+            && existing.Intent.OrderType == PaperOrderType.Market && existing.Intent.TimeInForce == PaperTimeInForce.Day
+            && existing.Intent.StrategyId == command.StrategyId)
         {
             return new(ControlledPaperOutcome.NoChange, PaperRefusalCode.None, "the identical request was already placed; nothing is repeated", existing);
         }
@@ -219,6 +241,38 @@ public sealed class ControlledPaperRuntime
         if (_market.Snapshot(command.SnapshotSequence) is not { } snapshot || snapshot.SecurityId != command.SecurityId)
         {
             return new(ControlledPaperOutcome.Refused, PaperRefusalCode.InvalidRequest, "no declared market snapshot " + command.SnapshotSequence + " for this security");
+        }
+
+        // PAPER-REAL-READINESS-1: the strategy gate. Resolved by StrategyId only, then measured; refused before anything is written.
+        StrategyRiskInput? strategy = null;
+
+        if (_options.Strategies is { } registry)
+        {
+            var resolution = registry.Resolve(command.StrategyId);
+
+            if (!resolution.Accepted)
+            {
+                return new(ControlledPaperOutcome.Refused, StrategyRefusal(resolution.Status), "strategy " + (command.StrategyId?.ToString() ?? "(none)") + ": " + resolution.Status + "; nothing was written");
+            }
+
+            if (_strategyExposure is null)
+            {
+                return new(ControlledPaperOutcome.Refused, PaperRefusalCode.StrategyExposureUnavailable, "no strategy exposure source is composed; strategy risk is not evaluable");
+            }
+
+            try
+            {
+                strategy = new StrategyRiskInput(resolution.Strategy!,
+                    await _strategyExposure.ReadAsync(account.AccountId, resolution.Strategy!.StrategyId, _options.Currency, command.AtUtc.Date, cancellationToken).ConfigureAwait(false));
+            }
+            catch (PaperAccountUnavailableException e)
+            {
+                return Unavailable(e);
+            }
+        }
+        else if (command.StrategyId is not null)
+        {
+            return new(ControlledPaperOutcome.Refused, PaperRefusalCode.StrategyUnknown, "no strategy registry is composed, so no strategy can be resolved; nothing was written");
         }
 
         var exposure = snapshot.ReferencePrice.MultiplyBy(command.Quantity).Abs();
@@ -230,7 +284,7 @@ public sealed class ControlledPaperRuntime
 
         var service = new PaperExecutionService(new PaperExecutionOptions { Mode = ExecutionMode.Paper }, _killSwitch, _eligibility, _venue, new FixedClock(command.AtUtc));
         var request = new PaperOrderRequest(proposal, decision, command.SecurityId, command.DisplayInstrument, command.Side, command.Quantity,
-            PaperOrderType.Market, null, PaperTimeInForce.Day, command.IdempotencyKey, OpportunityFor(command.IdempotencyKey), snapshot, null, null);
+            PaperOrderType.Market, null, PaperTimeInForce.Day, command.IdempotencyKey, OpportunityFor(command.IdempotencyKey), snapshot, null, null, strategy);
 
         var submission = await service.SubmitAsync(account, request, RiskPolicy(), FillPolicy(), cancellationToken).ConfigureAwait(false);
 
@@ -485,6 +539,14 @@ public sealed class ControlledPaperRuntime
     /// <summary>A deterministic opportunity identity per request, so the same commands produce the same books.</summary>
     private static OpportunityId OpportunityFor(string idempotencyKey) =>
         new(new Guid(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("controlled-paper-opportunity|" + idempotencyKey)).AsSpan(0, 16)));
+
+    private static PaperRefusalCode StrategyRefusal(StrategyResolutionStatus status) => status switch
+    {
+        StrategyResolutionStatus.StrategyRequired => PaperRefusalCode.StrategyRequired,
+        StrategyResolutionStatus.StrategyDisabled => PaperRefusalCode.StrategyDisabled,
+        StrategyResolutionStatus.StrategyNotPaperEligible => PaperRefusalCode.StrategyNotPaperEligible,
+        _ => PaperRefusalCode.StrategyUnknown,
+    };
 
     private sealed class FixedClock(DateTime utcNow) : IClock
     {

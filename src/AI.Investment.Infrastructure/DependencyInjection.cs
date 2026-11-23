@@ -125,6 +125,10 @@ public static class DependencyInjection
         services.AddScoped<IPaperVenue, Execution.SimulatedVenue>();
         services.AddScoped<ControlledPaperRuntime>();
 
+        // PAPER-REAL-READINESS-1: strategy exposure is measured from every persisted order of the strategy.
+        services.AddScoped<IPaperStrategyExposureSource, Persistence.Paper.EfPaperStrategyExposureSource>();
+        services.Replace(ServiceDescriptor.Scoped<AI.Investment.Application.Observability.IPaperReadinessSource, Execution.EfPaperReadinessSource>());
+
         // Same reasoning as SafetyOptions: a misconfigured connector should leave the platform
         // running with that connector absent - which the ingestion gateway reports as a named
         // refusal in the ledger - rather than prevent the host from starting at all.
@@ -478,7 +482,10 @@ public static class DependencyInjection
                 // should be told about, not one a thread should keep waiting on. The same figure
                 // as EDGAR's, for the same reason.
                 client.Timeout = TimeSpan.FromSeconds(30);
-            });
+            })
+            // PAPER-REAL-READINESS-1: the default HttpClient loggers write the request URI - which carries api_token - at
+            // Information. Removed: the provider records its own redacted provenance instead.
+            .RemoveAllLoggers();
 
         services.AddTransient<IDataProvider>(provider => provider.GetRequiredService<EodhdProvider>());
 
@@ -494,7 +501,8 @@ public static class DependencyInjection
             {
                 client.BaseAddress = new Uri(baseAddress, UriKind.Absolute);
                 client.Timeout = TimeSpan.FromSeconds(30);
-            });
+            })
+            .RemoveAllLoggers();
 
         services.AddTransient<IDataProvider>(
             provider => provider.GetRequiredService<EodhdSplitsProvider>());
@@ -566,6 +574,14 @@ public static class DependencyInjection
         var section = configuration.GetSection(SecEdgarOptions.SectionName);
 
         if (!bool.TryParse(section["Enabled"], out var enabled) || !enabled)
+        {
+            return;
+        }
+
+        // PAPER-REAL-READINESS-1: no non-personal project contact, no connector. The gateway then refuses SEC runs with
+        // ingestion.provider-available@1, by name. Nothing falls back to a developer, OS or git identity, and the value is
+        // never logged.
+        if (!ProjectContactPolicy.Evaluate(section["ApplicationName"], section["ContactEmail"], section["ProjectWebsite"]).Configured)
         {
             return;
         }

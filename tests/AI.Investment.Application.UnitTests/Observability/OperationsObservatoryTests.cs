@@ -99,7 +99,9 @@ public sealed class OperationsObservatoryTests
                 SealedObservabilityBaseline.FinalShariahExecutionGateBlocked,
                 SealedObservabilityBaseline.RealSecurityPaperEligibilityBlocked,
                 SealedObservabilityBaseline.PaperPersistenceDeferred,
-                SealedObservabilityBaseline.PerStrategyCapIdentityPrerequisite,
+                // PAPER-REAL-READINESS-1: strategy identity exists; the cap values and the project contact are the open decisions.
+                SealedObservabilityBaseline.StrategyCapValuesOwnerDecisionPending,
+                SealedObservabilityBaseline.ProjectContactDeploymentValuePending,
             ],
             status.Blockers.Select(b => b.Code));
     }

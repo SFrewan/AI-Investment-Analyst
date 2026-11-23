@@ -42,6 +42,7 @@ public sealed class OperationsObservatory
     private readonly IClock _clock;
     private readonly IRuntimeEnvironmentDescriptor _environment;
     private readonly IPaperOperationsReadSource _bounded;
+    private readonly IPaperReadinessSource _readiness;
 
     public OperationsObservatory(IKillSwitch killSwitch, IPaperExecutionStateSource paper, IRiskAssessmentSource risk, IClock clock, IRuntimeEnvironmentDescriptor environment)
         : this(killSwitch, paper, risk, clock, environment, new PaperOperationsReadNotConfigured())
@@ -54,7 +55,15 @@ public sealed class OperationsObservatory
     /// </summary>
     public OperationsObservatory(IKillSwitch killSwitch, IPaperExecutionStateSource paper, IRiskAssessmentSource risk, IClock clock, IRuntimeEnvironmentDescriptor environment,
         IPaperOperationsReadSource bounded)
+        : this(killSwitch, paper, risk, clock, environment, bounded, new PaperReadinessNotConfigured())
     {
+    }
+
+    /// <summary>PAPER-REAL-READINESS-1: with the strategy panel and real-security eligibility breakdown source.</summary>
+    public OperationsObservatory(IKillSwitch killSwitch, IPaperExecutionStateSource paper, IRiskAssessmentSource risk, IClock clock, IRuntimeEnvironmentDescriptor environment,
+        IPaperOperationsReadSource bounded, IPaperReadinessSource readiness)
+    {
+        _readiness = readiness ?? throw new ArgumentNullException(nameof(readiness));
         _bounded = bounded ?? throw new ArgumentNullException(nameof(bounded));
         _killSwitch = killSwitch ?? throw new ArgumentNullException(nameof(killSwitch));
         _paper = paper ?? throw new ArgumentNullException(nameof(paper));
@@ -360,6 +369,26 @@ public sealed class OperationsObservatory
             paper is not null && (paper.Account.ReconciliationRequired || paper.Account.Orders.Any(o => o.NeedsReconciliation)));
     }
 
+    /// <summary>PAPER-REAL-READINESS-1: the registered strategies and their measured exposure. Read only; authorises nothing.</summary>
+    public Task<StrategyPanelView> ReadStrategiesAsync(CancellationToken cancellationToken = default) =>
+        _readiness.ReadStrategiesAsync(_clock.UtcNow, cancellationToken);
+
+    /// <summary>
+    /// PAPER-REAL-READINESS-1: the real-security eligibility AND-gate for one SecurityId, gate by gate. Read only; it never
+    /// reports Halal, Compliant or Investable, and it authorises nothing.
+    /// </summary>
+    public async Task<EligibilityBreakdownView> ReadEligibilityAsync(Guid securityId, CancellationToken cancellationToken = default)
+    {
+        var killSwitch = await _killSwitch.ReadAsync(null, cancellationToken).ConfigureAwait(false);
+        var facts = await _readiness.ReadFactsAsync(new SecurityId(securityId), killSwitch, _clock.UtcNow, cancellationToken).ConfigureAwait(false);
+        var breakdown = RealSecurityEligibilityEvaluator.Evaluate(facts);
+        var shariah = breakdown.Gates.Single(g => g.Gate == RealSecurityGate.Shariah);
+
+        return new EligibilityBreakdownView(securityId, breakdown.Decision.ToString(), RealSecurityEligibilityBreakdown.AuthorizesExecution,
+            shariah.Reason == "QualifiedExternalShariahApprovalPending" ? "PendingExternalShariahReview" : "NotARealSecurityShariahBasis",
+            [.. breakdown.Gates.Select(g => new EligibilityGateView(g.Gate.ToString(), g.Status.ToString(), g.Reason))]);
+    }
+
     private static List<BlockerView> Blockers(bool gateBlocks, PaperStatus paper, string persistence, KillSwitchState killSwitch, RiskProjectionConsistency consistency)
     {
         var blockers = new List<BlockerView>
@@ -382,8 +411,12 @@ public sealed class OperationsObservatory
                 "no persisted paper account is available to this host (" + persistence + "); nothing is fabricated", "PAPER-PERSISTENCE-1"));
         }
 
-        blockers.Add(new(SealedObservabilityBaseline.PerStrategyCapIdentityPrerequisite,
-            "no strategy identity exists, so no per-strategy cap can be configured", "PAPER-FOUNDATION-1-R"));
+        // PAPER-REAL-READINESS-1: strategy identity and per-strategy limits exist; the VALUES for any real-security strategy are
+        // the owner's decision, and the provider network needs a deployment-supplied non-personal project contact.
+        blockers.Add(new(SealedObservabilityBaseline.StrategyCapValuesOwnerDecisionPending,
+            "per-strategy limits are implemented; real-security strategy cap values await an owner decision", "PAPER-REAL-READINESS-1"));
+        blockers.Add(new(SealedObservabilityBaseline.ProjectContactDeploymentValuePending,
+            "outbound providers require a non-personal project contact; none is deployed, so the provider network stays disabled", "PAPER-REAL-READINESS-1"));
 
         if (killSwitch != KillSwitchState.Disengaged)
         {

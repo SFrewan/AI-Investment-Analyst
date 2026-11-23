@@ -1,0 +1,86 @@
+@page "/strategies"
+@inherits ReadPage
+
+@*
+    PAPER-REAL-READINESS-1: the strategy registry and each strategy's measured exposure, read only. There is no control
+    here - no enable, disable, limit edit or order - and nothing on this page authorises execution. Strategy identity is
+    the StrategyId; the key and the display name are labels.
+*@
+<PageTitle>@L["strategies.title"] · @L["app.name"]</PageTitle>
+
+<h1>@L["strategies.title"]</h1>
+
+<div class="banner" role="note" data-note="strategies"><span>@L["strategies.note"]</span></div>
+
+<section class="panel" data-panel="strategies" dir="@L.Current.Direction">
+    <div class="panel-head"><h2>@L["strategies.registry"]</h2><Code Value="@(_panel?.State ?? "Unavailable")" /></div>
+
+    <DataState Loading="@Loading" Failure="@_failure" IsEmpty="@((_panel?.Strategies?.Count ?? 0) == 0)" EmptyKey="strategies.empty" OnRetry="@(() => Refresh.RequestAsync())">
+        @foreach (var s in _panel!.Strategies!)
+        {
+            <article class="subpanel" data-strategy="@s.StrategyId">
+                <h3>@s.StrategyKey <span class="muted">@L["strategies.version"] @s.Version</span></h3>
+                <dl class="facts">
+                    <dt>@L["strategies.id"]</dt><dd><code>@s.StrategyId</code></dd>
+                    <dt>@L["strategies.enabled"]</dt><dd>@YesNo(s.Enabled)</dd>
+                    <dt>@L["strategies.paperEligible"]</dt><dd>@YesNo(s.PaperEligible)</dd>
+                    <dt>@L["strategies.liveEligible"]</dt><dd data-live="@s.LiveEligible">@YesNo(s.LiveEligible)</dd>
+                    <dt>@L["strategies.policy"]</dt><dd><code>@s.RiskPolicyReference</code></dd>
+                    <dt>@L["strategies.exposureState"]</dt><dd><Code Value="@s.ExposureState" /></dd>
+                    <dt>@L["strategies.gross"]</dt><dd>@Amount(s.GrossNotional, s.Currency)</dd>
+                    <dt>@L["strategies.net"]</dt><dd>@Amount(s.NetNotional, s.Currency)</dd>
+                    <dt>@L["strategies.openPositions"]</dt><dd>@(s.OpenPositions?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? L["state.notApplicable"])</dd>
+                    <dt>@L["strategies.openOrders"]</dt><dd>@(s.OpenOrders?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? L["state.notApplicable"])</dd>
+                    <dt>@L["strategies.dailyNew"]</dt><dd>@Amount(s.DailyNewNotional, s.Currency)</dd>
+                    <dt>@L["strategies.latestRisk"]</dt><dd>@if (s.LatestRiskDecision is { } d) { <Code Value="@d" /> } else { @L["state.notApplicable"] }</dd>
+                </dl>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">@L["strategies.limit"]</th>
+                                <th scope="col" class="num">@L["strategies.ceiling"]</th>
+                                <th scope="col" class="num">@L["strategies.observed"]</th>
+                                <th scope="col">@L["strategies.limitStatus"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var l in s.Limits ?? [])
+                            {
+                                <tr data-limit="@l.Kind">
+                                    <td>@L.Label("limitKind", l.Kind)</td>
+                                    <td class="num">@(l.Ceiling is { } c ? L.Number(c, 2) : L["state.notApplicable"])</td>
+                                    <td class="num">@(l.Observed is { } o ? L.Number(o, 2) : L["state.notApplicable"])</td>
+                                    <td><Code Value="@l.Status" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        }
+    </DataState>
+</section>
+
+<section class="panel" data-panel="eligibility-links" dir="@L.Current.Direction">
+    <div class="panel-head"><h2>@L["eligibility.title"]</h2></div>
+    <p class="panel-note">@L["eligibility.howTo"]</p>
+    <p><NavLink href="eligibility/00000000-0000-4000-8000-0000000000d1">@L["eligibility.probe"]</NavLink></p>
+</section>
+
+@code {
+    private StrategyPanelDto? _panel;
+    private ApiFailure? _failure;
+
+    protected override async Task LoadAsync()
+    {
+        var panel = await Client.GetAsync<StrategyPanelDto>("api/observability/strategies");
+
+        _panel = panel.Value;
+        _failure = panel.Failure;
+    }
+
+    private string YesNo(bool value) => value ? L["strategies.yes"] : L["strategies.no"];
+
+    private string Amount(decimal? value, string currency) => value is { } v ? L.Money(v, currency) : L["state.notApplicable"];
+}

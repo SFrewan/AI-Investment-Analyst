@@ -53,4 +53,25 @@ public enum LimitKind
 
     /// <summary>How old the market data an action is evaluated on may be.</summary>
     MaxMarketDataAge = 13,
+
+    // PAPER-REAL-READINESS-1: per-strategy limits, evaluated by StrategyRiskEvaluator over the strategy's own exposure
+    // (never by LimitEngine, never by a display name). Appended only.
+
+    /// <summary>The strategy's gross notional at cost, open buy orders included, after the order.</summary>
+    StrategyMaxGrossNotional = 14,
+
+    /// <summary>The absolute net notional of the strategy at cost after the order.</summary>
+    StrategyMaxNetNotional = 15,
+
+    /// <summary>How many securities the strategy may hold a position in after the order.</summary>
+    StrategyMaxOpenPositions = 16,
+
+    /// <summary>The strategy's exposure to one SecurityId at cost, open buy orders included, after the order.</summary>
+    StrategyMaxSingleSecurityExposure = 17,
+
+    /// <summary>The buy notional the strategy may commit in one UTC day, this order included.</summary>
+    StrategyMaxDailyNewNotional = 18,
+
+    /// <summary>The share of a security's average daily volume one strategy order may trade.</summary>
+    StrategyMaxLiquidityParticipation = 19,
 }

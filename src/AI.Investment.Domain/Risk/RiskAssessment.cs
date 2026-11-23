@@ -3,6 +3,7 @@ using AI.Investment.Domain.Actions;
 using AI.Investment.Domain.Common;
 using AI.Investment.Domain.Limits;
 using AI.Investment.Domain.Securities;
+using AI.Investment.Domain.Strategies;
 using AI.Investment.Domain.ValueObjects;
 
 namespace AI.Investment.Domain.Risk;
@@ -24,7 +25,8 @@ public sealed record RiskAssessmentRequest(
     DateTime? MarketDataObservedAtUtc,
     decimal? AverageDailyVolume,
     string? Sector,
-    RiskPortfolioSnapshot Portfolio)
+    RiskPortfolioSnapshot Portfolio,
+    StrategyRiskInput? Strategy = null)
 {
     /// <summary>The market snapshot's semantic digest: price, observation time, volume and sector.</summary>
     public string MarketSnapshotDigest() => SemanticDigest.Of("rk-1-market-snapshot@1",
@@ -64,7 +66,8 @@ public sealed record RiskAssessment(
     string PolicyDigest,
     string PortfolioDigest,
     string MarketSnapshotDigest,
-    string InputDigest)
+    string InputDigest,
+    StrategyId? StrategyId = null)
 {
     /// <summary>Always false. Acceptance by risk authorises no execution.</summary>
     public static bool AuthorizesExecution => false;
@@ -130,6 +133,12 @@ public static class RiskAssessor
                         $"the policy requires a {kind} limit and none is configured; it is not assumed to be unlimited."));
                 }
             }
+
+            // PAPER-REAL-READINESS-1: the strategy's own limits, in addition to - never instead of - the account limits.
+            if (request.Strategy is { } strategy)
+            {
+                results.AddRange(StrategyRiskEvaluator.Evaluate(strategy, request.SecurityId, request.Side, request.Quantity, request.EvaluationPrice!, request.AverageDailyVolume));
+            }
         }
 
         var ordered = results
@@ -147,7 +156,8 @@ public static class RiskAssessor
             policy.Digest(),
             request.Portfolio.Digest(),
             request.MarketSnapshotDigest(),
-            inputDigest);
+            inputDigest,
+            request.Strategy?.Strategy.StrategyId);
     }
 
     /// <summary>The exposure limits a verified reduction cannot breach. Per-order, daily, liquidity and data-age limits still apply.</summary>
@@ -248,6 +258,8 @@ public static class RiskAssessor
             "portfolio=" + request.Portfolio.Digest(),
             "policy=" + policy.Digest(),
             "evaluatedAt=" + evaluatedAtUtc.ToString("O", CultureInfo.InvariantCulture),
+            // PAPER-REAL-READINESS-1: present only when a strategy is assessed, so every earlier input digest reproduces.
+            .. (request.Strategy is { } s ? ["strategy=" + s.Digest()] : Array.Empty<string>()),
         ]);
 
     private static LimitCheckResult Refusal(LimitCheckStatus status, RiskReasonCode reason, string explanation) =>

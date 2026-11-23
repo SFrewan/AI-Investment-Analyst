@@ -92,6 +92,9 @@ public sealed partial class DashboardAuthorityWallTests
         Assert.Contains("api/observability/status", paths);
         Assert.Contains("api/observability/risk", paths);
         Assert.Contains("api/observability/paper", paths);
+        // PAPER-REAL-READINESS-1: the strategy panel and the eligibility breakdown, both GET reads.
+        Assert.Contains("api/observability/strategies", paths);
+        Assert.Contains("api/observability/eligibility/", paths);
         Assert.All(paths, p => Assert.Matches(ReadRoute(), p));
     }
 
@@ -248,7 +251,7 @@ public sealed partial class DashboardAuthorityWallTests
     [GeneratedRegex(@"(GetAsync<[^()]+?>|ProbeAsync)\(\s*\$?""(?<path>[^""{]+)")]
     private static partial Regex PathLiteral();
 
-    [GeneratedRegex(@"^(api/(observability/(status|risk|paper)|portfolio|opportunities|operations/(cycles|escalations|shadow|grants)|data-plane/(freshness|runs)|sources|capital/ledger|validation/report|autonomy/promotion)([/?].*)?|api/operator/whoami|health/ready)$")]
+    [GeneratedRegex(@"^(api/(observability/(status|risk|paper|strategies|eligibility)|portfolio|opportunities|operations/(cycles|escalations|shadow|grants)|data-plane/(freshness|runs)|sources|capital/ledger|validation/report|autonomy/promotion)([/?].*)?|api/operator/whoami|health/ready)$")]
     private static partial Regex ReadRoute();
 
     [GeneratedRegex(@"@\*.*?\*@|/\*.*?\*/|(?<=^|\s)//[^\n]*", RegexOptions.Singleline | RegexOptions.Multiline)]

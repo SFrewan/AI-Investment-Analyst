@@ -194,6 +194,9 @@ public sealed class PaperOrderRecord
 
     public Guid OpportunityId { get; set; }
 
+    /// <summary>PAPER-REAL-READINESS-1: the order's strategy. Null only for a legacy order; never backfilled.</summary>
+    public Guid? StrategyId { get; set; }
+
     public string Currency { get; set; } = string.Empty;
 
     public decimal ReservationPrice { get; set; }
@@ -368,6 +371,9 @@ public sealed class RiskAssessmentRecord
     public string InputDigest { get; set; } = string.Empty;
 
     public string AssessmentDigest { get; set; } = string.Empty;
+
+    /// <summary>PAPER-REAL-READINESS-1: the strategy assessed with the account. Null for an assessment without one.</summary>
+    public Guid? StrategyId { get; set; }
 
     public string? SizingStatus { get; set; }
 

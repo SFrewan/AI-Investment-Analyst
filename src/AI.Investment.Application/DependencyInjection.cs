@@ -91,6 +91,7 @@ public static class DependencyInjection
         services.TryAddSingleton<IRiskAssessmentSource, RiskAssessmentsNotRecorded>();
         services.TryAddSingleton<IPaperOperationsReadSource, PaperOperationsReadNotConfigured>();
         services.TryAddSingleton<IRuntimeEnvironmentDescriptor, RuntimeEnvironmentNotDeclared>();
+        services.TryAddSingleton<IPaperReadinessSource, PaperReadinessNotConfigured>();
         services.AddScoped<OperationsObservatory>();
 
         // The second half of ingesting: what the archived bytes mean. Scoped, and constructable

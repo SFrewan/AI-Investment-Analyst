@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using AI.Investment.Domain.Capital;
 using AI.Investment.Domain.Exceptions;
 using AI.Investment.Domain.Portfolio;
+using AI.Investment.Domain.Strategies;
 
 namespace AI.Investment.Domain.Execution.History;
 
@@ -206,6 +207,14 @@ public static class PaperHistoryEncoding
                 w.Text("intent@1").Identifier(o.OrderIntentId).Identifier(o.ProposalId).Identifier(o.SecurityId.Value).Text(o.DisplayInstrument).Enum(o.Side).Number(o.Quantity)
                     .Enum(o.OrderType).OptionalMoney(o.LimitPrice).Enum(o.TimeInForce).Time(o.CreatedAtUtc).Identifier(o.RiskAssessmentId).Identifier(o.PolicyDecisionId)
                     .Text(o.IdempotencyKey).Enum(o.ExecutionMode).Identifier(o.OpportunityId.Value).Money(o.ReservationPrice);
+
+                // PAPER-REAL-READINESS-1: appended only when the intent names a strategy, so every earlier record hashes
+                // exactly as before and the anchored @2 heads stay valid.
+                if (o.StrategyId is { } strategy)
+                {
+                    w.Text("strategy@1").Identifier(strategy.Value);
+                }
+
                 break;
 
             case PaperAuditKind.FillApplied:

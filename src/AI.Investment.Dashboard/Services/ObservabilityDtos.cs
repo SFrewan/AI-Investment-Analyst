@@ -263,7 +263,7 @@ public static class StatusTone
 {
     private static readonly HashSet<string> Positive = new(StringComparer.Ordinal)
     {
-        "Matched", "Pass", "Resolved", "NoCriticalOrHigh", "GreenAtLastSeal", "None", "UnchangedAtLastVerification",
+        "Matched", "Pass", "Resolved", "NoCriticalOrHigh", "GreenAtLastSeal", "None", "UnchangedAtLastVerification", "Within",
     };
 
     private static readonly HashSet<string> Negative = new(StringComparer.Ordinal)
@@ -271,6 +271,7 @@ public static class StatusTone
         "Blocked", "Killed", "Engaged", "Unknown", "Fail", "Refused", "ReconciliationRequired", "Ambiguous", "Stale",
         "QuantityMismatch", "CashMismatch", "MissingInternal", "MissingExternal", "IdentityUnresolved", "Unavailable",
         "Rejected", "AttentionRequired", "Overdue", "TooLargeToProject", "HistoryUnavailable", "GapDetected", "Mismatched", "RiskProjectionRepairRequiresSourceEvidence",
+        "Exceeded", "PendingExternalShariahReview", "NotARealSecurityShariahBasis",
     };
 
     private static readonly HashSet<string> Neutral = new(StringComparer.Ordinal)
@@ -286,3 +287,34 @@ public static class StatusTone
         : Neutral.Contains(code) ? "idle"
         : "warn";
 }
+
+/// <summary>PAPER-REAL-READINESS-1: one strategy limit, as the API reports it. Read only.</summary>
+public sealed record StrategyLimitDto(string Kind, decimal? Ceiling, decimal? Observed, string Status);
+
+/// <summary>PAPER-REAL-READINESS-1: one registered strategy and its measured exposure. Read only.</summary>
+public sealed record StrategyDto(
+    Guid StrategyId,
+    string StrategyKey,
+    int Version,
+    string DisplayNameKey,
+    bool Enabled,
+    bool PaperEligible,
+    bool LiveEligible,
+    string RiskPolicyReference,
+    string Currency,
+    string ExposureState,
+    decimal? GrossNotional,
+    decimal? NetNotional,
+    int? OpenPositions,
+    int? OpenOrders,
+    decimal? DailyNewNotional,
+    IReadOnlyList<StrategyLimitDto>? Limits,
+    string? LatestRiskDecision,
+    DateTime? LatestRiskAtUtc);
+
+public sealed record StrategyPanelDto(string State, string? ObservedAccountId, bool AuthorizesExecution, IReadOnlyList<StrategyDto>? Strategies);
+
+public sealed record EligibilityGateDto(string Gate, string Status, string Reason);
+
+/// <summary>PAPER-REAL-READINESS-1: the real-security eligibility breakdown, gate by gate. It authorises nothing.</summary>
+public sealed record EligibilityBreakdownDto(Guid SecurityId, string Decision, bool AuthorizesExecution, string ShariahState, IReadOnlyList<EligibilityGateDto>? Gates);

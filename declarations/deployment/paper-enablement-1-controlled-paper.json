@@ -25,6 +25,27 @@
     "MaxMarketDataAgeMinutes": 15,
     "QuantityIncrement": 1
   },
+  "Strategies": [
+    {
+      "StrategyId": "5a7e6100-c0a7-4ed0-8000-000000000001",
+      "StrategyKey": "controlled-synthetic",
+      "Version": 1,
+      "DisplayNameKey": "strategy.controlled-synthetic",
+      "Enabled": true,
+      "PaperEligible": true,
+      "LiveEligible": false,
+      "RiskPolicyReference": "pe1-controlled-paper@1",
+      "Limits": {
+        "MaxGrossNotional": 100000,
+        "MaxNetNotional": 100000,
+        "MaxOpenPositions": 8,
+        "MaxSingleSecurityExposure": 100000,
+        "MaxDailyNewNotional": 100000,
+        "MaxLiquidityParticipation": null
+      },
+      "Note": "PAPER-REAL-READINESS-1: the dedicated strategy of the controlled synthetic workload. Its limits are synthetic-only test values bounded by the synthetic capital (100000) and the eight-instrument ceiling - not a risk appetite and not a value for any real-security strategy, which remains an owner decision. Legacy orders without a strategy are not attributed to it."
+    }
+  ],
   "FillPolicy": {
     "SlippageBasisPoints": 10,
     "PriceDecimals": 4,

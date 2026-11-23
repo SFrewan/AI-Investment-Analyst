@@ -179,6 +179,11 @@ public sealed class PaperApplicationCompatibilityTests : IClassFixture<ApiFactor
 
         await using var db = clone.Context(authorization);
 
+        // PAPER-REAL-READINESS-1: at migration 19 a paper row may carry only a registered SecurityId; the operator registers it.
+        await db.Database.ExecuteSqlRawAsync(
+            "INSERT INTO paper_instruments (security_id, instrument_kind, master_security_id, display_symbol, registered_at_utc, registered_by) "
+            + "VALUES ('5e5e5e5e-0000-0000-0000-000000000007', 'Synthetic', NULL, 'SYN7', now(), 'api-test fixture registration') ON CONFLICT DO NOTHING");
+
         using (authorization.Authorize(PolicyDecision.Execute(
             ActionProposal.Create(CorrelationId.New(), Capability.SimulatedExecution, ActionType.Create("test.paper-seed"), ActionTarget.Create("Test"),
                 new Parameters(), ActionEconomics.NoFinancialEffect(), ProposedBy.Service("api-tests", "1.0"), Guid.NewGuid().ToString("n"), T0),
@@ -232,7 +237,8 @@ public sealed class PaperApplicationCompatibilityTests : IClassFixture<ApiFactor
 
         // The clone is at the newest migration: PAPER-HARDENING-1B's 18 is the schema this build's sources read (16 + 17's
         // paper_reconciliations + 18's @2 columns, snapshots and anchors).
-        Assert.StartsWith("18|1|1|", before, StringComparison.Ordinal);
+        // PAPER-REAL-READINESS-1: and 19 (the instrument registry and strategy columns).
+        Assert.StartsWith("19|1|1|", before, StringComparison.Ordinal);
         Assert.Equal(before, await clone.ScalarAsync(Census));
     }
 }

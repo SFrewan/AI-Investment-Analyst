@@ -35,6 +35,13 @@ if ([string]::IsNullOrWhiteSpace($env:AIINV_SEC_CONTACT)) {
     exit 2
 }
 
+# PAPER-REAL-READINESS-1: a person's mailbox is never a project contact (ProjectContactPolicy). The value is not echoed.
+if ($env:AIINV_SEC_CONTACT -match '(?i)@([a-z0-9-]+.)*(gmail|googlemail|outlook|hotmail|live|msn|yahoo|ymail|icloud|me|mac|aol|proton|protonmail|pm|gmx|mail|yandex|zoho|qq|163|126|hey|fastmail|tutanota).[a-z.]{2,}$') {
+    Say 'AIINV_SEC_CONTACT is a personal mailbox; configure a non-personal project contact. Not probing.'
+    Save-Log
+    exit 2
+}
+
 [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
 
 $headers = @{

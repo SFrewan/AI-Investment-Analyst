@@ -246,7 +246,7 @@ public sealed class EfPaperAccountStore : IPaperAccountStore
         if (!await PaperPersistenceMigration.IsDeployedAsync(_db, cancellationToken).ConfigureAwait(false))
         {
             throw new PaperAccountUnavailableException(accountId, PaperAccountUnavailableException.SchemaNotDeployed,
-                "migrations 16, 17 and 18 are not all applied to this database; this build neither reads nor writes paper state here");
+                "migrations 16, 17, 18 and 19 are not all applied to this database; this build neither reads nor writes paper state here");
         }
 
         _schemaChecked = true;

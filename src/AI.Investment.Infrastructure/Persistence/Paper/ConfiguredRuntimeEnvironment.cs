@@ -29,7 +29,9 @@ public sealed class ConfiguredRuntimeEnvironment : IRuntimeEnvironmentDescriptor
         {
             var applied = await _db.Database.GetAppliedMigrationsAsync(cancellationToken).ConfigureAwait(false);
             // PAPER-HARDENING-1A/1B: 18 applied, 17 applied (18 pending), 16 applied (17 and 18 pending), or none.
-            migration = applied.Contains(PaperPersistenceMigration.Hardening1BId, StringComparer.Ordinal) ? "Migration18Applied"
+            // PAPER-REAL-READINESS-1: 19 applied (this build's schema).
+            migration = applied.Contains(PaperPersistenceMigration.RealReadiness1Id, StringComparer.Ordinal) ? "Migration19Applied"
+                : applied.Contains(PaperPersistenceMigration.Hardening1BId, StringComparer.Ordinal) ? "Migration18Applied"
                 : applied.Contains(PaperPersistenceMigration.HardeningId, StringComparer.Ordinal) ? "Migration17Applied"
                 : applied.Contains(PaperPersistenceMigration.Id, StringComparer.Ordinal) ? "Migration16Applied"
                 : "Migration16NotApplied";

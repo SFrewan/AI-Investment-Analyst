@@ -2443,6 +2443,55 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperInstrumentRecord", b =>
+                {
+                    b.Property<Guid>("SecurityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("security_id");
+
+                    b.Property<string>("DisplaySymbol")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("display_symbol");
+
+                    b.Property<string>("InstrumentKind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("instrument_kind");
+
+                    b.Property<Guid?>("MasterSecurityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("master_security_id");
+
+                    b.Property<DateTime>("RegisteredAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("registered_at_utc");
+
+                    b.Property<string>("RegisteredBy")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("registered_by");
+
+                    b.HasKey("SecurityId");
+
+                    b.HasIndex("MasterSecurityId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_paper_instruments_master_security_id")
+                        .HasFilter("master_security_id IS NOT NULL");
+
+                    b.ToTable("paper_instruments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_paper_instruments_kind", "instrument_kind IN ('Synthetic', 'SecurityMaster')");
+
+                            t.HasCheckConstraint("ck_paper_instruments_master_not_reserved", "instrument_kind <> 'SecurityMaster' OR security_id::text NOT LIKE 'c0a7ed00-0000-0000-0000-%'");
+
+                            t.HasCheckConstraint("ck_paper_instruments_reference", "(instrument_kind = 'SecurityMaster' AND master_security_id IS NOT NULL AND master_security_id = security_id) OR (instrument_kind = 'Synthetic' AND master_security_id IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperOrderRecord", b =>
                 {
                     b.Property<Guid>("OrderIntentId")
@@ -2549,6 +2598,10 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(40)")
                         .HasColumnName("state");
 
+                    b.Property<Guid?>("StrategyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("strategy_id");
+
                     b.Property<string>("TimeInForce")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -2567,6 +2620,9 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AccountId", "LastTransitionSequence")
                         .HasDatabaseName("ix_paper_orders_account_last_transition");
+
+                    b.HasIndex("AccountId", "StrategyId")
+                        .HasDatabaseName("ix_paper_orders_account_strategy");
 
                     b.HasIndex("AccountId", "CreatedAtUtc", "OrderIntentId")
                         .IsDescending(false, true, false)
@@ -2850,6 +2906,10 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)")
                         .HasColumnName("sizing_status");
+
+                    b.Property<Guid?>("StrategyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("strategy_id");
 
                     b.HasKey("AssessmentId");
 

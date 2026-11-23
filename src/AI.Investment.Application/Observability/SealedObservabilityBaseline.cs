@@ -119,7 +119,11 @@ public static class SealedObservabilityBaseline
 
     public const string PaperPersistenceDeferred = "PaperPersistenceDeferred";
 
-    public const string PerStrategyCapIdentityPrerequisite = "PerStrategyCapIdentityPrerequisite";
+    /// <summary>PAPER-REAL-READINESS-1: strategy identity and per-strategy limits exist; real-security strategy cap VALUES are an owner decision.</summary>
+    public const string StrategyCapValuesOwnerDecisionPending = "StrategyCapValuesOwnerDecisionPending";
+
+    /// <summary>PAPER-REAL-READINESS-1: the outbound provider network stays disabled until a deployment supplies a non-personal project contact.</summary>
+    public const string ProjectContactDeploymentValuePending = "ProjectContactDeploymentValuePending";
 
     public const string KillSwitchNotDisengaged = "KillSwitchNotDisengaged";
 

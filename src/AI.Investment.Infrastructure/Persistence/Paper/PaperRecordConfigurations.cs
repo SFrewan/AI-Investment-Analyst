@@ -193,6 +193,7 @@ public sealed class PaperOrderRecordConfiguration : IEntityTypeConfiguration<Pap
         builder.Property(o => o.IdempotencyKey).HasColumnName("idempotency_key").HasMaxLength(200).IsRequired();
         builder.Property(o => o.ExecutionMode).HasColumnName("execution_mode").HasMaxLength(PaperColumns.CodeLength).IsRequired();
         builder.Property(o => o.OpportunityId).HasColumnName("opportunity_id").IsRequired();
+        builder.Property(o => o.StrategyId).HasColumnName("strategy_id");
         builder.Property(o => o.Currency).HasColumnName("currency").HasMaxLength(3).IsRequired();
         builder.Property(o => o.ReservationPrice).HasColumnName("reservation_price").HasColumnType("numeric").IsRequired();
         builder.Property(o => o.State).HasColumnName("state").HasMaxLength(PaperColumns.CodeLength).IsRequired();
@@ -208,6 +209,9 @@ public sealed class PaperOrderRecordConfiguration : IEntityTypeConfiguration<Pap
         builder.HasIndex(o => new { o.AccountId, o.LastTransitionSequence }).HasDatabaseName("ix_paper_orders_account_last_transition");
 
         // The active-order load: a few rows per account, maintained only when an order's state changes.
+        // PAPER-REAL-READINESS-1: one strategy's orders inside an account, for its exposure.
+        builder.HasIndex(o => new { o.AccountId, o.StrategyId }).HasDatabaseName("ix_paper_orders_account_strategy");
+
         builder.HasIndex(o => o.AccountId).HasDatabaseName("ix_paper_orders_account_active")
             .HasFilter("state NOT IN ('Filled', 'Cancelled', 'Rejected', 'Expired', 'Resolved')");
 
@@ -376,6 +380,7 @@ public sealed class RiskAssessmentRecordConfiguration : IEntityTypeConfiguration
         builder.Property(r => r.MarketSnapshotDigest).HasColumnName("market_snapshot_digest").HasMaxLength(PaperColumns.DigestLength).IsRequired();
         builder.Property(r => r.InputDigest).HasColumnName("input_digest").HasMaxLength(PaperColumns.DigestLength).IsRequired();
         builder.Property(r => r.AssessmentDigest).HasColumnName("assessment_digest").HasMaxLength(PaperColumns.DigestLength).IsRequired();
+        builder.Property(r => r.StrategyId).HasColumnName("strategy_id");
         builder.Property(r => r.SizingStatus).HasColumnName("sizing_status").HasMaxLength(PaperColumns.CodeLength);
         builder.Property(r => r.SizingMaximumQuantity).HasColumnName("sizing_maximum_quantity").HasColumnType("numeric");
         builder.Property(r => r.SizingMaximumNotional).HasColumnName("sizing_maximum_notional").HasColumnType("numeric");

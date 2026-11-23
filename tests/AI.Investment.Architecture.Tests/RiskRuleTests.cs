@@ -107,7 +107,9 @@ public sealed class RiskRuleTests
 
         // PAPER-ENABLEMENT-1: the governed paper runtime writer (ControlledPaper*) joins the paper path as the only other consumer.
         Assert.All(consumers, c => Assert.True(
-            c.StartsWith("AI.Investment.Application.Execution.Paper", StringComparison.Ordinal) || c.StartsWith("AI.Investment.Application.Execution.ControlledPaper", StringComparison.Ordinal), c));
+            c.StartsWith("AI.Investment.Application.Execution.Paper", StringComparison.Ordinal) || c.StartsWith("AI.Investment.Application.Execution.ControlledPaper", StringComparison.Ordinal)
+            // PAPER-REAL-READINESS-1: the read-only strategy-exposure port (it returns a measurement and has no effect).
+            || c == "AI.Investment.Application.Execution.IPaperStrategyExposureSource", c));
         Assert.DoesNotContain(typeof(OpportunityExecutor).FullName, consumers);
         Assert.DoesNotContain(
             DomainAssembly.GetTypes().Where(t => t.Namespace == DomainRisk).SelectMany(t => t.GetMethods()),
@@ -124,7 +126,10 @@ public sealed class RiskRuleTests
             [(0, "Unknown"), (1, "MaxPositionSize"), (2, "MaxTotalExposure"), (3, "MaxDailyLoss"), (4, "MaxDrawdown"),
              (5, "MaxActionsPerCapabilityPerDay"), (6, "MaxCostPerCycle"), (7, "MaxConcentration"), (8, "CooldownAfterLoss"),
              (9, "InstrumentAllowList"), (10, "MaxDailyGrossNotional"), (11, "MaxSectorExposure"),
-             (12, "MaxLiquidityParticipation"), (13, "MaxMarketDataAge")],
+             (12, "MaxLiquidityParticipation"), (13, "MaxMarketDataAge"),
+             // PAPER-REAL-READINESS-1: the per-strategy kinds, appended.
+             (14, "StrategyMaxGrossNotional"), (15, "StrategyMaxNetNotional"), (16, "StrategyMaxOpenPositions"),
+             (17, "StrategyMaxSingleSecurityExposure"), (18, "StrategyMaxDailyNewNotional"), (19, "StrategyMaxLiquidityParticipation")],
             Enum.GetValues<LimitKind>().Select(k => ((int)k, k.ToString())));
         Assert.Equal(typeof(ActionProposal).Assembly, typeof(LimitEngine).Assembly);
     }

@@ -239,6 +239,9 @@ public sealed class AppDbContext : DbContext
 
     public DbSet<Paper.RiskLimitResultRecord> RiskLimitResults => Set<Paper.RiskLimitResultRecord>();
 
+    /// <summary>PAPER-REAL-READINESS-1: the paper instrument registry. Read here; registered only by the operator.</summary>
+    public DbSet<Paper.PaperInstrumentRecord> PaperInstruments => Set<Paper.PaperInstrumentRecord>();
+
     /// <summary>
     /// Commits domain changes. Throws <see cref="UnauthorizedWriteException"/> unless the
     /// Action/Policy seam has opened an authorisation window.
@@ -1007,7 +1010,7 @@ public sealed class AppDbContext : DbContext
         entry.Entity is Paper.PaperAccountRecord or Paper.PaperOrderRecord or Paper.PaperOrderTransitionRecord or Paper.PaperFillRecord
             or Paper.PaperAuditEntryRecord or Paper.PaperReconciliationItemRecord or Paper.PaperReconciliationSummaryRecord
             or Paper.RiskAssessmentRecord or Paper.RiskLimitResultRecord
-            or Paper.PaperAccountSnapshotRecord or Paper.PaperDigestTransitionRecord;
+            or Paper.PaperAccountSnapshotRecord or Paper.PaperDigestTransitionRecord or Paper.PaperInstrumentRecord;
 
     /// <summary>The progress a paper header may record. Everything else about an account or an order is fixed at creation.</summary>
     private static bool IsPaperProgressUpdate(EntityEntry entry)

@@ -7,6 +7,7 @@ using AI.Investment.Domain.Opportunities;
 using AI.Investment.Domain.Risk;
 using AI.Investment.Domain.Securities;
 using AI.Investment.Domain.ValueObjects;
+using AI.Investment.Domain.Strategies;
 
 namespace AI.Investment.Domain.Execution;
 
@@ -120,6 +121,21 @@ public enum PaperRefusalCode
     /// rebuild), the tail is inconsistent (PaperAccountTailInconsistent), or it exceeds the active tail guard. Writes are refused.
     /// </summary>
     AccountHistoryUnavailable = 20,
+
+    // PAPER-REAL-READINESS-1: strategy identity. Appended only.
+
+    /// <summary>A new order must name a registered strategy.</summary>
+    StrategyRequired = 21,
+
+    /// <summary>The StrategyId is not in the registry.</summary>
+    StrategyUnknown = 22,
+
+    StrategyDisabled = 23,
+
+    StrategyNotPaperEligible = 24,
+
+    /// <summary>The strategy's exposure could not be measured, so strategy risk is not evaluable.</summary>
+    StrategyExposureUnavailable = 25,
 }
 
 /// <summary>The market facts one fill attempt is made against: a reference price, its time, and simulated liquidity.</summary>
@@ -145,7 +161,7 @@ public sealed record OrderIntent
     private OrderIntent(
         Guid orderIntentId, Guid proposalId, SecurityId securityId, string displayInstrument, RiskSide side, decimal quantity,
         PaperOrderType orderType, Money? limitPrice, PaperTimeInForce timeInForce, DateTime createdAtUtc, Guid riskAssessmentId,
-        Guid policyDecisionId, string idempotencyKey, ExecutionMode executionMode, OpportunityId opportunityId)
+        Guid policyDecisionId, string idempotencyKey, ExecutionMode executionMode, OpportunityId opportunityId, StrategyId? strategyId)
     {
         OrderIntentId = orderIntentId;
         ProposalId = proposalId;
@@ -162,6 +178,7 @@ public sealed record OrderIntent
         IdempotencyKey = idempotencyKey;
         ExecutionMode = executionMode;
         OpportunityId = opportunityId;
+        StrategyId = strategyId;
     }
 
     public Guid OrderIntentId { get; }
@@ -199,10 +216,16 @@ public sealed record OrderIntent
     /// <summary>The opportunity the proposal acts on - the traceable reason for the order.</summary>
     public OpportunityId OpportunityId { get; }
 
+    /// <summary>
+    /// PAPER-REAL-READINESS-1: the strategy the order executes for, fixed when the intent is created. Null only for a legacy
+    /// order that predates strategy identity; the shipping runtime refuses a new order without one.
+    /// </summary>
+    public StrategyId? StrategyId { get; }
+
     public static OrderIntent Create(
         string accountId, Guid proposalId, SecurityId securityId, string? displayInstrument, RiskSide side, decimal quantity,
         PaperOrderType orderType, Money? limitPrice, PaperTimeInForce timeInForce, DateTime createdAtUtc, Guid riskAssessmentId,
-        Guid policyDecisionId, string idempotencyKey, ExecutionMode executionMode, OpportunityId opportunityId)
+        Guid policyDecisionId, string idempotencyKey, ExecutionMode executionMode, OpportunityId opportunityId, StrategyId? strategyId = null)
     {
         if (executionMode != ExecutionMode.Paper)
         {
@@ -217,7 +240,7 @@ public sealed record OrderIntent
             || (orderType == PaperOrderType.Limit) != (limitPrice is not null)
             || (limitPrice is { } lp && !lp.IsPositive)
             || string.IsNullOrWhiteSpace(idempotencyKey) || string.IsNullOrWhiteSpace(accountId)
-            || riskAssessmentId == Guid.Empty || policyDecisionId == Guid.Empty)
+            || riskAssessmentId == Guid.Empty || policyDecisionId == Guid.Empty || strategyId is { Value: var s } && s == Guid.Empty)
         {
             throw new DomainValidationException(
                 nameof(securityId),
@@ -230,14 +253,16 @@ public sealed record OrderIntent
         return new OrderIntent(
             DeterministicId("paper-order-intent|" + accountId.Trim() + "|" + idempotencyKey.Trim()),
             proposalId, securityId, displayInstrument?.Trim() ?? string.Empty, side, quantity, orderType, limitPrice, timeInForce,
-            createdAtUtc, riskAssessmentId, policyDecisionId, idempotencyKey.Trim(), executionMode, opportunityId);
+            createdAtUtc, riskAssessmentId, policyDecisionId, idempotencyKey.Trim(), executionMode, opportunityId, strategyId);
     }
 
     /// <summary>
     /// What the request asked for, for idempotency: the same key with a different fingerprint is a conflict.
     /// The label, the timestamps and the ids of the decisions behind it are excluded.
     /// </summary>
-    public static string Fingerprint(Guid proposalId, SecurityId securityId, RiskSide side, decimal quantity, PaperOrderType type, Money? limit, PaperTimeInForce tif) =>
+    /// <remarks>PAPER-REAL-READINESS-1: the strategy is part of the request. It is appended only when present, so a legacy
+    /// order's fingerprint is unchanged, and the same key under a different strategy is a conflict.</remarks>
+    public static string Fingerprint(Guid proposalId, SecurityId securityId, RiskSide side, decimal quantity, PaperOrderType type, Money? limit, PaperTimeInForce tif, StrategyId? strategy = null) =>
         string.Join('|',
             proposalId.ToString("D", CultureInfo.InvariantCulture),
             securityId.Value.ToString("D", CultureInfo.InvariantCulture),
@@ -245,10 +270,10 @@ public sealed record OrderIntent
             quantity.ToString(CultureInfo.InvariantCulture),
             type,
             limit is { } l ? l.Currency + ":" + l.Amount.ToString(CultureInfo.InvariantCulture) : "-",
-            tif);
+            tif) + (strategy is { } st ? "|strategy=" + st : string.Empty);
 
     /// <summary>This intent's own fingerprint.</summary>
-    public string Fingerprint() => Fingerprint(ProposalId, SecurityId, Side, Quantity, OrderType, LimitPrice, TimeInForce);
+    public string Fingerprint() => Fingerprint(ProposalId, SecurityId, Side, Quantity, OrderType, LimitPrice, TimeInForce, StrategyId);
 
     internal static Guid DeterministicId(string seed) => new(SHA256.HashData(Encoding.UTF8.GetBytes(seed)).AsSpan(0, 16));
 }

@@ -1,0 +1,156 @@
+{
+  "Schema": "paper-readiness@1",
+  "Stage": "PAPER-REAL-READINESS-1",
+  "Parent": "PAPER-HARDENING-ROLLOUT-CLOSE",
+  "ParentCommit": "c57b1792e74161409415ab447dfb0c38eeea7281",
+  "Status": "READINESS_ENGINEERING_GREEN_REAL_SECURITY_EXECUTION_BLOCKED",
+  "Report": "artifacts/verify/paper-real-readiness-1.md",
+  "Manifest": "declarations/deployment/paper-real-readiness-1-manifest.json",
+  "RuntimePrivilegePolicy": "declarations/deployment/paper-real-readiness-1-runtime-privileges.json",
+
+  "SecurityIdInventory": [
+    { "Carrier": "OrderIntent / paper_orders.security_id", "Class": "authoritative SecurityId", "Constraint": "application (OrderIntent.Create rejects Guid.Empty) + database (fk_paper_orders_paper_instruments, migration 19)" },
+    { "Carrier": "paper_orders.display_instrument", "Class": "display ticker only", "Constraint": "decides nothing; not in the fingerprint" },
+    { "Carrier": "PaperFill / paper_fills.security_id", "Class": "authoritative SecurityId", "Constraint": "database (fk_paper_fills_paper_instruments, migration 19)" },
+    { "Carrier": "PositionEvent / position_events.security_id (paper rows)", "Class": "authoritative SecurityId; nullable for legacy non-paper book rows", "Constraint": "database (ck_position_events_paper_identity; trg_position_events_paper_instrument_guard, migration 19)" },
+    { "Carrier": "Position / PositionCalculator", "Class": "authoritative SecurityId; label-only legacy rows go to LegacyIdentityUnresolved", "Constraint": "application (not persisted)" },
+    { "Carrier": "RiskAssessment / risk_assessments.security_id", "Class": "authoritative SecurityId", "Constraint": "database (fk_risk_assessments_paper_instruments, migration 19)" },
+    { "Carrier": "Reconciliation (ExternalPositionRecord, paper_reconciliation_items.subject)", "Class": "authoritative SecurityId as text subject", "Constraint": "application" },
+    { "Carrier": "Snapshot payload PaperRunningPosition", "Class": "authoritative SecurityId (canonical bytes)", "Constraint": "snapshot digest" },
+    { "Carrier": "Dashboard views (PaperOrderView, PaperPositionView, PaperFillView, risk views)", "Class": "authoritative SecurityId plus display label", "Constraint": "read only" },
+    { "Carrier": "Synthetic registry (ControlledPaperDeclaration, ControlledPaperInstrument)", "Class": "synthetic controlled id (reserved c0a7ed00-0000-0000-0000-<12 hex>)", "Constraint": "application (Declare refuses a non-reserved id) + database (paper_instruments Synthetic, kind guard)" },
+    { "Carrier": "Execution eligibility (ControlledPaperInstrumentEligibility, FinalShariahExecutionEligibilityGate)", "Class": "authoritative SecurityId", "Constraint": "application: every non-declared id gets the blocking gate's answer" },
+    { "Carrier": "Historical lookups (EfPaperHistoryLookup)", "Class": "by idempotency key, order id or fill id - never by security", "Constraint": "read only" }
+  ],
+
+  "IdentityModel": {
+    "Chosen": "OPTION_A_TYPED_INSTRUMENT_REGISTRY",
+    "Description": "paper_instruments: one row per SecurityId a paper row may carry, of exactly one kind. Synthetic: a controlled instrument, master_security_id NULL, and the kind guard refuses a Synthetic row whose id is in securities. SecurityMaster: master_security_id = security_id, a foreign key to securities, never in the reserved controlled namespace. paper_orders, paper_fills and risk_assessments reference the registry by foreign key; paper position events by a SECURITY DEFINER guard trigger. Registration is an operator act; paper_runtime only reads the registry.",
+    "MutualExclusivity": "database-enforced: ck_paper_instruments_reference, ck_paper_instruments_master_not_reserved, trg_paper_instruments_kind_guard",
+    "ArbitraryGuidExecutable": false,
+    "TickerAuthoritative": false,
+    "SyntheticIdsInSecurityMaster": false,
+    "LegacyRows": "registered from evidence only (reserved-namespace identities the rows already carry); every key validated on the real paper data copy; nothing else classified",
+    "PaperSecurityIdForeignKey": "RESOLVED_BY_INSTRUMENT_REGISTRY (migration 19, created not deployed)"
+  },
+
+  "StrategyModel": {
+    "StrategyId": "Domain.Strategies.StrategyId (GUID), declared once in the strategy registry; never derived from a key, display name, ticker or order description",
+    "Propagation": ["ControlledPaperOrderCommand.StrategyId", "RiskAssessmentRequest.Strategy (StrategyRiskInput)", "RiskAssessment.StrategyId / risk_assessments.strategy_id", "OrderIntent.StrategyId / paper_orders.strategy_id", "IntentAdmitted audit detail and the @2 history record (strategy@1, appended only when present)", "fills and economic audit via their order", "dashboard strategy panel"],
+    "Idempotency": "the strategy is part of the order fingerprint (appended only when present, so a legacy fingerprint is unchanged); the same key under another strategy is IdempotencyConflict; the intent id still derives from account and key alone",
+    "RequiredForNewExecution": "the shipping composition always sets the registry, and the runtime then refuses a new order without a resolved, enabled, paper-eligible StrategyId (StrategyRequired / StrategyUnknown / StrategyDisabled / StrategyNotPaperEligible) before anything is written",
+    "Registry": "declarations/deployment/paper-enablement-1-controlled-paper.json Strategies (StrategyId, StrategyKey, Version, DisplayNameKey, Enabled, PaperEligible, LiveEligible=false always, RiskPolicyReference, Limits)",
+    "ShippingStrategies": [{ "StrategyId": "5a7e6100-c0a7-4ed0-8000-000000000001", "StrategyKey": "controlled-synthetic", "Version": 1, "LiveEligible": false, "Limits": "synthetic-only test values bounded by the synthetic capital" }],
+    "HistoricalAttribution": "OPTION_B_NULL_LEGACY: existing orders and assessments keep strategy_id NULL; no strategy is fabricated; a strategy never sells a legacy (or another strategy's) position (StrategySellExceedsStrategyHolding)",
+    "AccountRelationship": "an account may host several strategies; each strategy's exposure is measured independently from its own orders; no strategy reserves or consumes another's risk (there is no reservation model - see Limitations)"
+  },
+
+  "StrategyRisk": {
+    "LimitKinds": ["StrategyMaxGrossNotional", "StrategyMaxNetNotional", "StrategyMaxOpenPositions", "StrategyMaxSingleSecurityExposure", "StrategyMaxDailyNewNotional", "StrategyMaxLiquidityParticipation"],
+    "CoreRequired": ["StrategyMaxGrossNotional", "StrategyMaxOpenPositions", "StrategyMaxSingleSecurityExposure", "StrategyMaxDailyNewNotional"],
+    "Unconfigured": "a core limit not configured is NotEvaluable (LimitConfigurationMissing), never unlimited; net notional and liquidity participation are evaluated when configured; liquidity without an average daily volume is NotEvaluable",
+    "Combination": "evaluated inside the same RK-1 assessment as the account limits: Fail > NotEvaluable > Accepted (RiskAssessor.Decide, unchanged)",
+    "Exposure": "measured from every persisted order carrying the StrategyId (EfPaperStrategyExposureSource: fills joined to orders, open orders' remaining quantity, the day's buy commitments at reservation price) through the one shared StrategyExposure.From; equal to the in-memory measurement over the same orders (tested)",
+    "QueryableDimensions": ["account (paper_orders.account_id)", "StrategyId (paper_orders.strategy_id, risk_assessments.strategy_id)", "SecurityId", "position (fills by side)", "open order exposure (non-settled orders)"],
+    "Limitations": ["cost-basis valuation (average buy price), like the account book; no mark-to-market", "no per-strategy risk reservation: a strategy's limits bound the strategy, and the account limits bound the sum", "sector concentration per strategy is not implemented (no sector input is carried per strategy order)"]
+  },
+
+  "RealSecurityEligibility": {
+    "Evaluator": "Domain.Execution.RealSecurityEligibilityEvaluator - an AND-gate of eleven independent gates; any Fail refuses, otherwise any NotEvaluable is NotEvaluable; no AI input, no override",
+    "Gates": ["SecurityMasterIntegrity", "InstrumentEligibility", "MarketData", "AccountRisk", "StrategyRisk", "SafetyState", "Reconciliation", "Shariah", "RealSecurityPaperSwitch", "LiveSwitch", "KillSwitch"],
+    "MarketDataRule": "positive price in a known currency, source/evidence bound, observation time not in the future (Fail) and within MaxMarketDataAge (else NotEvaluable), corporate-action adjustment semantics known (else NotEvaluable)",
+    "Observability": "GET api/observability/eligibility/{securityId}; dashboard /eligibility/{securityId}; read only; never reports Halal, Compliant or Investable",
+    "RealSecurityWall": "55/55 Production securities refused by the execution eligibility and by the AND-gate (Shari'ah gate Fail)",
+    "ExecutionPath": "Research recommendation -> ActionProposal -> Security Master / registry identity (database) -> Shari'ah gate (PaperExecutionService step 4) -> RK-1 account risk -> strategy risk (same assessment) -> environment / execution eligibility -> paper execution adapter. AI never bypasses a deterministic gate."
+  },
+
+  "Shariah": {
+    "QualifiedExternalShariahApproval": "PENDING",
+    "RealSecurityExecutionBlockedByShariah": true,
+    "NotAuthority": ["owner research interpretation", "AI classification", "commercial screener", "developer decision"],
+    "GateCode": "the Shari'ah gate has no passing branch for any existing basis; a qualified-authority basis would require a later, separately governed stage"
+  },
+
+  "ProjectContact": {
+    "Policy": "src/AI.Investment.Infrastructure/Configuration/ProjectContact.cs",
+    "Status": "ENGINEERING_RESOLVED_DEPLOYMENT_VALUE_REQUIRED",
+    "Sources": ["environment variables (Providers__SecEdgar__ApplicationName, Providers__SecEdgar__ContactEmail, Providers__SecEdgar__ProjectWebsite)", "user-secrets", "a deployment configuration provider"],
+    "Fallback": "none (no developer, OS, machine or git identity)",
+    "ProviderNetworkEnabled": false,
+    "HeaderAudit": "SEC EDGAR is the only provider that sends a contact (User-Agent = ApplicationName + ContactEmail); EODHD sends none and its clients no longer log request URIs (api_token); the AAOIFI methodology request uses a fixed generic User-Agent behind UserAgentPrivacyGuard; no URL, query string, remote filename or telemetry carries a contact"
+  },
+
+  "RealSecurityPaperAccount": {
+    "Decision": "DEDICATED_ACCOUNT",
+    "Reason": "a separate real-security paper account keeps its audit chain, its RK-1 book and its strategy exposure free of the synthetic workload's history, so every real-security figure is attributable without filtering; the controlled synthetic account stays synthetic-only",
+    "CreatedInThisStage": false
+  },
+
+  "ReadinessMatrix": [
+    { "Category": "Identity", "Item": "SecurityId integrity (registry, keys, guards)", "Status": "READY", "Reason": "IdentityRegistryEnforcedAtMigration19" },
+    { "Category": "Identity", "Item": "Migration 19 on ai_investment_paper", "Status": "BLOCKED", "Reason": "Migration19CreatedNotDeployed" },
+    { "Category": "Identity", "Item": "Security Master in the paper database", "Status": "BLOCKED", "Reason": "SecurityMasterReferenceDataNotReplicatedToPaper" },
+    { "Category": "Identity", "Item": "Instrument class in the Security Master", "Status": "NOT_EVALUABLE", "Reason": "InstrumentClassNotRecorded" },
+    { "Category": "Market Data", "Item": "Real-security market data eligibility rule", "Status": "READY", "Reason": "MarketDataRuleDefinedFailClosed" },
+    { "Category": "Market Data", "Item": "Real-security market data acquisition", "Status": "BLOCKED", "Reason": "ProviderNetworkDisabled" },
+    { "Category": "Risk", "Item": "RK-1 account risk", "Status": "READY", "Reason": "Rk1AccountRiskActive" },
+    { "Category": "Strategy Risk", "Item": "Per-strategy limits and exposure", "Status": "READY", "Reason": "StrategyRiskImplemented" },
+    { "Category": "Strategy Risk", "Item": "Real-security strategy cap values", "Status": "BLOCKED", "Reason": "OwnerRiskCapValuesRequired" },
+    { "Category": "Portfolio Safety", "Item": "Account state, kill switch, reconciliation gates", "Status": "READY", "Reason": "SafetyGatesFailClosed" },
+    { "Category": "Reconciliation", "Item": "reconciliation-persistence@2", "Status": "READY", "Reason": "ReconciliationV2Active" },
+    { "Category": "Shari'ah", "Item": "Qualified external Shari'ah review", "Status": "BLOCKED", "Reason": "QualifiedExternalShariahApprovalPending" },
+    { "Category": "Environment", "Item": "RealSecurityPaperEnabled", "Status": "BLOCKED", "Reason": "RealSecurityPaperSwitchFalse" },
+    { "Category": "Environment", "Item": "LiveVenue", "Status": "BLOCKED", "Reason": "LiveVenueDisabled" },
+    { "Category": "Environment", "Item": "Dedicated real-security paper account", "Status": "BLOCKED", "Reason": "AccountNotCreated" },
+    { "Category": "Network Configuration", "Item": "Project contact policy", "Status": "READY", "Reason": "ProjectContactPolicyFailClosed" },
+    { "Category": "Network Configuration", "Item": "Project contact deployment value", "Status": "BLOCKED", "Reason": "ProjectContactDeploymentValueRequired" },
+    { "Category": "Network Configuration", "Item": "Outbound provider network", "Status": "BLOCKED", "Reason": "OutboundProviderNetworkDisabled" },
+    { "Category": "Broker/Execution", "Item": "Broker execution", "Status": "NOT_APPLICABLE", "Reason": "BrokerExecutionNotConfigured" },
+    { "Category": "Operations", "Item": "Dashboard strategy and eligibility observability", "Status": "READY", "Reason": "ReadOnlyViewsLocalized" },
+    { "Category": "Operations", "Item": "Migration 19 rollout plan", "Status": "BLOCKED", "Reason": "RolloutStageNotYetPlanned" }
+  ],
+
+  "OwnerDecisionsRequired": [
+    "Qualified external Shari'ah approval (external authority; mandatory before any real-security paper)",
+    "Real-security strategy definitions and their cap values: MaxGrossNotionalPerStrategy, MaxNetNotionalPerStrategy, MaxOpenPositionsPerStrategy, MaxSingleSecurityExposurePerStrategy, MaxDailyNewNotionalPerStrategy, MaxLiquidityParticipationPerStrategy",
+    "The non-personal project contact deployment value (project name, project mailbox, optional project website) before any network stage",
+    "Whether and when to roll out migration 19 and policy 4 to ai_investment_paper (a separate, approved rollout stage)",
+    "Security Master reference-data replication into the paper environment, and an instrument-class source, before any real-security registration",
+    "Creation of the dedicated real-security paper account (later, separately approved)"
+  ],
+
+  "ReadinessFlags": {
+    "SecurityIdIntegrityModelResolved": "YES",
+    "RealSecurityDatabaseIntegrityEnforced": "YES",
+    "SyntheticSecurityIntegrityEnforced": "YES",
+    "ArbitraryGuidExecutable": "NO",
+    "StrategyIdImplemented": "YES",
+    "StrategyIdRequiredForNewExecution": "YES",
+    "HistoricalStrategyFabrication": "NO",
+    "StrategyRegistryImplemented": "YES",
+    "PerStrategyRiskImplemented": "YES",
+    "StrategyExposureQueryable": "YES",
+    "AccountAndStrategyRiskBothRequired": "YES",
+    "RealSecurityEligibilityMatrixImplemented": "YES",
+    "RealSecurityExecutionStillBlocked": "YES",
+    "QualifiedExternalShariahApproval": "PENDING",
+    "RealSecurityBlockedByShariah": "YES",
+    "ProjectContactConfigurationImplemented": "YES",
+    "PersonalIdentifierFallbackAllowed": "NO",
+    "ExternalProviderNetworkEnabled": "NO",
+    "MarketDataEligibilityDefined": "YES",
+    "RealSecurityPaperAccountModelDecided": "YES",
+    "RealSecurityPaperEnabled": "NO",
+    "LiveVenueEnabled": "NO",
+    "MigrationCreated": "YES",
+    "MigrationAppliedToDisposable": "YES",
+    "MigrationAppliedToRealPaper": "NO",
+    "MigrationAppliedToProduction": "NO",
+    "SyntheticPaperRegressionGreen": "YES",
+    "RealSecurityWall55Of55": "YES",
+    "ProductionWrite": "NO",
+    "ProductionMigrationCount": "15",
+    "RealPaperMigrationCount": "18"
+  },
+  "Secrets": "none"
+}

@@ -3,6 +3,7 @@ using AI.Investment.Domain.Exceptions;
 using AI.Investment.Domain.Execution.History;
 using AI.Investment.Domain.Portfolio;
 using AI.Investment.Domain.ValueObjects;
+using AI.Investment.Domain.Strategies;
 
 namespace AI.Investment.Domain.Execution;
 
@@ -277,7 +278,7 @@ public sealed partial class PaperAccount
         o.Intent.OrderIntentId, o.Intent.ProposalId, o.Intent.SecurityId, o.Intent.DisplayInstrument, o.Intent.Side, o.Intent.Quantity,
         o.Intent.OrderType, o.Intent.LimitPrice, o.Intent.TimeInForce, o.Intent.CreatedAtUtc, o.Intent.RiskAssessmentId,
         o.Intent.PolicyDecisionId, o.Intent.IdempotencyKey, o.Intent.ExecutionMode, o.Intent.OpportunityId, o.ReservationPrice,
-        [.. o.Transitions], [.. o.Fills]);
+        [.. o.Transitions], [.. o.Fills], o.Intent.StrategyId);
 
     // ---- the @2 chain and running state --------------------------------------------------------------------------
 

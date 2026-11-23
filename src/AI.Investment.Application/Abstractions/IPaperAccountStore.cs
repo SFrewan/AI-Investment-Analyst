@@ -82,7 +82,7 @@ public sealed class PaperAccountUnavailableException(string accountId, string st
     public const string TailInconsistent = "PaperAccountTailInconsistent";
     public const string ActiveTailTooLarge = "PaperActiveTailTooLarge";
 
-    /// <summary>This build's paper schema (migrations 16, 17 and 18) is not deployed to the database: nothing is queried or written.</summary>
+    /// <summary>This build's paper schema (migrations 16, 17, 18 and 19) is not deployed to the database: nothing is queried or written.</summary>
     public const string SchemaNotDeployed = "SchemaNotDeployed";
 
     public string AccountId { get; } = accountId;

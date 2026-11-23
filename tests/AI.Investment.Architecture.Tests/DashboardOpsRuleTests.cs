@@ -59,16 +59,19 @@ public sealed partial class DashboardOpsRuleTests
         // PAPER-HARDENING-1B: a second constructor adds only the bounded persisted paper reader; both take readers alone.
         var constructors = typeof(OperationsObservatory).GetConstructors().Select(c => c.GetParameters().Select(p => p.ParameterType).ToList()).OrderBy(p => p.Count).ToList();
 
-        Assert.Equal(2, constructors.Count);
+        // PAPER-REAL-READINESS-1: a third adds only the readiness reader (strategy panel, eligibility breakdown).
+        Assert.Equal(3, constructors.Count);
         Assert.Equal([typeof(IKillSwitch), typeof(IPaperExecutionStateSource), typeof(IRiskAssessmentSource), typeof(IClock), typeof(IRuntimeEnvironmentDescriptor)], constructors[0]);
         Assert.Equal([.. constructors[0], typeof(IPaperOperationsReadSource)], constructors[1]);
+        Assert.Equal([.. constructors[1], typeof(IPaperReadinessSource)], constructors[2]);
         Assert.All(typeof(IPaperOperationsReadSource).GetMethods(), m => Assert.Matches(ReadMember(), m.Name));
+        Assert.All(typeof(IPaperReadinessSource).GetMethods(), m => Assert.Matches(ReadMember(), m.Name));
 
         var methods = typeof(OperationsObservatory).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
             .Select(m => m.Name).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
 
         // PAPER-HARDENING-1B: the two pure parsing helpers the bounded source shares are public; both only read their input.
-        Assert.Equal(["Code", "KeyDigest", "OrderStatuses", "ParseReconciliation", "Project", "ReadPaperAsync", "ReadRiskAsync", "ReadStatusAsync"], methods);
+        Assert.Equal(["Code", "KeyDigest", "OrderStatuses", "ParseReconciliation", "Project", "ReadEligibilityAsync", "ReadPaperAsync", "ReadRiskAsync", "ReadStatusAsync", "ReadStrategiesAsync"], methods);
 
         Assert.All(new[] { typeof(IPaperExecutionStateSource), typeof(IRiskAssessmentSource) }, source =>
             Assert.All(source.GetMethods(), m => Assert.Matches(ReadMember(), m.Name)));
@@ -109,7 +112,8 @@ public sealed partial class DashboardOpsRuleTests
 
         var actions = controller.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
 
-        Assert.Equal(3, actions.Length);
+        // PAPER-REAL-READINESS-1: strategies and eligibility, both GET.
+        Assert.Equal(5, actions.Length);
         Assert.All(actions, action =>
         {
             var verbs = action.GetCustomAttributes<HttpMethodAttribute>(inherit: true).SelectMany(a => a.HttpMethods).ToList();
@@ -253,7 +257,7 @@ public sealed partial class DashboardOpsRuleTests
     private static partial Regex SecretName();
 
     // PAPER-HARDENING-1A: ConsistencyAsync is a read - the bounded risk projection consistency census; it repairs nothing.
-    [GeneratedRegex(@"^(ReadAsync|RecentAsync|ConsistencyAsync|Equals|GetHashCode|GetType|ToString)$")]
+    [GeneratedRegex(@"^(ReadAsync|RecentAsync|ConsistencyAsync|ReadStrategiesAsync|ReadFactsAsync|Equals|GetHashCode|GetType|ToString)$")]
     private static partial Regex ReadMember();
 
     /// <summary>The two reader classes, each from its declaration to the next class declaration or end of file.</summary>

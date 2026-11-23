@@ -8,6 +8,7 @@ using AI.Investment.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Npgsql;
+using AI.Investment.Domain.Strategies;
 
 namespace AI.Investment.Infrastructure.Persistence.Paper;
 
@@ -36,10 +37,14 @@ public static class PaperPersistenceMigration
     /// <summary>PAPER-HARDENING-1B: migration 18. Created, applied to disposable copies only; not deployed to the real paper environment or Production.</summary>
     public const string Hardening1BId = "20261123152034_PaperHardening1B";
 
+    /// <summary>PAPER-REAL-READINESS-1: migration 19 (instrument registry, strategy identity). Created, applied to disposable copies only.</summary>
+    public const string RealReadiness1Id = "20261123203502_PaperRealReadiness1";
+
     /// <summary>
-    /// Whether the database holds the schema this build's paper store reads: migrations 16, 17 AND 18 (the store reads
-    /// paper_reconciliations, the @2 header columns, snapshots and anchors). A migration-16 or -17 database reads as not
-    /// deployed for this build - nothing is queried that it does not have, and nothing is fabricated.
+    /// Whether the database holds the schema this build's paper store reads: migrations 16, 17, 18 AND 19 (the store reads
+    /// paper_reconciliations, the @2 header columns, snapshots and anchors, and writes the strategy columns). A migration-16,
+    /// -17 or -18 database reads as not deployed for this build - nothing is queried that it does not have, and nothing is
+    /// fabricated.
     /// </summary>
     internal static async Task<bool> IsDeployedAsync(AppDbContext db, CancellationToken cancellationToken)
     {
@@ -47,7 +52,8 @@ public static class PaperPersistenceMigration
         {
             var applied = await db.Database.GetAppliedMigrationsAsync(cancellationToken).ConfigureAwait(false);
 
-            return applied.Contains(Id, StringComparer.Ordinal) && applied.Contains(HardeningId, StringComparer.Ordinal) && applied.Contains(Hardening1BId, StringComparer.Ordinal);
+            return applied.Contains(Id, StringComparer.Ordinal) && applied.Contains(HardeningId, StringComparer.Ordinal) && applied.Contains(Hardening1BId, StringComparer.Ordinal)
+                && applied.Contains(RealReadiness1Id, StringComparer.Ordinal);
         }
         catch (NpgsqlException)
         {
@@ -145,6 +151,7 @@ internal static class RiskAssessmentStaging
             MarketSnapshotDigest = a.MarketSnapshotDigest,
             InputDigest = a.InputDigest,
             AssessmentDigest = a.Digest(),
+            StrategyId = a.StrategyId?.Value,
             SizingStatus = s?.Status.ToString(),
             SizingMaximumQuantity = s?.MaximumAllowedQuantity,
             SizingMaximumNotional = s?.MaximumAllowedNotional?.Amount,
@@ -254,7 +261,8 @@ public sealed class EfRiskAssessmentSource : IRiskAssessmentSource
             [.. limits.OrderBy(l => l.Ordinal).Select(l => new LimitCheckResult(
                 Enum.Parse<LimitKind>(l.Kind), Enum.Parse<LimitCheckStatus>(l.Status), l.ObservedValue, l.LimitValue, l.Unit,
                 Enum.Parse<RiskReasonCode>(l.Reason), l.Explanation))],
-            r.PolicyVersion, r.PolicyDigest, r.PortfolioDigest, r.MarketSnapshotDigest, r.InputDigest);
+            r.PolicyVersion, r.PolicyDigest, r.PortfolioDigest, r.MarketSnapshotDigest, r.InputDigest,
+            r.StrategyId is { } strategy ? new StrategyId(strategy) : null);
 
         if (assessment.Digest() != r.AssessmentDigest)
         {
