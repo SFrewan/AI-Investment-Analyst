@@ -1,0 +1,66 @@
+{
+  "Schema": "paper-rollout-execution@1",
+  "Stage": "PAPER-HARDENING-ROLLOUT-1",
+  "Plan": "declarations/deployment/paper-hardening-rollout-plan-1.json",
+  "PlanCommit": "fd69502bf9a483b52598cdbe921f39df68a7176a",
+  "Report": "artifacts/verify/paper-hardening-rollout-1.md",
+  "ExecutedUtc": "2026-11-23",
+  "Status": "EXECUTED_GREEN",
+  "Target": { "Database": "ai_investment_paper", "Port": 5433, "Service": "postgresql-x64-16-paper", "ClusterSystemIdentifier": "7703897153962947100" },
+  "OwnerApprovals": {
+    "AUTHORIZE_CONTROLLED_PAPER_HARDENING_ROLLOUT": "given before phase A",
+    "AUTHORIZE_REAL_PAPER_V1_TO_V2_TRANSITION": "given at the GO/NO-GO checkpoint after phase C evidence"
+  },
+  "Build": { "Head": "fd69502bf9a483b52598cdbe921f39df68a7176a", "SrcEqualsSchema18Build": "0a17ad2b5152e7c4e9230f46cba1d754a40adfec", "ReleaseBuildWarnings": 0 },
+  "Before": { "Migrations": 16, "Schema": "7d9ec16b87bf167f64c2f204d82ff63089d6cc31dc9e1fc4a3075c2cdc8a3abd", "Rows": 12937, "PaperContent": "e80cb81af6b56e2eec14622ce092f1bc9879286995e174bbff2be600cb692931", "Economic": "63a353f0faf5b070ff9d07488aafb815f6dd8ec6faeb12998812c296a4fe3df8" },
+  "Migration17": { "Id": "20261122131100_PaperHardening1A", "RegeneratedEqualsReviewed": true, "ApplyMs": 111, "Grants": "policy 2", "Validation": "GREEN (content and @1 headers unchanged, risk Healthy, 0 unmarked, 2 guard triggers, 0 V2 summaries, policy2 diff 0, 6/6 denial probes refused)" },
+  "Migration18": { "Id": "20261123152034_PaperHardening1B", "RegeneratedEqualsReviewed": true, "ApplyMs": 297, "Grants": "policy 3", "Validation": "GREEN (economic content and @1 headers unchanged, 3/3 accounts @1, 0 snapshots and anchors, 2 guard triggers, risk Healthy, 0 unmarked, policy3 diff 0, 10/10 denial probes refused)", "V1ValidationAt18": "GREEN" },
+  "Backups": [
+    { "Label": "pre17", "File": "ai_investment_paper-20261123T183946Z-fd69502-pre17.dump", "Sha256": "7a0a1e4f04efcdc2325d93752d594a9bbc449365c2b236df40169e5444e9a8be", "Migrations": 16, "RestoreVerified": true },
+    { "Label": "post17", "File": "ai_investment_paper-20261123T184054Z-fd69502-post17.dump", "Sha256": "7f7e72b50d836bd7c76523b6702107dbd06021a8ff721365befe475774d141ee", "Migrations": 17, "RestoreVerified": true },
+    { "Label": "prenoreturn", "File": "ai_investment_paper-20261123T184213Z-fd69502-prenoreturn.dump", "Sha256": "bab28615f4954e90e2f1973d9ba72ea365dc387e9d7009b4a4ac67ec6bb36cf1", "Migrations": 18, "AllAccountsV1": true, "RestoreVerified": true },
+    { "Label": "posttransition", "File": "ai_investment_paper-20261123T185241Z-fd69502-posttransition.dump", "Sha256": "3e8446400c5473cc85380b426b1293e1330e2828f7624248a470dc81f6aedf53", "Migrations": 18, "AllAccountsV2": true, "RestoreVerified": true, "RestoreContinuation": "GREEN (heads and economics equal the source record; 100 attempts, 0 unexpected; historical fill redelivery and reconciliation on all 3 accounts; deep verifier)" }
+  ],
+  "NoReturnPointCrossed": true,
+  "Transitions": [
+    { "Order": 1, "AccountId": "controlled-paper-soak-1", "Outcome": "Transitioned", "TransitionId": "9fa79834a053a246c5e31115c1176d8e976270d1e1c345769296613b8ca3c1a6", "V1StateDigest": "b5f8cb3ba2f0d32cc44d515462ca2744db53980327e9567c31f87f051a089eea", "V1AuditDigest": "ab9467cc0a6afc773be90bafcb7f411dcf75b72302c87d2dc2c1794bc8eb499e", "Sequence": 3146, "Cash": "99175.8292" },
+    { "Order": 2, "AccountId": "controlled-paper-soak-2", "Outcome": "Transitioned", "TransitionId": "359f761ceef61ab4b65477194f222b854ddd7e951bc2f683a8a5aa1cfc0fb806", "V1StateDigest": "67357acf75d999408331273287114cd565baab52bf11c04896a1be7321619581", "V1AuditDigest": "3bf3a32168a7324c2bf81e5d9308516937effa3d7f557a52c6fdd5a2e265be0c", "Sequence": 2959, "Cash": "99273.9753" },
+    { "Order": 3, "AccountId": "controlled-paper-synthetic-1", "Outcome": "Transitioned", "TransitionId": "bbcfb24419122103c01c26dc346f7403acd64c1cfaf24269c8bd81920634cfb3", "V1StateDigest": "76edb3a9f452c025ca1694a9188bffd00fc5d7f1527917c4b336ca7f122483da", "V1AuditDigest": "410e6f879a1fb9e4942c988f08f876aaf83590e973e9ac56c65288bfdcfc5188", "Sequence": 192, "Cash": "94556.326" }
+  ],
+  "PerAccountValidation": "GREEN for each before the next (economics identical across the transition, anchor binds the captured @1 digests, @1 and @2 deep verifier green, historical idempotency key and fill found, risk Healthy)",
+  "DeepVerify": "GREEN after the transitions and again after the smoke",
+  "Smoke": { "Account": "controlled-paper-synthetic-1", "Fill": "paper-fill-67eac12a4e64bb5690fedb4d56957f05", "Outcome": "Persisted / duplicate ignored", "SequenceBefore": 192, "SequenceAfter": 193, "EconomicEffect": "none" },
+  "AppStart": { "Build": "schema 18 (src = 0a17ad2), writer enabled", "Health": "ready 200, status 200, paper 200, risk 200, anonymous 401, POST 405", "PaperPersistence": "Persisted", "TcpPeers": "127.0.0.1:5433 and its own loopback listener only", "PaperCensusUnchanged": true, "ProductionCensusUnchanged": true },
+  "After": {
+    "Migrations": 18,
+    "Schema": "e11c89f06a01a7504971ef3d04950cae74bb7e781d6ad90a4c3cdabd1e1efa0f",
+    "Rows": 12946,
+    "RowDelta": "+9: 2 migration history rows, 3 transition anchors, 3 transition snapshots, 1 smoke audit record",
+    "PaperContent": "b2afb083da204d31738fe594dc1bc794625f5b19e798b78f88671efa470e3f55",
+    "AccountsV2": 3,
+    "Risk": "Healthy (469/469)",
+    "UnmarkedRows": 0,
+    "ReconciliationV2Summaries": 0,
+    "ActivePaperWriterSessions": 0,
+    "ApiProcesses": 0
+  },
+  "Production": { "Migrations": 15, "Census": "322e95544e553d1b7b7af330cb624ff4c0383015a01b4a83821d3b272f7d8186", "Changed": false },
+  "RecoveryNow": "forward fix only; Migration 18 rollback refused (@2 data); last resort is an owner-approved restore of the prenoreturn backup",
+  "FollowUp": "PAPER-HARDENING-ROLLOUT-CLOSE: reconcile the created-not-deployed manifests (paper-hardening-1a/1b-manifest.json) and paper-rollout-1.json (still schema 16) with the deployed state, together with the script's Get-Manifest17/18 checks and their rule tests",
+  "ReadinessFlags": {
+    "RealPaperMigrationCount": "18",
+    "ProductionMigrationCount": "15",
+    "Migration17AppliedToRealPaper": "YES",
+    "Migration18AppliedToRealPaper": "YES",
+    "AllRealPaperAccountsV2": "YES",
+    "NoReturnPointCrossed": "YES",
+    "PostTransitionBackupRestoreVerified": "YES",
+    "RestoreContinuationGreen": "YES",
+    "RuntimeSmokeGreen": "YES",
+    "ProductionWrite": "NO",
+    "SyntheticOnly": "YES",
+    "RealSecurityPaperEnabled": "NO",
+    "LiveVenueEnabled": "NO"
+  },
+  "Secrets": "none"
+}
