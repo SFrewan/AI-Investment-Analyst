@@ -51,7 +51,7 @@ public sealed partial class PaperHardening1ARuleTests
         Assert.Equal("DEPLOYED_REAL_PAPER", m.GetProperty("Classification").GetString());
         Assert.Equal(PaperPersistenceMigration.HardeningId, m.GetProperty("Migration").GetProperty("MigrationId").GetString());
         Assert.Equal(PaperPersistenceMigration.Id, m.GetProperty("Migration").GetProperty("PreviousMigrationId").GetString());
-        Assert.Equal((15, 16, 18), (m.GetProperty("ExpectedProduction").GetInt32(), m.GetProperty("ExpectedRealPaperBefore").GetInt32(), m.GetProperty("RealPaperCurrentMigrationCount").GetInt32()));
+        Assert.Equal((15, 16, 20), (m.GetProperty("ExpectedProduction").GetInt32(), m.GetProperty("ExpectedRealPaperBefore").GetInt32(), m.GetProperty("RealPaperCurrentMigrationCount").GetInt32()));
         Assert.True(m.GetProperty("Migration17AppliedToDisposable").GetBoolean());
         Assert.True(m.GetProperty("Migration17AppliedToRealPaper").GetBoolean());
         Assert.Equal("5a5e76a30af84d4f09054209f8006b23173d76b0", m.GetProperty("RealPaperDeployment").GetProperty("Commit").GetString());

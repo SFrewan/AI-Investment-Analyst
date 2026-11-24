@@ -63,7 +63,7 @@ public sealed partial class PaperHardening1BRuleTests
         Assert.True(m.GetProperty("Migration18AppliedToRealPaper").GetBoolean());
         Assert.False(m.GetProperty("Migration18AppliedToProduction").GetBoolean());
         Assert.True(m.GetProperty("Migration17AppliedToRealPaper").GetBoolean());
-        Assert.Equal(18, m.GetProperty("RealPaperCurrentMigrationCount").GetInt32());
+        Assert.Equal(20, m.GetProperty("RealPaperCurrentMigrationCount").GetInt32()); // PAPER-REAL-READINESS-DEPLOY-1 moved real Paper on to 20
         Assert.Equal(2, m.GetProperty("RealPaperCurrentState").GetProperty("AllExistingAccountsDigestVersion").GetInt32());
         Assert.True(m.GetProperty("RealPaperCurrentState").GetProperty("V2AccountDataExists").GetBoolean());
         Assert.False(m.GetProperty("Rollback").GetProperty("RollbackAllowed").GetBoolean());

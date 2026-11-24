@@ -45,12 +45,13 @@ public sealed partial class PaperHardeningRolloutCloseRuleTests
 
         Assert.Equal("ControlledPaperEnvironment", current.GetProperty("EnvironmentClass").GetString());
         Assert.Equal("ai_investment_paper", current.GetProperty("Database").GetString());
-        Assert.Equal(18, current.GetProperty("MigrationCount").GetInt32());
-        Assert.Equal("20261123152034_PaperHardening1B", current.GetProperty("LastMigrationId").GetString());
+        // PAPER-REAL-READINESS-DEPLOY-CLOSE: the current state moved on to 20 (PAPER-REAL-READINESS-DEPLOY-1); the @2 fields are unchanged.
+        Assert.Equal(20, current.GetProperty("MigrationCount").GetInt32());
+        Assert.Equal("20261124045601_PaperReferenceData1", current.GetProperty("LastMigrationId").GetString());
         Assert.Equal(2, current.GetProperty("DigestVersion").GetInt32());
         Assert.True(current.GetProperty("AllExistingAccountsTransitioned").GetBoolean());
-        Assert.Equal(3, current.GetProperty("RuntimeGrantPolicy").GetInt32());
-        Assert.Equal("0a17ad2b5152e7c4e9230f46cba1d754a40adfec", current.GetProperty("RuntimeBuildFamily").GetString());
+        Assert.Equal(5, current.GetProperty("RuntimeGrantPolicy").GetInt32());
+        Assert.Equal("cc02909cde766d5bd2dc0adb54c955b2c2ddaa59", current.GetProperty("RuntimeBuildFamily").GetString());
         Assert.True(current.GetProperty("SyntheticOnly").GetBoolean());
         Assert.False(current.GetProperty("RealSecurityPaperEnabled").GetBoolean());
         Assert.False(current.GetProperty("LiveVenueEnabled").GetBoolean());
@@ -94,7 +95,8 @@ public sealed partial class PaperHardeningRolloutCloseRuleTests
         Assert.Equal("EXECUTED_GREEN", execution.GetProperty("Status").GetString());
         Assert.True(execution.GetProperty("NoReturnPointCrossed").GetBoolean());
         Assert.Equal(18, execution.GetProperty("After").GetProperty("Migrations").GetInt32());
-        Assert.Equal(current.GetProperty("SchemaFingerprint").GetString(), execution.GetProperty("After").GetProperty("Schema").GetString());
+        // The current schema is the one PAPER-REAL-READINESS-DEPLOY-1 left; the hardening execution stays the record of 18.
+        Assert.Equal(current.GetProperty("SchemaFingerprint").GetString(), Json("declarations/deployment/paper-real-readiness-deploy-1.json").GetProperty("After").GetProperty("Schema").GetString());
         Assert.Equal(
             current.GetProperty("Accounts").EnumerateArray().Select(a => a.GetString()),
             execution.GetProperty("Transitions").EnumerateArray().Select(t => t.GetProperty("AccountId").GetString()));

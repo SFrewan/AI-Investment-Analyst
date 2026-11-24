@@ -184,16 +184,23 @@ public sealed partial class PaperRealReadinessRuleTests
         System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(Path.Combine(Root(), relative))).Replace("\r\n", "\n", StringComparison.Ordinal)))).ToLowerInvariant();
 
     [Fact]
-    public void Migration_nineteen_is_created_not_deployed_with_reviewed_digests()
+    public void Migration_nineteen_is_deployed_to_real_paper_only_with_reviewed_digests()
     {
         var m = Json("declarations/deployment/paper-real-readiness-1-manifest.json");
 
-        Assert.Equal("CREATED_NOT_DEPLOYED", m.GetProperty("Classification").GetString());
+        // PAPER-REAL-READINESS-DEPLOY-CLOSE: deployed to ai_investment_paper by PAPER-REAL-READINESS-DEPLOY-1; never to Production;
+        // the reference import made its rollback refused.
+        Assert.Equal("DEPLOYED_REAL_PAPER", m.GetProperty("Classification").GetString());
+        Assert.Equal("d6879891ff89e781f86573feccdd222bb85bad70", m.GetProperty("RealPaperDeployment").GetProperty("Commit").GetString());
+        Assert.Equal(20, m.GetProperty("RealPaperCurrentMigrationCount").GetInt32());
+        Assert.False(m.GetProperty("Rollback").GetProperty("RollbackAllowed").GetBoolean());
+        Assert.False(m.GetProperty("NoReturn").GetProperty("Migration19RollbackAllowedAfterImport").GetBoolean());
+        Assert.StartsWith("STILL BLOCKED", m.GetProperty("RealSecurityExecution").GetString(), StringComparison.Ordinal);
         Assert.Equal((19, "20261123203502_PaperRealReadiness1", "20261123152034_PaperHardening1B"),
             (m.GetProperty("Migration").GetProperty("Number").GetInt32(), m.GetProperty("Migration").GetProperty("MigrationId").GetString(), m.GetProperty("Migration").GetProperty("PreviousMigrationId").GetString()));
         Assert.Equal(AI.Investment.Infrastructure.Persistence.Paper.PaperPersistenceMigration.RealReadiness1Id, m.GetProperty("Migration").GetProperty("MigrationId").GetString());
         Assert.True(m.GetProperty("Migration19AppliedToDisposable").GetBoolean());
-        Assert.False(m.GetProperty("Migration19AppliedToRealPaper").GetBoolean());
+        Assert.True(m.GetProperty("Migration19AppliedToRealPaper").GetBoolean());
         Assert.False(m.GetProperty("Migration19AppliedToProduction").GetBoolean());
         Assert.False(m.GetProperty("ProductionApplyAuthorized").GetBoolean());
         Assert.False(m.GetProperty("RealPaperApplyAuthorized").GetBoolean());

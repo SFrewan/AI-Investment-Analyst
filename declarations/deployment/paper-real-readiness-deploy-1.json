@@ -1,0 +1,49 @@
+{
+  "Schema": "paper-rollout-execution@1",
+  "Stage": "PAPER-REAL-READINESS-DEPLOY-1",
+  "Plan": "declarations/deployment/paper-real-readiness-deploy-plan-1.json",
+  "PlanCommit": "cc02909cde766d5bd2dc0adb54c955b2c2ddaa59",
+  "ToolingCommit": "bcfde05e3de10e37d9675053cb8bd1bb2cf9c9fe",
+  "DeployCommit": "d6879891ff89e781f86573feccdd222bb85bad70",
+  "Report": "artifacts/verify/paper-real-readiness-deploy-1.md",
+  "RecordedBy": "PAPER-REAL-READINESS-DEPLOY-CLOSE, from the executed step output and the rollout state file; the report above stays the historical narrative",
+  "ExecutedUtc": "2026-11-24",
+  "Status": "EXECUTED_GREEN",
+  "Target": { "Database": "ai_investment_paper", "Port": 5433, "Service": "postgresql-x64-16-paper", "ClusterSystemIdentifier": "7703897153962947100" },
+  "OwnerApprovals": {
+    "AUTHORIZE_PAPER_REAL_READINESS_MIGRATION19": "given 2026-11-24; covers migrations 19 and 20, the policy 4 and 5 grants and the Security Master reference import only; consumed by this stage"
+  },
+  "Build": { "Head": "bcfde05e3de10e37d9675053cb8bd1bb2cf9c9fe", "SrcBuild": "cc02909cde766d5bd2dc0adb54c955b2c2ddaa59", "ReleaseBuildWarnings": 0, "FullSuite": "6333 passed / 0 failed / 154 skipped" },
+  "Before": { "Migrations": 18, "LastMigration": "20261123152034_PaperHardening1B", "Schema": "e11c89f06a01a7504971ef3d04950cae74bb7e781d6ad90a4c3cdabd1e1efa0f", "Rows": 12946, "PaperContent": "b2afb083da204d31738fe594dc1bc794625f5b19e798b78f88671efa470e3f55", "Economic": "08776b7cbd739ac13ae2e0cb481c4c6e423829705a740c0e30b7855402ca3c2d", "HardeningCensus": "29f32a6785421cdeaf9c8f09594aa46a417c5521c22234e4bd0bff01d4d62d0e", "Risk": "Healthy 469/469", "RuntimeGrantPolicy": 3, "StateRecord": "artifacts/verify/paper-real-readiness-deploy-1/state-ai_investment_paper-20261124T115205Z.json" },
+  "Migration19": { "Id": "20261123203502_PaperRealReadiness1", "RegeneratedEqualsReviewed": true, "ReviewedUpSha256Prefix": "62f76f645a6db3cc", "ApplyMs": 281, "Grants": "policy 4" },
+  "Migration20": { "Id": "20261124045601_PaperReferenceData1", "RegeneratedEqualsReviewed": true, "ReviewedUpSha256Prefix": "510e6cd533cf8497", "ApplyMs": 224, "Grants": "policy 5" },
+  "ReferenceSnapshot": { "File": "artifacts/verify/paper-real-readiness-deploy-1/security-master-snapshot-20261124T115423Z.json", "FileSha256": "386ea8ff2e661a02b9bceef9d0f0c462dc7210640a10ba7068adf6ae5a3f8d0e", "ContentDigest": "a4363de16c6c0177ff63fdacc3f50f80d6ab4bf89826ab253719576d5d690c02", "Securities": 55, "Companies": 55, "Identifiers": 94, "ProductionAccess": "READ-ONLY session", "ProductionCensusUnchanged": true },
+  "Import": { "Outcome": "Imported", "Securities": 55, "SecurityMasterRegistrations": 55, "NoReturnPointCrossed": true },
+  "Backups": [
+    { "Label": "prereadiness", "File": "ai_investment_paper-20261124T115222Z-bcfde05-prereadiness.dump", "Sha256": "d09e5a2941503e4cd85c8f2845a1e7eb509adf791f3b9e81e59f8699df410704", "Migrations": 18, "RestoreVerified": true },
+    { "Label": "postreadiness", "File": "ai_investment_paper-20261124T115448Z-bcfde05-postreadiness.dump", "Sha256": "486b837f5751cf4782f9f49892f9b849bfa37444d0a7b2725ffd5567b5e5a57e", "Migrations": 20, "RestoreVerified": true }
+  ],
+  "Verification": {
+    "Tool": "-Step ReadinessVerify -ExpectedMigrations 20 (server-enforced READ-ONLY sessions)",
+    "ExistingStateUnchanged": true,
+    "RiskProjection": "Healthy",
+    "HistoryGreenAccounts": 3,
+    "Registry": { "Synthetic": 3, "SecurityMaster": 55 },
+    "IdentitiesSound": true,
+    "Wall": { "Checked": 55, "Executable": 0 }
+  },
+  "AppStart": { "WriterEnabled": false, "Live": true, "HealthReady": 200, "ObservabilityGets": 200, "Anonymous": 401, "Post": 405, "PaperCensusUnchanged": true, "ProductionCensusUnchanged": true, "Errors": 0 },
+  "After": { "Migrations": 20, "LastMigration": "20261124045601_PaperReferenceData1", "Schema": "5cdd3f6eda6ba5790a3860db94c862a30c992261bf27b2cf2b011da3441e05c0", "Rows": 13266, "PaperContent": "03c021a5d333b75f7e36a6c76c8396c1bc0e8216d177a4f4d91cd827851a340e", "Economic": "4650408e16e4490481a2f37f3411b627b1e3b93c8a7f22d64b1309771c1ce752", "HardeningCensus": "544a54f6002dacce336442130353a663fd458b08d4f9d975c4aff009ee023934", "Census": "1ac230644f59bd6e5e95af75c5457757f4bddfd07fb79b87f0987232f99ac580", "Risk": "Healthy 469/469", "RuntimeGrantPolicy": 5, "AccountDigestsUnchanged": true, "Note": "content and economic row-text digests change at 19 because strategy_id columns are added; preserved state is proven by the column-scoped state record" },
+  "ReadinessFlags": {
+    "RealPaperWrite": "YES (migrations 19-20, policies 4-5, reference import)",
+    "ProductionWrite": "NO",
+    "RealPaperMigrationCount": "20",
+    "ProductionMigrationCount": "15",
+    "NoReturnPointCrossed": "YES",
+    "RealSecurityWall55Of55": "YES",
+    "RealSecurityPaperEnabled": "NO",
+    "LiveVenueEnabled": "NO",
+    "QualifiedExternalShariahApproval": "PENDING"
+  },
+  "Secrets": "none"
+}

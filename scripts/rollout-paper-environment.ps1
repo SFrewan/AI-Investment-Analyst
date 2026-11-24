@@ -88,6 +88,14 @@
   account @2. Against such a completed database (Get-RolloutCompletion, read only) HardeningApply17/18 verify and apply nothing
   (exit 0, ALREADY APPLIED), HardeningValidate18 refuses (171), HardeningTransition of an @2 account refuses (172) and both
   rollbacks refuse (173) before any statement that could change it. Forward fix only.
+
+  PAPER-REAL-READINESS-DEPLOY-CLOSE: the readiness deploy was executed (PAPER-REAL-READINESS-DEPLOY-1); ai_investment_paper is
+  at 20 with the Security Master reference imported. Against it the hardening steps above still apply nothing or refuse
+  (Get-RolloutCompletion counts 18, 19 and 20 as completed); ReadinessApply19/20 report ALREADY APPLIED and apply nothing
+  (exit 0, before any quiesce, regeneration or SQL); ReadinessImportReference of a snapshot already held reports ALREADY
+  IMPORTED (exit 0, read only), and the importer itself answers AlreadyImported. There is no 19/20 rollback step; the reviewed
+  down scripts refuse inside their own transaction. -Step RehearseCompletedState proves all of it on a disposable restore.
+  -Step Retention never removes a backup named Protected in paper-backup-protection-1.json (and refuses without it).
   ---------------------------------------------------------------------------
 #>
 [CmdletBinding()]
@@ -95,7 +103,7 @@ param(
     [Parameter(Mandatory)][ValidateSet('Guard', 'Census', 'Apply15', 'Backup', 'RestoreVerify', 'Preflight16', 'Apply16', 'Grants', 'Verify', 'RuntimeRehearsal', 'AppStart', 'Retention',
         'Disposable', 'DropDisposable', 'ResetDisposable', 'Scenario', 'PaperContent', 'PrecisionSale', 'SoakGenerate', 'SoakLayerB', 'SoakLayerC', 'SoakContinue',
         'Rehearse17', 'SoakHardening', 'Rehearse18', 'SoakHardening18', 'Rehearse19',
-        'ReferenceSnapshot', 'RehearseReadinessDeploy', 'ReadinessApply19', 'ReadinessApply20', 'ReadinessImportReference', 'ReadinessVerify', 'RehearseReadinessVerify',
+        'ReferenceSnapshot', 'RehearseReadinessDeploy', 'ReadinessApply19', 'ReadinessApply20', 'ReadinessImportReference', 'ReadinessVerify', 'RehearseReadinessVerify', 'RehearseCompletedState',
         'HardeningPreflight', 'HardeningQuiesce', 'HardeningApply17', 'HardeningRollback17', 'HardeningApply18', 'HardeningRollback18', 'HardeningValidate18',
         'HardeningTransition', 'HardeningDeepVerify', 'HardeningRestoreContinuation', 'HardeningSmoke')]
     [string] $Step,
@@ -159,6 +167,8 @@ $Migration19 = '20261123203502_PaperRealReadiness1'
 $Migration20 = '20261124045601_PaperReferenceData1'
 $privilegePath20 = Join-Path $repo 'declarations/deployment/paper-reference-data-1-runtime-privileges.json'
 $manifest20Path = Join-Path $repo 'declarations/deployment/paper-reference-data-1-manifest.json'
+# PAPER-REAL-READINESS-DEPLOY-CLOSE: the named recovery anchors that -Step Retention never removes.
+$backupProtectionPath = Join-Path $repo 'declarations/deployment/paper-backup-protection-1.json'
 $privilegePath19 = Join-Path $repo 'declarations/deployment/paper-real-readiness-1-runtime-privileges.json'
 $manifest19Path = Join-Path $repo 'declarations/deployment/paper-real-readiness-1-manifest.json'
 $Mismatch = 'PAPER_ROLLOUT_TARGET_MISMATCH'
@@ -468,7 +478,8 @@ function Invoke-Apply17([string] $Name) {
 # PAPER-REAL-READINESS-1: migration 19's manifest - created, applied to disposable copies only - with its reviewed digests.
 function Get-Manifest19 {
     $m = Get-Content -Raw $manifest19Path | ConvertFrom-Json
-    if ($m.Migration.MigrationId -ne $Migration19 -or $m.Migration.PreviousMigrationId -ne $Migration18 -or $m.Classification -ne 'CREATED_NOT_DEPLOYED' -or $m.Migration19AppliedToRealPaper -ne $false -or $m.Migration19AppliedToProduction -ne $false -or $m.ProductionApplyAuthorized -ne $false -or $m.RealPaperApplyAuthorized -ne $false) { Write-Host 'STOP: the migration 19 manifest does not declare a created-not-deployed migration 19 after 18.'; exit 135 }
+    $known19 = ($m.Classification -eq 'CREATED_NOT_DEPLOYED' -and $m.Migration19AppliedToRealPaper -eq $false) -or ($m.Classification -eq 'DEPLOYED_REAL_PAPER' -and $m.Migration19AppliedToRealPaper -eq $true -and $m.Rollback.RollbackAllowed -eq $false)
+    if ($m.Migration.MigrationId -ne $Migration19 -or $m.Migration.PreviousMigrationId -ne $Migration18 -or -not $known19 -or $m.Migration19AppliedToProduction -ne $false -or $m.ProductionApplyAuthorized -ne $false -or $m.RealPaperApplyAuthorized -ne $false) { Write-Host 'STOP: the migration 19 manifest does not declare migration 19 after 18 as created-not-deployed or deployed to real Paper only (rollback refused).'; exit 135 }
     foreach ($s in @($m.ReviewedScripts.Up, $m.ReviewedScripts.Down, $m.RuntimePrivilegePolicy)) { if ((Sha256Text (Normalised $s.Path)) -ne $s.Sha256) { Write-Host "STOP: $($s.Path) does not match its reviewed digest."; exit 136 } }
     $m
 }
@@ -492,7 +503,8 @@ function Invoke-Rehearse19([string] $Phase, [string] $A, [string] $B, [string] $
 # PAPER-REAL-READINESS-DEPLOY-PLAN-1: migration 20's manifest - created, applied to disposable copies only.
 function Get-Manifest20 {
     $m = Get-Content -Raw $manifest20Path | ConvertFrom-Json
-    if ($m.Migration.MigrationId -ne $Migration20 -or $m.Migration.PreviousMigrationId -ne $Migration19 -or $m.Classification -ne 'CREATED_NOT_DEPLOYED' -or $m.Migration20AppliedToRealPaper -ne $false -or $m.Migration20AppliedToProduction -ne $false -or $m.ProductionApplyAuthorized -ne $false) { Write-Host 'STOP: the migration 20 manifest does not declare a created-not-deployed migration 20 after 19.'; exit 138 }
+    $known20 = ($m.Classification -eq 'CREATED_NOT_DEPLOYED' -and $m.Migration20AppliedToRealPaper -eq $false) -or ($m.Classification -eq 'DEPLOYED_REAL_PAPER' -and $m.Migration20AppliedToRealPaper -eq $true -and $m.Rollback.RollbackAllowed -eq $false)
+    if ($m.Migration.MigrationId -ne $Migration20 -or $m.Migration.PreviousMigrationId -ne $Migration19 -or -not $known20 -or $m.Migration20AppliedToProduction -ne $false -or $m.ProductionApplyAuthorized -ne $false -or $m.RealPaperApplyAuthorized -ne $false) { Write-Host 'STOP: the migration 20 manifest does not declare migration 20 after 19 as created-not-deployed or deployed to real Paper only (rollback refused).'; exit 138 }
     foreach ($s in @($m.ReviewedScripts.Up, $m.ReviewedScripts.Down, $m.RuntimePrivilegePolicy)) { if ((Sha256Text (Normalised $s.Path)) -ne $s.Sha256) { Write-Host "STOP: $($s.Path) does not match its reviewed digest."; exit 139 } }
     $m
 }
@@ -605,6 +617,8 @@ function Get-Descendants([int] $Root) {
 
 # PAPER-HARDENING-ROLLOUT-CLOSE: the completed rollout, read only. Completed = migration 18 with at least one account and every
 # account @2; AnyV2 = any @2 account or transition anchor (the no-return point is behind this database).
+# PAPER-REAL-READINESS-DEPLOY-CLOSE: a database that has moved on to 19 or 20 (PAPER-REAL-READINESS-DEPLOY-1) is still a completed
+# hardening rollout - "completed" is 18 or later along the known chain, never only exactly 18.
 function Get-RolloutCompletion([string] $Name) {
     $c = Get-Census $migrator -Database $Name
     $h = @{ Migrations = $c.Migrations; Last = $c.LastMigration; Accounts = 0; V2 = 0; Anchors = 0; AnyV2 = $false; Completed = $false }
@@ -612,7 +626,20 @@ function Get-RolloutCompletion([string] $Name) {
     $r = (Sql $migrator 'select count(*)||''|''||count(*) filter (where digest_version = 2)||''|''||(select count(*) from paper_account_digest_transitions) from paper_accounts' -ReadOnly -Database $Name) -split '\|'
     $h['Accounts'] = [int]$r[0]; $h['V2'] = [int]$r[1]; $h['Anchors'] = [int]$r[2]
     $h['AnyV2'] = ($h['V2'] -gt 0 -or $h['Anchors'] -gt 0)
-    $h['Completed'] = ($c.Migrations -eq 18 -and $c.LastMigration -eq $Migration18 -and $h['Accounts'] -gt 0 -and $h['V2'] -eq $h['Accounts'])
+    $atOrAfter18 = ($c.Migrations -eq 18 -and $c.LastMigration -eq $Migration18) -or ($c.Migrations -eq 19 -and $c.LastMigration -eq $Migration19) -or ($c.Migrations -eq 20 -and $c.LastMigration -eq $Migration20)
+    $h['Completed'] = ($atOrAfter18 -and $h['Accounts'] -gt 0 -and $h['V2'] -eq $h['Accounts'])
+    $h
+}
+
+# PAPER-REAL-READINESS-DEPLOY-CLOSE: the completed readiness deploy, read only. Completed = migration 20 with at least one
+# reference snapshot imported; Reference = any reference snapshot or SecurityMaster registration (rollback of 20 and 19 refused).
+function Get-ReadinessCompletion([string] $Name) {
+    $c = Get-Census $migrator -Database $Name
+    $h = @{ Migrations = $c.Migrations; Last = $c.LastMigration; Snapshots = 0; SecurityMaster = 0; Reference = $false; Completed = $false }
+    if ($c.Migrations -ge 19) { $h['SecurityMaster'] = [int](Sql $migrator "select count(*) from paper_instruments where instrument_kind = 'SecurityMaster'" -ReadOnly -Database $Name) }
+    if ($c.Migrations -ge 20) { $h['Snapshots'] = [int](Sql $migrator 'select count(*) from paper_reference_snapshots' -ReadOnly -Database $Name) }
+    $h['Reference'] = ($h['Snapshots'] -gt 0 -or $h['SecurityMaster'] -gt 0)
+    $h['Completed'] = ($c.Migrations -eq 20 -and $c.LastMigration -eq $Migration20 -and $h['Snapshots'] -gt 0)
     $h
 }
 
@@ -1608,10 +1635,13 @@ select string_agg(line, E'\n' order by line) from (
     'Retention' {        $keep = 10
         $dumps = @(Get-ChildItem $backupDir -Filter "$PaperDatabase-*.dump" | Sort-Object Name -Descending)
         $verified = @($state.Values | Where-Object { $_ -is [System.Collections.IDictionary] -and $_.ContainsKey('File') -and $_['RestoreVerified'] } | ForEach-Object { $_['File'] })
-        $remove = @($dumps | Select-Object -Skip $keep | Where-Object { $_.FullName -notin $verified })
+        $protection = if (Test-Path -LiteralPath $backupProtectionPath) { Get-Content -Raw $backupProtectionPath | ConvertFrom-Json } else { $null }
+        $protected = @($protection.Protected | ForEach-Object { $_.File } | Where-Object { $_ })
+        if ($protected.Count -eq 0) { Write-Host 'STOP: no backup protection declaration; nothing is removed without the protected recovery anchors.'; exit 179 }
+        $remove = @($dumps | Select-Object -Skip $keep | Where-Object { $_.FullName -notin $verified -and $_.Name -notin $protected })
         if ($verified.Count -eq 0) { $remove = @() }
-        foreach ($d in $remove) { if ($d.DirectoryName -eq $backupDir -and $d.Name -like "$PaperDatabase-*.dump") { Remove-Item -LiteralPath $d.FullName } }
-        Write-Host "RETENTION   kept=$($dumps.Count - $remove.Count) removed=$($remove.Count) limit=$keep verified-points=$($verified.Count) (only $backupDir; Production backups are never listed)"
+        foreach ($d in $remove) { if ($d.DirectoryName -eq $backupDir -and $d.Name -like "$PaperDatabase-*.dump" -and $d.Name -notin $protected) { Remove-Item -LiteralPath $d.FullName } }
+        Write-Host "RETENTION   protected=$($protected.Count) kept=$($dumps.Count - $remove.Count) removed=$($remove.Count) limit=$keep verified-points=$($verified.Count) (only $backupDir; Production backups are never listed)"
     }
 
     # ===================================================================================================================
@@ -1699,6 +1729,8 @@ select string_agg(line, E'\n' order by line) from (
     # FUTURE (PAPER-REAL-READINESS-DEPLOY): 18 -> 19 on the target, after a restore-verified prereadiness backup.
     'ReadinessApply19' {
         Assert-PaperRolloutTarget
+        $ready = Get-ReadinessCompletion $Database
+        if (($ready.Migrations -eq 19 -and $ready.Last -eq $Migration19) -or ($ready.Migrations -eq 20 -and $ready.Last -eq $Migration20)) { Write-Host "ALREADY APPLIED  (completed readiness deploy) ${Database}: migrations=$($ready.Migrations) last=$($ready.Last) securitymaster=$($ready.SecurityMaster) reference-snapshots=$($ready.Snapshots) - 18 -> 19 applies nothing; PAPER-REAL-READINESS-DEPLOY-1 is closed"; exit 0 }
         Assert-WriterQuiesced $Database
         $pre = $state[(Get-BackupKey 'prereadiness' $Database)]
         if ($Database -eq $PaperDatabase -and ($null -eq $pre -or -not $pre['RestoreVerified'] -or (Sha256File $pre['File']) -ne $pre['Sha256'])) { Write-Host 'STOP: a fresh, restore-verified prereadiness backup is required first.'; exit 171 }
@@ -1708,6 +1740,8 @@ select string_agg(line, E'\n' order by line) from (
 
     'ReadinessApply20' {
         Assert-PaperRolloutTarget
+        $ready = Get-ReadinessCompletion $Database
+        if ($ready.Migrations -eq 20 -and $ready.Last -eq $Migration20) { Write-Host "ALREADY APPLIED  (completed readiness deploy) ${Database}: migrations=$($ready.Migrations) last=$($ready.Last) securitymaster=$($ready.SecurityMaster) reference-snapshots=$($ready.Snapshots) - 19 -> 20 applies nothing; PAPER-REAL-READINESS-DEPLOY-1 is closed"; exit 0 }
         Assert-WriterQuiesced $Database
         Invoke-ReviewedApply $Database (Get-Manifest20) $Migration19 $Migration20 20 $privilegePath20
         Write-Host "READINESS20 $Database at $((Get-Census $migrator -Database $Database).Migrations) migrations"
@@ -1716,10 +1750,16 @@ select string_agg(line, E'\n' order by line) from (
     # FUTURE: the operator import of a -Snapshot into the target at migration 20. Registers SecurityMaster instruments; makes nothing eligible.
     'ReadinessImportReference' {
         Assert-PaperRolloutTarget
-        Assert-WriterQuiesced $Database
         if (-not $Snapshot -or -not (Test-Path -LiteralPath $Snapshot)) { Write-Host 'STOP: -Snapshot names a security-master snapshot.'; exit 172 }
+        # PAPER-REAL-READINESS-DEPLOY-CLOSE: the same canonical snapshot again is NoChange - decided read only, before any quiesce or
+        # operator connection. (The importer itself also answers AlreadyImported inside its locked transaction, writing nothing.)
+        $offered = (Get-Content -Raw -LiteralPath $Snapshot | ConvertFrom-Json).ContentDigest
+        if ($offered -notmatch '^[0-9a-f]{64}$') { Write-Host 'STOP: -Snapshot carries no canonical content digest.'; exit 176 }
+        $ready = Get-ReadinessCompletion $Database
+        if ($ready.Migrations -eq 20 -and (Sql $migrator "select count(*) from paper_reference_snapshots where snapshot_digest = '$offered'" -ReadOnly -Database $Database) -ne '0') { Write-Host "ALREADY IMPORTED  ${Database}: snapshot $offered is already held (securitymaster=$($ready.SecurityMaster) reference-snapshots=$($ready.Snapshots)) - NoChange; nothing imported"; exit 0 }
+        Assert-WriterQuiesced $Database
         $token = if ($Database -eq $PaperDatabase) { $ReadinessApproval } else { '' }
-        Invoke-ReadinessDeploy 'import' @{ AIINV_PAPER_RD_OPERATOR_DB = (Get-PaperCs $Database 'paper_migrator'); AIINV_PAPER_RD_SNAPSHOT = $Snapshot; AIINV_PAPER_RD_TOKEN = $token }
+        Invoke-ReadinessDeploy 'import' @{ AIINV_PAPER_RD_OPERATOR_DB = (Get-PaperCs $Database 'paper_migrator'); AIINV_PAPER_RD_SNAPSHOT = $Snapshot; AIINV_PAPER_RD_TOKEN = $token } "rd-import-$Database" $readinessDeployLog
     }
 
     # PAPER-REAL-READINESS-DEPLOY-1: read-only verification through server-enforced READ-ONLY sessions; no approval needed.
@@ -1762,6 +1802,57 @@ select string_agg(line, E'\n' order by line) from (
             Write-Host "REHEARSED   verify 18 -> 19 -> 20 -> import -> verify 20 on $a"
         }
         finally { if ($a) { Drop-Disposable $a } }
+    }
+
+    # PAPER-REAL-READINESS-DEPLOY-CLOSE, disposable only: every post-completion path against ONE restore of -File (a recorded,
+    # completed migration-20 backup), each in its own process exactly as an operator would run it, then the importer itself
+    # (bypassing the read-only precheck) and both reviewed down scripts. The copy's census must not change; it is dropped.
+    'RehearseCompletedState' {
+        Assert-PaperRolloutTarget
+        if (-not $Snapshot -or -not (Test-Path -LiteralPath $Snapshot)) { Write-Host 'STOP: -Snapshot names the imported security-master snapshot.'; exit 170 }
+        $m19 = Get-Manifest19
+        $m20 = Get-Manifest20
+        $a = $null
+        $failed = 0
+        try {
+            $a = New-DisposableFrom $File
+            Grant-Target $a $privilegePath20
+            $ready = Get-ReadinessCompletion $a
+            if (-not $ready.Completed) { Write-Host "STOP: $(Split-Path -Leaf $File) is not a completed migration-20 backup (migrations=$($ready.Migrations), reference-snapshots=$($ready.Snapshots))."; exit 177 }
+            $before = Get-Census $migrator -Database $a
+            $cases = @(
+                @{ Step = 'HardeningApply17'; Extra = @(); Expected = 0 }, @{ Step = 'HardeningApply18'; Extra = @(); Expected = 0 },
+                @{ Step = 'HardeningValidate18'; Extra = @(); Expected = 171 }, @{ Step = 'HardeningTransition'; Extra = @('-Account', 'controlled-paper-soak-1'); Expected = 172 },
+                @{ Step = 'HardeningRollback17'; Extra = @(); Expected = 173 }, @{ Step = 'HardeningRollback18'; Extra = @(); Expected = 173 },
+                @{ Step = 'ReadinessApply19'; Extra = @(); Expected = 0 }, @{ Step = 'ReadinessApply20'; Extra = @(); Expected = 0 },
+                @{ Step = 'ReadinessImportReference'; Extra = @('-Snapshot', $Snapshot); Expected = 0 })
+            foreach ($case in $cases) {
+                $out = @(& pwsh -NoProfile -File $PSCommandPath -Step $case.Step -Database $a @($case.Extra) 2>&1 | ForEach-Object { "$_" })
+                $code = $LASTEXITCODE
+                $line = @($out | Where-Object { $_ -notmatch '^GUARD PASS' -and $_.Trim() }) | Select-Object -Last 1
+                $ok = ($code -eq $case.Expected); if (-not $ok) { $failed++ }
+                Write-Host ("CASE        {0,-26} exit={1,-4} expected={2,-4} {3}  {4}" -f $case.Step, $code, $case.Expected, $(if ($ok) { 'OK  ' } else { 'FAIL' }), $line)
+            }
+            # The importer itself, past the read-only precheck: the same canonical snapshot inside its locked transaction.
+            Invoke-ReadinessDeploy 'import' @{ AIINV_PAPER_RD_OPERATOR_DB = (Get-PaperCs $a 'paper_migrator'); AIINV_PAPER_RD_SNAPSHOT = $Snapshot; AIINV_PAPER_RD_TOKEN = '' } 'rd-close-reimport' $readinessDeployLog
+            $again = Select-String -Path (Join-Path $readinessDeployDir 'rd-close-reimport.log') -Pattern ': AlreadyImported SameContentDigestAlreadyImported' -Quiet
+            if (-not $again) { $failed++ }
+            Write-Host "CASE        importer re-import (same snapshot)  AlreadyImported=$again"
+            # The reviewed down scripts refuse inside their own transaction once reference evidence exists.
+            foreach ($d in @(@{ Path = $m20.ReviewedScripts.Down.Path; Code = 'PaperReferenceData1RollbackRefused' }, @{ Path = $m19.ReviewedScripts.Down.Path; Code = 'PaperRealReadiness1RollbackRefused' })) {
+                $r = Invoke-Pg 'psql.exe' $migrator @('-v', 'ON_ERROR_STOP=1', '-f', (Join-Path $repo $d.Path)) -Database $a
+                $refused = (-not $r.Ok) -and ("$($r.Err)" -match $d.Code)
+                if (-not $refused) { $failed++ }
+                Write-Host "CASE        down $(Split-Path -Leaf $d.Path)  refused=$refused ($($d.Code))"
+            }
+            $after = Get-Census $migrator -Database $a
+            $same = ($after.CensusSha256 -eq $before.CensusSha256 -and $after.Migrations -eq 20)
+            if (-not $same) { $failed++ }
+            Write-Host "CENSUS      $a before=$($before.CensusSha256) after=$($after.CensusSha256) equal=$same migrations=$($after.Migrations)"
+        }
+        finally { if ($a) { Drop-Disposable $a } }
+        if ($failed -gt 0) { Write-Host "FAILED: $failed post-completion case(s) did not behave as declared."; exit 178 }
+        Write-Host 'REHEARSED   every post-completion path is a no-op or a refusal; the completed state is unchanged'
     }
 
     'HardeningPreflight' {
@@ -1917,7 +2008,7 @@ select string_agg(line, E'\n' order by line) from (
         Assert-PaperRolloutTarget
         if (-not $Account) { Write-Host 'STOP: -Account names the one account to transition.'; exit 154 }
         $done = Get-RolloutCompletion $Database
-        if ($done.Migrations -eq 18 -and (Sql $migrator "select count(*) from paper_accounts where account_id = '$Account' and digest_version = 2" -ReadOnly -Database $Database) -eq '1') { Write-Host "REFUSED_COMPLETED_STATE  $Account on ${Database} is already @2 (accounts @2=$($done.V2)/$($done.Accounts)); nothing to transition"; exit 172 }
+        if ($done.Migrations -ge 18 -and (Sql $migrator "select count(*) from paper_accounts where account_id = '$Account' and digest_version = 2" -ReadOnly -Database $Database) -eq '1') { Write-Host "REFUSED_COMPLETED_STATE  $Account on ${Database} is already @2 (accounts @2=$($done.V2)/$($done.Accounts)); nothing to transition"; exit 172 }
         $pnr = $state[(Get-BackupKey 'prenoreturn' $Database)]
         if ($null -eq $pnr -or -not $pnr['RestoreVerified'] -or (Sha256File $pnr['File']) -ne $pnr['Sha256']) { Write-Host 'STOP: the MANDATORY pre-no-return backup of this database is missing, changed or not restore-verified.'; exit 159 }
         if (-not $state["M18Validation_$Database"] -or -not $state["M18Validation_$Database"]['Green'] -or -not $state["V1Validation_$Database"]) { Write-Host 'STOP: M18ValidationGreen and HardeningValidate18 must both be recorded for this database.'; exit 153 }

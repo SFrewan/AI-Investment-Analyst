@@ -3,7 +3,8 @@
   "Stage": "PAPER-REAL-READINESS-1",
   "Parent": "PAPER-HARDENING-ROLLOUT-CLOSE",
   "ParentCommit": "c57b1792e74161409415ab447dfb0c38eeea7281",
-  "Classification": "CREATED_NOT_DEPLOYED",
+  "Classification": "DEPLOYED_REAL_PAPER",
+  "ClassificationHistory": ["CREATED_NOT_DEPLOYED (PAPER-REAL-READINESS-1, 4e88251a32df4df483945785497895c437188c3d)", "DEPLOYED_REAL_PAPER (PAPER-REAL-READINESS-DEPLOY-1, d6879891ff89e781f86573feccdd222bb85bad70; recorded by PAPER-REAL-READINESS-DEPLOY-CLOSE)"],
   "Migration": {
     "Number": 19,
     "MigrationId": "20261123203502_PaperRealReadiness1",
@@ -30,7 +31,7 @@
     "Path": "declarations/deployment/paper-real-readiness-1-runtime-privileges.json",
     "Sha256": "49c59165401e2ac663a2520302ba2e09f97e4686c19111998362b0760f813ca8",
     "PolicyVersion": 4,
-    "DeployedPolicy": "policy 3 (paper-hardening-1b-runtime-privileges.json) stays the grants of ai_investment_paper at migration 18 until a later rollout"
+    "DeployedPolicy": "policy 4 was applied to ai_investment_paper with migration 19 by PAPER-REAL-READINESS-DEPLOY-1 and superseded in the same window by policy 5 (paper-reference-data-1-runtime-privileges.json), the deployed grants since"
   },
   "SchemaObjects": [
     "CREATE TABLE paper_instruments (PK security_id; instrument_kind Synthetic|SecurityMaster; master_security_id = security_id for SecurityMaster, FK securities RESTRICT; null for Synthetic; a SecurityMaster id never in the reserved c0a7ed00 namespace)",
@@ -58,16 +59,22 @@
   "Rollback": {
     "BeforeStrategyOrRegistrationData": "Allowed: the down script drops the guards, the keys, the registry and the two columns; every pre-existing row is unchanged",
     "AfterStrategyOrRegistrationData": "Refused by the migration itself (PaperRealReadiness1RollbackRefused) once any order or assessment carries a strategy or any registration other than the evidence backfill exists. Forward fix only.",
-    "Code": "PaperRealReadiness1RollbackRefused"
+    "Code": "PaperRealReadiness1RollbackRefused",
+    "RollbackAllowed": false,
+    "RollbackRefusedReason": "55 SecurityMaster registrations exist on ai_investment_paper since the reference import of PAPER-REAL-READINESS-DEPLOY-1; the reviewed down script raises PaperRealReadiness1RollbackRefused inside its own transaction (exercised on a disposable restore of the postreadiness backup by PAPER-REAL-READINESS-DEPLOY-CLOSE)"
   },
   "ExpectedProduction": 15,
   "ExpectedRealPaperBefore": 18,
+  "RealPaperCurrentMigrationCount": 20,
+  "RealPaperDeployment": { "Stage": "PAPER-REAL-READINESS-DEPLOY-1", "Commit": "d6879891ff89e781f86573feccdd222bb85bad70", "ToolingCommit": "bcfde05e3de10e37d9675053cb8bd1bb2cf9c9fe", "PlanCommit": "cc02909cde766d5bd2dc0adb54c955b2c2ddaa59", "ExecutedUtc": "2026-11-24", "AppliedMs": 281, "RegeneratedEqualsReviewed": true, "Evidence": "declarations/deployment/paper-real-readiness-deploy-1.json", "Report": "artifacts/verify/paper-real-readiness-deploy-1.md", "OwnerApproval": "AUTHORIZE_PAPER_REAL_READINESS_MIGRATION19 (consumed by that stage; it authorises no further apply)", "ClosedBy": "PAPER-REAL-READINESS-DEPLOY-CLOSE" },
+  "NoReturn": { "NoReturnPointCrossed": true, "Migration19RollbackAllowedAfterImport": false, "PreferredRecovery": "FORWARD_FIX", "HistoricalRestore": "REQUIRES_EXPLICIT_OWNER_APPROVAL", "PreReadinessBackup": "ai_investment_paper-20261124T115222Z-bcfde05-prereadiness.dump", "PreReadinessBackupSha256": "d09e5a2941503e4cd85c8f2845a1e7eb509adf791f3b9e81e59f8699df410704" },
   "Migration19AppliedToDisposable": true,
-  "Migration19AppliedToRealPaper": false,
+  "Migration19AppliedToRealPaper": true,
   "Migration19AppliedToProduction": false,
   "ProductionApplyAuthorized": false,
   "RealPaperApplyAuthorized": false,
-  "RealPaperApplyStage": "a later, separately approved rollout stage (not PAPER-REAL-READINESS-1)",
-  "ThisBuildAgainstMigration18": "This build requires migrations 16 to 19. Against an 18 database the store and every read source report SchemaNotDeployed before any statement names strategy_id or paper_instruments; nothing is fabricated. The real environment keeps running the 0a17ad2 build family until a rollout of 19.",
+  "RealPaperApplyStage": "EXECUTED: PAPER-REAL-READINESS-DEPLOY-1 applied 18 -> 19 (281 ms, regenerated = reviewed script, policy 4) on 2026-11-24 under AUTHORIZE_PAPER_REAL_READINESS_MIGRATION19, then 19 -> 20 and the Security Master reference import",
+  "ThisBuildAgainstMigration18": "This build requires migrations 16 to 19. Against an 18 database the store and every read source report SchemaNotDeployed before any statement names strategy_id or paper_instruments; nothing is fabricated. The real environment is at migration 20 since PAPER-REAL-READINESS-DEPLOY-1 and runs this build family (cc02909cde766d5bd2dc0adb54c955b2c2ddaa59).",
+  "RealSecurityExecution": "STILL BLOCKED - deployment of this migration authorises no execution (Shari'ah PENDING, RealSecurityPaperEnabled false, instrument class Unknown for all 55, no dedicated account)",
   "Secrets": "none"
 }

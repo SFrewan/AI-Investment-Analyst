@@ -3,7 +3,8 @@
   "Stage": "PAPER-REAL-READINESS-DEPLOY-PLAN-1",
   "Parent": "PAPER-REAL-READINESS-1",
   "ParentCommit": "4e88251a32df4df483945785497895c437188c3d",
-  "Classification": "CREATED_NOT_DEPLOYED",
+  "Classification": "DEPLOYED_REAL_PAPER",
+  "ClassificationHistory": ["CREATED_NOT_DEPLOYED (PAPER-REAL-READINESS-DEPLOY-PLAN-1, cc02909cde766d5bd2dc0adb54c955b2c2ddaa59)", "DEPLOYED_REAL_PAPER (PAPER-REAL-READINESS-DEPLOY-1, d6879891ff89e781f86573feccdd222bb85bad70; recorded by PAPER-REAL-READINESS-DEPLOY-CLOSE)"],
   "Migration": {
     "Number": 20,
     "MigrationId": "20261124045601_PaperReferenceData1",
@@ -30,7 +31,7 @@
     "Path": "declarations/deployment/paper-reference-data-1-runtime-privileges.json",
     "Sha256": "5f9646117fc2a48275f49b2980e3318b1f876386e37d290b70c355b7bcd39bb2",
     "PolicyVersion": 5,
-    "DeployedPolicy": "policy 3 stays the grants of ai_investment_paper at migration 18 until a rollout"
+    "DeployedPolicy": "policy 5 (this file) is the deployed grants of ai_investment_paper since PAPER-REAL-READINESS-DEPLOY-1 (applied with migration 20; the runtime has no INSERT, UPDATE or DELETE on the registry, the Security Master copy or the reference tables)"
   },
   "SchemaObjects": [
     "CREATE TABLE paper_reference_snapshots (PK snapshot_digest = the canonical content digest; schema version, source identity (cluster, database, migrations - no credential), as-of, produced-at, counts, imported-at)",
@@ -53,16 +54,23 @@
   "Rollback": {
     "BeforeImport": "Allowed: drops the two empty tables and their triggers",
     "AfterImport": "Refused by the migration itself (PaperReferenceData1RollbackRefused) once any reference snapshot exists. Forward fix only.",
-    "Code": "PaperReferenceData1RollbackRefused"
+    "Code": "PaperReferenceData1RollbackRefused",
+    "RollbackAllowed": false,
+    "RollbackRefusedReason": "1 reference snapshot and 55 reference versions exist on ai_investment_paper since the reference import of PAPER-REAL-READINESS-DEPLOY-1; the reviewed down script raises PaperReferenceData1RollbackRefused inside its own transaction (exercised on a disposable restore of the postreadiness backup by PAPER-REAL-READINESS-DEPLOY-CLOSE)"
   },
   "ExpectedProduction": 15,
   "ExpectedRealPaperBefore": 19,
+  "RealPaperCurrentMigrationCount": 20,
+  "RealPaperDeployment": { "Stage": "PAPER-REAL-READINESS-DEPLOY-1", "Commit": "d6879891ff89e781f86573feccdd222bb85bad70", "ToolingCommit": "bcfde05e3de10e37d9675053cb8bd1bb2cf9c9fe", "PlanCommit": "cc02909cde766d5bd2dc0adb54c955b2c2ddaa59", "ExecutedUtc": "2026-11-24", "AppliedMs": 224, "RegeneratedEqualsReviewed": true, "Evidence": "declarations/deployment/paper-real-readiness-deploy-1.json", "Report": "artifacts/verify/paper-real-readiness-deploy-1.md", "OwnerApproval": "AUTHORIZE_PAPER_REAL_READINESS_MIGRATION19 (consumed by that stage; it authorises no further apply or import)", "ClosedBy": "PAPER-REAL-READINESS-DEPLOY-CLOSE" },
+  "SecurityMasterReference": { "SecurityMasterReferenceImported": true, "ImportedSecurityCount": 55, "SecurityMasterRegistrations": 55, "ImportedIdentifierCount": 94, "ReferenceSnapshots": 1, "SnapshotContentDigest": "a4363de16c6c0177ff63fdacc3f50f80d6ab4bf89826ab253719576d5d690c02", "SnapshotFileSha256": "386ea8ff2e661a02b9bceef9d0f0c462dc7210640a10ba7068adf6ae5a3f8d0e", "InstrumentClassCoverage": "0/55 authoritative (all Unknown)", "ReimportOfSameSnapshot": "NoChange (read-only precheck ALREADY IMPORTED; the importer itself answers AlreadyImported and writes nothing)" },
+  "NoReturn": { "NoReturnPointCrossed": true, "Migration20RollbackAllowedAfterImport": false, "Migration19RollbackAllowedAfterImport": false, "PreferredRecovery": "FORWARD_FIX", "HistoricalRestore": "REQUIRES_EXPLICIT_OWNER_APPROVAL", "PreReadinessBackup": "ai_investment_paper-20261124T115222Z-bcfde05-prereadiness.dump", "PreReadinessBackupSha256": "d09e5a2941503e4cd85c8f2845a1e7eb509adf791f3b9e81e59f8699df410704", "PostReadinessBackup": "ai_investment_paper-20261124T115448Z-bcfde05-postreadiness.dump", "PostReadinessBackupSha256": "486b837f5751cf4782f9f49892f9b849bfa37444d0a7b2725ffd5567b5e5a57e" },
   "Migration20AppliedToDisposable": true,
-  "Migration20AppliedToRealPaper": false,
+  "Migration20AppliedToRealPaper": true,
   "Migration20AppliedToProduction": false,
   "ProductionApplyAuthorized": false,
   "RealPaperApplyAuthorized": false,
-  "RealPaperApplyStage": "a later rollout under AUTHORIZE_PAPER_REAL_READINESS_MIGRATION19 (which covers migrations 19 and 20, their grants and the Security Master reference import)",
+  "RealPaperApplyStage": "EXECUTED: PAPER-REAL-READINESS-DEPLOY-1 applied 19 -> 20 (224 ms, regenerated = reviewed script, policy 5) on 2026-11-24 under AUTHORIZE_PAPER_REAL_READINESS_MIGRATION19, then imported the Security Master reference (Imported: 55 securities, 55 registrations)",
+  "RealSecurityExecution": "STILL BLOCKED - deployment and the reference import authorise no execution (Shari'ah PENDING, RealSecurityPaperEnabled false, instrument class Unknown for all 55, no dedicated account)",
   "ThisBuildAgainstMigration19": "Optional for this build: the paper store needs migrations 16 to 19; without 20 the eligibility breakdown reports the reference state as unknown (NotEvaluable). Nothing is fabricated.",
   "Secrets": "none"
 }

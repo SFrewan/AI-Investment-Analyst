@@ -1,0 +1,33 @@
+{
+  "Schema": "paper-backup-protection@1",
+  "Stage": "PAPER-REAL-READINESS-DEPLOY-CLOSE",
+  "Directory": "C:/PostgreSQL/paper-16/backups",
+  "Database": "ai_investment_paper",
+  "InventoryAsOf": "2026-11-24 (12 backups; every SHA-256 recomputed from disk and equal to the rollout state record; every one restore-verified)",
+  "Protected": [
+    { "File": "ai_investment_paper-20261123T183946Z-fd69502-pre17.dump", "Sha256": "7a0a1e4f04efcdc2325d93752d594a9bbc449365c2b236df40169e5444e9a8be", "Migrations": 16, "Stage": "PAPER-HARDENING-ROLLOUT-1", "Anchor": "PRE_HARDENING", "Purpose": "last state at 16 before any hardening migration reached real Paper" },
+    { "File": "ai_investment_paper-20261123T184213Z-fd69502-prenoreturn.dump", "Sha256": "bab28615f4954e90e2f1973d9ba72ea365dc387e9d7009b4a4ac67ec6bb36cf1", "Migrations": 18, "Stage": "PAPER-HARDENING-ROLLOUT-1", "Anchor": "PRE_NO_RETURN_V1_TO_V2", "Purpose": "the only backup with every account @1 at 18 - the sole restore point behind the @1 -> @2 no-return boundary" },
+    { "File": "ai_investment_paper-20261123T185241Z-fd69502-posttransition.dump", "Sha256": "3e8446400c5473cc85380b426b1293e1330e2828f7624248a470dc81f6aedf53", "Migrations": 18, "Stage": "PAPER-HARDENING-ROLLOUT-1", "Anchor": "POST_V2_TRANSITION", "Purpose": "first state with every account @2" },
+    { "File": "ai_investment_paper-20261124T115222Z-bcfde05-prereadiness.dump", "Sha256": "d09e5a2941503e4cd85c8f2845a1e7eb509adf791f3b9e81e59f8699df410704", "Migrations": 18, "Stage": "PAPER-REAL-READINESS-DEPLOY-1", "Anchor": "PRE_MIGRATION_19_READINESS", "Purpose": "the sole restore point behind the reference-import no-return boundary (restore discards the import; owner approval required)" },
+    { "File": "ai_investment_paper-20261124T115448Z-bcfde05-postreadiness.dump", "Sha256": "486b837f5751cf4782f9f49892f9b849bfa37444d0a7b2725ffd5567b5e5a57e", "Migrations": 20, "Stage": "PAPER-REAL-READINESS-DEPLOY-1", "Anchor": "POST_MIGRATION_20_READINESS", "Purpose": "the current state at 20 with the Security Master reference imported" }
+  ],
+  "Ordinary": [
+    { "File": "ai_investment_paper-20261122T064257Z-cb5a509-pre16.dump", "Sha256": "153c9ff9ec3cccfd8a45c29a69c7acbfca75eed3ae5f3158df0efc42811fa411", "Migrations": 15, "Stage": "PAPER-ROLLOUT-1", "Purpose": "the empty environment before migration 16", "Redundancy": "no paper data; reproducible from the migrations" },
+    { "File": "ai_investment_paper-20261122T065051Z-cb5a509-post16.dump", "Sha256": "48fcb558d81a366d31f6abe186681e98342c679ef720cc18aca4b4f0f189ba48", "Migrations": 16, "Stage": "PAPER-ROLLOUT-1", "Purpose": "the empty environment at 16", "Redundancy": "no paper data; reproducible from the migrations" },
+    { "File": "ai_investment_paper-20261122T082257Z-3f84874-enablement.dump", "Sha256": "9e177d7eeec2b3345cceadbde96a06e00ce50729fe227a835d7c8a426c1bd302", "Migrations": 16, "Stage": "PAPER-ENABLEMENT-1", "Purpose": "the first synthetic writer state", "Redundancy": "unique content (1e103594...), superseded for recovery by pre17" },
+    { "File": "ai_investment_paper-20261122T113717Z-23e9f38-soak.dump", "Sha256": "2f880b83d49101759ef833476a06f341e80189bf9c32af362acf46ad8e0bfe72", "Migrations": 16, "Stage": "PAPER-SOAK-1", "Purpose": "after the sustained synthetic soak", "Redundancy": "same paper content (e80cb81a...) and census (828b3515...) as the protected pre17" },
+    { "File": "ai_investment_paper-20261122T134347Z-a075b89-hardening.dump", "Sha256": "9f3c72fa7b26a78889dd24aa6ca3058a3ecd834674d7b868f0ee4edcf0544c2c", "Migrations": 16, "Stage": "PAPER-HARDENING-1", "Purpose": "preflight checkpoint of the hardening design stage", "Redundancy": "same paper content and census as the protected pre17" },
+    { "File": "ai_investment_paper-20261123T162415Z-bfdfe0a-hardening1b.dump", "Sha256": "864c8eae1323fd8a6186bac16eff8b2207cbbfad304b9952f0ac9af206655c0d", "Migrations": 16, "Stage": "PAPER-HARDENING-1B", "Purpose": "preflight checkpoint of the 1B stage", "Redundancy": "same paper content and census as the protected pre17" },
+    { "File": "ai_investment_paper-20261123T184054Z-fd69502-post17.dump", "Sha256": "7f7e72b50d836bd7c76523b6702107dbd06021a8ff721365befe475774d141ee", "Migrations": 17, "Stage": "PAPER-HARDENING-ROLLOUT-1", "Purpose": "intermediate checkpoint at 17", "Redundancy": "intermediate; prenoreturn is the recovery anchor of that window" }
+  ],
+  "Policy": {
+    "ProtectedNeverPrunedAutomatically": true,
+    "OrdinaryRolling": "keep the newest 10 backups overall; only Ordinary backups beyond them are candidates",
+    "DeletionRequiresNewerRestoreVerifiedBackup": true,
+    "NeverDeleteSoleBackupOfANoReturnBoundary": true,
+    "CurrentRetentionStep": "-Step Retention excludes every Protected file and every restore-verified file before Remove-Item; with all 12 restore-verified it removes nothing",
+    "PruningOrdinaryBackups": "OWNER_DECISION_REQUIRED (an explicit list; no automatic deletion)"
+  },
+  "Decision": { "RetentionExecuted": false, "BackupRetentionSafe": true, "Reason": "protection is now mechanical (declared list + restore-verified exemption), but no deletion is needed for safety and none was authorised" },
+  "Secrets": "none"
+}

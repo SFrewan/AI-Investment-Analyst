@@ -68,16 +68,26 @@ public sealed class PaperReadinessDeployPlanRuleTests
     }
 
     [Fact]
-    public void Migration_twenty_is_created_not_deployed_with_reviewed_digests()
+    public void Migration_twenty_is_deployed_to_real_paper_only_with_reviewed_digests()
     {
         var m = Json("declarations/deployment/paper-reference-data-1-manifest.json");
 
-        Assert.Equal("CREATED_NOT_DEPLOYED", m.GetProperty("Classification").GetString());
+        // PAPER-REAL-READINESS-DEPLOY-CLOSE: deployed to ai_investment_paper by PAPER-REAL-READINESS-DEPLOY-1 with the reference
+        // import (55 / 55); never to Production; rollback refused; execution still blocked.
+        Assert.Equal("DEPLOYED_REAL_PAPER", m.GetProperty("Classification").GetString());
+        Assert.Equal("d6879891ff89e781f86573feccdd222bb85bad70", m.GetProperty("RealPaperDeployment").GetProperty("Commit").GetString());
+        Assert.Equal(20, m.GetProperty("RealPaperCurrentMigrationCount").GetInt32());
+        Assert.False(m.GetProperty("Rollback").GetProperty("RollbackAllowed").GetBoolean());
+        Assert.True(m.GetProperty("SecurityMasterReference").GetProperty("SecurityMasterReferenceImported").GetBoolean());
+        Assert.Equal((55, 55), (m.GetProperty("SecurityMasterReference").GetProperty("ImportedSecurityCount").GetInt32(), m.GetProperty("SecurityMasterReference").GetProperty("SecurityMasterRegistrations").GetInt32()));
+        Assert.False(m.GetProperty("NoReturn").GetProperty("Migration20RollbackAllowedAfterImport").GetBoolean());
+        Assert.False(m.GetProperty("NoReturn").GetProperty("Migration19RollbackAllowedAfterImport").GetBoolean());
+        Assert.StartsWith("STILL BLOCKED", m.GetProperty("RealSecurityExecution").GetString(), StringComparison.Ordinal);
         Assert.Equal((20, "20261124045601_PaperReferenceData1", "20261123203502_PaperRealReadiness1"),
             (m.GetProperty("Migration").GetProperty("Number").GetInt32(), m.GetProperty("Migration").GetProperty("MigrationId").GetString(), m.GetProperty("Migration").GetProperty("PreviousMigrationId").GetString()));
         Assert.Equal(AI.Investment.Infrastructure.Persistence.Paper.PaperPersistenceMigration.ReferenceData1Id, m.GetProperty("Migration").GetProperty("MigrationId").GetString());
         Assert.True(m.GetProperty("Migration20AppliedToDisposable").GetBoolean());
-        Assert.False(m.GetProperty("Migration20AppliedToRealPaper").GetBoolean());
+        Assert.True(m.GetProperty("Migration20AppliedToRealPaper").GetBoolean());
         Assert.False(m.GetProperty("Migration20AppliedToProduction").GetBoolean());
         Assert.False(m.GetProperty("ProductionApplyAuthorized").GetBoolean());
         Assert.False(m.GetProperty("RealPaperApplyAuthorized").GetBoolean());

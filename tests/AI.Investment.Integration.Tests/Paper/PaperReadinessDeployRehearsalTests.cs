@@ -405,6 +405,14 @@ public sealed class PaperReadinessDeployRehearsalTests(ITestOutputHelper output)
         Assert.Equal(snapshot.Securities.Select(s => s.SecurityId.ToString()).Order(StringComparer.Ordinal), registered);
         output.WriteLine($"registry: 3 Synthetic + {count} SecurityMaster; identities sound; snapshot {snapshot.ContentDigest}");
 
+        // PAPER-REAL-READINESS-DEPLOY-CLOSE: the reference evidence and the @2 transition state, counted read only.
+        Assert.Equal("1", await TextAsync(Operator!, $"SELECT count(*) FROM paper_reference_snapshots WHERE snapshot_digest = '{snapshot.ContentDigest}'"));
+        output.WriteLine("reference: " + await TextAsync(Operator!,
+            "SELECT 'snapshots=' || (SELECT count(*) FROM paper_reference_snapshots) || ' versions=' || (SELECT count(*) FROM paper_security_reference_versions)"
+            + " || ' companies=' || (SELECT count(*) FROM companies) || ' identifiers=' || (SELECT count(*) FROM security_identifiers)"
+            + " || '; transitions: anchors=' || (SELECT count(*) FROM paper_account_digest_transitions) || ' account-snapshots=' || (SELECT count(*) FROM paper_account_snapshots)"
+            + " || ' accounts@2=' || (SELECT count(*) FROM paper_accounts WHERE digest_version = 2) || '/' || (SELECT count(*) FROM paper_accounts)"));
+
         // 4. The wall over every SecurityMaster registration, read as paper_runtime: 0 executable.
         var executable = 0;
 
