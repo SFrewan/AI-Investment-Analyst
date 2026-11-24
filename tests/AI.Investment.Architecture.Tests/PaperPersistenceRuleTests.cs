@@ -94,11 +94,13 @@ public sealed partial class PaperPersistenceRuleTests
         // PAPER-HARDENING-1A/1B: migration 16 is still the paper schema at position 16; migrations 17 and 18 (each declared by
         // its own manifest) follow it, and nothing else does.
         // PAPER-REAL-READINESS-1 appends migration 19.
-        Assert.Equal(19, onDisk.Count);
+        // PAPER-REAL-READINESS-DEPLOY-PLAN-1 appends migration 20.
+        Assert.Equal(20, onDisk.Count);
         Assert.Equal(PaperPersistenceMigration.Id, onDisk[15]);
         Assert.Equal(PaperPersistenceMigration.HardeningId, onDisk[16]);
         Assert.Equal(PaperPersistenceMigration.Hardening1BId, onDisk[17]);
-        Assert.Equal(PaperPersistenceMigration.RealReadiness1Id, onDisk[^1]);
+        Assert.Equal(PaperPersistenceMigration.RealReadiness1Id, onDisk[18]);
+        Assert.Equal(PaperPersistenceMigration.ReferenceData1Id, onDisk[^1]);
         Assert.Equal(root.GetProperty("ExpectedProductionPreState").GetProperty("LastMigrationId").GetString(), onDisk[14]);
 
         var preconditions = root.GetProperty("Preconditions").EnumerateArray().Select(p => p.GetProperty("OnFailure").GetString()!).ToList();

@@ -66,7 +66,10 @@ public sealed record RealSecurityEligibilityFacts(
     PaperExecutionEligibility Shariah,
     bool RealSecurityPaperEnabled,
     bool LiveVenueEnabled,
-    KillSwitchState KillSwitch);
+    KillSwitchState KillSwitch,
+    // PAPER-REAL-READINESS-DEPLOY-PLAN-1: whether the latest imported Security Master reference snapshot still lists the
+    // security (null: no reference snapshot is held, or the reference tables are not deployed). An ended security fails.
+    bool? InLatestReferenceSnapshot = null);
 
 public sealed record RealSecurityEligibilityBreakdown(SecurityId SecurityId, RealSecurityEligibilityDecision Decision, IReadOnlyList<RealSecurityGateResult> Gates)
 {
@@ -185,9 +188,13 @@ public static class RealSecurityEligibilityEvaluator
         {
             null => new(gate, RealSecurityGateStatus.NotEvaluable, "SecurityMasterUnavailable"),
             false => new(gate, RealSecurityGateStatus.Fail, "NotInSecurityMaster"),
-            true => facts.RegisteredInstrumentKind == "SecurityMaster"
-                ? new(gate, RealSecurityGateStatus.Pass, "SecurityMasterIdentityRegistered")
-                : new(gate, RealSecurityGateStatus.Fail, "NotRegisteredAsPaperInstrument"),
+            true => facts.RegisteredInstrumentKind != "SecurityMaster" ? new(gate, RealSecurityGateStatus.Fail, "NotRegisteredAsPaperInstrument")
+                : facts.InLatestReferenceSnapshot switch
+                {
+                    false => new(gate, RealSecurityGateStatus.Fail, "EndedInLatestReferenceSnapshot"),
+                    null => new(gate, RealSecurityGateStatus.NotEvaluable, "NoReferenceSnapshotHeld"),
+                    true => new(gate, RealSecurityGateStatus.Pass, "SecurityMasterIdentityRegistered"),
+                },
         };
     }
 

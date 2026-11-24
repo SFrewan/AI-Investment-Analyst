@@ -41,6 +41,24 @@ public static class PaperPersistenceMigration
     public const string RealReadiness1Id = "20261123203502_PaperRealReadiness1";
 
     /// <summary>
+    /// PAPER-REAL-READINESS-DEPLOY-PLAN-1: migration 20 (the Security Master reference provenance and point-in-time state).
+    /// Optional for this build: the store needs 16 to 19; the eligibility breakdown reads the reference state only when 20 is applied.
+    /// </summary>
+    public const string ReferenceData1Id = "20261124045601_PaperReferenceData1";
+
+    internal static async Task<bool> IsReferenceDeployedAsync(AppDbContext db, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return (await db.Database.GetAppliedMigrationsAsync(cancellationToken).ConfigureAwait(false)).Contains(ReferenceData1Id, StringComparer.Ordinal);
+        }
+        catch (NpgsqlException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
     /// Whether the database holds the schema this build's paper store reads: migrations 16, 17, 18 AND 19 (the store reads
     /// paper_reconciliations, the @2 header columns, snapshots and anchors, and writes the strategy columns). A migration-16,
     /// -17 or -18 database reads as not deployed for this build - nothing is queried that it does not have, and nothing is

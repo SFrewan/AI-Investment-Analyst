@@ -2819,6 +2819,126 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperReferenceSnapshotRecord", b =>
+                {
+                    b.Property<string>("SnapshotDigest")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("snapshot_digest")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("AsOfUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("as_of_utc");
+
+                    b.Property<int>("CompanyCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_count");
+
+                    b.Property<int>("IdentifierCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("identifier_count");
+
+                    b.Property<DateTime>("ImportedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("imported_at_utc");
+
+                    b.Property<DateTime>("ProducedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("produced_at_utc");
+
+                    b.Property<string>("SchemaVersion")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("schema_version");
+
+                    b.Property<int>("SecurityCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("security_count");
+
+                    b.Property<string>("SourceIdentity")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("source_identity");
+
+                    b.HasKey("SnapshotDigest");
+
+                    b.HasIndex("AsOfUtc")
+                        .HasDatabaseName("ix_paper_reference_snapshots_as_of");
+
+                    b.ToTable("paper_reference_snapshots", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_paper_reference_snapshots_counts", "security_count >= 0 AND company_count >= 0 AND identifier_count >= 0");
+
+                            t.HasCheckConstraint("ck_paper_reference_snapshots_digest", "snapshot_digest ~ '^[0-9a-f]{64}$'");
+                        });
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperSecurityReferenceVersionRecord", b =>
+                {
+                    b.Property<Guid>("SecurityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("security_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<DateTime>("EffectiveFromAsOfUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("effective_from_as_of_utc");
+
+                    b.Property<string>("InstrumentClass")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("instrument_class");
+
+                    b.Property<string>("InstrumentClassSource")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("instrument_class_source");
+
+                    b.Property<bool>("Present")
+                        .HasColumnType("boolean")
+                        .HasColumnName("present");
+
+                    b.Property<string>("RecordDigest")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("record_digest")
+                        .IsFixedLength();
+
+                    b.Property<string>("SnapshotDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("snapshot_digest")
+                        .IsFixedLength();
+
+                    b.HasKey("SecurityId", "Version");
+
+                    b.HasIndex("SnapshotDigest");
+
+                    b.HasIndex("SecurityId", "SnapshotDigest")
+                        .IsUnique()
+                        .HasDatabaseName("ux_paper_security_reference_versions_snapshot");
+
+                    b.ToTable("paper_security_reference_versions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_paper_security_reference_versions_class", "instrument_class IN ('Unknown', 'CommonEquity', 'PreferredEquity', 'Etf', 'Fund', 'Adr', 'Reit', 'Bond', 'Option', 'Other')");
+
+                            t.HasCheckConstraint("ck_paper_security_reference_versions_not_reserved", "security_id::text NOT LIKE 'c0a7ed00-0000-0000-0000-%'");
+
+                            t.HasCheckConstraint("ck_paper_security_reference_versions_present_digest", "(present AND record_digest IS NOT NULL) OR (NOT present AND record_digest IS NULL)");
+
+                            t.HasCheckConstraint("ck_paper_security_reference_versions_version", "version >= 1");
+                        });
+                });
+
             modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.RiskAssessmentRecord", b =>
                 {
                     b.Property<Guid>("AssessmentId")
@@ -3965,6 +4085,15 @@ namespace AI.Investment.Infrastructure.Persistence.Migrations
                     b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperAccountRecord", null)
                         .WithMany()
                         .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AI.Investment.Infrastructure.Persistence.Paper.PaperSecurityReferenceVersionRecord", b =>
+                {
+                    b.HasOne("AI.Investment.Infrastructure.Persistence.Paper.PaperReferenceSnapshotRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SnapshotDigest")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

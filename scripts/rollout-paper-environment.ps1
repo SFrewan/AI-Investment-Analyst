@@ -95,10 +95,11 @@ param(
     [Parameter(Mandatory)][ValidateSet('Guard', 'Census', 'Apply15', 'Backup', 'RestoreVerify', 'Preflight16', 'Apply16', 'Grants', 'Verify', 'RuntimeRehearsal', 'AppStart', 'Retention',
         'Disposable', 'DropDisposable', 'ResetDisposable', 'Scenario', 'PaperContent', 'PrecisionSale', 'SoakGenerate', 'SoakLayerB', 'SoakLayerC', 'SoakContinue',
         'Rehearse17', 'SoakHardening', 'Rehearse18', 'SoakHardening18', 'Rehearse19',
+        'ReferenceSnapshot', 'RehearseReadinessDeploy', 'ReadinessApply19', 'ReadinessApply20', 'ReadinessImportReference',
         'HardeningPreflight', 'HardeningQuiesce', 'HardeningApply17', 'HardeningRollback17', 'HardeningApply18', 'HardeningRollback18', 'HardeningValidate18',
         'HardeningTransition', 'HardeningDeepVerify', 'HardeningRestoreContinuation', 'HardeningSmoke')]
     [string] $Step,
-    [ValidateSet('pre16', 'post16', 'enablement', 'soak', 'hardening', 'hardening1b', 'pre17', 'post17', 'prenoreturn', 'posttransition')][string] $Label = 'pre16',
+    [ValidateSet('pre16', 'post16', 'enablement', 'soak', 'hardening', 'hardening1b', 'pre17', 'post17', 'prenoreturn', 'posttransition', 'prereadiness', 'postreadiness')][string] $Label = 'pre16',
     [string] $File = '',
     [int] $ExpectedMigrations = -1,
     [ValidateRange(1, 6)][int] $Phase = 1,
@@ -107,7 +108,9 @@ param(
     [ValidatePattern('^controlled-paper-soak-[1-9]$')][string] $SoakAccount = 'controlled-paper-soak-1',
     [ValidatePattern('^controlled-paper-[a-z0-9-]{1,48}$')][string] $Account = '',
     [string] $RolloutApproval = '',
-    [string] $TransitionApproval = ''
+    [string] $TransitionApproval = '',
+    [string] $ReadinessApproval = '',
+    [string] $Snapshot = ''
 )
 
 Set-StrictMode -Version Latest
@@ -118,7 +121,11 @@ $ErrorActionPreference = 'Stop'
 # one additionally needs the separate transition approval. A disposable -Database needs neither.
 $RolloutToken = 'AUTHORIZE_CONTROLLED_PAPER_HARDENING_ROLLOUT'
 $TransitionToken = 'AUTHORIZE_REAL_PAPER_V1_TO_V2_TRANSITION'
-$HardeningLabels = @('pre17', 'post17', 'prenoreturn', 'posttransition')
+$HardeningLabels = @('pre17', 'post17', 'prenoreturn', 'posttransition', 'prereadiness', 'postreadiness')
+# PAPER-REAL-READINESS-DEPLOY-PLAN-1: the data-foundation approval, checked before anything connects.
+$ReadinessToken = 'AUTHORIZE_PAPER_REAL_READINESS_MIGRATION19'
+$ReadinessMutatingSteps = @('ReadinessApply19', 'ReadinessApply20', 'ReadinessImportReference')
+if ($Database -eq 'ai_investment_paper' -and $Step -in $ReadinessMutatingSteps -and $ReadinessApproval -cne $ReadinessToken) { Write-Host "REFUSED: $Step on ai_investment_paper requires -ReadinessApproval $ReadinessToken (owner approval; it does not cover the dedicated account, real-security execution, network acquisition or Shari'ah approval)."; exit 9 }
 $HardeningMutatingSteps = @('HardeningApply17', 'HardeningRollback17', 'HardeningApply18', 'HardeningRollback18', 'HardeningValidate18', 'HardeningTransition', 'HardeningSmoke')
 if ($Database -eq 'ai_investment_paper' -and $Step -in $HardeningMutatingSteps) {
     if ($RolloutApproval -cne $RolloutToken) { Write-Host "REFUSED: $Step on ai_investment_paper requires -RolloutApproval $RolloutToken (owner approval)."; exit 9 }
@@ -149,6 +156,9 @@ $Migration16 = '20261103075910_PaperPersistence1'
 $Migration17 = '20261122131100_PaperHardening1A'
 $Migration18 = '20261123152034_PaperHardening1B'
 $Migration19 = '20261123203502_PaperRealReadiness1'
+$Migration20 = '20261124045601_PaperReferenceData1'
+$privilegePath20 = Join-Path $repo 'declarations/deployment/paper-reference-data-1-runtime-privileges.json'
+$manifest20Path = Join-Path $repo 'declarations/deployment/paper-reference-data-1-manifest.json'
 $privilegePath19 = Join-Path $repo 'declarations/deployment/paper-real-readiness-1-runtime-privileges.json'
 $manifest19Path = Join-Path $repo 'declarations/deployment/paper-real-readiness-1-manifest.json'
 $Mismatch = 'PAPER_ROLLOUT_TARGET_MISMATCH'
@@ -479,6 +489,46 @@ function Invoke-Rehearse19([string] $Phase, [string] $A, [string] $B, [string] $
     $rt = $null
 }
 
+# PAPER-REAL-READINESS-DEPLOY-PLAN-1: migration 20's manifest - created, applied to disposable copies only.
+function Get-Manifest20 {
+    $m = Get-Content -Raw $manifest20Path | ConvertFrom-Json
+    if ($m.Migration.MigrationId -ne $Migration20 -or $m.Migration.PreviousMigrationId -ne $Migration19 -or $m.Classification -ne 'CREATED_NOT_DEPLOYED' -or $m.Migration20AppliedToRealPaper -ne $false -or $m.Migration20AppliedToProduction -ne $false -or $m.ProductionApplyAuthorized -ne $false) { Write-Host 'STOP: the migration 20 manifest does not declare a created-not-deployed migration 20 after 19.'; exit 138 }
+    foreach ($s in @($m.ReviewedScripts.Up, $m.ReviewedScripts.Down, $m.RuntimePrivilegePolicy)) { if ((Sha256Text (Normalised $s.Path)) -ne $s.Sha256) { Write-Host "STOP: $($s.Path) does not match its reviewed digest."; exit 139 } }
+    $m
+}
+
+# The read-only Production session the Security Master export uses: database ai_investment, default_transaction_read_only on.
+function Get-ProductionReadOnly {
+    "Host=$($prod['host']);Port=$ProductionPort;Database=$ProductionDatabase;Username=$($prod['username']);Password=$($prod['password']);Options=-c default_transaction_read_only=on;Pooling=false"
+}
+
+# One phase of the gated readiness-deploy rehearsal or operator action (PaperReadinessDeployRehearsalTests), in its own process.
+function Invoke-ReadinessDeploy([string] $Phase, [hashtable] $Extra) {
+    $rt = Get-Runtime
+    $envT = @{ AIINV_PAPER_RD_PHASE = $Phase }
+    foreach ($k in $Extra.Keys) { $envT[$k] = $Extra[$k] }
+    Invoke-GatedTests 'FullyQualifiedName~PaperReadinessDeployRehearsalTests.Readiness_deploy_rehearsal' $envT "rd-$Phase" @($rt['password'], $migrator['password'], $prod['password']) 'artifacts/verify/paper-real-readiness-deploy-plan-1'
+    $rt = $null
+}
+
+function Get-PaperCs([string] $Name, [string] $Role) {
+    $c = if ($Role -eq 'paper_runtime') { Get-Runtime } else { $migrator }
+    "Host=127.0.0.1;Port=$PaperPort;Database=$Name;Username=$($c['username']);Password=$($c['password']);Pooling=false"
+}
+
+# Applies one reviewed migration script to the target (real only after the guard, the approval and the quiesce) and its grants.
+function Invoke-ReviewedApply([string] $Name, $Manifest, [string] $From, [string] $To, [int] $Expected, [string] $Policy) {
+    Assert-ReviewedScript $From $To $Manifest.ReviewedScripts.Up
+    $c = Get-Census $migrator -Database $Name
+    if ($c.Migrations -eq $Expected -and $c.LastMigration -eq $To) { Write-Host "ALREADY     $To is applied to $Name; nothing applied"; return }
+    if ($c.LastMigration -ne $From) { Write-Host "STOP: $Name is at $($c.Migrations) ($($c.LastMigration)), not $From."; exit 166 }
+    $t0 = [DateTime]::UtcNow
+    $r = Invoke-Pg 'psql.exe' $migrator @('-v', 'ON_ERROR_STOP=1', '-f', (Join-Path $repo $Manifest.ReviewedScripts.Up.Path)) -Database $Name
+    if (-not $r.Ok) { Write-Host "FAILED: $From -> $To on $($Name): $($r.Err)"; exit 167 }
+    Write-Host ("APPLIED     {0} -> {1} on {2} in {3:N0} ms" -f $From, $To, $Name, ([DateTime]::UtcNow - $t0).TotalMilliseconds)
+    Grant-Target $Name $Policy
+}
+
 function Get-Manifest18 {
     $m = Get-Content -Raw $manifest18Path | ConvertFrom-Json
     $known18 = ($m.Classification -eq 'CREATED_NOT_DEPLOYED' -and $m.Migration18AppliedToRealPaper -eq $false) -or ($m.Classification -eq 'DEPLOYED_REAL_PAPER' -and $m.Migration18AppliedToRealPaper -eq $true -and $m.Rollback.RollbackAllowed -eq $false)
@@ -779,7 +829,7 @@ switch ($Step) {
         # the dress rehearsal; its dumps go to backups\rehearsal, never among the real ones. Earlier labels: the real target only.
         if ($Database -ne $PaperDatabase -and $Label -notin $HardeningLabels) { Write-Host "STOP: the $Label backup is of $PaperDatabase only."; exit 22 }
         $c = Get-Census $migrator -Database $Database
-        $expected = switch ($Label) { 'pre16' { 15 } 'post17' { 17 } 'prenoreturn' { 18 } 'posttransition' { 18 } default { 16 } }
+        $expected = switch ($Label) { 'pre16' { 15 } 'post17' { 17 } 'prenoreturn' { 18 } 'posttransition' { 18 } 'prereadiness' { 18 } 'postreadiness' { 20 } default { 16 } }
         $content = Get-PaperContent $migrator -Database $Database
         if ($c.Migrations -ne $expected) { Write-Host "STOP: $Label backup expects $expected migrations, found $($c.Migrations)."; exit 20 }
         if ($Label -eq 'prenoreturn') {
@@ -1585,6 +1635,78 @@ select string_agg(line, E'\n' order by line) from (
             Invoke-Rehearse19 'post' $a $b $record $m
         }
         finally { foreach ($x in @($a, $b)) { if ($x) { Drop-Disposable $x } } }
+    }
+
+    # ===================================================================================================================
+    # PAPER-REAL-READINESS-DEPLOY-PLAN-1: the data foundation (migrations 19 and 20, policy-5 grants, the Security Master
+    # reference import). Against ai_investment_paper every step here refuses at load without -ReadinessApproval
+    # AUTHORIZE_PAPER_REAL_READINESS_MIGRATION19 (exit 9). That approval covers 19, 20, their grants and the import - NOT the
+    # dedicated account, NOT real-security execution, NOT network acquisition, NOT Shari'ah approval.
+    # ===================================================================================================================
+
+    # Read only: the canonical Security Master snapshot from Production, through a read-only session. No write anywhere.
+    'ReferenceSnapshot' {
+        Assert-PaperRolloutTarget
+        $dir = Join-Path $repo 'artifacts/verify/paper-real-readiness-deploy-plan-1'; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+        $out = if ($File) { $File } else { Join-Path $dir 'security-master-snapshot.json' }
+        if (Test-Path -LiteralPath $out) { Write-Host "STOP: $out exists; a snapshot is never overwritten."; exit 168 }
+        $before = Get-Census $prod -Database $ProductionDatabase
+        Invoke-ReadinessDeploy 'export' @{ AIINV_PAPER_RD_PRODUCTION_DB = (Get-ProductionReadOnly); AIINV_PAPER_RD_SNAPSHOT = $out }
+        $after = Get-Census $prod -Database $ProductionDatabase
+        if ($after.CensusSha256 -ne $before.CensusSha256) { Write-Host 'STOP: the Production census changed during a read-only export.'; exit 169 }
+        Write-Host "SNAPSHOT    $out sha256=$(Sha256File $out)  production-census-unchanged=$($after.CensusSha256 -eq $before.CensusSha256) ($($after.Migrations) migrations)"
+    }
+
+    # Disposable only: the whole foundation on two restores of -File, with -Snapshot; both dropped afterwards.
+    'RehearseReadinessDeploy' {
+        Assert-PaperRolloutTarget
+        if (-not $Snapshot -or -not (Test-Path -LiteralPath $Snapshot)) { Write-Host 'STOP: -Snapshot names a security-master snapshot from -Step ReferenceSnapshot.'; exit 170 }
+        $m19 = Get-Manifest19
+        $m20 = Get-Manifest20
+        $dir = Join-Path $repo 'artifacts/verify/paper-real-readiness-deploy-plan-1'; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+        $record = Join-Path $dir 'rd-pre-state.json'
+        $a = $null; $b = $null
+        try {
+            $a = New-DisposableFrom $File
+            $b = New-DisposableFrom $File
+            foreach ($x in @($a, $b)) { Grant-Target $x $privilegePath18 }
+            $common = @{ AIINV_PAPER_RD_RUNTIME_DB = (Get-PaperCs $a 'paper_runtime'); AIINV_PAPER_RD_OPERATOR_DB = (Get-PaperCs $a 'paper_migrator'); AIINV_PAPER_RD_CLEAN_DB = (Get-PaperCs $b 'paper_migrator')
+                AIINV_PAPER_RD_SNAPSHOT = $Snapshot; AIINV_PAPER_RD_RECORD = $record
+                AIINV_PAPER_RD_DOWN19_SQL = (Join-Path $repo $m19.ReviewedScripts.Down.Path); AIINV_PAPER_RD_DOWN20_SQL = (Join-Path $repo $m20.ReviewedScripts.Down.Path) }
+            Invoke-ReadinessDeploy 'pre' $common
+            foreach ($x in @($a, $b)) {
+                Invoke-ReviewedApply $x $m19 $Migration18 $Migration19 19 $privilegePath19
+                Invoke-ReviewedApply $x $m20 $Migration19 $Migration20 20 $privilegePath20
+            }
+            Invoke-ReadinessDeploy 'post' $common
+        }
+        finally { foreach ($x in @($a, $b)) { if ($x) { Drop-Disposable $x } } }
+    }
+
+    # FUTURE (PAPER-REAL-READINESS-DEPLOY): 18 -> 19 on the target, after a restore-verified prereadiness backup.
+    'ReadinessApply19' {
+        Assert-PaperRolloutTarget
+        Assert-WriterQuiesced $Database
+        $pre = $state[(Get-BackupKey 'prereadiness' $Database)]
+        if ($Database -eq $PaperDatabase -and ($null -eq $pre -or -not $pre['RestoreVerified'] -or (Sha256File $pre['File']) -ne $pre['Sha256'])) { Write-Host 'STOP: a fresh, restore-verified prereadiness backup is required first.'; exit 171 }
+        Invoke-ReviewedApply $Database (Get-Manifest19) $Migration18 $Migration19 19 $privilegePath19
+        Write-Host "READINESS19 $Database at $((Get-Census $migrator -Database $Database).Migrations) migrations; RealSecurityPaperEnabled stays false"
+    }
+
+    'ReadinessApply20' {
+        Assert-PaperRolloutTarget
+        Assert-WriterQuiesced $Database
+        Invoke-ReviewedApply $Database (Get-Manifest20) $Migration19 $Migration20 20 $privilegePath20
+        Write-Host "READINESS20 $Database at $((Get-Census $migrator -Database $Database).Migrations) migrations"
+    }
+
+    # FUTURE: the operator import of a -Snapshot into the target at migration 20. Registers SecurityMaster instruments; makes nothing eligible.
+    'ReadinessImportReference' {
+        Assert-PaperRolloutTarget
+        Assert-WriterQuiesced $Database
+        if (-not $Snapshot -or -not (Test-Path -LiteralPath $Snapshot)) { Write-Host 'STOP: -Snapshot names a security-master snapshot.'; exit 172 }
+        $token = if ($Database -eq $PaperDatabase) { $ReadinessApproval } else { '' }
+        Invoke-ReadinessDeploy 'import' @{ AIINV_PAPER_RD_OPERATOR_DB = (Get-PaperCs $Database 'paper_migrator'); AIINV_PAPER_RD_SNAPSHOT = $Snapshot; AIINV_PAPER_RD_TOKEN = $token }
     }
 
     'HardeningPreflight' {

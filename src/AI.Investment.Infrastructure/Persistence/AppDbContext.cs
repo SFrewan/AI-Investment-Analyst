@@ -242,6 +242,12 @@ public sealed class AppDbContext : DbContext
     /// <summary>PAPER-REAL-READINESS-1: the paper instrument registry. Read here; registered only by the operator.</summary>
     public DbSet<Paper.PaperInstrumentRecord> PaperInstruments => Set<Paper.PaperInstrumentRecord>();
 
+    /// <summary>PAPER-REAL-READINESS-DEPLOY-PLAN-1: the imported Security Master reference snapshots. Read here; written by the operator import.</summary>
+    public DbSet<Paper.PaperReferenceSnapshotRecord> PaperReferenceSnapshots => Set<Paper.PaperReferenceSnapshotRecord>();
+
+    /// <summary>PAPER-REAL-READINESS-DEPLOY-PLAN-1: the point-in-time reference state per security. Append-only.</summary>
+    public DbSet<Paper.PaperSecurityReferenceVersionRecord> PaperSecurityReferenceVersions => Set<Paper.PaperSecurityReferenceVersionRecord>();
+
     /// <summary>
     /// Commits domain changes. Throws <see cref="UnauthorizedWriteException"/> unless the
     /// Action/Policy seam has opened an authorisation window.
@@ -1010,7 +1016,8 @@ public sealed class AppDbContext : DbContext
         entry.Entity is Paper.PaperAccountRecord or Paper.PaperOrderRecord or Paper.PaperOrderTransitionRecord or Paper.PaperFillRecord
             or Paper.PaperAuditEntryRecord or Paper.PaperReconciliationItemRecord or Paper.PaperReconciliationSummaryRecord
             or Paper.RiskAssessmentRecord or Paper.RiskLimitResultRecord
-            or Paper.PaperAccountSnapshotRecord or Paper.PaperDigestTransitionRecord or Paper.PaperInstrumentRecord;
+            or Paper.PaperAccountSnapshotRecord or Paper.PaperDigestTransitionRecord or Paper.PaperInstrumentRecord
+            or Paper.PaperReferenceSnapshotRecord or Paper.PaperSecurityReferenceVersionRecord;
 
     /// <summary>The progress a paper header may record. Everything else about an account or an order is fixed at creation.</summary>
     private static bool IsPaperProgressUpdate(EntityEntry entry)

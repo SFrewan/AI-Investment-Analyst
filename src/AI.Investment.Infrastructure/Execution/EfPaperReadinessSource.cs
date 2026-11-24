@@ -95,14 +95,35 @@ public sealed class EfPaperReadinessSource(
             }
         }
 
+        // PAPER-REAL-READINESS-DEPLOY-PLAN-1: the latest imported reference state, when migration 20 is applied. Unknown
+        // instrument class stays null (NotEvaluable); a security the latest snapshot no longer lists is ended.
+        bool? classSupported = null;
+        bool? inLatestSnapshot = null;
+
+        if (await PaperPersistenceMigration.IsReferenceDeployedAsync(db, cancellationToken).ConfigureAwait(false))
+        {
+            var id = securityId.Value;
+
+            if (await db.PaperSecurityReferenceVersions.AsNoTracking().Where(v => v.SecurityId == id).OrderByDescending(v => v.Version)
+                    .Select(v => new { v.Present, v.InstrumentClass }).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false) is { } version)
+            {
+                inLatestSnapshot = version.Present;
+                classSupported = InstrumentClassPolicy.Supported(Enum.TryParse<InstrumentClass>(version.InstrumentClass, out var parsed) ? parsed : InstrumentClass.Unknown);
+            }
+            else if (await db.PaperReferenceSnapshots.AsNoTracking().AnyAsync(cancellationToken).ConfigureAwait(false))
+            {
+                inLatestSnapshot = false;
+            }
+        }
+
         var maxAge = runtime.RiskPolicy?.Limits.For(Domain.Limits.LimitKind.MaxMarketDataAge, Capability.SimulatedExecution)?.Duration ?? TimeSpan.FromMinutes(15);
 
         // No real-security market data is acquired anywhere in this stage, the master records no instrument class, and no
         // order for a real security is ever assessed: those facts stay unknown (NotEvaluable), never assumed.
         return new RealSecurityEligibilityFacts(
-            securityId, asOfUtc, inMaster, kind, InstrumentClassSupported: null, ListingStatus: null, MarketData: null, maxAge,
+            securityId, asOfUtc, inMaster, kind, classSupported, ListingStatus: null, MarketData: null, maxAge,
             AccountRisk: null, StrategyRisk: null, state, reconciliation, eligibility.Evaluate(securityId),
-            environment.RealSecurityPaperEnabled, environment.LiveVenueEnabled, killSwitch);
+            environment.RealSecurityPaperEnabled, environment.LiveVenueEnabled, killSwitch, inLatestSnapshot);
     }
 
     private static StrategyView View(StrategyDefinition s, string state, Domain.Risk.StrategyExposure? e, int? openOrders, string? latestDecision, DateTime? latestAt)

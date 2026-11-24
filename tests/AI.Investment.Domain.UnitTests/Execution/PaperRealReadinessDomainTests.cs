@@ -269,7 +269,7 @@ public sealed class PaperRealReadinessDomainTests
         AccountExecutionState? state = AccountExecutionState.Normal, bool? reconciliation = false, bool realSwitch = true, bool live = false,
         KillSwitchState kill = KillSwitchState.Disengaged) =>
         new(security ?? Real, T0, inMaster, kind, instrument, listing, market ?? new RealSecurityMarketData(M(10m), T0.AddMinutes(-1), "evidence:1", true),
-            TimeSpan.FromMinutes(15), account, strategy, state, reconciliation, new FinalShariahExecutionEligibilityGate().Evaluate(security ?? Real), realSwitch, live, kill);
+            TimeSpan.FromMinutes(15), account, strategy, state, reconciliation, new FinalShariahExecutionEligibilityGate().Evaluate(security ?? Real), realSwitch, live, kill, InLatestReferenceSnapshot: true);
 
     private static RealSecurityGateResult Gate(RealSecurityEligibilityBreakdown b, RealSecurityGate gate) => b.Gates.Single(g => g.Gate == gate);
 

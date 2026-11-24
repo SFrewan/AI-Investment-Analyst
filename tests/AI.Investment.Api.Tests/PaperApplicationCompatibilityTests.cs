@@ -238,7 +238,8 @@ public sealed class PaperApplicationCompatibilityTests : IClassFixture<ApiFactor
         // The clone is at the newest migration: PAPER-HARDENING-1B's 18 is the schema this build's sources read (16 + 17's
         // paper_reconciliations + 18's @2 columns, snapshots and anchors).
         // PAPER-REAL-READINESS-1: and 19 (the instrument registry and strategy columns).
-        Assert.StartsWith("19|1|1|", before, StringComparison.Ordinal);
+        // PAPER-REAL-READINESS-DEPLOY-PLAN-1: and 20 (the Security Master reference provenance and state).
+        Assert.StartsWith("20|1|1|", before, StringComparison.Ordinal);
         Assert.Equal(before, await clone.ScalarAsync(Census));
     }
 }

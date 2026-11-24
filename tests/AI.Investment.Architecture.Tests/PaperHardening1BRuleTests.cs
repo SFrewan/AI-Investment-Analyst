@@ -93,9 +93,11 @@ public sealed partial class PaperHardening1BRuleTests
 
         var migrations = Directory.EnumerateFiles(Path.Combine(Root(), "src", "AI.Investment.Infrastructure", "Persistence", "Migrations"), "2*.cs")
             .Where(f => !f.EndsWith(".Designer.cs", StringComparison.Ordinal)).Select(Path.GetFileNameWithoutExtension).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(19, migrations.Count);
+        // PAPER-REAL-READINESS-DEPLOY-PLAN-1 appends migration 20.
+        Assert.Equal(20, migrations.Count);
         Assert.Equal(PaperPersistenceMigration.Hardening1BId, migrations[17]);
-        Assert.Equal(PaperPersistenceMigration.RealReadiness1Id, migrations[^1]);
+        Assert.Equal(PaperPersistenceMigration.RealReadiness1Id, migrations[18]);
+        Assert.Equal(PaperPersistenceMigration.ReferenceData1Id, migrations[^1]);
     }
 
     [Fact]

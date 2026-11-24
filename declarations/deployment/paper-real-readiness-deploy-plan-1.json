@@ -1,0 +1,134 @@
+{
+  "Schema": "paper-real-readiness-deploy-plan@1",
+  "Stage": "PAPER-REAL-READINESS-DEPLOY-PLAN-1",
+  "Parent": "PAPER-REAL-READINESS-1 (4e88251)",
+  "Mode": "PLAN / VERIFY / REHEARSE ONLY",
+  "Report": "artifacts/verify/paper-real-readiness-deploy-plan-1.md",
+  "Target": {
+    "Database": "ai_investment_paper",
+    "Port": 5433,
+    "ClusterSystemIdentifier": "7703897153962947100",
+    "CurrentMigration": "20261123152034_PaperHardening1B (18)",
+    "CurrentRuntimePolicy": 3,
+    "Accounts": ["controlled-paper-soak-1", "controlled-paper-soak-2", "controlled-paper-synthetic-1"],
+    "AccountDigestVersion": 2
+  },
+  "Source": {
+    "Database": "ai_investment",
+    "Port": 5432,
+    "ClusterSystemIdentifier": "7678349747360292516",
+    "Access": "READ-ONLY session (default_transaction_read_only=on); census verified unchanged before and after the export",
+    "Securities": 55,
+    "Companies": 55,
+    "Identifiers": 94
+  },
+  "Migrations": {
+    "Migration19": {
+      "Id": "20261123203502_PaperRealReadiness1",
+      "Manifest": "declarations/deployment/paper-real-readiness-1-manifest.json",
+      "UpSha256Prefix": "62f76f645a6db3cc",
+      "Policy": 4,
+      "Status": "PLANNED_NOT_DEPLOYED"
+    },
+    "Migration20": {
+      "Id": "20261124045601_PaperReferenceData1",
+      "Manifest": "declarations/deployment/paper-reference-data-1-manifest.json",
+      "UpSha256Prefix": "510e6cd533cf8497",
+      "Policy": 5,
+      "Status": "CREATED_NOT_DEPLOYED",
+      "Purpose": "Reference snapshot provenance and append-only point-in-time security reference versions in Paper's local copy of the Security Master."
+    },
+    "RuntimeCompatibility": "The shipping build requires 16-19; 20 is optional (the reference gate is NotEvaluable without it)."
+  },
+  "SecurityMasterCopy": {
+    "Direction": "Production (read-only) -> canonical snapshot file -> Paper (operator import). No cross-database runtime dependency.",
+    "SnapshotSchema": "security-master-snapshot@1",
+    "RehearsalSnapshotContentDigest": "e7f7c7b1765c93e4fc5f6829a3e695b67f69bb44df76d7df2d2c460638384d3d",
+    "RehearsalSnapshotFileSha256": "7d67839fa5a8653c46f6628447077d439e2817dd2fbd35f8828cd719311cda75",
+    "RehearsalSnapshotUse": "Rehearsal evidence only. The real import uses a fresh snapshot taken during the authorised rollout.",
+    "IdentityRule": "SecurityId and CompanyId are copied verbatim; identity is never resolved by ticker, symbol, name or CIK.",
+    "Refusals": ["ContentDigestMismatch", "SchemaVersionUnsupported", "DuplicateSecurityId", "DuplicateCompanyId", "DuplicateIdentifierId", "InvalidTemporalRange", "ReservedSyntheticIdentity", "CompanyMissingFromSnapshot", "SnapshotOlderThanLatestImport", "SecurityCompanyMutation", "SyntheticIdentityCollision", "IdentifierMutation"],
+    "PointInTime": "Identifier intervals are kept; only closing an open valid_to is accepted. A security missing from a later snapshot receives an ended version (present=false); nothing is deleted. Reference tables refuse UPDATE and DELETE for every role."
+  },
+  "InstrumentClass": {
+    "Model": "InstrumentClass { Unknown, CommonEquity, PreferredEquity, Etf, Fund, Adr, Reit, Bond, Option, Other }; only CommonEquity in scope",
+    "Source": "NONE - NoAuthoritativeInstrumentClassSource. Production holds no instrument-type, listing, venue or currency data.",
+    "CurrentValueForAll55": "Unknown -> InstrumentEligibility NotEvaluable",
+    "Rule": "Never inferred from ticker format, name or CIK."
+  },
+  "DedicatedAccount": {
+    "AccountId": "controlled-real-security-paper-1",
+    "Status": "DESIGNED_NOT_CREATED",
+    "InitialPaperCapital": "OWNER_DECISION_REQUIRED",
+    "Currency": "USD (matches the controlled declaration; owner may change)",
+    "Instruments": "SecurityMaster-registered only; synthetic instruments never",
+    "Strategies": "Owner-approved real strategies only; none approved; the controlled synthetic strategy stays synthetic-only",
+    "AuthorizesExecution": false
+  },
+  "Strategies": {
+    "RealStrategies": "DEFINED_NOT_ENABLED",
+    "RiskCapValues": "OWNER_DECISION_REQUIRED (none invented)",
+    "SyntheticStrategy": "synthetic-only"
+  },
+  "ProjectContactDeploymentValue": "OWNER_INPUT_REQUIRED",
+  "Shariah": "QualifiedExternalShariahApproval PENDING; the Shari'ah gate has no passing branch; no determination created.",
+  "Rehearsal": {
+    "Backup": "C:/PostgreSQL/paper-16/backups/ai_investment_paper-20261123T185241Z-fd69502-posttransition.dump",
+    "Copies": "two disposable restores per run (operator copy and clean-rollback copy), dropped afterwards",
+    "Runs": 2,
+    "Result": "GREEN both runs",
+    "Evidence": [
+      "18 -> 19 -> 20 from reviewed scripts (regenerated = reviewed), policy-5 grants",
+      "headers, snapshots, anchors, fills, ledger, positions, audit, orders, assessments unchanged by 19, 20 and the import",
+      "risk projection healthy; history verified GREEN for all three accounts",
+      "import Imported: 55 securities, 94 identifiers, 55 versions, 55 SecurityMaster registrations; re-import AlreadyImported",
+      "four registry foreign keys validated; no orphan, no reserved id, no synthetic collision",
+      "55-security wall: 55 checked, 0 executable (Shari'ah pending, switch false, class NotEvaluable)",
+      "TEST-ONLY account rehearsal-test-only-real-security-paper funded with explicitly test-labelled 1000 USD; real-security order refused, 0 orders",
+      "20 -> 19 refused after import (PaperReferenceData1RollbackRefused); clean copy 20 -> 19 -> 18 restores the recorded state"
+    ]
+  },
+  "FutureApproval": {
+    "Token": "AUTHORIZE_PAPER_REAL_READINESS_MIGRATION19",
+    "Covers": ["migration 19", "migration 20", "policy 4 and policy 5 grants", "Security Master reference import"],
+    "DoesNotCover": ["dedicated account creation or funding", "real-security execution", "network acquisition", "Shari'ah approval", "RealSecurityPaperEnabled"]
+  },
+  "FutureSequence": [
+    "Owner gives AUTHORIZE_PAPER_REAL_READINESS_MIGRATION19",
+    "-Step HardeningPreflight; read-only census (expect 18, policy 3)",
+    "Quiesce the writer",
+    "-Step Backup -Label prereadiness; -Step RestoreVerify -Label prereadiness",
+    "-Step ReadinessApply19 -ReadinessApproval <token>  (18 -> 19, policy 4)",
+    "-Step ReadinessApply20 -ReadinessApproval <token>  (19 -> 20, policy 5)",
+    "-Step ReferenceSnapshot  (fresh read-only Production export)",
+    "-Step ReadinessImportReference -Snapshot <file> -ReadinessApproval <token>",
+    "-Step Backup -Label postreadiness; -Step RestoreVerify -Label postreadiness",
+    "Read-only verification: census 20, history GREEN, wall 55 checked 0 executable",
+    "-Step AppStart; RealSecurityPaperEnabled stays false"
+  ],
+  "Rollback": "Before import: reviewed down scripts 20 -> 19 -> 18 (clean). After import: forward fix only (reference evidence is append-only); restore from the prereadiness backup is the last resort.",
+  "ReadinessFlags": {
+    "PlanOnly": "YES",
+    "Migration19ExactIdVerified": "YES",
+    "Migration19ReviewedSqlVerified": "YES",
+    "SecurityMasterExportDesigned": "YES",
+    "SecurityMasterImportDesigned": "YES",
+    "SecurityMasterPointInTimePreserved": "YES",
+    "ProductionReadOnlySource": "YES",
+    "InstrumentClassModelResolved": "YES",
+    "InstrumentClassSourceResolved": "NO",
+    "DedicatedRealSecurityPaperAccountDesigned": "YES",
+    "RealStrategyPolicyDesigned": "YES",
+    "DisposableMigration19RehearsalGreen": "YES",
+    "SecurityMasterImportRehearsalGreen": "YES",
+    "RealSecurityWall55Of55": "YES",
+    "RealPaperWrite": "NO",
+    "ProductionWrite": "NO",
+    "DedicatedRealSecurityPaperAccountCreated": "NO",
+    "RealStrategyRiskValuesApproved": "NO",
+    "ProjectContactDeploymentValueAvailable": "NO",
+    "RealSecurityPaperEnabled": "NO",
+    "LiveVenueEnabled": "NO",
+    "QualifiedExternalShariahApproval": "PENDING"
+  }
+}

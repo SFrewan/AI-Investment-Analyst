@@ -126,7 +126,7 @@ internal static partial class PaperRuntimeWorkload
             var killSwitch = await new DatabaseAndEnvironmentKillSwitch(db, new StaticSafety(), NullLogger<DatabaseAndEnvironmentKillSwitch>.Instance).ReadAsync();
 
             if (risk.State != RiskRecordState.Available || risk.Assessments.Count < 2 || paper.Persistence != PaperPersistenceState.Persisted
-                || environment.MigrationState != "Migration19Applied" || killSwitch == Domain.Enums.KillSwitchState.Unknown)
+                || environment.MigrationState != "Migration20Applied" || killSwitch == Domain.Enums.KillSwitchState.Unknown)
             {
                 throw new InvalidOperationException($"read sources did not answer: risk {risk.State}, paper {paper.Persistence}, migration {environment.MigrationState}, kill switch {killSwitch}");
             }

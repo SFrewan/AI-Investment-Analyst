@@ -1,0 +1,399 @@
+{
+  "Schema": "runtime-privilege-policy@1",
+  "Stage": "PAPER-REAL-READINESS-DEPLOY-PLAN-1",
+  "PolicyVersion": 5,
+  "Supersedes": "declarations/deployment/paper-real-readiness-1-runtime-privileges.json (policy 4, migration 19). Policy 3 stays the DEPLOYED grants of ai_investment_paper at migration 18 until a rollout applies 19 and 20.",
+  "AppliesToMigration": "20261124045601_PaperReferenceData1",
+  "Change": "Policy 4, with: paper_reference_snapshots SELECT and paper_security_reference_versions SELECT (the real-security eligibility breakdown reads the latest imported reference state - present or ended, instrument class). Both tables are written only by the operator import (paper_migrator) and refuse UPDATE and DELETE for every role; the runtime has no INSERT on them. No other change.",
+  "Role": "paper_runtime",
+  "Database": "ai_investment_paper",
+  "Schema_": "public",
+  "SchemaPrivileges": [
+    "USAGE"
+  ],
+  "DatabasePrivileges": [
+    "CONNECT"
+  ],
+  "Default": "DENY. A table not granted below gets nothing; there is no ALTER DEFAULT PRIVILEGES entry for paper_runtime, so a table a future migration creates is unreachable until a reviewed stage grants it.",
+  "Derivation": "From the shipping code, measured: PaperRuntimePrivilegeDerivationTests runs EfPaperAccountStore (first, incremental, reconciliation, atomic-risk and threshold-snapshot saves; @1 read-only and @2 bounded loads), the historical lookups (idempotency key, fill id, orders changed after a watermark), an operator-transitioned account then advanced by the runtime, EfRiskAssessmentStore/Source, EfPaperExecutionStateSource, EfPaperOperationsReadSource, ConfiguredRuntimeEnvironment and DatabaseAndEnvironmentKillSwitch against migration 18, captures every runtime command (operator setup excluded), and requires the (table, verb, column) set to equal this declaration exactly.",
+  "Tables": [
+    {
+      "Table": "__EFMigrationsHistory",
+      "Select": true,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "ConfiguredRuntimeEnvironment and PaperPersistenceMigration.IsDeployedAsync read GetAppliedMigrationsAsync (dashboard migration state, schema-deployed check). Never written by the runtime: migrations run as paper_migrator."
+    },
+    {
+      "Table": "kill_switch",
+      "Select": true,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "DatabaseAndEnvironmentKillSwitch.ReadAsync (OperationsObservatory status and paper views). An unreadable switch reads Unknown, i.e. engaged."
+    },
+    {
+      "Table": "paper_accounts",
+      "Select": true,
+      "Insert": true,
+      "UpdateColumns": [
+        "state",
+        "reconciliation_required",
+        "sequence",
+        "ledger_entry_count",
+        "history_head",
+        "ledger_head",
+        "digest_v2_commitment",
+        "state_digest_v2",
+        "last_snapshot_sequence"
+      ],
+      "Reason": "EfPaperAccountStore: insert on an @2-native first save (digest_version 2, the @2 heads, no @1 digests); the @2 header advance under WHERE sequence = <stored> AND digest_version = 2 updates exactly these nine columns. account_id, currency, digest_version and the frozen @1 state_digest / audit_digest are never updated by the runtime."
+    },
+    {
+      "Table": "paper_account_digest_transitions",
+      "Select": true,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "EfPaperAccountStore @2 load: a Transition snapshot must match its anchor. The anchor is INSERTed only by the operator transition (PaperDigestTransitionOperator, a separate controlled role); paper_runtime never writes it."
+    },
+    {
+      "Table": "paper_account_snapshots",
+      "Select": true,
+      "Insert": true,
+      "UpdateColumns": [],
+      "Reason": "EfPaperAccountStore: the threshold snapshot INSERT in the save transaction (first save at or past last_snapshot_sequence + 500) and the @2 load (newest valid snapshot, then older on fallback). Never updated or deleted by the runtime: retention is the operator PaperSnapshotMaintenance.PruneAsync."
+    },
+    {
+      "Table": "paper_orders",
+      "Select": true,
+      "Insert": true,
+      "UpdateColumns": [
+        "state",
+        "filled_quantity",
+        "remaining_quantity",
+        "needs_reconciliation",
+        "last_transition_sequence"
+      ],
+      "Reason": "EfPaperAccountStore.StageRecords: insert on admission; order progress marks exactly these five properties modified. The intent (security, side, quantity, prices, idempotency key, mode) is never updated."
+    },
+    {
+      "Table": "paper_order_transitions",
+      "Select": true,
+      "Insert": true,
+      "UpdateColumns": [],
+      "Reason": "Append-only: EfPaperAccountStore appends transitions above the stored sequence; LoadAsync reads them."
+    },
+    {
+      "Table": "paper_fills",
+      "Select": true,
+      "Insert": true,
+      "UpdateColumns": [],
+      "Reason": "Append-only: one row per FillApplied audit entry; LoadAsync reads them."
+    },
+    {
+      "Table": "paper_instruments",
+      "Select": true,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "PAPER-REAL-READINESS-1: EfPaperReadinessSource reads the registered instrument kind (Synthetic or SecurityMaster) for the eligibility breakdown. The registry is written only by the operator (paper_migrator); the runtime has no INSERT, UPDATE or DELETE on it."
+    },
+    {
+      "Table": "paper_reference_snapshots",
+      "Select": true,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "PAPER-REAL-READINESS-DEPLOY-PLAN-1: EfPaperReadinessSource reads whether any reference snapshot is held. Written only by the operator import; append-only for every role."
+    },
+    {
+      "Table": "paper_security_reference_versions",
+      "Select": true,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "PAPER-REAL-READINESS-DEPLOY-PLAN-1: EfPaperReadinessSource reads the latest reference version (present / ended, instrument class). Written only by the operator import; append-only for every role."
+    },
+    {
+      "Table": "paper_audit_entries",
+      "Select": true,
+      "Insert": true,
+      "UpdateColumns": [],
+      "Reason": "Append-only audit; LoadAsync reads it."
+    },
+    {
+      "Table": "paper_reconciliation_items",
+      "Select": true,
+      "Insert": true,
+      "UpdateColumns": [],
+      "Reason": "Append-only reconciliation history (V1: every comparison; V2: the exceptions only); LoadAsync reads it."
+    },
+    {
+      "Table": "paper_reconciliations",
+      "Select": true,
+      "Insert": true,
+      "UpdateColumns": [],
+      "Reason": "PAPER-HARDENING-1A, append-only reconciliation-persistence@2 summaries: EfPaperAccountStore.StageRecords inserts one per new reconciliation; LoadAsync reads them. Never updated."
+    },
+    {
+      "Table": "ledger_entries",
+      "Select": true,
+      "Insert": true,
+      "UpdateColumns": [],
+      "Reason": "Append-only capital ledger: paper entries carry paper_account_id and paper_ordinal; LoadAsync reads them."
+    },
+    {
+      "Table": "position_events",
+      "Select": true,
+      "Insert": true,
+      "UpdateColumns": [],
+      "Reason": "Append-only position events keyed by security_id and sequence; LoadAsync reads them."
+    },
+    {
+      "Table": "risk_assessments",
+      "Select": true,
+      "Insert": true,
+      "UpdateColumns": [],
+      "Reason": "Append-only: EfRiskAssessmentStore.AppendAsync; EfRiskAssessmentSource.RecentAsync reads."
+    },
+    {
+      "Table": "risk_limit_results",
+      "Select": true,
+      "Insert": true,
+      "UpdateColumns": [],
+      "Reason": "Append-only: EfRiskAssessmentStore.AppendAsync; EfRiskAssessmentSource.RecentAsync reads."
+    },
+    {
+      "Table": "action_executions",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "approval_tokens",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "audit_records",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "autonomy_grants",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "companies",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Research reference data; not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "corporate_actions",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Research evidence; not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "data_sources",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Data plane; source seeding is disabled and is not a paper function."
+    },
+    {
+      "Table": "determinations",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Research conclusions; not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "escalations",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Operating cycles are disabled; not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "ingestion_runs",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Data plane; not a paper function."
+    },
+    {
+      "Table": "listing_events",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Reference data; not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "listings",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Reference data; not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "live_venue_authorizations",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Live is disabled; no live authorisation may be read or created here."
+    },
+    {
+      "Table": "observations",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Research evidence; not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "operating_cycles",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Operating cycles are disabled (OperationsHost:RunCycles false)."
+    },
+    {
+      "Table": "opportunities",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "outbox_messages",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Outbox dispatch is disabled (OperationsHost:RunOutboxDispatcher false)."
+    },
+    {
+      "Table": "processed_actions",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "promotion_warrants",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "provider_exchanges",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Data plane; no provider is called."
+    },
+    {
+      "Table": "quarantined_payloads",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Data plane; not a paper function."
+    },
+    {
+      "Table": "securities",
+      "Select": true,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "PAPER-REAL-READINESS-1: EfPaperReadinessSource.ReadFactsAsync reads whether a SecurityId exists in the Security Master (the SecurityMasterIntegrity gate of the real-security eligibility breakdown). Read only; never written by the runtime."
+    },
+    {
+      "Table": "security_identifiers",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Reference data; no ticker is mapped to a SecurityId."
+    },
+    {
+      "Table": "shadow_decisions",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Shadow is decide-and-record only and not part of the paper store."
+    },
+    {
+      "Table": "universe_memberships",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Research universe; not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "universes",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Research universe; not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "unreplayable_evidence",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Research evidence ledger; not a paper function."
+    },
+    {
+      "Table": "venues",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Reference data; not used by the paper store or the operations read models."
+    },
+    {
+      "Table": "watches",
+      "Select": false,
+      "Insert": false,
+      "UpdateColumns": [],
+      "Reason": "Watches fire operating cycles, which are disabled."
+    }
+  ],
+  "Sequences": [],
+  "SequencesNote": "Migrations 1-18 create no sequence, serial or identity column; every key is supplied by the application. No sequence privilege is granted.",
+  "AppendOnlyTables": [
+    "paper_order_transitions",
+    "paper_fills",
+    "paper_audit_entries",
+    "paper_reconciliation_items",
+    "paper_reconciliations",
+    "ledger_entries",
+    "position_events",
+    "risk_assessments",
+    "risk_limit_results",
+    "paper_account_snapshots",
+    "paper_account_digest_transitions"
+  ],
+  "ExplicitlyDenied": [
+    "DELETE and TRUNCATE on every table",
+    "UPDATE on every append-only table and on every column not listed",
+    "REFERENCES and TRIGGER",
+    "CREATE on the database and on schema public; TEMP",
+    "any table the declaration does not grant, including __EFMigrationsHistory writes",
+    "role attributes SUPERUSER, CREATEDB, CREATEROLE, REPLICATION, BYPASSRLS; membership in any role (pg_read_server_files, pg_write_server_files, pg_execute_server_program, ...)",
+    "ALTER SYSTEM, pg_reload_conf, server file access",
+    "CONNECT to any database other than ai_investment_paper; any role on the Production cluster",
+    "UPDATE of paper_accounts.digest_version, state_digest and audit_digest",
+    "INSERT on paper_account_digest_transitions",
+    "DELETE on paper_account_snapshots (retention is an operator step)",
+    "INSERT, UPDATE and DELETE on paper_instruments: registering an instrument is an operator act",
+    "INSERT, UPDATE and DELETE on paper_reference_snapshots and paper_security_reference_versions: importing reference data is an operator act"
+  ],
+  "AdvisoryLock": "Every @2 save takes pg_advisory_xact_lock(hashtextextended('paper-account:' || account_id, 0)); advisory lock functions are PUBLIC-executable built-ins and need no grant.",
+  "SharedTableGuard": "Closed at the database by migration 17: BEFORE INSERT OR UPDATE row triggers on ledger_entries and position_events refuse a paper_runtime row without paper_account_id and paper_ordinal (ledger) or paper_account_id, security_id and sequence (positions) - check_violation, constraint paper_marker_guard. Scoped by session_user / current_user = paper_runtime; other roles unchanged. paper_runtime holds no TRIGGER privilege and owns nothing, so it cannot disable, alter or drop the guard.",
+  "Secrets": "none"
+}
