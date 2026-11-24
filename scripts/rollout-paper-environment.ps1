@@ -95,7 +95,7 @@ param(
     [Parameter(Mandatory)][ValidateSet('Guard', 'Census', 'Apply15', 'Backup', 'RestoreVerify', 'Preflight16', 'Apply16', 'Grants', 'Verify', 'RuntimeRehearsal', 'AppStart', 'Retention',
         'Disposable', 'DropDisposable', 'ResetDisposable', 'Scenario', 'PaperContent', 'PrecisionSale', 'SoakGenerate', 'SoakLayerB', 'SoakLayerC', 'SoakContinue',
         'Rehearse17', 'SoakHardening', 'Rehearse18', 'SoakHardening18', 'Rehearse19',
-        'ReferenceSnapshot', 'RehearseReadinessDeploy', 'ReadinessApply19', 'ReadinessApply20', 'ReadinessImportReference',
+        'ReferenceSnapshot', 'RehearseReadinessDeploy', 'ReadinessApply19', 'ReadinessApply20', 'ReadinessImportReference', 'ReadinessVerify', 'RehearseReadinessVerify',
         'HardeningPreflight', 'HardeningQuiesce', 'HardeningApply17', 'HardeningRollback17', 'HardeningApply18', 'HardeningRollback18', 'HardeningValidate18',
         'HardeningTransition', 'HardeningDeepVerify', 'HardeningRestoreContinuation', 'HardeningSmoke')]
     [string] $Step,
@@ -503,12 +503,25 @@ function Get-ProductionReadOnly {
 }
 
 # One phase of the gated readiness-deploy rehearsal or operator action (PaperReadinessDeployRehearsalTests), in its own process.
-function Invoke-ReadinessDeploy([string] $Phase, [hashtable] $Extra) {
+function Invoke-ReadinessDeploy([string] $Phase, [hashtable] $Extra, [string] $Tag = '', [string] $LogDir = 'artifacts/verify/paper-real-readiness-deploy-plan-1') {
     $rt = Get-Runtime
     $envT = @{ AIINV_PAPER_RD_PHASE = $Phase }
     foreach ($k in $Extra.Keys) { $envT[$k] = $Extra[$k] }
-    Invoke-GatedTests 'FullyQualifiedName~PaperReadinessDeployRehearsalTests.Readiness_deploy_rehearsal' $envT "rd-$Phase" @($rt['password'], $migrator['password'], $prod['password']) 'artifacts/verify/paper-real-readiness-deploy-plan-1'
+    if (-not $Tag) { $Tag = "rd-$Phase" }
+    Invoke-GatedTests 'FullyQualifiedName~PaperReadinessDeployRehearsalTests.Readiness_deploy_rehearsal' $envT $Tag @($rt['password'], $migrator['password'], $prod['password']) $LogDir
     $rt = $null
+}
+
+# PAPER-REAL-READINESS-DEPLOY-1: the read-only verification of $Name; both sessions are READ-ONLY on the server.
+$readinessDeployLog = 'artifacts/verify/paper-real-readiness-deploy-1'
+$readinessDeployDir = Join-Path $repo $readinessDeployLog
+function Invoke-ReadinessVerify([string] $Name, [int] $Expected, [string] $Record, [string] $Snap) {
+    if (-not (Test-Path $readinessDeployDir)) { New-Item -ItemType Directory -Force $readinessDeployDir | Out-Null }
+    $ro = ';Options=-c default_transaction_read_only=on'
+    $envV = @{ AIINV_PAPER_RD_RUNTIME_DB = (Get-PaperCs $Name 'paper_runtime') + $ro; AIINV_PAPER_RD_OPERATOR_DB = (Get-PaperCs $Name 'paper_migrator') + $ro
+        AIINV_PAPER_RD_EXPECTED_MIGRATIONS = "$Expected"; AIINV_PAPER_RD_RECORD = $Record; AIINV_PAPER_RD_RECORD_MODE = $(if ($Expected -eq 18) { 'write' } else { 'compare' }) }
+    if ($Snap) { $envV['AIINV_PAPER_RD_SNAPSHOT'] = $Snap }
+    Invoke-ReadinessDeploy 'verify' $envV "rd-verify-$Expected-$Name" $readinessDeployLog
 }
 
 function Get-PaperCs([string] $Name, [string] $Role) {
@@ -1707,6 +1720,48 @@ select string_agg(line, E'\n' order by line) from (
         if (-not $Snapshot -or -not (Test-Path -LiteralPath $Snapshot)) { Write-Host 'STOP: -Snapshot names a security-master snapshot.'; exit 172 }
         $token = if ($Database -eq $PaperDatabase) { $ReadinessApproval } else { '' }
         Invoke-ReadinessDeploy 'import' @{ AIINV_PAPER_RD_OPERATOR_DB = (Get-PaperCs $Database 'paper_migrator'); AIINV_PAPER_RD_SNAPSHOT = $Snapshot; AIINV_PAPER_RD_TOKEN = $token }
+    }
+
+    # PAPER-REAL-READINESS-DEPLOY-1: read-only verification through server-enforced READ-ONLY sessions; no approval needed.
+    # -ExpectedMigrations 18 records the existing paper state (never overwritten); -ExpectedMigrations 20 -Snapshot <imported>
+    # proves it unchanged, history and risk GREEN, the registry and identities sound, and the wall 0 executable.
+    'ReadinessVerify' {
+        Assert-PaperRolloutTarget
+        if ($ExpectedMigrations -notin 18, 20) { Write-Host 'STOP: -ExpectedMigrations is 18 (record) or 20 (compare).'; exit 174 }
+        $key = "ReadinessRecord_$Database"
+        if ($ExpectedMigrations -eq 18) {
+            $record = Join-Path $readinessDeployDir "state-$Database-$((Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')).json"
+            Invoke-ReadinessVerify $Database 18 $record ''
+            $state[$key] = $record; Save-State $state; Write-Host "RECORDED    $record"
+        }
+        else {
+            if (-not $state.ContainsKey($key) -or -not (Test-Path -LiteralPath $state[$key])) { Write-Host 'STOP: no state record; run -ExpectedMigrations 18 before the deploy.'; exit 175 }
+            if (-not $Snapshot -or -not (Test-Path -LiteralPath $Snapshot)) { Write-Host 'STOP: -Snapshot names the imported security-master snapshot.'; exit 172 }
+            Invoke-ReadinessVerify $Database 20 $state[$key] $Snapshot
+        }
+        Write-Host "VERIFIED    $Database at $ExpectedMigrations (read-only)"
+    }
+
+    # Disposable only: the real deploy sequence with its verification on ONE restore of -File (policy-3 grants first):
+    # verify 18 (record) -> 18->19 -> 19->20 -> import -Snapshot -> verify 20 (compare); the copy is dropped afterwards.
+    'RehearseReadinessVerify' {
+        Assert-PaperRolloutTarget
+        if (-not $Snapshot -or -not (Test-Path -LiteralPath $Snapshot)) { Write-Host 'STOP: -Snapshot names a security-master snapshot from -Step ReferenceSnapshot.'; exit 170 }
+        $m19 = Get-Manifest19
+        $m20 = Get-Manifest20
+        $a = $null
+        try {
+            $a = New-DisposableFrom $File
+            Grant-Target $a $privilegePath18
+            $record = Join-Path $readinessDeployDir "rehearsal-state-$a.json"
+            Invoke-ReadinessVerify $a 18 $record ''
+            Invoke-ReviewedApply $a $m19 $Migration18 $Migration19 19 $privilegePath19
+            Invoke-ReviewedApply $a $m20 $Migration19 $Migration20 20 $privilegePath20
+            Invoke-ReadinessDeploy 'import' @{ AIINV_PAPER_RD_OPERATOR_DB = (Get-PaperCs $a 'paper_migrator'); AIINV_PAPER_RD_SNAPSHOT = $Snapshot; AIINV_PAPER_RD_TOKEN = '' } 'rd-rehearsal-import' $readinessDeployLog
+            Invoke-ReadinessVerify $a 20 $record $Snapshot
+            Write-Host "REHEARSED   verify 18 -> 19 -> 20 -> import -> verify 20 on $a"
+        }
+        finally { if ($a) { Drop-Disposable $a } }
     }
 
     'HardeningPreflight' {

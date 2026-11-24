@@ -115,7 +115,8 @@ public sealed partial class PaperRolloutRuleTests
         // SoakHardening18 (disposable copies only); PAPER-HARDENING-ROLLOUT-PLAN-1 the eleven Hardening* rollout steps.
         // PAPER-REAL-READINESS-1 adds Rehearse19 (disposable copies only).
         // PAPER-REAL-READINESS-DEPLOY-PLAN-1 adds ReferenceSnapshot, RehearseReadinessDeploy, ReadinessApply19, ReadinessApply20, ReadinessImportReference.
-        Assert.Equal(43, StepBlock().Matches(script).Count);
+        // PAPER-REAL-READINESS-DEPLOY-1 adds ReadinessVerify (read-only sessions) and RehearseReadinessVerify (one disposable copy).
+        Assert.Equal(45, StepBlock().Matches(script).Count);
         Assert.Contains(StepBlock().Matches(script), m => m.Groups["s"].Value == "Rehearse18");
         Assert.Contains(StepBlock().Matches(script), m => m.Groups["s"].Value == "SoakHardening18");
 

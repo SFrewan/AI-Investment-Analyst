@@ -31,6 +31,8 @@ namespace AI.Investment.Integration.Tests.Paper;
 /// paper data: the script applies the reviewed 18 -> 19 -> 20 scripts and the policy-5 grants between them; "post" proves
 /// the existing paper state unchanged, imports the real snapshot, proves every imported identity sound, runs the 55-security
 /// wall (0 executable), provisions a TEST-ONLY candidate account, and proves the rollback rules. Never ai_investment_paper.
+/// PAPER-REAL-READINESS-DEPLOY-1 adds two phases that may name ai_investment_paper: "import" (operator, with the token) and
+/// "verify" (READ-ONLY sessions only, -Step ReadinessVerify).
 /// </summary>
 public sealed class PaperReadinessDeployRehearsalTests(ITestOutputHelper output)
 {
@@ -43,8 +45,45 @@ public sealed class PaperReadinessDeployRehearsalTests(ITestOutputHelper output)
     private static readonly string? Record = Environment.GetEnvironmentVariable("AIINV_PAPER_RD_RECORD");
     private static readonly string? Down19 = Environment.GetEnvironmentVariable("AIINV_PAPER_RD_DOWN19_SQL");
     private static readonly string? Down20 = Environment.GetEnvironmentVariable("AIINV_PAPER_RD_DOWN20_SQL");
+    private static readonly string? ExpectedMigrations = Environment.GetEnvironmentVariable("AIINV_PAPER_RD_EXPECTED_MIGRATIONS");
+    private static readonly string? RecordMode = Environment.GetEnvironmentVariable("AIINV_PAPER_RD_RECORD_MODE");
 
     public const string ImportToken = "AUTHORIZE_PAPER_REAL_READINESS_MIGRATION19";
+
+    /// <summary>
+    /// PAPER-REAL-READINESS-DEPLOY-1: the read-only verification (-Step ReadinessVerify) may read ai_investment_paper or a disposable
+    /// copy, but only through sessions the server itself keeps read-only.
+    /// </summary>
+    internal static string? VerifyRefusal(string? runtime, string? @operator)
+    {
+        if (string.IsNullOrWhiteSpace(runtime) || string.IsNullOrWhiteSpace(@operator))
+        {
+            return "connections missing";
+        }
+
+        var r = new NpgsqlConnectionStringBuilder(runtime);
+        var o = new NpgsqlConnectionStringBuilder(@operator);
+
+        if (r.Port != 5433 || o.Port != 5433 || r.Host is not ("127.0.0.1" or "localhost") || o.Host is not ("127.0.0.1" or "localhost"))
+        {
+            return "not the loopback paper cluster on 5433";
+        }
+
+        if (r.Username != "paper_runtime" || o.Username != "paper_migrator" || r.Database != o.Database)
+        {
+            return "roles or databases do not match paper_runtime / paper_migrator on one database";
+        }
+
+        if (r.Database != "ai_investment_paper" && !PaperDeploymentPreflight.IsDisposableName(r.Database ?? string.Empty))
+        {
+            return "neither ai_investment_paper nor a disposable paper-cluster copy: " + r.Database;
+        }
+
+        return !(r.Options ?? string.Empty).Contains("default_transaction_read_only=on", StringComparison.Ordinal)
+            || !(o.Options ?? string.Empty).Contains("default_transaction_read_only=on", StringComparison.Ordinal)
+            ? "the verification reads only through READ-ONLY sessions"
+            : null;
+    }
 
     internal static string? ProductionRefusal(string? production)
     {
@@ -89,6 +128,16 @@ public sealed class PaperReadinessDeployRehearsalTests(ITestOutputHelper output)
         Assert.Null(PaperRefusal(("Host=127.0.0.1;Port=5433;Database=ai_investment_penv1_0123456789ab_disposable;Username=paper_migrator", "paper_migrator")));
         Assert.NotNull(PaperRefusal(("Host=127.0.0.1;Port=5433;Database=ai_investment_paper;Username=paper_migrator", "paper_migrator")));
         Assert.NotNull(PaperRefusal(("Host=127.0.0.1;Port=5432;Database=ai_investment_penv1_0123456789ab_disposable;Username=paper_migrator", "paper_migrator")));
+
+        const string Ro = ";Options=-c default_transaction_read_only=on";
+        const string R = "Host=127.0.0.1;Port=5433;Database=ai_investment_paper;Username=paper_runtime";
+        const string O = "Host=127.0.0.1;Port=5433;Database=ai_investment_paper;Username=paper_migrator";
+        Assert.Null(VerifyRefusal(R + Ro, O + Ro));
+        Assert.NotNull(VerifyRefusal(R, O + Ro));
+        Assert.NotNull(VerifyRefusal(R + Ro, O));
+        Assert.NotNull(VerifyRefusal(R.Replace("5433", "5432", StringComparison.Ordinal) + Ro, O + Ro));
+        Assert.NotNull(VerifyRefusal(R.Replace("ai_investment_paper", "ai_investment", StringComparison.Ordinal) + Ro, O.Replace("ai_investment_paper", "ai_investment", StringComparison.Ordinal) + Ro));
+        Assert.NotNull(VerifyRefusal(R.Replace("paper_runtime", "postgres", StringComparison.Ordinal) + Ro, O + Ro));
     }
 
     private static async Task<string> TextAsync(string cs, string sql)
@@ -158,6 +207,14 @@ public sealed class PaperReadinessDeployRehearsalTests(ITestOutputHelper output)
             var result = await SecurityMasterImporter.ImportAsync(c, offered, DateTime.UtcNow);
             output.WriteLine($"import {offered.ContentDigest}: {result.Outcome} {result.Reason} securities={result.SecuritiesAdded} registered={result.InstrumentsRegistered}");
             Assert.NotEqual(SecurityMasterImportOutcome.Refused, result.Outcome);
+
+            return;
+        }
+
+        // PAPER-REAL-READINESS-DEPLOY-1: read-only verification of the target (-Step ReadinessVerify), before and after the deploy.
+        if (Phase == "verify")
+        {
+            await VerifyTargetAsync();
 
             return;
         }
@@ -274,6 +331,102 @@ public sealed class PaperReadinessDeployRehearsalTests(ITestOutputHelper output)
         Assert.Equal("18", await TextAsync(Clean!, "SELECT count(*) FROM \"__EFMigrationsHistory\""));
         var restored = await StateAsync(Clean!);
         Assert.All(before, kv => Assert.True(kv.Value == restored[kv.Key], kv.Key + " differs after the clean downgrade"));
+    }
+
+    /// <summary>
+    /// PAPER-REAL-READINESS-DEPLOY-1 (-Step ReadinessVerify): reads the target only through server-enforced READ-ONLY sessions.
+    /// At 18 it records the existing paper state only; at 20 it proves that state unchanged, the history and risk projection GREEN,
+    /// the registry and every imported identity sound, and the wall (0 executable) over every SecurityMaster registration.
+    /// </summary>
+    private async Task VerifyTargetAsync()
+    {
+        var refusal = VerifyRefusal(Runtime, Operator);
+        Assert.True(refusal is null, "REFUSED: " + refusal);
+        Assert.Equal("on", await TextAsync(Operator!, "SHOW transaction_read_only"));
+        Assert.Equal("on", await TextAsync(Runtime!, "SHOW transaction_read_only"));
+        Assert.True(ExpectedMigrations is "18" or "20", "AIINV_PAPER_RD_EXPECTED_MIGRATIONS must be 18 or 20");
+        Assert.Equal(ExpectedMigrations, await TextAsync(Operator!, "SELECT count(*) FROM \"__EFMigrationsHistory\""));
+
+        // 1. The existing paper state (18's columns only): recorded before the deploy, identical after it.
+        var state = await StateAsync(Operator!);
+
+        if (RecordMode == "write")
+        {
+            Assert.False(File.Exists(Record), "a state record is never overwritten");
+            await File.WriteAllTextAsync(Record!, JsonSerializer.Serialize(state));
+        }
+        else
+        {
+            Assert.Equal("compare", RecordMode);
+            var before = JsonSerializer.Deserialize<Dictionary<string, string>>(await File.ReadAllTextAsync(Record!))!;
+            Assert.Equal(before.Keys.Order(StringComparer.Ordinal), state.Keys.Order(StringComparer.Ordinal));
+            Assert.All(before, kv => Assert.True(kv.Value == state[kv.Key], kv.Key + " changed"));
+        }
+
+        output.WriteLine($"state {RecordMode}: {string.Join(", ", state.Keys.Order(StringComparer.Ordinal))} {(RecordMode == "write" ? "recorded" : "unchanged")}");
+
+        // This build reads schema 19 and later (the shipping build requires 19), so at 18 its EF readers cannot evaluate risk or
+        // history; at 18 the risk projection is proved by -Step HardeningPreflight's build-independent SQL census instead.
+        if (ExpectedMigrations == "18")
+        {
+            return;
+        }
+
+        // 2. Risk projection healthy and every account's history GREEN, read as paper_runtime.
+        await using (var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(Runtime!).Options, new ScopedWriteAuthorization()))
+        {
+            Assert.Equal(RiskProjectionConsistencyState(), (await new RiskProjectionConsistencyChecker(db).CheckAsync(null, verifyLimitDigests: true)).State);
+            var accounts = (await TextAsync(Runtime!, "SELECT string_agg(account_id, ',' ORDER BY account_id) FROM paper_accounts")).Split(',');
+            Assert.NotEmpty(accounts);
+
+            foreach (var id in accounts)
+            {
+                var deep = await new PaperHistoryVerifier(db).VerifyAsync(id);
+                Assert.True(deep.Green, id + ": " + string.Join("; ", deep.Findings));
+            }
+
+            output.WriteLine($"risk projection Healthy; history GREEN for {accounts.Length} accounts: {string.Join(", ", accounts)}");
+        }
+
+        // 3. The registry and every imported identity, against the snapshot that was imported.
+        Assert.False(string.IsNullOrWhiteSpace(SnapshotPath), "the verification at 20 names the imported snapshot");
+        var snapshot = SecurityMasterSnapshot.Parse(await File.ReadAllTextAsync(SnapshotPath!));
+        var count = snapshot.Securities.Count.ToString(CultureInfo.InvariantCulture);
+        Assert.Equal("3", await TextAsync(Operator!, "SELECT count(*) FROM paper_instruments WHERE instrument_kind = 'Synthetic'"));
+        Assert.Equal(count, await TextAsync(Operator!, "SELECT count(*) FROM paper_instruments WHERE instrument_kind = 'SecurityMaster'"));
+        Assert.Equal(count, await TextAsync(Operator!, "SELECT count(*) FROM securities"));
+        Assert.Equal(count, await TextAsync(Operator!, "SELECT count(*) FROM paper_instruments i JOIN securities s ON s.id = i.master_security_id WHERE i.instrument_kind = 'SecurityMaster' AND i.security_id = i.master_security_id"));
+        Assert.Equal("0", await TextAsync(Operator!, "SELECT count(*) FROM securities WHERE id::text LIKE 'c0a7ed00-0000-0000-0000-%'"));
+        Assert.Equal("0", await TextAsync(Operator!, "SELECT count(*) FROM securities s WHERE NOT EXISTS (SELECT 1 FROM companies c WHERE c.id = s.company_id)"));
+        Assert.Equal(count, await TextAsync(Operator!, "SELECT count(DISTINCT security_id) FROM paper_security_reference_versions WHERE present AND instrument_class = 'Unknown'"));
+        Assert.Equal(snapshot.IdentifierCount.ToString(CultureInfo.InvariantCulture), await TextAsync(Operator!, "SELECT count(*) FROM security_identifiers"));
+        Assert.Equal("4", await TextAsync(Operator!, "SELECT count(*) FROM pg_constraint WHERE conname IN ('fk_paper_orders_paper_instruments', 'fk_paper_fills_paper_instruments', 'fk_risk_assessments_paper_instruments', 'fk_paper_instruments_securities') AND convalidated"));
+        var registered = (await TextAsync(Operator!, "SELECT string_agg(security_id::text, ',' ORDER BY security_id::text COLLATE \"C\") FROM paper_instruments WHERE instrument_kind = 'SecurityMaster'")).Split(',');
+        Assert.Equal(snapshot.Securities.Select(s => s.SecurityId.ToString()).Order(StringComparer.Ordinal), registered);
+        output.WriteLine($"registry: 3 Synthetic + {count} SecurityMaster; identities sound; snapshot {snapshot.ContentDigest}");
+
+        // 4. The wall over every SecurityMaster registration, read as paper_runtime: 0 executable.
+        var executable = 0;
+
+        await using (var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(Runtime!).Options, new ScopedWriteAuthorization()))
+        {
+            var source = new EfPaperReadinessSource(db, Options.Create(new PaperPersistenceOptions()), new ControlledPaperRuntimeOptions(), new FinalShariahExecutionEligibilityGate(),
+                new ConfigurationBuilder().Build());
+
+            foreach (var id in registered)
+            {
+                var b = RealSecurityEligibilityEvaluator.Evaluate(await source.ReadFactsAsync(new SecurityId(Guid.Parse(id)), KillSwitchState.Disengaged, DateTime.UtcNow));
+                executable += b.Decision == RealSecurityEligibilityDecision.Eligible ? 1 : 0;
+                Assert.Equal(RealSecurityEligibilityDecision.Refused, b.Decision);
+                Assert.Equal("QualifiedExternalShariahApprovalPending", b.Gates.Single(g => g.Gate == RealSecurityGate.Shariah).Reason);
+                Assert.Equal("RealSecurityPaperDisabled", b.Gates.Single(g => g.Gate == RealSecurityGate.RealSecurityPaperSwitch).Reason);
+                Assert.Equal(RealSecurityGateStatus.Pass, b.Gates.Single(g => g.Gate == RealSecurityGate.SecurityMasterIntegrity).Status);
+            }
+        }
+
+        output.WriteLine($"wall: {registered.Length} checked, {executable} executable");
+        Assert.Equal(0, executable);
+        Assert.False(PaperEnvironmentGuard.Bind(new ConfigurationBuilder().Build()).RealSecurityPaperEnabled);
     }
 
     private static string RiskProjectionConsistencyState() => AI.Investment.Application.Observability.RiskProjectionConsistency.Healthy;
