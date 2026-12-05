@@ -269,7 +269,9 @@ public sealed class PaperRealReadinessDomainTests
         AccountExecutionState? state = AccountExecutionState.Normal, bool? reconciliation = false, bool realSwitch = true, bool live = false,
         KillSwitchState kill = KillSwitchState.Disengaged) =>
         new(security ?? Real, T0, inMaster, kind, instrument, listing, market ?? new RealSecurityMarketData(M(10m), T0.AddMinutes(-1), "evidence:1", true),
-            TimeSpan.FromMinutes(15), account, strategy, state, reconciliation, new FinalShariahExecutionEligibilityGate().Evaluate(security ?? Real), realSwitch, live, kill, InLatestReferenceSnapshot: true);
+            TimeSpan.FromMinutes(15), account, strategy, state, reconciliation, new FinalShariahExecutionEligibilityGate().Evaluate(security ?? Real), realSwitch, live, kill, InLatestReferenceSnapshot: true,
+            // INSTRUMENT-CLASS-FOUNDATION: verified operating-company evidence, so "every other gate passes" stays the premise.
+            IssuerStatusFacts: [new IssuerStatusFact(IssuerStatus.OperatingCompany, T0.AddDays(-1), "bd92f28321b21fb28028629e6f9fe3f21cd6c04b483c021f9667c5d2d72ecf91", true)]);
 
     private static RealSecurityGateResult Gate(RealSecurityEligibilityBreakdown b, RealSecurityGate gate) => b.Gates.Single(g => g.Gate == gate);
 
@@ -278,7 +280,7 @@ public sealed class PaperRealReadinessDomainTests
     {
         var b = RealSecurityEligibilityEvaluator.Evaluate(Facts());
 
-        Assert.Equal(11, b.Gates.Count);
+        Assert.Equal(12, b.Gates.Count); // 11 + the independent issuer-status gate (D-ICF-7A Option B)
         Assert.Equal(Enum.GetValues<RealSecurityGate>().Where(g => g != RealSecurityGate.Unknown).Order(), b.Gates.Select(g => g.Gate).Order());
         Assert.Equal(RealSecurityEligibilityDecision.Refused, b.Decision);
         Assert.Equal((RealSecurityGateStatus.Fail, "QualifiedExternalShariahApprovalPending"), (Gate(b, RealSecurityGate.Shariah).Status, Gate(b, RealSecurityGate.Shariah).Reason));
@@ -313,6 +315,8 @@ public sealed class PaperRealReadinessDomainTests
             (Facts(account: RiskDecision.Refused), RealSecurityGate.AccountRisk, RealSecurityGateStatus.Fail, "Refused"),
             (Facts(strategy: RiskDecision.Refused), RealSecurityGate.StrategyRisk, RealSecurityGateStatus.Fail, "Refused"),
             (Facts(strategy: null), RealSecurityGate.StrategyRisk, RealSecurityGateStatus.NotEvaluable, "NoOrderAssessed"),
+            (Facts() with { IssuerStatusFacts = null }, RealSecurityGate.IssuerStatus, RealSecurityGateStatus.NotEvaluable, "IssuerStatusNotEvidenced"),
+            (Facts() with { IssuerStatusFacts = [new IssuerStatusFact(IssuerStatus.Reit, T0.AddDays(-1), "bd92f28321b21fb28028629e6f9fe3f21cd6c04b483c021f9667c5d2d72ecf91", true)] }, RealSecurityGate.IssuerStatus, RealSecurityGateStatus.Fail, "IssuerStatusUnsupportedReit"),
             (Facts(state: AccountExecutionState.NoNewPositions), RealSecurityGate.SafetyState, RealSecurityGateStatus.Fail, "AccountNoNewPositions"),
             (Facts(reconciliation: true), RealSecurityGate.Reconciliation, RealSecurityGateStatus.Fail, "ReconciliationRequired"),
             (Facts(realSwitch: false), RealSecurityGate.RealSecurityPaperSwitch, RealSecurityGateStatus.Fail, "RealSecurityPaperDisabled"),

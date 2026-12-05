@@ -30,9 +30,13 @@ public sealed record SnapshotSource(string ClusterSystemIdentifier, string Datab
 /// </summary>
 public sealed record SecurityMasterSnapshot(
     string SchemaVersion, DateTime ProducedAtUtc, DateTime AsOfUtc, SnapshotSource Source,
-    IReadOnlyList<SnapshotCompany> Companies, IReadOnlyList<SnapshotSecurity> Securities, string ContentDigest)
+    IReadOnlyList<SnapshotCompany> Companies, IReadOnlyList<SnapshotSecurity> Securities, string ContentDigest,
+    string? ClassificationDeclarationDigest = null)
 {
     public const string Schema = "security-master-snapshot@1";
+
+    /// <summary>INSTRUMENT-CLASS-FOUNDATION: @1 plus the classification declaration digest, bound into the content digest.</summary>
+    public const string Schema2 = "security-master-snapshot@2";
 
     public int IdentifierCount => Securities.Sum(s => s.Identifiers.Count);
 
@@ -51,7 +55,8 @@ public sealed record SecurityMasterSnapshot(
     ]));
 
     /// <summary>The content digest: schema, as-of, source, counts, every company, every security record - in id order.</summary>
-    public static string Digest(string schemaVersion, DateTime asOfUtc, SnapshotSource source, IEnumerable<SnapshotCompany> companies, IEnumerable<SnapshotSecurity> securities)
+    public static string Digest(string schemaVersion, DateTime asOfUtc, SnapshotSource source, IEnumerable<SnapshotCompany> companies, IEnumerable<SnapshotSecurity> securities,
+        string? classificationDeclarationDigest = null)
     {
         var c = companies.OrderBy(x => x.CompanyId).ToList();
         var s = securities.OrderBy(x => x.SecurityId).ToList();
@@ -59,6 +64,7 @@ public sealed record SecurityMasterSnapshot(
         return Hash(string.Join('\n',
         [
             "schema|" + schemaVersion, "asOf|" + T(asOfUtc), "source|" + source.Identity,
+            .. (schemaVersion == Schema2 ? (string[])["classification|" + (classificationDeclarationDigest ?? "-")] : []),
             "counts|" + s.Count.ToString(CultureInfo.InvariantCulture) + "|" + c.Count.ToString(CultureInfo.InvariantCulture) + "|" + s.Sum(x => x.Identifiers.Count).ToString(CultureInfo.InvariantCulture),
             .. c.Select(x => "company|" + x.CompanyId.ToString("D") + "|" + x.Name + "|" + (x.Cik ?? "-") + "|" + T(x.CreatedAtUtc) + "|" + T(x.UpdatedAtUtc)),
             .. s.Select(x => "record|" + x.SecurityId.ToString("D") + "|" + RecordDigest(x)),
@@ -93,6 +99,12 @@ public sealed record SecurityMasterSnapshot(
             w.WriteNumber("SecurityCount", Securities.Count);
             w.WriteNumber("CompanyCount", Companies.Count);
             w.WriteNumber(nameof(IdentifierCount), IdentifierCount);
+
+            if (ClassificationDeclarationDigest is { } declaration)
+            {
+                w.WriteString(nameof(ClassificationDeclarationDigest), declaration);
+            }
+
             w.WriteStartArray(nameof(Companies));
 
             foreach (var c in Companies)
@@ -183,7 +195,8 @@ public sealed record SecurityMasterSnapshot(
                     i.GetProperty("Value").GetString()!, DateOnly.ParseExact(i.GetProperty("ValidFrom").GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture),
                     i.GetProperty("ValidTo").ValueKind == JsonValueKind.Null ? null : DateOnly.ParseExact(i.GetProperty("ValidTo").GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture),
                     i.GetProperty("SourceId").GetString()!))]))],
-            r.GetProperty(nameof(ContentDigest)).GetString()!);
+            r.GetProperty(nameof(ContentDigest)).GetString()!,
+            r.TryGetProperty(nameof(ClassificationDeclarationDigest), out var decl) ? decl.GetString() : null);
     }
 }
 
@@ -304,12 +317,12 @@ public static class SecurityMasterImporter
     {
         ArgumentNullException.ThrowIfNull(s);
 
-        if (s.SchemaVersion != SecurityMasterSnapshot.Schema)
+        if (s.SchemaVersion is not (SecurityMasterSnapshot.Schema or SecurityMasterSnapshot.Schema2))
         {
             return SecurityMasterImportResult.Refused("SchemaVersionUnsupported");
         }
 
-        if (SecurityMasterSnapshot.Digest(s.SchemaVersion, s.AsOfUtc, s.Source, s.Companies, s.Securities) != s.ContentDigest)
+        if (SecurityMasterSnapshot.Digest(s.SchemaVersion, s.AsOfUtc, s.Source, s.Companies, s.Securities, s.ClassificationDeclarationDigest) != s.ContentDigest)
         {
             return SecurityMasterImportResult.Refused("ContentDigestMismatch");
         }
@@ -344,10 +357,57 @@ public static class SecurityMasterImporter
 
         var companies = s.Companies.Select(c => c.CompanyId).ToHashSet();
 
-        return s.Securities.Any(x => !companies.Contains(x.CompanyId)) ? SecurityMasterImportResult.Refused("CompanyMissingFromSnapshot") : null;
+        if (s.Securities.Any(x => !companies.Contains(x.CompanyId)))
+        {
+            return SecurityMasterImportResult.Refused("CompanyMissingFromSnapshot");
+        }
+
+        return ValidateClassification(s);
     }
 
-    public static async Task<SecurityMasterImportResult> ImportAsync(NpgsqlConnection paper, SecurityMasterSnapshot s, DateTime importedAtUtc, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// INSTRUMENT-CLASS-FOUNDATION: historical @1 stays fail-closed (every class Unknown, no declaration); @2 must name a
+    /// declaration digest, and every recorded class must be CommonEquity bound to exactly that declaration. Nothing else.
+    /// </summary>
+    public static SecurityMasterImportResult? ValidateClassification(SecurityMasterSnapshot s)
+    {
+        ArgumentNullException.ThrowIfNull(s);
+
+        if (s.SchemaVersion == SecurityMasterSnapshot.Schema)
+        {
+            return s.ClassificationDeclarationDigest is null && s.Securities.All(x => x.InstrumentClass == InstrumentClass.Unknown && x.InstrumentClassSource == InstrumentClassPolicy.NoAuthoritativeSource)
+                ? null : SecurityMasterImportResult.Refused("Schema1CarriesClassification");
+        }
+
+        if (s.ClassificationDeclarationDigest is not { Length: 64 } d || !d.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f'))
+        {
+            return SecurityMasterImportResult.Refused("ClassificationDeclarationDigestMissing");
+        }
+
+        var tag = InstrumentClassificationEngine.SourceTag(d);
+
+        foreach (var x in s.Securities)
+        {
+            if (x.InstrumentClass is not (InstrumentClass.Unknown or InstrumentClass.CommonEquity))
+            {
+                return SecurityMasterImportResult.Refused("ClassificationOutsideContract");
+            }
+
+            if (x.InstrumentClass == InstrumentClass.CommonEquity ? x.InstrumentClassSource != tag : x.InstrumentClassSource != InstrumentClassPolicy.NoAuthoritativeSource && x.InstrumentClassSource != tag)
+            {
+                return SecurityMasterImportResult.Refused("ClassificationSourceUnbound");
+            }
+        }
+
+        return null;
+    }
+
+    public static Task<SecurityMasterImportResult> ImportAsync(NpgsqlConnection paper, SecurityMasterSnapshot s, DateTime importedAtUtc, CancellationToken cancellationToken = default) =>
+        ImportBoundAsync(paper, s, importedAtUtc, expectedPredecessorDigest: null, cancellationToken);
+
+    /// <summary>The import bound to an expected predecessor snapshot (null: unbound, for disposable rehearsals).</summary>
+    public static async Task<SecurityMasterImportResult> ImportBoundAsync(NpgsqlConnection paper, SecurityMasterSnapshot s, DateTime importedAtUtc, string? expectedPredecessorDigest,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(paper);
 
@@ -359,16 +419,41 @@ public static class SecurityMasterImporter
         await using var tx = await paper.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, cancellationToken).ConfigureAwait(false);
         await Exec(paper, tx, "SELECT pg_advisory_xact_lock(hashtextextended('paper-reference-import', 0))", cancellationToken);
 
+        var latestDigest = await Scalar(paper, tx, "SELECT coalesce((SELECT snapshot_digest FROM paper_reference_snapshots ORDER BY as_of_utc DESC, imported_at_utc DESC LIMIT 1), '')", cancellationToken);
+
         if (await Scalar(paper, tx, "SELECT count(*) FROM paper_reference_snapshots WHERE snapshot_digest = @d", cancellationToken, ("d", s.ContentDigest)) != "0")
         {
+            // Idempotent completion is answered only with proof: when the held snapshot is the latest, every security's latest
+            // version must equal this snapshot's record. A partial or diverged state is refused, never reported as done.
+            if (latestDigest == s.ContentDigest && !await CompletedAsync(paper, tx, s, cancellationToken))
+            {
+                return SecurityMasterImportResult.Refused("ImportCompletionNotProven");
+            }
+
             return new(SecurityMasterImportOutcome.AlreadyImported, "SameContentDigestAlreadyImported", 0, 0, 0, 0);
+        }
+
+        // SECURITY-REMEDIATION-AND-ICF-IMPLEMENTATION (F5): an authorised import is bound to the state it was authorised for.
+        if (expectedPredecessorDigest is not null && latestDigest != expectedPredecessorDigest)
+        {
+            return SecurityMasterImportResult.Refused("PredecessorSnapshotMismatch");
         }
 
         var latest = await Scalar(paper, tx, "SELECT coalesce(max(as_of_utc)::text, '') FROM paper_reference_snapshots", cancellationToken);
 
-        if (latest.Length > 0 && DateTime.Parse(latest, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal) > s.AsOfUtc)
+        if (latest.Length > 0 && DateTime.Parse(latest, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal) is var latestAsOf)
         {
-            return SecurityMasterImportResult.Refused("SnapshotOlderThanLatestImport");
+            if (latestAsOf > s.AsOfUtc)
+            {
+                return SecurityMasterImportResult.Refused("SnapshotOlderThanLatestImport");
+            }
+
+            // INSTRUMENT-CLASS-FOUNDATION point-in-time hardening: the same as-of with a different digest (the same digest
+            // returned AlreadyImported above) would make two different states effective at one instant. Refused.
+            if (latestAsOf == s.AsOfUtc)
+            {
+                return SecurityMasterImportResult.Refused("SnapshotAsOfEqualsLatestImport");
+            }
         }
 
         // Identity checks against what Paper already holds - refused before anything is written.
@@ -460,6 +545,22 @@ public static class SecurityMasterImporter
         await tx.CommitAsync(cancellationToken).ConfigureAwait(false);
 
         return new(SecurityMasterImportOutcome.Imported, "Imported", securitiesAdded, identifiersAdded, versions, registered);
+    }
+
+    private static async Task<bool> CompletedAsync(NpgsqlConnection c, NpgsqlTransaction tx, SecurityMasterSnapshot s, CancellationToken cancellationToken)
+    {
+        var held = new Dictionary<Guid, string>();
+
+        await using (var command = new NpgsqlCommand("SELECT DISTINCT ON (security_id) security_id, present, coalesce(record_digest, '-'), instrument_class FROM paper_security_reference_versions ORDER BY security_id, version DESC", c, tx))
+        await using (var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false))
+        {
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                held[reader.GetGuid(0)] = (reader.GetBoolean(1) ? "t" : "f") + "|" + reader.GetString(2) + "|" + reader.GetString(3);
+            }
+        }
+
+        return s.Securities.All(x => held.TryGetValue(x.SecurityId, out var h) && h == "t|" + SecurityMasterSnapshot.RecordDigest(x) + "|" + x.InstrumentClass);
     }
 
     /// <summary>The display label: the ticker valid at the snapshot's as-of date, else none. A label only.</summary>

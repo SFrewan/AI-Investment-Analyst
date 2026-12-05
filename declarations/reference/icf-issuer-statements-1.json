@@ -1,0 +1,18 @@
+{
+  "Schema": "icf-issuer-statements@1",
+  "Stage": "SECURITY-REMEDIATION-AND-ICF-IMPLEMENTATION",
+  "Purpose": "Issuer-stated statuses that the instrument enum treats separately (decision-close C8). Each entry is verified mechanically by the builder: the held object must re-hash to Sha256 and its text must contain ExactPhrase byte-for-byte (after HTML tag removal and whitespace collapse). No inference: an entry only ever leaves a structure unresolved; it never makes anything supported.",
+  "Statements": [
+    {
+      "Cik": "0001040971",
+      "Issuer": "SL Green Realty Corp.",
+      "Status": "Reit",
+      "Form": "10-K",
+      "Accession": "0001628280-26-008669",
+      "AcceptedAtUtc": "2026-02-17T22:27:28Z",
+      "Sha256": "e3625241f35d193d6cf0af19059aacd58ba8e5ba8169f48648d3afa565f432e4",
+      "ExactPhrase": "elected to qualify as a REIT",
+      "Source": "declarations/shar-data-1a-business-evidence-acquisition.json (acceptance instant); decision-close matrix row 15"
+    }
+  ]
+}

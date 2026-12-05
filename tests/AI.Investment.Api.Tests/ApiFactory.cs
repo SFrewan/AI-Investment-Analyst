@@ -55,7 +55,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
                 ["Observability:CorrelationIdHeader"] = "X-Correlation-ID",
                 ["Observability:AcceptInboundCorrelationId"] = "true",
                 ["Database:ConnectionString"] =
-                    "Host=localhost;Port=5432;Database=api_tests_unreachable;Username=postgres;Password=postgres",
+                    "Host=localhost;Port=5432;Database=api_tests_unreachable;Username=postgres;Password=fabricated-test-only-not-a-credential",
                 ["Database:CommandTimeoutSeconds"] = "5",
 
                 // Deny everything. These tests must not depend on a permissive policy, and a

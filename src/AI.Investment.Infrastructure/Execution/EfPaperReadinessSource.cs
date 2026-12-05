@@ -102,18 +102,7 @@ public sealed class EfPaperReadinessSource(
 
         if (await PaperPersistenceMigration.IsReferenceDeployedAsync(db, cancellationToken).ConfigureAwait(false))
         {
-            var id = securityId.Value;
-
-            if (await db.PaperSecurityReferenceVersions.AsNoTracking().Where(v => v.SecurityId == id).OrderByDescending(v => v.Version)
-                    .Select(v => new { v.Present, v.InstrumentClass }).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false) is { } version)
-            {
-                inLatestSnapshot = version.Present;
-                classSupported = InstrumentClassPolicy.Supported(Enum.TryParse<InstrumentClass>(version.InstrumentClass, out var parsed) ? parsed : InstrumentClass.Unknown);
-            }
-            else if (await db.PaperReferenceSnapshots.AsNoTracking().AnyAsync(cancellationToken).ConfigureAwait(false))
-            {
-                inLatestSnapshot = false;
-            }
+            (inLatestSnapshot, classSupported) = await ReadReferenceAtAsync(db, securityId.Value, asOfUtc, cancellationToken).ConfigureAwait(false);
         }
 
         var maxAge = runtime.RiskPolicy?.Limits.For(Domain.Limits.LimitKind.MaxMarketDataAge, Capability.SimulatedExecution)?.Duration ?? TimeSpan.FromMinutes(15);
@@ -125,6 +114,47 @@ public sealed class EfPaperReadinessSource(
             AccountRisk: null, StrategyRisk: null, state, reconciliation, eligibility.Evaluate(securityId),
             environment.RealSecurityPaperEnabled, environment.LiveVenueEnabled, killSwitch, inLatestSnapshot);
     }
+
+    /// <summary>
+    /// INSTRUMENT-CLASS-FOUNDATION point-in-time hardening: the reference state of one security AT <paramref name="asOfUtc"/> in
+    /// knowledge time - (whether the applicable snapshot lists it, whether its recorded structure is supported). Null/null
+    /// when no snapshot was known at the cut-off; (false, null) when one was known but never listed the security.
+    /// </summary>
+    public static async Task<(bool? InLatestSnapshot, bool? ClassSupported)> ReadReferenceAtAsync(AppDbContext db, Guid securityId, DateTime asOfUtc, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        bool? inLatestSnapshot = null;
+        bool? classSupported = null;
+        var id = securityId;
+            var cutoff = ReferenceCutoff(asOfUtc);
+
+            // INSTRUMENT-CLASS-FOUNDATION point-in-time hardening: the version that applied AT the requested cut-off, in
+            // knowledge time - its snapshot must be as of the cut-off or earlier AND have been imported by then. A later
+            // version (future evidence) is never read for an earlier cut-off; historical Unknown versions stay visible.
+            var known = db.PaperReferenceSnapshots.AsNoTracking().Where(s => s.AsOfUtc <= cutoff && s.ImportedAtUtc <= cutoff);
+
+            if (await db.PaperSecurityReferenceVersions.AsNoTracking()
+                    .Where(v => v.SecurityId == id && v.EffectiveFromAsOfUtc <= cutoff && known.Any(s => s.SnapshotDigest == v.SnapshotDigest))
+                    .OrderByDescending(v => v.Version)
+                    .Select(v => new { v.Present, v.InstrumentClass }).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false) is { } version)
+            {
+                inLatestSnapshot = version.Present;
+                classSupported = InstrumentClassPolicy.Supported(Enum.TryParse<InstrumentClass>(version.InstrumentClass, out var parsed) ? parsed : InstrumentClass.Unknown);
+            }
+            else if (await known.AnyAsync(cancellationToken).ConfigureAwait(false))
+            {
+                inLatestSnapshot = false;
+            }
+        return (inLatestSnapshot, classSupported);
+    }
+
+    /// <summary>The cut-off as UTC; an unspecified kind is taken as UTC, a local time is converted - never shifted forward.</summary>
+    internal static DateTime ReferenceCutoff(DateTime asOfUtc) => asOfUtc.Kind switch
+    {
+        DateTimeKind.Utc => asOfUtc,
+        DateTimeKind.Local => asOfUtc.ToUniversalTime(),
+        _ => DateTime.SpecifyKind(asOfUtc, DateTimeKind.Utc),
+    };
 
     private static StrategyView View(StrategyDefinition s, string state, Domain.Risk.StrategyExposure? e, int? openOrders, string? latestDecision, DateTime? latestAt)
     {

@@ -44,7 +44,8 @@ public sealed class ReadinessObservatoryTests
         Assert.Equal("Refused", view.Decision);
         Assert.False(view.AuthorizesExecution);
         Assert.Equal("PendingExternalShariahReview", view.ShariahState);
-        Assert.Equal(11, view.Gates.Count);
+        Assert.Equal(12, view.Gates.Count); // 11 + the independent issuer-status gate (D-ICF-7A Option B)
+        Assert.Equal(("NotEvaluable", "IssuerStatusNotEvidenced"), view.Gates.Single(g => g.Gate == "IssuerStatus") is var i ? (i.Status, i.Reason) : default);
         Assert.Equal(("Fail", "QualifiedExternalShariahApprovalPending"), view.Gates.Single(g => g.Gate == "Shariah") is var s ? (s.Status, s.Reason) : default);
         Assert.Equal(("Fail", "RealSecurityPaperDisabled"), view.Gates.Single(g => g.Gate == "RealSecurityPaperSwitch") is var r ? (r.Status, r.Reason) : default);
         Assert.Equal("Pass", view.Gates.Single(g => g.Gate == "LiveSwitch").Status);

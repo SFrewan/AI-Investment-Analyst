@@ -256,3 +256,20 @@ before the gate described in the roadmap.
 - CI runs `dotnet list package --vulnerable --include-transitive` and fails on any finding.
 - New packages require a stated reason, recorded in `Directory.Packages.props` and in the
   phase implementation report.
+
+---
+
+## 9. Secret-scan precision and fabricated test values
+
+`scripts/secret-scan.ps1` classifies each match structurally; a match stops being a finding only when
+its right-hand side is provably not a stored value: a run-time expression, a regular-expression source,
+an unquoted C# identifier, a value starting with the sentinel `fabricated-test-only-`, or one of a
+fixed list of single-token placeholders inside `tests/`, `tools/` or the refusal cases of
+`scripts/run-disposable-db-verification.ps1`. Everything else is a finding. `scripts/secret-scan-selftest.ps1`
+proves realistic secrets and default-password words still produce findings.
+
+A test that needs a credential-shaped value uses the sentinel prefix, for example
+`Password=fabricated-test-only-not-a-credential`. Never use a common default password word.
+
+Database credentials are generated and stored by `scripts/credential-remediation.ps1` (DPAPI, CurrentUser,
+`C:\PostgreSQL\main-16\credentials`); no secret value is typed, printed or committed.

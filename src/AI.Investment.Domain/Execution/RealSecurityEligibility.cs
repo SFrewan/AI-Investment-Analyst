@@ -20,6 +20,13 @@ public enum RealSecurityGate
     RealSecurityPaperSwitch = 9,
     LiveSwitch = 10,
     KillSwitch = 11,
+
+    /// <summary>
+    /// INSTRUMENT-CLASS-FOUNDATION (D-ICF-7A Option B): the independent, mandatory issuer-status gate. Structure
+    /// (<see cref="InstrumentEligibility"/>) never implies eligibility; unknown status is NotEvaluable, anything but an
+    /// evidenced operating company is refused.
+    /// </summary>
+    IssuerStatus = 12,
 }
 
 public enum RealSecurityGateStatus
@@ -69,7 +76,10 @@ public sealed record RealSecurityEligibilityFacts(
     KillSwitchState KillSwitch,
     // PAPER-REAL-READINESS-DEPLOY-PLAN-1: whether the latest imported Security Master reference snapshot still lists the
     // security (null: no reference snapshot is held, or the reference tables are not deployed). An ended security fails.
-    bool? InLatestReferenceSnapshot = null);
+    bool? InLatestReferenceSnapshot = null,
+    // INSTRUMENT-CLASS-FOUNDATION (D-ICF-7A Option B): digest-verified issuer-status facts. Null or empty is unknown
+    // (NotEvaluable). There is no other input to the issuer-status gate and no way to switch it off.
+    IReadOnlyCollection<IssuerStatusFact>? IssuerStatusFacts = null);
 
 public sealed record RealSecurityEligibilityBreakdown(SecurityId SecurityId, RealSecurityEligibilityDecision Decision, IReadOnlyList<RealSecurityGateResult> Gates)
 {
@@ -93,6 +103,7 @@ public static class RealSecurityEligibilityEvaluator
         [
             SecurityMaster(facts),
             Instrument(facts),
+            Issuer(facts),
             Market(facts),
             Risk(RealSecurityGate.AccountRisk, facts.AccountRisk),
             Risk(RealSecurityGate.StrategyRisk, facts.StrategyRisk),
@@ -213,6 +224,12 @@ public static class RealSecurityEligibilityEvaluator
                 var s => new(gate, RealSecurityGateStatus.Fail, "Listing" + s),
             },
         };
+    }
+
+    private static RealSecurityGateResult Issuer(RealSecurityEligibilityFacts facts)
+    {
+        var (pass, reason) = IssuerStatusPolicy.Judge(facts.IssuerStatusFacts, facts.AsOfUtc);
+        return new(RealSecurityGate.IssuerStatus, pass switch { true => RealSecurityGateStatus.Pass, false => RealSecurityGateStatus.Fail, null => RealSecurityGateStatus.NotEvaluable }, reason);
     }
 
     private static RealSecurityGateResult Risk(RealSecurityGate gate, RiskDecision? decision) => decision switch

@@ -140,6 +140,8 @@ public sealed class PostgresFixture : IAsyncLifetime
 
     private PostgreSqlContainer? _container;
 
+    private bool _guarded;
+
     public string? ConnectionString { get; private set; }
 
     public bool Available => !string.IsNullOrWhiteSpace(ConnectionString);
@@ -158,7 +160,12 @@ public sealed class PostgresFixture : IAsyncLifetime
             // than quietly turn every dependent test into a skip.
             EnsureDedicatedTestDatabase(fromEnvironment);
 
+            // SECURITY-REMEDIATION-AND-ICF-IMPLEMENTATION: the full identity guard runs before any migration, drop or
+            // truncate. It refuses Production, Paper, ai_investment_tests and any database not created for this run.
+            await DisposableTestDatabaseGuard.VerifyFromEnvironmentAsync(fromEnvironment).ConfigureAwait(false);
+
             ConnectionString = fromEnvironment;
+            _guarded = true;
             await MigrateAsync().ConfigureAwait(false);
             return;
         }
@@ -236,6 +243,12 @@ public sealed class PostgresFixture : IAsyncLifetime
             // The dependent test is about to skip on the same condition. Nothing to empty, and
             // nothing to report from here.
             return;
+        }
+
+        if (_guarded)
+        {
+            // Re-verified before every truncate: the identity cannot have changed under a running suite unnoticed.
+            await DisposableTestDatabaseGuard.VerifyFromEnvironmentAsync(ConnectionString!).ConfigureAwait(false);
         }
 
         await using var context = CreateContext(new NeverAuthorized());
@@ -323,7 +336,9 @@ public sealed class PostgresFixture : IAsyncLifetime
         {
             var applied = await context.Database.GetAppliedMigrationsAsync().ConfigureAwait(false);
 
-            if (!applied.Any())
+            // Guarded (configured) databases are never dropped here: the guard has already proved the database is either
+            // fresh (no tables) or migrated, and dropping it would also discard the run nonce that identifies it.
+            if (!applied.Any() && !_guarded)
             {
                 await context.Database.EnsureDeletedAsync().ConfigureAwait(false);
             }

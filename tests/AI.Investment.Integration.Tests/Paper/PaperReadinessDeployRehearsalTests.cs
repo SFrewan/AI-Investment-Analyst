@@ -202,6 +202,10 @@ public sealed class PaperReadinessDeployRehearsalTests(ITestOutputHelper output)
                 "REFUSED: ai_investment_paper requires " + ImportToken + "; anything else must be a disposable copy");
             Assert.Equal("20", await TextAsync(Operator!, "SELECT count(*) FROM \"__EFMigrationsHistory\""));
             var offered = SecurityMasterSnapshot.Parse(await File.ReadAllTextAsync(SnapshotPath!));
+            // SECURITY-REMEDIATION-AND-ICF-IMPLEMENTATION (case 41/42): the consumed readiness token covers only the historical
+            // snapshot. Any other snapshot on real Paper needs an owner-signed paper-mutation-authorization@2 - none is issued.
+            Assert.True(!isReal || offered.ContentDigest == PaperMutationAuthorization.HistoricalReadinessSnapshotDigest,
+                "REFUSED: " + ImportToken + " is consumed; it covers only snapshot " + PaperMutationAuthorization.HistoricalReadinessSnapshotDigest);
             await using var c = new NpgsqlConnection(Operator);
             await c.OpenAsync();
             var result = await SecurityMasterImporter.ImportAsync(c, offered, DateTime.UtcNow);

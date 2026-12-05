@@ -50,7 +50,7 @@ namespace AI.Investment.Integration.Tests.Ingestion;
 /// </remarks>
 internal sealed class AcquisitionHarness : IDisposable
 {
-    internal const string ApiKey = "test-key-not-a-real-credential";
+    internal const string ApiKey = "fabricated-test-only-eodhd-api-key";
 
     private readonly string _archiveRoot;
 

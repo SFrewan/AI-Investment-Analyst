@@ -500,7 +500,7 @@ public sealed class RawArchiveRootTests
                 configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["Database:ConnectionString"] =
-                        "Host=localhost;Port=5432;Database=api_tests_unreachable;Username=postgres;Password=postgres",
+                        "Host=localhost;Port=5432;Database=api_tests_unreachable;Username=postgres;Password=fabricated-test-only-not-a-credential",
                     ["Database:CommandTimeoutSeconds"] = "5",
                 })));
     }

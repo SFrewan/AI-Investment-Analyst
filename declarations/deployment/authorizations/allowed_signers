@@ -1,0 +1,5 @@
+# OWNER SIGNERS for paper-mutation-authorization@2 (namespace aiinv-paper-mutation@2).
+# EMPTY ON PURPOSE: no owner key is enrolled, so every real-Paper mutation authorisation is refused.
+# The owner enrols by generating a key OUTSIDE any agent session (e.g. ssh-keygen -t ed25519 with a passphrase,
+# private key kept off this repository) and adding ONE line here:  <owner-identity> namespaces="aiinv-paper-mutation@2" <public key>
+# The change is reviewed in git like any other. An agent must never add a line to this file.

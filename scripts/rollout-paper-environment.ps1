@@ -589,6 +589,16 @@ function Drop-Disposable([string] $Name) {
 }
 
 # A gated test class run in its own process with the given environment; its output (credentials masked) is kept.
+# SECURITY-REMEDIATION-AND-ICF-VERIFICATION-CLOSE: evidence logs are never overwritten. The first run of a tag writes
+# "<tag>.log"; any later run writes "<tag>-<UTC stamp>.log". CreateNew makes the refusal atomic (incident 2026-12-05:
+# a re-run overwrote DEPLOY-1's rd-verify-20-ai_investment_paper.log).
+function Write-EvidenceLog([string] $Dir, [string] $Tag, [string] $Text) {
+    $path = Join-Path $Dir "$Tag.log"
+    if (Test-Path -LiteralPath $path) { $path = Join-Path $Dir ("{0}-{1}.log" -f $Tag, [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')) }
+    $stream = [IO.File]::Open($path, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
+    try { $bytes = [Text.Encoding]::UTF8.GetBytes($Text); $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }
+    Write-Host "LOG         $(Split-Path -Leaf $path)"
+}
 function Invoke-GatedTests([string] $Filter, [hashtable] $Environment, [string] $Tag, [string[]] $Secrets, [string] $LogDir = 'artifacts\verify\paper-hardening-1a') {
     $dir = Join-Path $repo $LogDir; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
     $start = New-Object System.Diagnostics.ProcessStartInfo 'dotnet'
@@ -600,7 +610,7 @@ function Invoke-GatedTests([string] $Filter, [hashtable] $Environment, [string] 
     $errTask = $p.StandardError.ReadToEndAsync(); $out = $p.StandardOutput.ReadToEnd(); $p.WaitForExit()
     $out = $out + "`n" + $errTask.Result
     foreach ($s in $Secrets) { if ($s) { $out = $out.Replace($s, '***') } }
-    [IO.File]::WriteAllText((Join-Path $dir "$Tag.log"), $out)
+    Write-EvidenceLog $dir $Tag $out
     $summary = (($out -split "`n" | Where-Object { $_ -match '^\s*(Total tests|Passed|Failed|Skipped):' } | ForEach-Object { $_.Trim() }) -join ' ').Trim()
     Write-Host ("TESTS       {0,-14} exit={1}  {2}" -f $Tag, $p.ExitCode, $summary)
     if ($p.ExitCode -ne 0 -or $out -match '(?m)^\s*(Failed|Skipped):\s+[1-9]' -or $out -notmatch '(?m)^\s*Passed:\s+[1-9]') { Write-Host "FAILED: $Tag did not pass in full."; exit 125 }
@@ -1757,6 +1767,9 @@ select string_agg(line, E'\n' order by line) from (
         if ($offered -notmatch '^[0-9a-f]{64}$') { Write-Host 'STOP: -Snapshot carries no canonical content digest.'; exit 176 }
         $ready = Get-ReadinessCompletion $Database
         if ($ready.Migrations -eq 20 -and (Sql $migrator "select count(*) from paper_reference_snapshots where snapshot_digest = '$offered'" -ReadOnly -Database $Database) -ne '0') { Write-Host "ALREADY IMPORTED  ${Database}: snapshot $offered is already held (securitymaster=$($ready.SecurityMaster) reference-snapshots=$($ready.Snapshots)) - NoChange; nothing imported"; exit 0 }
+        # SECURITY-REMEDIATION-AND-ICF-IMPLEMENTATION: the readiness token is consumed. On real Paper it covers only the historical
+        # snapshot (answered NoChange above); any other snapshot needs an owner-signed paper-mutation-authorization@2 (none issued).
+        if ($Database -eq $PaperDatabase -and $offered -ne 'a4363de16c6c0177ff63fdacc3f50f80d6ab4bf89826ab253719576d5d690c02') { Write-Host 'REFUSED: the readiness token is consumed and covers only snapshot a4363de1...; a new snapshot needs an owner-signed authorization.'; exit 9 }
         Assert-WriterQuiesced $Database
         $token = if ($Database -eq $PaperDatabase) { $ReadinessApproval } else { '' }
         Invoke-ReadinessDeploy 'import' @{ AIINV_PAPER_RD_OPERATOR_DB = (Get-PaperCs $Database 'paper_migrator'); AIINV_PAPER_RD_SNAPSHOT = $Snapshot; AIINV_PAPER_RD_TOKEN = $token } "rd-import-$Database" $readinessDeployLog
