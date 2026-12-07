@@ -26,6 +26,15 @@ Say ''
 Say ('Generated ' + (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss') + 'Z. Read-only.')
 Say ''
 
+# The source needs a verified permitted-use record before any request.
+. (Join-Path $PSScriptRoot 'source-approval.ps1')
+$refusal = Get-SourceRefusal 'sec-edgar' 'https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json'
+if ($refusal) {
+    Say ('STOPPING before any request. ' + $refusal)
+    Save-Log
+    exit 3
+}
+
 $localSettings = Join-Path $PSScriptRoot 'verify.local.ps1'
 if (Test-Path -Path $localSettings) { . $localSettings }
 

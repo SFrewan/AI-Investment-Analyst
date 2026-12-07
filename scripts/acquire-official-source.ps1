@@ -2,7 +2,8 @@
 <#
     OFFICIAL-EVIDENCE-AND-IDENTITY-REFRESH-1. Fetches public official listing-source documents, one at a time.
 
-    - HTTPS GET to the allow-listed hosts only. SEC hosts are NOT on the list: they need a non-personal project contact.
+    - HTTPS GET only, and only under a verified permitted-use record for the source (source-approval.ps1), checked before
+      every request and every redirect. An unapproved source sends nothing; the script then exits 3.
     - Generic User-Agent. No cookies, credentials, referrer or body. A URL with an address or user information is refused.
     - A redirect is never followed blindly: each hop is checked against the same rules and counted as a request.
     - The ledger (append-only JSON lines) counts every dispatch, including failures. 250 requests / 256 MiB per ledger.
@@ -23,9 +24,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $UserAgent = 'AI-Investment-Analyst-Research/1.0'
-# Only hosts whose terms of use were read and permit this. NYSE/ICE terms prohibit automated tools; Nasdaq terms allow
-# personal, non-commercial copies only (owner decision). Adding a host needs that reading first.
-$Hosts = @('www.iso20022.org')
+. (Join-Path $PSScriptRoot 'source-approval.ps1')
+$refused = 0
 $MaxRequests = 250
 $MaxBytes = 256MB
 $MaxResponse = 32MB
@@ -35,7 +35,7 @@ $MaxHops = 5
 if ($SourceId -notmatch '^[a-z0-9][a-z0-9-]{1,63}$') { throw 'SourceId must be a registry slug.' }
 
 function Test-Target([uri] $u) {
-    $u.IsAbsoluteUri -and $u.Scheme -eq 'https' -and $u.IsDefaultPort -and $u.UserInfo -eq '' -and $Hosts -contains $u.Host -and
+    $u.IsAbsoluteUri -and $u.Scheme -eq 'https' -and $u.IsDefaultPort -and $u.UserInfo -eq '' -and
         [uri]::UnescapeDataString($u.OriginalString) -notmatch '@'
 }
 
@@ -69,7 +69,9 @@ try {
     foreach ($requested in $Url) {
         $target = [uri]$requested
         for ($hop = 0; $hop -le $MaxHops; $hop++) {
-            if (-not (Test-Target $target)) { "REFUSED  not an allowed target: $target"; break }
+            if (-not (Test-Target $target)) { "REFUSED  not an allowed target: $target"; $refused++; break }
+            $refusal = Get-SourceRefusal $SourceId $target $EvidenceRoot
+            if ($refusal) { "REFUSED  $refusal (no request sent): $target"; $refused++; break }
             $log = @(Read-Ledger)
 
             $held = $log | Where-Object { $_.Url -eq $target.AbsoluteUri -and $_.Outcome -eq 'Stored' } | Select-Object -Last 1
@@ -118,3 +120,4 @@ try {
         }
     }
 } finally { $client.Dispose() }
+if ($refused) { exit 3 }

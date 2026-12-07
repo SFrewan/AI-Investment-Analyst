@@ -1,0 +1,31 @@
+{
+  "Schema": "acquisition-source-approvals@1",
+  "Stage": "SEC-IDENTITY-REFRESH-AND-EVIDENCE-CLOSURE-1",
+  "Meaning": "The permitted-use basis a source needs before any request. Enforced by scripts/source-approval.ps1. A host name alone permits nothing. Only a source whose terms were read, are held, and permit the use may be PERMITTED.",
+  "Sources": [
+    {
+      "SourceId": "iso-10383",
+      "Status": "PERMITTED",
+      "PermittedUse": "Free access and use of the MIC register; no reproduction of all or a substantial part for third parties.",
+      "TermsSha256": "baedb89ee60402360fd76ad6c04b2707752a19f5dc8e3f7a3d66cb46d8337427",
+      "TermsReviewedOn": "2026-12-07",
+      "Hosts": ["www.iso20022.org"],
+      "PathPrefixes": ["/market-identifier-codes", "/sites/default/files/ISO10383_MIC/"]
+    },
+    {
+      "SourceId": "nyse-group",
+      "Status": "BLOCKED",
+      "Reason": "Terms exclude robots and similar data-gathering methods, and allow personal, non-commercial use only."
+    },
+    {
+      "SourceId": "nasdaq-trader",
+      "Status": "BLOCKED",
+      "Reason": "Terms allow one permanent copy for personal, non-commercial use only. The project is not assumed to qualify."
+    },
+    {
+      "SourceId": "sec-edgar",
+      "Status": "OWNER_INPUT_REQUIRED",
+      "Reason": "No non-personal project contact is configured (Providers:SecEdgar:ContactEmail), and the SEC fair-access terms are not held yet."
+    }
+  ]
+}

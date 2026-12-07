@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using AI.Investment.Domain.Ingestion;
+using AI.Investment.Domain.Securities;
 
 namespace AI.Investment.Application.Evidence;
 
@@ -182,6 +183,12 @@ public sealed record InstrumentEvidenceClaim(
     {
         ArgumentNullException.ThrowIfNull(left);
         ArgumentNullException.ThrowIfNull(right);
+
+        // A quarantined document establishes no identity.
+        if (EvidenceQuarantine.Contains(left.RawEvidenceHash.Value) || EvidenceQuarantine.Contains(right.RawEvidenceHash.Value))
+        {
+            return false;
+        }
 
         if (!string.Equals(left.Cik, right.Cik, StringComparison.Ordinal))
         {

@@ -646,6 +646,7 @@ public static class ListingStatusProjector
         return new Guid(hash.AsSpan(0, 16));
     }
 
+    /// <summary>A well-formed digest that is not quarantined.</summary>
     internal static bool IsDigest(string? value) =>
-        value is { Length: 64 } && value.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f');
+        value is { Length: 64 } && value.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f') && !EvidenceQuarantine.Contains(value);
 }

@@ -37,6 +37,15 @@ Say ' No opportunity. No prediction. No trade.'
 Say '==============================================================='
 Save-Log
 
+# The source needs a verified permitted-use record before any request.
+. (Join-Path $PSScriptRoot 'source-approval.ps1')
+$refusal = Get-SourceRefusal 'sec-edgar' 'https://data.sec.gov/submissions/CIK0000320193.json'
+if ($refusal) {
+    Say ('STOPPING before any request. ' + $refusal)
+    Save-Log
+    exit 3
+}
+
 # ---- local settings, which carry the contact address ----------------------
 
 $localSettings = Join-Path $PSScriptRoot 'verify.local.ps1'

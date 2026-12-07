@@ -182,7 +182,7 @@ public static class InstrumentClassificationEngine
         var cutoffDate = DateOnly.FromDateTime(input.CutoffUtc);
         var refusing = timed.Concat(bound.Where(f => f.AcceptedAtUtc is null && f.FilingDate.AddDays(2) <= cutoffDate)).ToList();
 
-        if (refusing.Any(f => !f.DigestVerified))
+        if (refusing.Any(f => !f.DigestVerified || EvidenceQuarantine.Contains(f.EvidenceSha256)))
         {
             return Unknown(EvidenceDigestMismatch, timed.Count);
         }
@@ -236,7 +236,7 @@ public static class InstrumentClassificationEngine
 
         // C8: an admissible issuer statement of a status the enum treats separately (e.g. a REIT election) leaves the class
         // unresolved; an unverified statement refuses too. Statements after the cut-off are not admissible.
-        if (input.IssuerStatements.Any(s => s.AcceptedAtUtc <= input.CutoffUtc && (!s.DigestVerified || s.Status != IssuerStatus.OperatingCompany)))
+        if (input.IssuerStatements.Any(s => s.AcceptedAtUtc <= input.CutoffUtc && (!s.DigestVerified || EvidenceQuarantine.Contains(s.EvidenceSha256) || s.Status != IssuerStatus.OperatingCompany)))
         {
             return Unknown(IssuerStatusUnresolved, timed.Count, inInterval.Count);
         }

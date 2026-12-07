@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using AI.Investment.Application.Evidence;
 using AI.Investment.Application.Execution;
 using AI.Investment.Domain.Enums;
@@ -38,6 +40,7 @@ public sealed class ListingSourceAssessmentTests(PostgresFixture fixture, ITestO
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private static readonly bool Build = Environment.GetEnvironmentVariable("AIINV_AVAILABILITY_BUILD") == "1";
     private static readonly bool Assess = Environment.GetEnvironmentVariable("AIINV_SOURCE_ASSESS") == "1";
+    private static readonly bool TitleRefresh = Environment.GetEnvironmentVariable("AIINV_TITLE_REFRESH") == "1";
     private static readonly bool Refresh = Environment.GetEnvironmentVariable("AIINV_IDENTITY_REFRESH") == "1";
 
     /// <summary>The five SHPW 8-Ks in the tracked archive: the only filings of the 55 that carry an archive receipt.</summary>
@@ -213,6 +216,184 @@ public sealed class ListingSourceAssessmentTests(PostgresFixture fixture, ITestO
             LaterFilingFormat = "filingDate|accession|sha256|exchangeAsPrinted|classTitle|acceptedAtUtc|disposition",
             Totals = totals,
             Records = records,
+        });
+        output.WriteLine(JsonSerializer.Serialize(totals, JsonOptions));
+    }
+
+    /// <summary>Wording that makes a filing worth reading for issuer status. A mention decides nothing; silence means nothing.</summary>
+    private static readonly (string Topic, string[] Phrases)[] IssuerStatusMentions =
+    [
+        ("Reit", ["elected to qualify as a REIT", "elected to be taxed as a REIT", "taxed as a real estate investment trust", "qualify as a real estate investment trust"]),
+        ("InvestmentCompanyOrFund", ["registered as an investment company", "deemed to be an investment company", "deemed an investment company", "closed-end management investment company"]),
+        ("BusinessDevelopmentCompany", ["elected to be regulated as a business development company", "regulated as a business development company"]),
+        ("Depositary", ["American Depositary Shares", "American Depositary Receipts"]),
+        ("OtherStructure", ["blank check company", "special purpose acquisition company", "publicly traded partnership", "bank holding company", "savings and loan holding company"]),
+    ];
+
+    /// <summary>
+    /// SEC-IDENTITY-REFRESH-AND-EVIDENCE-CLOSURE-1 §5, §8, §9, from held filings only. Re-assesses exactly the filings
+    /// identity-refresh-1 refused for a different class title, keeps its accepted facts as they are, and states coverage for all
+    /// 55. Every fact is for its own filing date; no interval is changed, joined or extended.
+    /// </summary>
+    [SkippableFact]
+    public async Task Reassess_filings_refused_for_title_wording_and_state_coverage_for_all_55()
+    {
+        Skip.IfNot(TitleRefresh, "Gated: AIINV_TITLE_REFRESH=1 under scripts/run-isolated-suite.ps1.");
+        var reference = Path.Combine(HeldRegistrationCorpus.Repo(), "declarations", "reference");
+        var (v1, ciks, corpus) = await LoadAsync();
+        using var sealedRecord = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(reference, "evidence-availability-1.json")));
+        var available = sealedRecord.RootElement.GetProperty("Records").EnumerateArray().Select(x => x.GetString()!.Split('|')).ToDictionary(f => f[0], f => Utc(f[2]), StringComparer.Ordinal);
+        var cutoff = available.Values.Max();
+        var today = DateOnly.FromDateTime(cutoff);
+        using var declaration = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(reference, "instrument-classification-1.json")));
+        var labels = declaration.RootElement.GetProperty("Records").EnumerateArray().ToDictionary(x => Guid.Parse(x.GetProperty("SecurityId").GetString()!), x => x.GetProperty("Label").GetString()!);
+        using var splits = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(reference, "..", "split-candidate-corpus-2021-2026.json")));
+        var actions = splits.RootElement.GetProperty("Candidates").EnumerateArray()
+            .ToLookup(x => x.GetProperty("VendorSymbol").GetString()!, x => DateOnly.ParseExact(x.GetProperty("EventDate").GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture), StringComparer.Ordinal);
+        using var landing = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(reference, "..", "corporate-action-landing-dom4d.json")));
+        var landedByTicker = landing.RootElement.GetProperty("Entries").EnumerateArray()
+            .Where(x => x.GetProperty("IdentityResolutionPath").GetString() == "sec-edgar Ticker (issuer-stated interval)" && x.GetProperty("LandingOutcome").GetString() == "Accepted")
+            .Select(x => (x.GetProperty("VendorSymbol").GetString()!, DateOnly.ParseExact(x.GetProperty("EffectiveDate").GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture))).ToHashSet();
+        using var earlier = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(reference, "identity-refresh-1.json")));
+        var earlierRecords = earlier.RootElement.GetProperty("Records").EnumerateArray().ToDictionary(x => Guid.Parse(x.GetProperty("SecurityId").GetString()!));
+
+        var claims = new List<(HeldDocument Doc, InstrumentEvidenceClaim Claim)>();
+        var mentions = new List<(string Cik, string Topic, string Phrase, HeldDocument Doc, string Excerpt)>();
+        foreach (var doc in corpus.Docs.Values.OrderBy(d => d.Sha256, StringComparer.Ordinal))
+        {
+            var bytes = await File.ReadAllBytesAsync(HeldRegistrationCorpus.ObjectPath(Root, doc.Sha256));
+            Assert.Equal(doc.Sha256, HeldRegistrationCorpus.Hex(bytes));
+            claims.AddRange(SecCoverPageInstrumentReader.Read(bytes, ContentHash.Compute(bytes), doc.Cik, doc.FilingDate, doc.Accession, "primary", cutoff).Claims.Select(c => (doc, c)));
+            var text = Regex.Replace(WebUtility.HtmlDecode(Regex.Replace(Encoding.UTF8.GetString(bytes), "<[^>]+>", " ")), @"\s+", " ");
+            foreach (var (topic, phrases) in IssuerStatusMentions)
+            {
+                foreach (var phrase in phrases)
+                {
+                    var at = text.IndexOf(phrase, StringComparison.OrdinalIgnoreCase);
+                    if (at >= 0) { mentions.Add((doc.Cik, topic, phrase, doc, text[Math.Max(0, at - 90)..Math.Min(text.Length, at + phrase.Length + 60)])); }
+                }
+            }
+        }
+
+        static string Day(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var reconciled = new List<object>();
+        var coverage = new List<object>();
+        var results = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        int preserved = 0, added = 0, addedBound = 0, withLaterFact = 0, newlyCovered = 0, currentToday = 0;
+        foreach (var s in v1.Securities.OrderBy(x => x.SecurityId))
+        {
+            var mine = claims.Where(c => c.Doc.Cik == ciks.GetValueOrDefault(s.CompanyId)).ToList();
+            var tickers = s.Identifiers.Where(i => i.Kind == (int)SecurityIdentifierKind.Ticker && i.SourceId == "sec-edgar").OrderBy(t => t.ValidFrom).ToList();
+            var isBound = earlierRecords.TryGetValue(s.SecurityId, out var before);
+            var lines = isBound ? before.GetProperty("LaterFilings").EnumerateArray().Select(x => x.GetString()!.Split('|')).ToList() : [];
+            var dates = lines.Where(f => f[^1] == "PointFactAccepted").Select(f => DateOnly.ParseExact(f[0], "yyyy-MM-dd", CultureInfo.InvariantCulture)).ToList();
+            preserved += dates.Count;
+            var hadFact = dates.Count > 0;
+
+            // The split record of the security: its vendor symbols, or the symbol the DOM-4D landing resolved through an issuer-stated ticker interval.
+            var vendor = s.Identifiers.Where(i => i.Kind == (int)SecurityIdentifierKind.VendorSymbol).Select(i => i.Value)
+                .Concat(tickers.Where(t => actions[t.Value + ".US"].Any(d => landedByTicker.Contains((t.Value + ".US", d)) && t.ValidFrom <= d && d <= t.ValidTo)).Select(t => t.Value + ".US")).Distinct(StringComparer.Ordinal).ToList();
+            var held = vendor.SelectMany(v => actions[v]).Distinct().ToList();
+
+            foreach (var f in lines.Where(f => f[^1] == "ClassTitleDiffers"))
+            {
+                var current = tickers[^1];
+                var (doc, claim) = Assert.Single(mine, c => c.Doc.Sha256 == f[2] && c.Claim.TradingSymbol == current.Value);
+                var anchors = mine.Where(c => c.Claim.TradingSymbol == current.Value && current.ValidFrom <= c.Doc.FilingDate && c.Doc.FilingDate <= current.ValidTo)
+                    .OrderByDescending(c => c.Doc.FilingDate).ThenBy(c => c.Doc.Accession, StringComparer.Ordinal).ToList();
+                Assert.All(anchors, a => Assert.True(InstrumentEvidenceClaim.SameInstrument(a.Claim, anchors[0].Claim)));
+
+                // Every anchor is the same instrument under the persisted interval, so any class member tagged inside it is approved.
+                var tried = anchors.Select(a => (Anchor: a, Result: InstrumentTitleIdentityRule.Assess(a.Claim, claim, current.ValidTo!.Value, held.Count == 0 ? null : held))).ToList();
+                var (anchor, result) = tried.Any(t => t.Result.Accepted) ? tried.First(t => t.Result.Accepted) : tried[0];
+                var accepted = result.Accepted && doc.AcceptedAtUtc is not null;
+                var disposition = accepted ? "PointFactAccepted" : result.Accepted ? "AcceptanceInstantUnresolved" : result.Reason;
+                results[disposition] = results.GetValueOrDefault(disposition) + 1;
+
+                var listing = "-";
+                if (accepted)
+                {
+                    var statement = new ListingSourceStatement(new ListingEvidence(new SecurityId(s.SecurityId), null, claim.Exchange, ListingEvidenceKind.RegistrationObservation, ListingStatus.Unknown,
+                        doc.Accession, doc.Sha256, true, SourceId.Create("sec-edgar"), SourceAuthority.Primary, doc.AcceptedAtUtc, null, null, ListingStatusProjector.EvidenceContractV2,
+                        ListingIdentityBasis.PersistedIdentifierInterval, doc.FilingDate, doc.FilingDate, "Section 12(b) registration row", available[doc.Sha256]), ListingStatementNature.PointInTimeObservation);
+                    ListingSourceEvaluation At(DateTime at) => ListingSourceEvaluator.Evaluate(new SecurityId(s.SecurityId), DateOnly.FromDateTime(at), at, [statement], ListingSourceCatalog.Candidates, VenueAliasCatalog.Sealed, []);
+                    Assert.Equal(ListingStatusProjector.NotYetAvailable, Assert.Single(At(v1.AsOfUtc).Statements).Disposition);
+                    Assert.Equal(ListingProjectionOutcome.NotEvaluable, At(cutoff).Projection.Outcome);
+                    listing = Assert.Single(At(cutoff).Statements).Disposition;
+                    addedBound += listing == ListingStatusProjector.ObservationOnly ? 1 : 0;
+                    added++;
+                    dates.Add(doc.FilingDate);
+                }
+
+                reconciled.Add(new
+                {
+                    Label = labels[s.SecurityId],
+                    SecurityId = s.SecurityId.ToString("D"),
+                    Ticker = current.Value,
+                    PreviousRefusal = f[^1],
+                    AnchorAccession = anchor.Doc.Accession,
+                    AnchorSha256 = anchor.Doc.Sha256,
+                    AnchorRawTitle = result.Titles.LeftRaw,
+                    AnchorClassMember = anchor.Claim.ClassMember ?? "-",
+                    FilingAccession = doc.Accession,
+                    EvidenceSha256 = doc.Sha256,
+                    FilingRawTitle = result.Titles.RightRaw,
+                    FilingClassMember = claim.ClassMember ?? "-",
+                    TitleResult = result.Titles.Reason,
+                    Normalizations = string.Join(',', result.Titles.Normalizations),
+                    CorporateActionsAfterInterval = string.Join(',', held.Where(d => d > current.ValidTo && d <= doc.FilingDate).Order().Select(Day)),
+                    VenueAsPrinted = claim.Exchange ?? "-",
+                    PublishedAtUtc = Iso(doc.AcceptedAtUtc),
+                    KnownHereSinceUtc = Iso(available[doc.Sha256]),
+                    Result = disposition,
+                    IdentityFactDate = accepted ? Day(doc.FilingDate) : "None",
+                    ListingFoundation = listing,
+                });
+            }
+
+            withLaterFact += dates.Count > 0 ? 1 : 0;
+            newlyCovered += dates.Count > 0 && !hadFact ? 1 : 0;
+            var coversToday = isBound && tickers.Any(t => t.ValidFrom <= today && (t.ValidTo is null || today <= t.ValidTo));
+            currentToday += coversToday || dates.Contains(today) ? 1 : 0;
+            coverage.Add(new
+            {
+                Label = labels[s.SecurityId],
+                SecurityId = s.SecurityId.ToString("D"),
+                IdentityBound = isBound,
+                PersistedInterval = isBound ? before.GetProperty("PersistedInterval").GetString() : "None approved",
+                LaterFactDates = string.Join(',', dates.Order().Select(Day)),
+                LatestIdentityDate = isBound ? Day(dates.Append(tickers.Max(t => t.ValidTo!.Value)).Max()) : "None",
+                IdentityValidAtCutoff = coversToday || dates.Contains(today),
+                FilingsPrintingAVenue = mine.Where(c => c.Claim.Exchange is not null).Select(c => c.Doc.Sha256).Distinct().Count(),
+                ListingStatus = "Unknown",
+                IssuerStatus = "Unknown",
+                IssuerStatusMentions = mentions.Where(m => m.Cik == ciks.GetValueOrDefault(s.CompanyId)).GroupBy(m => (m.Topic, m.Phrase)).OrderBy(g => g.Key.Topic, StringComparer.Ordinal).ThenBy(g => g.Key.Phrase, StringComparer.Ordinal)
+                    .Select(g => (g.Key, Count: g.Count(), Last: g.OrderBy(m => m.Doc.FilingDate).ThenBy(m => m.Doc.Sha256, StringComparer.Ordinal).Last()))
+                    .Select(g => new { g.Key.Topic, g.Key.Phrase, Filings = g.Count, LatestAccession = g.Last.Doc.Accession, LatestSha256 = g.Last.Doc.Sha256, PublishedAtUtc = Iso(g.Last.Doc.AcceptedAtUtc), g.Last.Excerpt }),
+            });
+        }
+
+        Assert.Equal((55, 29, 51), (coverage.Count, reconciled.Count, preserved));
+        var totals = new
+        {
+            Securities = coverage.Count, IdentityBound = earlierRecords.Count, FilingsReassessed = reconciled.Count, Results = results, PreservedPointFacts = preserved, AddedPointFacts = added,
+            AddedFactsBoundByTheListingFoundation = addedBound, SecuritiesWithLaterFact = withLaterFact, SecuritiesNewlyCovered = newlyCovered, IdentityValidAtCutoff = currentToday,
+            AuthoritativeListingStatus = 0, VerifiedVenueMappings = VenueAliasCatalog.Sealed.Count,
+            IssuerStatusMentionsBySecurity = IssuerStatusMentions.ToDictionary(t => t.Topic, t => v1.Securities.Count(s => mentions.Any(m => m.Topic == t.Topic && m.Cik == ciks.GetValueOrDefault(s.CompanyId)))),
+        };
+        await WriteNewAsync("identity-refresh-2.json", new
+        {
+            Schema = "identity-refresh@2",
+            Stage = "SEC-IDENTITY-REFRESH-AND-EVIDENCE-CLOSURE-1",
+            Meaning = "The filings identity-refresh-1 refused for a different class title, re-assessed under the owner-approved formatting rule. Each accepted fact proves its own filing date only. No interval is extended or joined, and no Security Master record is changed.",
+            Rules = InstrumentTitleIdentityRule.RuleId + " over " + IdentityTitleEquivalence.RuleId + " and " + IcfTitleGrammar.RuleSetId,
+            CorporateActionRecord = "declarations/split-candidate-corpus-2021-2026.json: splits only. Mergers, exchanges and spin-offs are not in it.",
+            IssuerStatusMentionsMeaning = "Exact wording found in a held filing. A mention is a candidate to read, not a status; absence means nothing.",
+            SnapshotDigest = v1.ContentDigest,
+            CutoffUtc = Iso(cutoff),
+            Totals = totals,
+            Reconciliation = reconciled,
+            Coverage = coverage,
         });
         output.WriteLine(JsonSerializer.Serialize(totals, JsonOptions));
     }
