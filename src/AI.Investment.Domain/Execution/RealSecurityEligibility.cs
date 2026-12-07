@@ -79,7 +79,10 @@ public sealed record RealSecurityEligibilityFacts(
     bool? InLatestReferenceSnapshot = null,
     // INSTRUMENT-CLASS-FOUNDATION (D-ICF-7A Option B): digest-verified issuer-status facts. Null or empty is unknown
     // (NotEvaluable). There is no other input to the issuer-status gate and no way to switch it off.
-    IReadOnlyCollection<IssuerStatusFact>? IssuerStatusFacts = null);
+    IReadOnlyCollection<IssuerStatusFact>? IssuerStatusFacts = null,
+    // LISTING-FOUNDATION-OFFLINE-1: a digest-bound, venue-qualified point-in-time listing projection. Null: none (the
+    // shipping state - no listing source is approved). Supplying it together with ListingStatus is ambiguous and fails.
+    ListingStatusProjection? ListingStatusProjection = null);
 
 public sealed record RealSecurityEligibilityBreakdown(SecurityId SecurityId, RealSecurityEligibilityDecision Decision, IReadOnlyList<RealSecurityGateResult> Gates)
 {
@@ -209,20 +212,81 @@ public static class RealSecurityEligibilityEvaluator
         };
     }
 
+    /// <remarks>
+    /// LISTING-FOUNDATION-OFFLINE-1: the instrument structure and the listing are judged independently and then combined in
+    /// this one gate slot (the 12-gate set is unchanged). A Fail from either refuses - so an authoritative non-listed status
+    /// is never hidden behind an unrecorded class - then any NotEvaluable, class first; only both passing passes. Every
+    /// reason reachable before this stage is unchanged.
+    /// </remarks>
     private static RealSecurityGateResult Instrument(RealSecurityEligibilityFacts facts)
     {
         const RealSecurityGate gate = RealSecurityGate.InstrumentEligibility;
 
-        return facts.InstrumentClassSupported switch
+        (RealSecurityGateStatus Status, string Reason) structure = facts.InstrumentClassSupported switch
         {
-            null => new(gate, RealSecurityGateStatus.NotEvaluable, "InstrumentClassNotRecorded"),
-            false => new(gate, RealSecurityGateStatus.Fail, "InstrumentClassUnsupported"),
-            true => facts.ListingStatus switch
+            null => (RealSecurityGateStatus.NotEvaluable, "InstrumentClassNotRecorded"),
+            false => (RealSecurityGateStatus.Fail, "InstrumentClassUnsupported"),
+            true => (RealSecurityGateStatus.Pass, "InstrumentClassSupported"),
+        };
+        var listing = ListingJudgement(facts);
+
+        var (status, reason) = structure.Status == RealSecurityGateStatus.Fail ? structure
+            : listing.Status == RealSecurityGateStatus.Fail ? listing
+            : structure.Status == RealSecurityGateStatus.NotEvaluable ? structure
+            : listing;
+        return new(gate, status, reason);
+    }
+
+    /// <summary>
+    /// LISTING-FOUNDATION-OFFLINE-1: the listing half of the instrument gate. Unknown or incomplete is NotEvaluable; an
+    /// authoritative removal or suspension, conflicting or untrusted evidence, a tampered or misdirected projection, or
+    /// a projection from after the evaluation instant fails.
+    /// </summary>
+    public static (RealSecurityGateStatus Status, string Reason) ListingJudgement(RealSecurityEligibilityFacts facts)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+
+        if (facts.ListingStatusProjection is not { } d)
+        {
+            return facts.ListingStatus switch
             {
-                Securities.ListingStatus.Listed => new(gate, RealSecurityGateStatus.Pass, "Listed"),
-                null or Securities.ListingStatus.Unknown => new(gate, RealSecurityGateStatus.NotEvaluable, "ListingStatusUnknown"),
-                var s => new(gate, RealSecurityGateStatus.Fail, "Listing" + s),
-            },
+                Securities.ListingStatus.Listed => (RealSecurityGateStatus.Pass, "Listed"),
+                null or Securities.ListingStatus.Unknown => (RealSecurityGateStatus.NotEvaluable, "ListingStatusUnknown"),
+                var s => (RealSecurityGateStatus.Fail, "Listing" + s),
+            };
+        }
+
+        if (facts.ListingStatus is not null)
+        {
+            return (RealSecurityGateStatus.Fail, "ListingInputAmbiguous");
+        }
+
+        if (d.SecurityId != facts.SecurityId)
+        {
+            return (RealSecurityGateStatus.Fail, "ListingProjectionForAnotherSecurity");
+        }
+
+        if (!d.DigestMatches())
+        {
+            return (RealSecurityGateStatus.Fail, "ListingProjectionDigestMismatch");
+        }
+
+        if (d.KnowledgeCutoffUtc > facts.AsOfUtc)
+        {
+            return (RealSecurityGateStatus.Fail, "ListingProjectionAfterEvaluationTime");
+        }
+
+        if (d.AsOf != DateOnly.FromDateTime(facts.AsOfUtc))
+        {
+            return (RealSecurityGateStatus.NotEvaluable, "ListingProjectionNotAtEvaluationDate");
+        }
+
+        return d.Outcome switch
+        {
+            ListingProjectionOutcome.Listed => (RealSecurityGateStatus.Pass, "Listed"),
+            ListingProjectionOutcome.NotListed or ListingProjectionOutcome.Refused => (RealSecurityGateStatus.Fail, d.Reason),
+            ListingProjectionOutcome.NotEvaluable => (RealSecurityGateStatus.NotEvaluable, d.Reason),
+            _ => (RealSecurityGateStatus.Fail, "ListingProjectionUnrecognised"),
         };
     }
 
