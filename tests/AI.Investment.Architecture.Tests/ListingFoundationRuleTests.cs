@@ -32,7 +32,10 @@ public sealed class ListingFoundationRuleTests
             .HaveDependencyOnAny(
                 typeof(ListingSourceApproval).FullName!,
                 typeof(ListingSourcePolicy).FullName!,
-                typeof(ListingStatusProjector).FullName!)
+                typeof(ListingStatusProjector).FullName!,
+                typeof(ListingSourceEvaluator).FullName!,
+                typeof(ListingSourceCatalog).FullName!,
+                typeof(VenueAliasCatalog).FullName!)
             .GetResult();
 
         Assert.True(
@@ -40,6 +43,8 @@ public sealed class ListingFoundationRuleTests
             "A listing source needs the owner's approval before any shipping code may use one: "
                 + string.Join(", ", result.FailingTypeNames ?? []));
         Assert.Empty(ListingSourcePolicy.None.Approvals);
+        Assert.DoesNotContain(ListingSourceCatalog.Candidates, s => s.CapabilityEvidenceSha256 is not null || s.Completeness != ListingFeedCompleteness.Unknown);
+        Assert.Empty(VenueAliasCatalog.Sealed);
     }
 
     /// <summary>
@@ -53,6 +58,7 @@ public sealed class ListingFoundationRuleTests
         {
             typeof(ListingEvidence), typeof(ListingStatusProjection), typeof(ListingStatusProjector), typeof(ListingSourcePolicy),
             typeof(ListingSourceApproval), typeof(ListingContinuityBreak), typeof(VenueListingState),
+            typeof(ListingSourceEvaluator), typeof(ListingSourceCatalog), typeof(VenueAliasCatalog), typeof(EvidenceAvailabilityRule),
         })
         {
             Assert.Equal(DomainAssembly, type.Assembly);

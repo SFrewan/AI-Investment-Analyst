@@ -31,6 +31,12 @@ public enum ListingEvidenceKind
     /// Presence in, or absence from, a vendor's symbol list. Never decides; in particular absence is never a removal.
     /// </summary>
     VendorListObservation = 3,
+
+    /// <summary>
+    /// A source statement that its source contract or its nature keeps from deciding (pending, withdrawn, an unverified
+    /// source). Set by <see cref="ListingSourceEvaluator"/>. Never decides.
+    /// </summary>
+    NonDecidingStatement = 4,
 }
 
 /// <summary>How the evidence was tied to the security. Only a persisted, interval-bound identifier binds.</summary>
@@ -75,11 +81,15 @@ public enum ListingIdentityBasis
 /// <param name="PublishedAtUtc">When it became knowable. Null: untimed (it can never decide).</param>
 /// <param name="IngestedAtUtc">When it was ingested here. Null: not recorded (it can never decide).</param>
 /// <param name="EffectiveDate">The effective date the source stated. Never derived from a filing date.</param>
-/// <param name="ProvenanceVersion">The evidence contract version. Only <see cref="ListingStatusProjector.EvidenceContract"/>.</param>
+/// <param name="ProvenanceVersion">The evidence contract version: <see cref="ListingStatusProjector.EvidenceContract"/> or <see cref="ListingStatusProjector.EvidenceContractV2"/>.</param>
 /// <param name="IdentityBasis">How the evidence was tied to the security.</param>
 /// <param name="IdentityValidFrom">The persisted identifier interval start the binding used.</param>
 /// <param name="IdentityValidTo">The interval end, or null when no end has been observed.</param>
 /// <param name="ReasonCode">The reason in the source's own terms.</param>
+/// <param name="VerifiedAvailableAtUtc">
+/// Contract @2 only: when the held bytes were re-verified, for evidence whose original ingestion is unknown. Usable from
+/// that instant on and never before; it never stands in for <paramref name="IngestedAtUtc"/>.
+/// </param>
 public sealed record ListingEvidence(
     SecurityId SecurityId,
     VenueId? VenueId,
@@ -98,14 +108,21 @@ public sealed record ListingEvidence(
     ListingIdentityBasis IdentityBasis,
     DateOnly? IdentityValidFrom,
     DateOnly? IdentityValidTo,
-    string? ReasonCode)
+    string? ReasonCode,
+    DateTime? VerifiedAvailableAtUtc = null)
 {
-    /// <summary>The evidence as one canonical line: its identity in projections and digests.</summary>
+    /// <summary>When the evidence became available here: its ingestion, or under @2 its prospective re-verification.</summary>
+    internal DateTime? AvailableAtUtc => IngestedAtUtc ?? (IsV2 ? VerifiedAvailableAtUtc : null);
+
+    internal bool IsV2 => string.Equals(ProvenanceVersion, ListingStatusProjector.EvidenceContractV2, StringComparison.Ordinal);
+
+    /// <summary>The evidence as one canonical line: its identity in projections and digests. An @1 line is unchanged by @2.</summary>
     public string CanonicalLine() => string.Join('|',
         SecurityId.Value.ToString("D"), VenueId?.Value ?? "-", Escape(SourceVenueName), Kind, StatedStatus, Escape(SourceDocumentReference),
         EvidenceSha256 ?? "-", DigestVerified ? "verified" : "unverified", SourceId?.Value ?? "-", Authority,
         Instant(PublishedAtUtc), Instant(IngestedAtUtc), Date(EffectiveDate), Escape(ProvenanceVersion), IdentityBasis,
-        Date(IdentityValidFrom), Date(IdentityValidTo), Escape(ReasonCode));
+        Date(IdentityValidFrom), Date(IdentityValidTo), Escape(ReasonCode))
+        + (IsV2 || VerifiedAvailableAtUtc is not null ? "|verified-available=" + Instant(VerifiedAvailableAtUtc) : string.Empty);
 
     internal static string Instant(DateTime? value) => value?.ToString("yyyy-MM-ddTHH:mm:ss.fffffffZ", CultureInfo.InvariantCulture) ?? "-";
 
@@ -235,6 +252,7 @@ public static class ListingStatusProjector
 {
     public const string Schema = "listing-projection@1";
     public const string EvidenceContract = "listing-evidence@1";
+    public const string EvidenceContractV2 = "listing-evidence@2";
 
     // Evidence dispositions (stable strings).
     public const string Admitted = "Admitted";
@@ -248,6 +266,7 @@ public static class ListingStatusProjector
     public const string EvidenceUntrusted = "ListingEvidenceUntrusted";
     public const string IngestionUntimed = "IngestionUntimed";
     public const string NotYetIngested = "NotYetIngested";
+    public const string NotYetAvailable = "NotYetVerifiedAvailable";
     public const string Untimed = "ListingEvidenceUntimed";
     public const string PublishedAfterIngestion = "PublishedAfterIngestion";
     public const string NotYetKnowable = "NotYetKnowable";
@@ -279,7 +298,7 @@ public static class ListingStatusProjector
         CorporateActionContinuityUnresolved, ContinuityBasisMissing, VenueCoverageIncomplete, SourceNotApproved,
         VenueIdentityNotEstablished, VenueNotInRegistry, VenueNotValidAtEffectiveDate, EffectiveDateMissing, ReasonMissing, StatusMissing,
         Untimed, IngestionUntimed, IdentityNotBound, IdentityIntervalMismatch, SourceMissing, EvidenceDigestMissing,
-        ProvenanceUnsupported, KindUnknown, ObservationOnly, NotYetEffective, NotYetIngested, NotYetKnowable,
+        ProvenanceUnsupported, KindUnknown, ObservationOnly, NotYetEffective, NotYetIngested, NotYetAvailable, NotYetKnowable,
     ];
 
     /// <summary>
@@ -337,7 +356,7 @@ public static class ListingStatusProjector
 
             // Knowable, non-deciding evidence about this security that names a venue (bound, or by name only) is a venue the
             // projection may not have covered.
-            if (disposition is not (Admitted or WrongSecurity or NotYetIngested or NotYetKnowable) && (e.VenueId is not null || !string.IsNullOrWhiteSpace(e.SourceVenueName)))
+            if (disposition is not (Admitted or WrongSecurity or NotYetIngested or NotYetAvailable or NotYetKnowable) && (e.VenueId is not null || !string.IsNullOrWhiteSpace(e.SourceVenueName)))
             {
                 mentioned.Add(e.VenueId);
             }
@@ -438,71 +457,9 @@ public static class ListingStatusProjector
     {
         approval = null;
 
-        if (e.SecurityId != securityId)
+        if (ScreenKnowledgeAndIdentity(e, securityId, cutoff) is { } refusal)
         {
-            return WrongSecurity;
-        }
-
-        if (e.Kind == ListingEvidenceKind.Unknown)
-        {
-            return KindUnknown;
-        }
-
-        // Knowledge time first: evidence ingested after the cut-off did not exist for this projection at all.
-        if (e.IngestedAtUtc is { } ingestedAt && ingestedAt > cutoff)
-        {
-            return NotYetIngested;
-        }
-
-        if (string.IsNullOrWhiteSpace(e.EvidenceSha256))
-        {
-            return EvidenceDigestMissing;
-        }
-
-        if (!e.DigestVerified || !IsDigest(e.EvidenceSha256))
-        {
-            return EvidenceUntrusted;
-        }
-
-        if (e.SourceId is null || string.IsNullOrWhiteSpace(e.SourceDocumentReference))
-        {
-            return SourceMissing;
-        }
-
-        if (e.IngestedAtUtc is null || e.IngestedAtUtc.Value.Kind != DateTimeKind.Utc)
-        {
-            return IngestionUntimed;
-        }
-
-        if (e.PublishedAtUtc is null || e.PublishedAtUtc.Value.Kind != DateTimeKind.Utc)
-        {
-            return Untimed;
-        }
-
-        if (e.PublishedAtUtc > e.IngestedAtUtc)
-        {
-            return PublishedAfterIngestion;
-        }
-
-        if (e.PublishedAtUtc > cutoff)
-        {
-            return NotYetKnowable;
-        }
-
-        if (!string.Equals(e.ProvenanceVersion, EvidenceContract, StringComparison.Ordinal))
-        {
-            return ProvenanceUnsupported;
-        }
-
-        if (e.IdentityBasis != ListingIdentityBasis.PersistedIdentifierInterval || e.IdentityValidFrom is null)
-        {
-            return IdentityNotBound;
-        }
-
-        var identityDate = e.EffectiveDate ?? DateOnly.FromDateTime(e.PublishedAtUtc.Value);
-        if (identityDate < e.IdentityValidFrom || (e.IdentityValidTo is { } to && identityDate > to))
-        {
-            return IdentityIntervalMismatch;
+            return refusal;
         }
 
         if (e.Kind != ListingEvidenceKind.VenueStatusStatement)
@@ -543,7 +500,7 @@ public static class ListingStatusProjector
             return VenueNotValidAtEffectiveDate;
         }
 
-        if (e.Authority != SourceAuthority.Primary || policy.ApprovalFor(e.SourceId, e.VenueId, effective) is not { } granted)
+        if (e.Authority != SourceAuthority.Primary || policy.ApprovalFor(e.SourceId!, e.VenueId, effective) is not { } granted)
         {
             return SourceNotApproved;
         }
@@ -557,17 +514,101 @@ public static class ListingStatusProjector
         return Admitted;
     }
 
+    /// <summary>The first half of the screen: security, knowledge time, trust and identity. Null when all of them hold.</summary>
+    internal static string? ScreenKnowledgeAndIdentity(ListingEvidence e, SecurityId securityId, DateTime cutoff)
+    {
+        if (e.SecurityId != securityId)
+        {
+            return WrongSecurity;
+        }
+
+        if (e.Kind == ListingEvidenceKind.Unknown)
+        {
+            return KindUnknown;
+        }
+
+        // Knowledge time first: evidence ingested after the cut-off did not exist for this projection at all.
+        if (e.IngestedAtUtc is { } ingestedAt && ingestedAt > cutoff)
+        {
+            return NotYetIngested;
+        }
+
+        if (e.IngestedAtUtc is null && e.AvailableAtUtc > cutoff)
+        {
+            return NotYetAvailable;
+        }
+
+        if (string.IsNullOrWhiteSpace(e.EvidenceSha256))
+        {
+            return EvidenceDigestMissing;
+        }
+
+        if (!e.DigestVerified || !IsDigest(e.EvidenceSha256))
+        {
+            return EvidenceUntrusted;
+        }
+
+        if (e.SourceId is null || string.IsNullOrWhiteSpace(e.SourceDocumentReference))
+        {
+            return SourceMissing;
+        }
+
+        if (e.AvailableAtUtc is not { Kind: DateTimeKind.Utc } available)
+        {
+            return IngestionUntimed;
+        }
+
+        // Re-verified before it was ingested: one of the two instants is false.
+        if (e.IsV2 && e.VerifiedAvailableAtUtc < e.IngestedAtUtc)
+        {
+            return EvidenceUntrusted;
+        }
+
+        if (e.PublishedAtUtc is null || e.PublishedAtUtc.Value.Kind != DateTimeKind.Utc)
+        {
+            return Untimed;
+        }
+
+        if (e.PublishedAtUtc > available)
+        {
+            return PublishedAfterIngestion;
+        }
+
+        if (e.PublishedAtUtc > cutoff)
+        {
+            return NotYetKnowable;
+        }
+
+        if (!e.IsV2 && (!string.Equals(e.ProvenanceVersion, EvidenceContract, StringComparison.Ordinal) || e.VerifiedAvailableAtUtc is not null))
+        {
+            return ProvenanceUnsupported;
+        }
+
+        if (e.IdentityBasis != ListingIdentityBasis.PersistedIdentifierInterval || e.IdentityValidFrom is null)
+        {
+            return IdentityNotBound;
+        }
+
+        var identityDate = e.EffectiveDate ?? DateOnly.FromDateTime(e.PublishedAtUtc.Value);
+        if (identityDate < e.IdentityValidFrom || (e.IdentityValidTo is { } to && identityDate > to))
+        {
+            return IdentityIntervalMismatch;
+        }
+
+        return null;
+    }
+
     private static VenueListingState VenueState(
         SecurityId securityId, VenueId venue, List<Statement> statements,
         DateOnly asOf, DateTime cutoff, ListingSourcePolicy policy, List<ListingContinuityBreak> breaks)
     {
         // Reuse the Security Master's own point-in-time read: append each decided statement as a ListingEvent.
-        var listing = Listing.Open(securityId, venue, statements.Min(s => s.Evidence.IngestedAtUtc!.Value));
+        var listing = Listing.Open(securityId, venue, statements.Min(s => s.Evidence.AvailableAtUtc!.Value));
         foreach (var s in statements)
         {
             listing.Append(ListingEvent.Record(
                 DeterministicId(s.Line), securityId, venue, s.Evidence.StatedStatus, s.Evidence.EffectiveDate!.Value, s.Evidence.ReasonCode!.Trim(),
-                s.Evidence.SourceId!, s.Evidence.PublishedAtUtc!.Value, s.Evidence.IngestedAtUtc!.Value, Ingestion.ContentHash.Create(s.Evidence.EvidenceSha256!)));
+                s.Evidence.SourceId!, s.Evidence.PublishedAtUtc!.Value, s.Evidence.AvailableAtUtc!.Value, Ingestion.ContentHash.Create(s.Evidence.EvidenceSha256!)));
         }
 
         var status = listing.StatusAsAt(asOf, cutoff);
@@ -579,7 +620,7 @@ public static class ListingStatusProjector
 
         // The same ordering Listing.StatusAsAt applies: effective date, then publication, then the recording instant.
         var deciding = statements
-            .OrderBy(s => s.Evidence.EffectiveDate).ThenBy(s => s.Evidence.PublishedAtUtc).ThenBy(s => s.Evidence.IngestedAtUtc).ThenBy(s => s.Index).Last();
+            .OrderBy(s => s.Evidence.EffectiveDate).ThenBy(s => s.Evidence.PublishedAtUtc).ThenBy(s => s.Evidence.AvailableAtUtc).ThenBy(s => s.Index).Last();
         var from = deciding.Evidence.EffectiveDate!.Value;
 
         // Carrying a status forward from its effective date needs ONE approval of the deciding source for this venue, with a
@@ -605,6 +646,6 @@ public static class ListingStatusProjector
         return new Guid(hash.AsSpan(0, 16));
     }
 
-    private static bool IsDigest(string? value) =>
+    internal static bool IsDigest(string? value) =>
         value is { Length: 64 } && value.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f');
 }

@@ -1,16 +1,12 @@
 using System.Globalization;
-using System.IO.Compression;
-using System.Security.Cryptography;
 using System.Text.Json;
 using AI.Investment.Application.Execution;
 using AI.Investment.Domain.Enums;
 using AI.Investment.Domain.Execution;
-using AI.Investment.Domain.Ingestion;
 using AI.Investment.Domain.Securities;
 using AI.Investment.Domain.Sources;
 using AI.Investment.Infrastructure.Actions;
 using AI.Investment.Infrastructure.Execution;
-using AI.Investment.Infrastructure.Normalization;
 using AI.Investment.Infrastructure.Persistence;
 using AI.Investment.Infrastructure.Persistence.Paper;
 using AI.Investment.Infrastructure.ReferenceData;
@@ -44,58 +40,11 @@ public sealed class ListingEvidenceAssessmentTests(PostgresFixture fixture, ITes
 
     public Task DisposeAsync() => Enabled ? fixture.ResetAsync() : Task.CompletedTask;
 
-    private sealed record Doc(string Cik, string Accession, string Sha256, DateOnly FilingDate, DateTime? AcceptedAtUtc);
-
-    private sealed record Observation(string Cik, string Symbol, string? Exchange, DateTime? AcceptedAtUtc, DateOnly FilingDate, string Accession, string Sha256, bool Verified);
-
-    private static string Repo()
-    {
-        var d = new DirectoryInfo(AppContext.BaseDirectory);
-        while (d is not null && !File.Exists(Path.Combine(d.FullName, "AI-Investment-Analyst.sln"))) { d = d.Parent; }
-        return d?.FullName ?? throw new InvalidOperationException("repository root not found");
-    }
-
-    private static string Cik10(string cik) => long.Parse(cik, CultureInfo.InvariantCulture).ToString("D10", CultureInfo.InvariantCulture);
-
-    private static string Hex(byte[] b) => Convert.ToHexString(SHA256.HashData(b)).ToLowerInvariant();
-
-    private static string ObjectPath(string root, string sha) => Path.Combine(root, "sha256", sha[..2], sha[2..4], sha + ".raw");
-
-    private static byte[] Inflate(byte[] b)
-    {
-        if (b.Length > 2 && b[0] == 0x1f && b[1] == 0x8b)
-        {
-            using var gz = new GZipStream(new MemoryStream(b), CompressionMode.Decompress);
-            using var ms = new MemoryStream();
-            gz.CopyTo(ms);
-            return ms.ToArray();
-        }
-
-        return b;
-    }
-
-    private static DateOnly EasternDate(DateTime utc) =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utc, TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time")));
-
-    private static IEnumerable<(string Cik, JsonElement Doc)> EvidenceDocuments(JsonElement e, string? cik)
-    {
-        if (e.ValueKind == JsonValueKind.Object)
-        {
-            if (e.TryGetProperty("Cik", out var c) && c.ValueKind == JsonValueKind.String) { cik = c.GetString(); }
-            if (cik is not null && e.TryGetProperty("SourceDocumentSha256", out _) && e.TryGetProperty("Accession", out _) && e.TryGetProperty("FilingDate", out _)) { yield return (cik, e); }
-            foreach (var p in e.EnumerateObject()) { foreach (var x in EvidenceDocuments(p.Value, cik)) { yield return x; } }
-        }
-        else if (e.ValueKind == JsonValueKind.Array)
-        {
-            foreach (var i in e.EnumerateArray()) { foreach (var x in EvidenceDocuments(i, cik)) { yield return x; } }
-        }
-    }
-
     [SkippableFact]
     public async Task Assess_the_held_listing_evidence_for_all_55_and_keep_the_wall()
     {
         Skip.IfNot(Enabled, "Gated: AIINV_LISTING_ASSESS=1 under scripts/run-isolated-suite.ps1.");
-        var repo = Repo();
+        var repo = HeldRegistrationCorpus.Repo();
         var root = Environment.GetEnvironmentVariable("AIINV_EVIDENCE_ROOT") is { Length: > 0 } r ? r : @"C:\AIInvestmentEvidence";
         var outDir = Environment.GetEnvironmentVariable("AIINV_LISTING_OUT")!;
         Directory.CreateDirectory(outDir);
@@ -114,104 +63,13 @@ public sealed class ListingEvidenceAssessmentTests(PostgresFixture fixture, ITes
             .ToDictionary(x => Guid.Parse(x.GetProperty("SecurityId").GetString()!), x => (Label: x.GetProperty("Label").GetString()!, Class: x.GetProperty("PersistedClass").GetString()!, Reason: x.GetProperty("Reason").GetString()!));
 
         var cutoff = v1.AsOfUtc;
-        var companyCik = v1.Companies.Where(c => c.Cik is not null).ToDictionary(c => c.CompanyId, c => Cik10(c.Cik!));
+        var companyCik = v1.Companies.Where(c => c.Cik is not null).ToDictionary(c => c.CompanyId, c => HeldRegistrationCorpus.Cik10(c.Cik!));
         var ciks = companyCik.Values.ToHashSet(StringComparer.Ordinal);
 
-        // 1-2. The same document corpus and acceptance-instant rule as InstrumentClassificationBuildTests; its counts must
-        //      reproduce the declaration's recorded Inputs, so the corpus is measured, not assumed.
-        var accepted = new Dictionary<string, DateTime>(StringComparer.Ordinal);
-        var docs = new Dictionary<string, Doc>(StringComparer.Ordinal);
-        var disagreements = new HashSet<string>(StringComparer.Ordinal);
-        using (var annual = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(repo, "declarations", "shar-data-1a-business-evidence-acquisition.json"))))
-        {
-            foreach (var line in annual.RootElement.GetProperty("Documents").EnumerateArray().Select(x => x.GetString()!))
-            {
-                var f = line.Split('|');
-                var at = DateTime.Parse(f[3], CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
-                accepted[f[1]] = at;
-                if (ciks.Contains(Cik10(f[0]))) { docs.TryAdd(f[4], new Doc(Cik10(f[0]), f[1], f[4], EasternDate(at), at)); }
-            }
-        }
-
-        var manifestDisagreeLower = new Dictionary<string, DateTime>(StringComparer.Ordinal);
-        using (var manifest = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(repo, "declarations", "raw-evidence-manifest.json"))))
-        {
-            foreach (var o in manifest.RootElement.GetProperty("Objects").EnumerateArray().Where(o => o.TryGetProperty("PayloadKind", out var k) && k.GetString() == "CompanyProfile"))
-            {
-                var sha = o.GetProperty("Sha256").GetString()!;
-                var path = ObjectPath(root, sha);
-                if (!File.Exists(path)) { continue; }
-                var bytes = await File.ReadAllBytesAsync(path);
-                if (Hex(bytes) != sha) { continue; }
-                try
-                {
-                    using var j = JsonDocument.Parse(Inflate(bytes));
-                    if (!j.RootElement.TryGetProperty("filings", out var filings) || !filings.TryGetProperty("recent", out var recent)) { continue; }
-                    var acc = recent.GetProperty("accessionNumber").EnumerateArray().Select(x => x.GetString()!).ToList();
-                    var at = recent.GetProperty("acceptanceDateTime").EnumerateArray().Select(x => x.GetString()!).ToList();
-                    for (var i = 0; i < acc.Count && i < at.Count; i++)
-                    {
-                        if (DateTime.TryParse(at[i], CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var t))
-                        {
-                            if (accepted.TryGetValue(acc[i], out var held) && held != t) { disagreements.Add(acc[i]); manifestDisagreeLower[acc[i]] = held < t ? held : t; }
-                            else { accepted.TryAdd(acc[i], t); }
-                        }
-                    }
-                }
-                catch (JsonException)
-                {
-                    // A profile that does not parse contributes no instants (as in the classification builder).
-                }
-            }
-        }
-
-        foreach (var k in docs.Keys.ToList())
-        {
-            var acc = docs[k].Accession;
-            docs[k] = disagreements.Contains(acc)
-                ? docs[k] with { AcceptedAtUtc = null, FilingDate = EasternDate(manifestDisagreeLower[acc]) }
-                : docs[k] with { AcceptedAtUtc = accepted[acc], FilingDate = EasternDate(accepted[acc]) };
-        }
-
-        foreach (var name in new[] { "security-identity-evidence-dom4a.json", "security-identity-evidence-dom4b.json", "security-identity-evidence-dom4f.json" })
-        {
-            using var d = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(repo, "declarations", name)));
-            foreach (var (cik, e) in EvidenceDocuments(d.RootElement, null))
-            {
-                var ck = Cik10(cik);
-                if (!ciks.Contains(ck)) { continue; }
-                var accession = e.GetProperty("Accession").GetString()!;
-                var sha = e.GetProperty("SourceDocumentSha256").GetString()!;
-                docs.TryAdd(sha, new Doc(ck, accession, sha, DateOnly.ParseExact(e.GetProperty("FilingDate").GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture),
-                    accepted.TryGetValue(accession, out var t) && !disagreements.Contains(accession) ? t : null));
-            }
-        }
-
-        // 3. Read every held document: each 12(b) row's symbol and exchange name, as printed or tagged.
-        var observations = new List<Observation>();
-        var conflictedDocs = new List<(string Cik, string Accession)>();
-        int missing = 0, mismatched = 0, read = 0;
-        foreach (var doc in docs.Values.OrderBy(d => d.Sha256, StringComparer.Ordinal))
-        {
-            var path = ObjectPath(root, doc.Sha256);
-            if (!File.Exists(path)) { missing++; continue; }
-            var bytes = await File.ReadAllBytesAsync(path);
-            var verified = Hex(bytes) == doc.Sha256;
-            if (!verified) { mismatched++; }
-            read++;
-            var reading = SecCoverPageInstrumentReader.Read(bytes, ContentHash.Compute(bytes), doc.Cik, doc.FilingDate, doc.Accession, "primary", cutoff);
-            if (reading.Conflicted) { conflictedDocs.Add((doc.Cik, doc.Accession)); }
-            observations.AddRange(reading.Claims.Select(c => new Observation(doc.Cik, c.TradingSymbol, c.Exchange, doc.AcceptedAtUtc, doc.FilingDate, doc.Accession, doc.Sha256, verified)));
-        }
-
-        Assert.Equal(inputs.GetProperty("DocumentsConsidered").GetInt32(), docs.Count);
-        Assert.Equal(inputs.GetProperty("DocumentsRead").GetInt32(), read);
-        Assert.Equal(0, missing);
-        Assert.Equal(0, mismatched);
-        Assert.Equal(inputs.GetProperty("FactsExtracted").GetInt32(), observations.Count);
-        Assert.Equal(inputs.GetProperty("FactsWithAcceptanceInstant").GetInt32(), observations.Count(o => o.AcceptedAtUtc is not null));
-        Assert.Equal(inputs.GetProperty("ConflictedDocuments").GetInt32(), conflictedDocs.Count);
-
+        // 1-3. The shared held corpus; its counts must reproduce the declaration's recorded Inputs.
+        var corpus = await HeldRegistrationCorpus.LoadAsync(repo, root, ciks, cutoff, inputs);
+        var (docs, observations, conflictedDocs, disagreements) = (corpus.Docs, corpus.Observations, corpus.ConflictedDocs, corpus.Disagreements);
+        var (read, missing, mismatched) = (corpus.Read, corpus.Missing, corpus.Mismatched);
         // 4. Per security: the issuer-stated venue observations bound to it, and the projection under the SHIPPING policy
         //    (no approved listing source, no sealed venue mapping, so no venue registry).
         var secEdgar = SourceId.Create("sec-edgar");
@@ -225,10 +83,10 @@ public sealed class ListingEvidenceAssessmentTests(PostgresFixture fixture, ITes
             var tickers = s.Identifiers.Where(i => i.Kind == (int)SecurityIdentifierKind.Ticker && i.SourceId == "sec-edgar").ToList();
             var issuer = cik is null ? [] : observations.Where(o => o.Cik == cik).ToList();
             var symbolMatched = issuer.Where(o => tickers.Any(t => string.Equals(t.Value, o.Symbol, StringComparison.Ordinal))).ToList();
-            SnapshotIdentifier? Binding(Observation o) =>
+            SnapshotIdentifier? Binding(HeldObservation o) =>
                 tickers.Where(t => string.Equals(t.Value, o.Symbol, StringComparison.Ordinal))
                     .OrderByDescending(t => t.ValidFrom <= o.FilingDate && (t.ValidTo is null || o.FilingDate <= t.ValidTo)).ThenBy(t => t.ValidFrom).FirstOrDefault();
-            bool InInterval(Observation o) => tickers.Any(t => string.Equals(t.Value, o.Symbol, StringComparison.Ordinal) && t.ValidFrom <= o.FilingDate && (t.ValidTo is null || o.FilingDate <= t.ValidTo));
+            bool InInterval(HeldObservation o) => tickers.Any(t => string.Equals(t.Value, o.Symbol, StringComparison.Ordinal) && t.ValidFrom <= o.FilingDate && (t.ValidTo is null || o.FilingDate <= t.ValidTo));
             var bound = symbolMatched.Where(InInterval).ToList();
             var admissibleBound = bound.Where(o => o.AcceptedAtUtc is { } a && a <= cutoff).ToList();
 
