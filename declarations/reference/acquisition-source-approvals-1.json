@@ -35,7 +35,14 @@
       "TermsReviewedOn": "2026-12-07",
       "Contact": "Owner decision of 2026-12-07: one dedicated project mailbox, approved for SEC EDGAR only and bound in configuration (Providers:SecEdgar:OwnerApprovedContactSha256). The address is not recorded here.",
       "Hosts": ["data.sec.gov", "www.sec.gov"],
-      "PathPrefixes": ["/submissions/CIK", "/api/xbrl/", "/Archives/edgar/data/"]
+      "RegulatorySpecifications": "SEC-EVENT-AND-STATUS-CONTRACTS-1: the owner authorized limited acquisition of missing official specifications. Each is one exact page, not a section of the site.",
+      "PathPrefixes": [
+        "/submissions/CIK", "/api/xbrl/", "/Archives/edgar/data/",
+        "/rules-regulations/staff-guidance/corporation-finance-interpretations-cfis/exchange-act-form-8-k",
+        "/about/divisions-offices/division-investment-management/investment-company-registration-regulation-package",
+        "/files/form25.pdf", "/files/form8-k.pdf", "/files/rules/final/34-52029.pdf",
+        "/files/formn-8a.pdf", "/files/formn-54a.pdf", "/files/formn-54c.pdf"
+      ]
     },
     {
       "SourceId": "eodhd",

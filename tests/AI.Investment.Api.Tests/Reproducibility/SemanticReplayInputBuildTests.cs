@@ -66,15 +66,6 @@ public sealed class SemanticReplayInputBuildTests
         .Distinct(StringComparer.Ordinal)
         .ToList();
 
-    /// <summary>
-    /// SEC-TARGETED-ACQUISITION-1: documents a later stage added to the shared store. The sealed inputs predate them. The sealed
-    /// set digest is unchanged, so leaving out one document too many or too few still refuses.
-    /// </summary>
-    private static HashSet<string> AcquiredAfterTheSeal() =>
-        Directory.EnumerateFiles(Universe.RepositoryPath("declarations", "reference"), "sec-acquisition-*.json")
-            .SelectMany(f => JsonDocument.Parse(File.ReadAllText(f)).RootElement.GetProperty("Documents").EnumerateArray().Select(d => d.GetString()!.Split('|')[0]))
-            .ToHashSet(StringComparer.Ordinal);
-
     [SkippableFact]
     public async Task Replay_inputs_are_rebuilt_from_durable_evidence_and_read_only_production()
     {
@@ -107,9 +98,9 @@ public sealed class SemanticReplayInputBuildTests
         }
 
         var sets = marketCap.GetProperty("ObjectSets").EnumerateArray().ToDictionary(s => s.GetProperty("Id").GetString()!, StringComparer.Ordinal);
-        var documents = SemanticReplay.ScheduleDocuments(scheduleRoot);
-        var later = AcquiredAfterTheSeal();
-        var feeds = SemanticReplay.SubmissionsFeeds(sha256Root).Where(f => !later.Contains(f.Digest)).ToList();
+        IReadOnlyList<string> Members(string id) => SemanticReplay.SealedMembers(id, sets[id].GetProperty("SetDigest").GetString()!);
+        var documents = SemanticReplay.ScheduleDocuments(scheduleRoot, Members("sec-schedule13-index"));
+        var feeds = SemanticReplay.SubmissionsFeeds(sha256Root, Members("sec-submissions-feeds"));
         var filings = DeclaredFilings();
 
         SemanticReplay.VerifyObjectSet("sec-schedule13-documents", [.. documents.Values],

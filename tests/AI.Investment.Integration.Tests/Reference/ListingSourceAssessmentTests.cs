@@ -58,16 +58,16 @@ public sealed class ListingSourceAssessmentTests(PostgresFixture fixture, ITestO
 
     public Task DisposeAsync() => Assess ? fixture.ResetAsync() : Task.CompletedTask;
 
-    private static string Root => Environment.GetEnvironmentVariable("AIINV_EVIDENCE_ROOT") is { Length: > 0 } r ? r : @"C:\AIInvestmentEvidence";
+    internal static string Root => Environment.GetEnvironmentVariable("AIINV_EVIDENCE_ROOT") is { Length: > 0 } r ? r : @"C:\AIInvestmentEvidence";
 
-    private static string Iso(DateTime? value) => value?.ToString("yyyy-MM-ddTHH:mm:ss.fffffffZ", CultureInfo.InvariantCulture) ?? "Unknown";
+    internal static string Iso(DateTime? value) => value?.ToString("yyyy-MM-ddTHH:mm:ss.fffffffZ", CultureInfo.InvariantCulture) ?? "Unknown";
 
-    private static DateTime Utc(string value) => DateTime.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
+    internal static DateTime Utc(string value) => DateTime.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
 
     private static string AvailabilityDigest(IReadOnlyCollection<string> lines) =>
         HeldRegistrationCorpus.Hex(Encoding.UTF8.GetBytes(AvailabilitySchema + "\n" + lines.Count.ToString(CultureInfo.InvariantCulture) + "\n" + string.Join('\n', lines)));
 
-    private static async Task<(SecurityMasterSnapshot V1, Dictionary<Guid, string> Ciks, HeldRegistrationCorpus Corpus)> LoadAsync()
+    internal static async Task<(SecurityMasterSnapshot V1, Dictionary<Guid, string> Ciks, HeldRegistrationCorpus Corpus)> LoadAsync()
     {
         var repo = HeldRegistrationCorpus.Repo();
         var v1 = SecurityMasterSnapshot.Parse(await File.ReadAllTextAsync(Environment.GetEnvironmentVariable("AIINV_LISTING_SNAPSHOT")!));
@@ -78,7 +78,7 @@ public sealed class ListingSourceAssessmentTests(PostgresFixture fixture, ITestO
         return (v1, ciks, await HeldRegistrationCorpus.LoadAsync(repo, Root, ciks.Values.ToHashSet(StringComparer.Ordinal), v1.AsOfUtc, declaration.RootElement.GetProperty("Inputs")));
     }
 
-    private static async Task WriteNewAsync(string name, object value)
+    internal static async Task WriteNewAsync(string name, object value)
     {
         var dir = Environment.GetEnvironmentVariable("AIINV_LISTING_OUT")!;
         Directory.CreateDirectory(dir);
@@ -400,7 +400,7 @@ public sealed class ListingSourceAssessmentTests(PostgresFixture fixture, ITestO
     }
 
     /// <summary>An 8-K that can report a change to the share itself: an acquisition, changed holder rights, changed control, a charter amendment (some reverse splits state only that), a successor.</summary>
-    private static bool MayChangeInstrument(string form, string items) =>
+    internal static bool MayChangeInstrument(string form, string items) =>
         form.StartsWith("8-K12", StringComparison.Ordinal)
         || (form.StartsWith("8-K", StringComparison.Ordinal) && items.Split(',').Any(i => i is "2.01" or "3.03" or "5.01" or "5.03"));
 

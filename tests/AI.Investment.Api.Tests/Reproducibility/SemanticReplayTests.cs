@@ -363,26 +363,74 @@ public sealed partial class SemanticReplayTests : IDisposable
         Assert.All(candidates, c => Assert.Equal("0000080420", c.Cik));
     }
 
-    /// <summary>Feeds are found by content and named by digest; a non-feed JSON object or a non-JSON object is not a feed.</summary>
+    /// <summary>
+    /// SEC-EVENT-AND-STATUS-CONTRACTS-1 section 3: membership is named, never discovered. Unrelated later evidence changes
+    /// nothing; a missing, altered, substituted, added or dropped member refuses.
+    /// </summary>
     [Fact]
-    public void Submissions_feeds_are_found_by_content()
+    public void Sealed_membership_ignores_later_evidence_and_refuses_any_change_to_a_member()
     {
         var store = Path.Combine(_root, "sha256");
-        void Put(string content)
+        string Put(string content)
         {
             var digest = SemanticReplay.Sha256(Encoding.UTF8.GetBytes(content));
             var path = SemanticReplay.StoreObject(store, digest);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, content);
+            return digest;
         }
 
-        Put("""{"cik":"2178","filings":{"recent":{"accessionNumber":[],"form":[],"acceptanceDateTime":[]}}}""");
-        Put("""{"facts":{}}""");
-        Put("<html>not json</html>");
+        SemanticReplayFailure Refused(Action act) => Assert.Throws<SemanticReplayException>(act).Failure;
+        const string Recent = ""","filings":{"recent":{"accessionNumber":[],"form":[],"acceptanceDateTime":[]}}}""";
+        var held = Put("""{"cik":"2178" """ + Recent);
 
-        var feeds = SemanticReplay.SubmissionsFeeds(store);
+        // A newer feed for the same company joins the store. The replay still reads only the sealed one.
+        var newer = Put("""{"cik":"2178","name":"later" """ + Recent);
+        Assert.Equal([(held, "0000002178")], SemanticReplay.SubmissionsFeeds(store, [held]));
 
-        Assert.Single(feeds);
-        Assert.Equal("0000002178", feeds[0].Cik);
+        var sealedDigest = SemanticReplay.SetDigest("sec-submissions-feeds", [held]);
+        var list = Path.Combine(_root, "members.json");
+        void Members(params string[] m) => File.WriteAllText(list, System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string[]> { ["sec-submissions-feeds"] = m }));
+        IReadOnlyList<string> Read() => SemanticReplay.SealedMembers("sec-submissions-feeds", sealedDigest, list);
+        Members(held);
+        Assert.Equal([held], Read());
+        foreach (var changed in new string[][] { [newer], [held, newer], [held, held], [] })
+        {
+            Members(changed);
+            Assert.Equal(SemanticReplayFailure.EvidenceDigestMismatch, Refused(() => Read()));
+        }
+
+        File.AppendAllText(SemanticReplay.StoreObject(store, held), " ");
+        Assert.Equal(SemanticReplayFailure.EvidenceDigestMismatch, Refused(() => SemanticReplay.SubmissionsFeeds(store, [held])));
+        File.Delete(SemanticReplay.StoreObject(store, held));
+        Assert.Equal(SemanticReplayFailure.RequiredEvidenceObjectMissing, Refused(() => SemanticReplay.SubmissionsFeeds(store, [held])));
+        Assert.Equal(SemanticReplayFailure.EvidenceDigestMismatch, Refused(() => SemanticReplay.SubmissionsFeeds(store, [Put("""{"facts":{}}""")])));
+
+        Assert.Equal(SemanticReplayFailure.RequiredEvidenceObjectMissing, Refused(() => SemanticReplay.ScheduleDocuments(_root, ["a|1"])));
+        File.WriteAllText(Path.Combine(_root, "idx-a.txt"), "2");
+        File.WriteAllText(Path.Combine(_root, "idx-b.txt"), "9");
+        Assert.Equal(SemanticReplayFailure.EvidenceDigestMismatch, Refused(() => SemanticReplay.ScheduleDocuments(_root, ["a|1"])));
+        Assert.Equal("2", Assert.Single(SemanticReplay.ScheduleDocuments(_root, ["a|2"])).Value);
+    }
+
+    /// <summary>The tracked lists reproduce the digests REPRO-SEAL-1 sealed, and no replay step scans the store.</summary>
+    [Fact]
+    public void The_tracked_members_reproduce_the_historical_set_digests()
+    {
+        var sets = SemanticReplayInputBuildTests.Manifest("market-cap-replay-manifest.json").GetProperty("ObjectSets").EnumerateArray().ToDictionary(s => s.GetProperty("Id").GetString()!, s => s);
+
+        foreach (var id in new[] { "sec-submissions-feeds", "sec-schedule13-index" })
+        {
+            Assert.Equal(sets[id].GetProperty("Count").GetInt32(), SemanticReplay.SealedMembers(id, sets[id].GetProperty("SetDigest").GetString()!).Count);
+        }
+
+        Assert.Equal(414, SemanticReplay.SealedMembers("sec-companyfacts", SemanticReplay.CompanyFactsSetDigest).Count);
+
+        foreach (var source in new[] { "Reproducibility/SemanticReplay.cs", "Reproducibility/SemanticReplayInputBuildTests.cs", "TotalDebtV2BulkTests.cs", "TotalDebtV3BulkTests.cs", "ScheduleThirteenBulkReadTests.cs", "MarketCapitalisationBulkTests.cs" })
+        {
+            var text = File.ReadAllText(Path.Combine(Universe.RepositoryPath("tests", "AI.Investment.Api.Tests"), source));
+            Assert.DoesNotContain("SearchOption.AllDirectories", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("sec-acquisition-", text, StringComparison.Ordinal);
+        }
     }
 }

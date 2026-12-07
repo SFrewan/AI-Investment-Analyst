@@ -19,16 +19,19 @@ using Microsoft.Extensions.Options;
 // SEC-TARGETED-ACQUISITION-1 section 5. Usage: sec-targeted-acquisition <plan file> <ledger file>
 // Plan lines: terms|<url>  or  submissions|<cik>  or  document|<cik>|<accession>|<file>
 // One request at a time, over one second apart, never retried. The append-only ledger is written before each dispatch, so
-// its budget (200 requests, 256 MiB) holds across runs and crashes. A URL already stored is not requested again. An access
+// its budget holds across runs and crashes: 40 requests and 64 MiB since SEC-EVENT-AND-STATUS-CONTRACTS-1 (200 and 256 MiB
+// before). A URL stored by this ledger, or listed in any declarations/reference/sec-acquisition-*.json, is not requested again. An access
 // denial, a rate limit or an unexpected status closes the lane for good. The database is unreachable by construction.
-const int MaxRequests = 200;
-const long MaxBytes = 256L << 20;
-const int MaxResponse = 32 << 20;
+const int MaxRequests = 40;
+const long MaxBytes = 64L << 20;
+const int MaxResponse = 16 << 20;
 const long DiskReserve = 10L << 30;
 const string EvidenceRoot = AcquisitionSourceGuard.DefaultEvidenceRoot;
 
 var plan = File.ReadAllLines(args[0]).Where(l => l.Length > 0).ToList();
 var ledger = args[1];
+var declared = Directory.GetFiles(Path.Combine("declarations", "reference"), "sec-acquisition-*.json")
+    .SelectMany(p => JsonDocument.Parse(File.ReadAllText(p)).RootElement.GetProperty("Documents").EnumerateArray().Select(d => d.GetString()!.Split('|')[^1])).ToHashSet(StringComparer.Ordinal);
 
 var configuration = new ConfigurationBuilder().AddEnvironmentVariables().AddInMemoryCollection(new Dictionary<string, string?>
 {
@@ -76,7 +79,7 @@ foreach (var line in plan)
     };
     var log = Read();
     if (log.Any(e => Outcome(e) == "LaneClosed")) { Console.WriteLine("STOPPED: the SEC lane is closed."); return 4; }
-    if (log.Any(e => Outcome(e) == "Stored" && e.GetProperty("Url").GetString() == url)) { Console.WriteLine("HELD     " + url); continue; }
+    if (declared.Contains(url) || log.Any(e => Outcome(e) == "Stored" && e.GetProperty("Url").GetString() == url)) { Console.WriteLine("HELD     " + url); continue; }
     var sent = log.Count(e => Outcome(e) == "Dispatched");
     var bytes = log.Where(e => Outcome(e) == "Stored").Sum(e => e.GetProperty("Bytes").GetInt64());
     if (sent >= MaxRequests || bytes + MaxResponse > MaxBytes) { Console.WriteLine("STOPPED: budget reached."); return 5; }

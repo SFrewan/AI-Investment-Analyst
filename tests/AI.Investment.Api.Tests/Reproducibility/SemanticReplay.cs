@@ -127,39 +127,42 @@ public static class SemanticReplay
     public static string StoreObject(string sha256Root, string digest) =>
         Path.Combine(sha256Root, digest[..2], digest.Substring(2, 2), digest + ".raw");
 
+    /// <summary>The set digest of the companyfacts payloads the Debt V2 and V3 steps read.</summary>
+    public const string CompanyFactsSetDigest = "ceabdf5451475a51ab2eb5ad3ad841a2c9d389d1b37bc9b914ea2a7d841ea747";
+
     /// <summary>
-    /// Every EDGAR submissions feed in the durable store, found by content: an object whose JSON root carries
-    /// <c>cik</c> and <c>filings.recent</c>. Returns digest and CIK.
+    /// The sealed members of one object set (declarations/reproducibility/sealed-store-members.json). The replay reads exactly
+    /// these, so evidence added to the shared store later can neither join nor replace them.
     /// </summary>
-    public static IReadOnlyList<(string Digest, string Cik)> SubmissionsFeeds(string sha256Root)
+    public static IReadOnlyList<string> SealedMembers(string id, string expectedSetDigest, string? path = null)
     {
-        var feeds = new List<(string, string)>();
+        using var doc = JsonDocument.Parse(File.ReadAllText(path ?? Universe.RepositoryPath("declarations", "reproducibility", "sealed-store-members.json")));
+        var members = doc.RootElement.GetProperty(id).EnumerateArray().Select(x => x.GetString()!).ToList();
 
-        foreach (var path in Directory.EnumerateFiles(sha256Root, "*.raw", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        return SetDigest(id, members) == expectedSetDigest && members.Distinct(StringComparer.Ordinal).Count() == members.Count
+            ? members
+            : throw new SemanticReplayException(SemanticReplayFailure.EvidenceDigestMismatch, id + " members");
+    }
+
+    /// <summary>The sealed companyfacts payloads, each re-hashed against its name before anything reads it.</summary>
+    public static IReadOnlyList<string> CompanyFacts(string sha256Root)
+    {
+        var members = SealedMembers("sec-companyfacts", CompanyFactsSetDigest);
+        VerifyObjectSet("sec-companyfacts", members, d => StoreObject(sha256Root, d), CompanyFactsSetDigest);
+        return [.. members.Select(d => StoreObject(sha256Root, d))];
+    }
+
+    /// <summary>The digest and CIK of each named submissions feed. Each must be held, untouched and a feed.</summary>
+    public static IReadOnlyList<(string Digest, string Cik)> SubmissionsFeeds(string sha256Root, IReadOnlyList<string> members)
+    {
+        VerifyObjectSet("sec-submissions-feeds", members, d => StoreObject(sha256Root, d), SetDigest("sec-submissions-feeds", members));
+        return [.. members.Select(d =>
         {
-            if (!LooksLikeJsonObject(path))
-            {
-                continue;
-            }
-
-            try
-            {
-                using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
-
-                if (doc.RootElement.ValueKind == JsonValueKind.Object
-                    && doc.RootElement.TryGetProperty("filings", out var filings) && filings.TryGetProperty("recent", out _)
-                    && doc.RootElement.TryGetProperty("cik", out var cik))
-                {
-                    feeds.Add((Path.GetFileNameWithoutExtension(path), cik.ToString().PadLeft(10, '0')));
-                }
-            }
-            catch (JsonException)
-            {
-                // Not JSON after all: not a feed.
-            }
-        }
-
-        return feeds;
+            using var doc = JsonDocument.Parse(File.ReadAllBytes(StoreObject(sha256Root, d)));
+            return doc.RootElement.TryGetProperty("filings", out var filings) && filings.TryGetProperty("recent", out _) && doc.RootElement.TryGetProperty("cik", out var cik)
+                ? (d, cik.ToString().PadLeft(10, '0'))
+                : throw new SemanticReplayException(SemanticReplayFailure.EvidenceDigestMismatch, "sec-submissions-feeds " + d);
+        })];
     }
 
     /// <summary>One Schedule 13 filing listed in a member's submissions feed.</summary>
@@ -228,13 +231,28 @@ public static class SemanticReplay
                 : string.Join('|', c.Cik, c.Accession, c.Form, string.Empty, c.Acceptance, "failed"))
             .Order(StringComparer.Ordinal)];
 
-    /// <summary>The Schedule 13 store's accession-to-document index, read from its <c>idx-</c> sidecars.</summary>
-    public static IReadOnlyDictionary<string, string> ScheduleDocuments(string scheduleRoot) =>
-        Directory.EnumerateFiles(scheduleRoot, "idx-*.txt")
-            .ToDictionary(
-                p => Path.GetFileNameWithoutExtension(p)["idx-".Length..],
-                p => File.ReadAllText(p).Trim(),
-                StringComparer.Ordinal);
+    /// <summary>The sealed accession-to-document index. Each <c>idx-</c> sidecar must still say the same.</summary>
+    public static IReadOnlyDictionary<string, string> ScheduleDocuments(string scheduleRoot, IReadOnlyList<string> members)
+    {
+        var index = members.Select(m => m.Split('|')).ToDictionary(f => f[0], f => f[1], StringComparer.Ordinal);
+
+        foreach (var (accession, digest) in index)
+        {
+            var sidecar = Path.Combine(scheduleRoot, "idx-" + accession + ".txt");
+
+            if (!File.Exists(sidecar))
+            {
+                throw new SemanticReplayException(SemanticReplayFailure.RequiredEvidenceObjectMissing, "sec-schedule13-index " + accession);
+            }
+
+            if (File.ReadAllText(sidecar).Trim() != digest)
+            {
+                throw new SemanticReplayException(SemanticReplayFailure.EvidenceDigestMismatch, "sec-schedule13-index " + accession);
+            }
+        }
+
+        return index;
+    }
 
     // ---- read-only Production -----------------------------------------------------------------------
 
@@ -361,22 +379,4 @@ public static class SemanticReplay
     private static DateTime Parse(string instant) =>
         DateTime.Parse(instant, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind).ToUniversalTime();
 
-    private static bool LooksLikeJsonObject(string path)
-    {
-        using var stream = File.OpenRead(path);
-        Span<byte> head = stackalloc byte[16];
-        var read = stream.Read(head);
-
-        foreach (var b in head[..read])
-        {
-            if (b is (byte)' ' or (byte)'\t' or (byte)'\r' or (byte)'\n' or 0xEF or 0xBB or 0xBF)
-            {
-                continue;
-            }
-
-            return b == (byte)'{';
-        }
-
-        return false;
-    }
 }

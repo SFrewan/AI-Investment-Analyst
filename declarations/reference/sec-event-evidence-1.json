@@ -1,0 +1,42 @@
+{
+  "Schema": "sec-event-evidence@1",
+  "Stage": "SEC-EVENT-AND-STATUS-CONTRACTS-1",
+  "Meaning": "What held SEC documents say, transcribed for the corporate-action@1, form-25@1 and issuer-status@1 contracts. The gated assessment checks every transcription against the held bytes. Nothing here changes a Security Master record.",
+  "CutoffUtc": "2026-12-07T16:26:01.0000000Z",
+  "AvailabilityNote": "Older documents carry no original receipt. They count as available only from CutoffUtc, when this stage re-hashed them.",
+  "CharterEffectiveDatesFormat": "accession|effectiveDate|exact wording. An amendment whose exhibit does not state its effective date has no row and stays a barrier.",
+  "CharterEffectiveDates": [
+    "0001104659-26-064540|2026-05-20|shall be effective on and as of the effective time of 4:01 p.m., Eastern Time, on May 20, 2026",
+    "0001493152-26-028129|2026-06-09|are hereby amended as follows, effective as of June 9, 2026",
+    "0001213900-24-043042|2024-05-10|is effective as of the 10th day of May, 2024",
+    "0001641172-25-015571|2025-06-17|Effective: June 17, 2025",
+    "0001641489-25-000066|2025-12-19|is made as of this 19th day of December, 2025"
+  ],
+  "Form25Format": "label|accession|classes as printed, separated by \" ; \"|exchange|provision of 17 CFR 240.12d2-2|filer|certified by",
+  "Form25": [
+    "WMT|0000104169-25-000201|Common Stock, par value $0.10 per share ; 2.550% Notes due 2026 ; 1.050% Notes due 2026 ; 1.500% Notes due 2028 ; 4.875% Notes due 2029 ; 5.750% Notes due 2030 ; 1.800% Notes due 2031 ; 5.625% Notes due 2034 ; 5.250% Notes due 2035 ; 4.875% Notes due 2039|New York Stock Exchange|(c)|Walmart Inc.|Walmart Inc.",
+    "WMT|0001354457-26-000333|2.550% Notes due 2026|Nasdaq Stock Market LLC|(a)(2)|Nasdaq Stock Market LLC|Nasdaq Stock Market LLC",
+    "WMT|0001354457-26-000882|1.050% Notes due 2026|Nasdaq Stock Market LLC|(a)(2)|Nasdaq Stock Market LLC|Nasdaq Stock Market LLC",
+    "SENS|0001104659-25-111913|Common Stock, $0.001 par value|NYSE American|(c)|Senseonics Holdings, Inc.|SENSEONICS HOLDINGS, INC.",
+    "SHPW|0001628280-23-026240|Common Stock, $0.0001 par value ; Warrants exercisable for common stock|New York Stock Exchange|(c)|Shapeways Holdings, Inc.|SHAPEWAYS HOLDINGS, INC.",
+    "SHPW|0001354457-24-000654|Common stock ; warrants|Nasdaq Stock Market LLC|(b)|Nasdaq Stock Market LLC|Nasdaq Stock Market LLC",
+    "LGMK|0001354457-25-000778|Common Stock|Nasdaq Stock Market LLC|(b)|Nasdaq Stock Market LLC|Nasdaq Stock Market LLC",
+    "VCNX|0001193125-25-055645|Common Stock, par value $0.0001 per share|The Nasdaq Stock Market LLC|(c)|Vaccinex, Inc.|Vaccinex, Inc.",
+    "SSKN|0001213900-26-018397|Common Stock, $0.001 par value per share|The Nasdaq Stock Market LLC|(c)|STRATA Skin Sciences, Inc.|Minerva Surgical, Inc.",
+    "HIPO|0000876661-24-000874|Redeemable warrants, each whole warrant exercisable for one twenty-fifth (1/25) share of Common Stock at an exercise price of $287.50 per full share|New York Stock Exchange LLC|(b)|New York Stock Exchange LLC|New York Stock Exchange LLC",
+    "HYMC|0001354457-25-000468|Warrant|Nasdaq Stock Market LLC|(a)(1)|Nasdaq Stock Market LLC|Nasdaq Stock Market LLC",
+    "HYMC|0001354457-25-000517|Warrant|Nasdaq Stock Market LLC|(a)(1)|Nasdaq Stock Market LLC|Nasdaq Stock Market LLC",
+    "HYMC|0001354457-25-000993|Warrants|Nasdaq Stock Market LLC|(a)(1)|Nasdaq Stock Market LLC|Nasdaq Stock Market LLC",
+    "CELU|0001354457-26-000719|Warrant|Nasdaq Stock Market LLC|(a)(2)|Nasdaq Stock Market LLC|Nasdaq Stock Market LLC",
+    "NTRB|0001354457-26-000928|warrants|Nasdaq Stock Market LLC|(a)(2)|Nasdaq Stock Market LLC|Nasdaq Stock Market LLC"
+  ],
+  "CancellationFormat": "label|accession|class title|effectiveDate|exact wording",
+  "Cancellations": [
+    "LGMK|0001213900-26-109112|Common Stock, par value $0.0001 per share|2026-10-13|each share of the Company's Common Stock issued and outstanding immediately prior to the Effective Time (other than dissenting shares) was canceled and extinguished and automatically converted into the right to receive $1.31 per share in cash"
+  ],
+  "IssuerStatusFormat": "label|status|vehicle|form|accession|publishedAtUtc|sha256|exact wording",
+  "IssuerStatus": [
+    "SLG|Reit|REIT|10-Q|0001628280-26-071014|2026-11-05T21:07:02.000Z|3a70cd9e5992b7262ef7a7039d387fa071345562fa588e82a6c484735f8c17d1|The Company has qualified, and expects to qualify in the current fiscal year, as a real estate investment trust",
+    "BYFC|Other|Bank holding company|10-K|0001140361-26-012311|2026-03-31T19:59:47.0000000Z|ba0f8b07be47ebf76a43584338fbd6bfb5dbb5ec9783ca272ea2acb0d51a69e2|As a bank holding company, we are subject to the supervision, regulation, and examination of the FRB and the FRBR"
+  ]
+}

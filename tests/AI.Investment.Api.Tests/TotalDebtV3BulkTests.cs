@@ -165,7 +165,7 @@ public sealed class TotalDebtV3BulkTests
         // ---- the companyfacts family, read from the store ----------------------------------------
         var payloads = 0;
 
-        foreach (var file in Directory.EnumerateFiles(store, "*.raw", SearchOption.AllDirectories))
+        foreach (var file in SemanticReplay.CompanyFacts(store))
         {
             var head = new byte[40];
 

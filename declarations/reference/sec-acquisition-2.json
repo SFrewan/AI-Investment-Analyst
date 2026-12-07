@@ -1,0 +1,25 @@
+{
+  "Schema": "sec-acquisition@1",
+  "Stage": "SEC-EVENT-AND-STATUS-CONTRACTS-1",
+  "Meaning": "Official SEC specifications fetched through the guarded SEC connector. No issuer filing was requested.",
+  "Accounting": {
+    "Requests": 8,
+    "Retries": 0,
+    "Refused": 0,
+    "Failed": 0,
+    "Stored": 8,
+    "BytesAdded": 4321211,
+    "OtherSourcesContacted": 0
+  },
+  "DocumentFormat": "sha256|bytes|retrievedAtUtc|label|cik|accession|form|filingDate|acceptanceDateTime|url",
+  "Documents": [
+    "874f202cbabd0df65b97c9272164ddde8604c4d894ee8a60e6671657d9036920|232919|2026-12-07T16:18:42.3542156Z|-|-|-|specification|-|-|https://www.sec.gov/files/form25.pdf",
+    "730ab1de5550870134639fff1ccad3385186c3a08eafd8bd387db44b8bac5d70|1075450|2026-12-07T16:18:43.9320093Z|-|-|-|specification|-|-|https://www.sec.gov/files/form8-k.pdf",
+    "9e3d0372d18df4dd0463de24b0aaedf8baf5d3b97f84254833b92edf46494ba0|2280201|2026-12-07T16:18:46.1130903Z|-|-|-|specification|-|-|https://www.sec.gov/files/rules/final/34-52029.pdf",
+    "49cbc923fc00be1378e6af5d163326abee67851533d33ccf242045788eb88804|171266|2026-12-07T16:18:47.7869749Z|-|-|-|specification|-|-|https://www.sec.gov/rules-regulations/staff-guidance/corporation-finance-interpretations-cfis/exchange-act-form-8-k",
+    "2b1eb63788b2fd4ce4585b335da109e43624997486c9a2f654851b8b5cab6537|97272|2026-12-07T16:18:49.4659652Z|-|-|-|specification|-|-|https://www.sec.gov/about/divisions-offices/division-investment-management/investment-company-registration-regulation-package",
+    "4a6575b53920413e13fa501ebda88946575edc8bb12dcb0de97d1d0797f61542|160753|2026-12-07T16:18:50.9995615Z|-|-|-|specification|-|-|https://www.sec.gov/files/formn-8a.pdf",
+    "905ea769f48afae8dd307bf5455480a8001d90c27ddd009288c2e463facce9e4|177872|2026-12-07T16:18:52.5137662Z|-|-|-|specification|-|-|https://www.sec.gov/files/formn-54a.pdf",
+    "214857074b993c43650ec629e093ce08734329db1771d310013a1b155b97d3c0|125478|2026-12-07T16:18:54.3271637Z|-|-|-|specification|-|-|https://www.sec.gov/files/formn-54c.pdf"
+  ]
+}

@@ -534,7 +534,7 @@ public sealed class TotalDebtV2BulkTests
         var statements = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var digests = new List<string>();
 
-        foreach (var file in Directory.EnumerateFiles(store, "*.raw", SearchOption.AllDirectories))
+        foreach (var file in SemanticReplay.CompanyFacts(store))
         {
             var head = new byte[16];
 
