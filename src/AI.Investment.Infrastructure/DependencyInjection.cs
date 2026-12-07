@@ -581,7 +581,7 @@ public static class DependencyInjection
         // PAPER-REAL-READINESS-1: no non-personal project contact, no connector. The gateway then refuses SEC runs with
         // ingestion.provider-available@1, by name. Nothing falls back to a developer, OS or git identity, and the value is
         // never logged.
-        if (!ProjectContactPolicy.Evaluate(section["ApplicationName"], section["ContactEmail"], section["ProjectWebsite"]).Configured)
+        if (!ProjectContactPolicy.Evaluate(section["ApplicationName"], section["ContactEmail"], section["ProjectWebsite"], section["OwnerApprovedContactSha256"]).Configured)
         {
             return;
         }

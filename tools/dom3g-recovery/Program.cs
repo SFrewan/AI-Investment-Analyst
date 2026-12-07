@@ -225,6 +225,7 @@ internal static class Program
         services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Warning));
         services.AddApplication();
         services.AddInfrastructure(configuration);
+        AI.Investment.Infrastructure.Ingestion.AcquisitionSourceGuard.AddAcquisitionSourceGuard(services);
 
         // Every client, so nothing can make a request this does not see.
         var counter = new DispatchCounter();

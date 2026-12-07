@@ -1,0 +1,2250 @@
+{
+  "Schema": "identity-refresh@3",
+  "Stage": "SEC-TARGETED-ACQUISITION-1",
+  "Meaning": "SEC filings acquired in this stage, assessed for the 40 bound securities, with a statement for all 55. An accepted fact proves its own filing date only. No interval is extended or joined, and no Security Master record is changed.",
+  "Rules": "instrument-title-identity@1 over identity-title-equivalence@1; and no 8-K12, or 8-K with item 2.01, 3.03, 5.01 or 5.03, filed after the persisted interval and reported or filed by the fact date",
+  "SnapshotDigest": "a4363de16c6c0177ff63fdacc3f50f80d6ab4bf89826ab253719576d5d690c02",
+  "CutoffUtc": "2026-12-07T15:46:44.6227990Z",
+  "Totals": {
+    "Securities": 55,
+    "IdentityBound": 40,
+    "CoverPagesAssessed": 67,
+    "Results": {
+      "AnchorClassAmbiguous": 1,
+      "AttachedRights": 1,
+      "ClassMemberDiffers": 9,
+      "FilingConflicted": 3,
+      "NoAnchorForCurrentTicker": 4,
+      "ParValueDiffers": 1,
+      "ParValueMissingOnOneSide": 1,
+      "PointFactAccepted": 25,
+      "PossibleInstrumentChangeUnreviewed": 18,
+      "TickerNotStated": 4
+    },
+    "NewPointFacts": 25,
+    "SecuritiesWithNewFact": 20,
+    "SecuritiesWithLaterFact": 33,
+    "SecuritiesNewlyCovered": 8,
+    "FactOnAssessmentDate": 0,
+    "IdentityContinuousToToday": 0,
+    "SecuritiesWithListingEvidence": 20,
+    "PendingRemovalsOfTheBoundClass": 7,
+    "EffectiveListingEvents": 0,
+    "AuthoritativeListingStatus": 0,
+    "VerifiedVenueMappings": 0,
+    "IssuerStatusKnown": 0
+  },
+  "Records": [
+    {
+      "Label": "BGDE",
+      "SecurityId": "01c26337-2e83-4ad3-bde6-b977c96b4948",
+      "IdentityBound": true,
+      "PersistedInterval": "2026-04-30..2026-04-30",
+      "LatestIdentityDateBefore": "2026-04-30",
+      "LatestIdentityDateAfter": "2026-04-30",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2026-06-09 8-K 1.01,3.03,5.03,7.01,8.01,9.01",
+        "2026-07-06 8-K 1.01,3.02,5.03,7.01,9.01",
+        "2026-07-20 8-K 1.01,2.01,7.01,9.01",
+        "2026-11-18 8-K 5.02,5.03,5.07,7.01,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-06-03",
+          "Form": "8-K",
+          "Accession": "0001213900-26-064721",
+          "EvidenceSha256": "e1c9dc445b0435575e0ff443c5b4c3b9b7aede0f6c5e843f6475e2b756ed6677",
+          "AcceptedAtUtc": "2026-06-03T20:05:22.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:16.9648361Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Common Stock, par value $0.001 per share",
+          "ClassMember": "-",
+          "Disposition": "NoAnchorForCurrentTicker"
+        },
+        {
+          "FilingDate": "2026-11-18",
+          "Form": "8-K",
+          "Accession": "0001213900-26-121873",
+          "EvidenceSha256": "8e6b87824d181a050da33e1521ca02546c1abb11544269478d18d1e132db7179",
+          "AcceptedAtUtc": "2026-11-18T22:00:12.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:15.5234823Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "common stock, par value $0.001 per share",
+          "ClassMember": "-",
+          "Disposition": "NoAnchorForCurrentTicker"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "COCP",
+      "SecurityId": "02072a33-6d15-49f9-93a6-0b887501a025",
+      "IdentityBound": true,
+      "PersistedInterval": "2022-10-03..2022-10-26",
+      "LatestIdentityDateBefore": "2022-10-26",
+      "LatestIdentityDateAfter": "2024-06-20",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2024-06-28 8-K 5.03,5.07,9.01",
+        "2025-06-18 8-K 5.03,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2024-06-20",
+          "Form": "8-K",
+          "Accession": "0001493152-24-024430",
+          "EvidenceSha256": "f4415eaf0320c45776b5dd86d9d01797c3ee1fcc889287a0d9b70ec93516d1af",
+          "AcceptedAtUtc": "2024-06-20T12:30:41.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:46:36.9167097Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Common Stock",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        },
+        {
+          "FilingDate": "2026-11-16",
+          "Form": "10-Q",
+          "Accession": "0001493152-26-051938",
+          "EvidenceSha256": "c65aa10ee77c82b8c1de891f583d7785aafbc44d977dc74a4ef889765f967829",
+          "AcceptedAtUtc": "2026-11-16T11:10:01.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:35:56.2917954Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Common Stock",
+          "ClassMember": "-",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "Unknown (CoverPageEvidenceConflicted)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "HIPO",
+      "SecurityId": "0ab1320d-9b87-4baf-8e37-c2644265f935",
+      "IdentityBound": true,
+      "PersistedInterval": "2022-09-29..2022-11-10",
+      "LatestIdentityDateBefore": "2026-03-04",
+      "LatestIdentityDateAfter": "2026-03-04",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [
+        {
+          "FilingDate": "2024-09-10",
+          "Form": "8-K",
+          "Accession": "0001828105-24-000040",
+          "EvidenceSha256": "1cce5ea5ab6a8f4922222d5a372e945559cb51294458d3fd0ee0731ab2c7e161",
+          "AcceptedAtUtc": "2024-09-10T20:37:17.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:22.9794908Z",
+          "VenueAsPrinted": "New York Stock Exchange",
+          "ClassTitle": "Common stock, $0.0001 par value per share",
+          "ClassMember": "-",
+          "Disposition": "ClassMemberDiffers"
+        },
+        {
+          "FilingDate": "2026-10-29",
+          "Form": "8-K",
+          "Accession": "0001828105-26-000048",
+          "EvidenceSha256": "0e90ae62fff291e01fb8a24217af0fce7896171d63e2c738eea98fa781dfdbf6",
+          "AcceptedAtUtc": "2026-10-28T22:28:31.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:19.9760659Z",
+          "VenueAsPrinted": "New York Stock Exchange",
+          "ClassTitle": "Common stock, $0.0001 par value per share",
+          "ClassMember": "-",
+          "Disposition": "ClassMemberDiffers"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2024-09-10 | 8-K | OtherClass | Warrants | NYSE delisted the warrants; states the common stock is unaffected",
+        "2024-09-25 | 25-NSE | OtherClass | Redeemable warrants | New York Stock Exchange; not the common stock"
+      ],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "MDP.US",
+      "SecurityId": "0ddbf373-94f9-44ce-acbb-e315a72fd01d",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    },
+    {
+      "Label": "UPXI",
+      "SecurityId": "10e5c863-a59f-4d7b-94ea-18fe8498f687",
+      "IdentityBound": true,
+      "PersistedInterval": "2024-10-02..2024-10-23",
+      "LatestIdentityDateBefore": "2025-04-22",
+      "LatestIdentityDateAfter": "2025-04-22",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2026-01-28 8-K 5.03,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-12-02",
+          "Form": "8-K",
+          "Accession": "0001477932-26-007375",
+          "EvidenceSha256": "ceaa8807ee9b7ffa2bfb17b5a28babdc554d8036db54fb2cd70257b11da1914b",
+          "AcceptedAtUtc": "2026-12-02T21:35:58.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:53.4451410Z",
+          "VenueAsPrinted": "NASDAQ",
+          "ClassTitle": "Common Stock, par value $0.00001",
+          "ClassMember": "-",
+          "Disposition": "ParValueDiffers"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2026-12-02 | 8-K | DeficiencyNotice | Common stock | Minimum bid; not an immediate delisting"
+      ],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (ParValueConflict)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "VTVT",
+      "SecurityId": "12997f0e-5ff6-4708-a87c-4b4e8caa1a34",
+      "IdentityBound": true,
+      "PersistedInterval": "2023-11-20..2023-12-12",
+      "LatestIdentityDateBefore": "2026-03-10",
+      "LatestIdentityDateAfter": "2026-03-10",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2025-12-19 8-K 5.03,9.01",
+        "2026-10-06 8-K 5.03,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2023-12-19",
+          "Form": "8-K",
+          "Accession": "0001641489-23-000085",
+          "EvidenceSha256": "83fda5501880bcdba2d82dada79ca359b9986a0d45024fd39bfdab51496ac838",
+          "AcceptedAtUtc": "2023-12-19T21:28:15.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:31.7076050Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Class A common stock, par value $0.01 per share",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        },
+        {
+          "FilingDate": "2026-11-05",
+          "Form": "8-K",
+          "Accession": "0001641489-26-000035",
+          "EvidenceSha256": "af3b73c4b98e158b4903c6ce69a76118b57e1529efb67b55a11f2af6fe010daf",
+          "AcceptedAtUtc": "2026-11-05T21:20:30.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:30.1732415Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Class A common stock, par value $0.01 per share",
+          "ClassMember": "-",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2023-12-19 | 8-K | DeficiencyNotice | Class A common stock | Market value"
+      ],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "MRSN.US",
+      "SecurityId": "19d91f86-842e-4fd4-badf-751d2285934f",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    },
+    {
+      "Label": "SEEL.US",
+      "SecurityId": "1d7e6484-7f71-4863-a932-c89c5b8f8a2e",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    },
+    {
+      "Label": "MSGM",
+      "SecurityId": "20ad3718-283c-492a-9e7f-f6b5c32c3e94",
+      "IdentityBound": true,
+      "PersistedInterval": "2022-11-10..2022-11-10",
+      "LatestIdentityDateBefore": "2026-03-10",
+      "LatestIdentityDateAfter": "2026-03-10",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2023-10-05 8-K 1.01,2.01,8.01,9.01",
+        "2026-04-23 8-K 1.01,2.01,3.03,5.01,5.02,5.03,5.07,9.01",
+        "2026-04-24 8-K 3.03,8.01",
+        "2026-05-26 8-K 3.03,5.03,9.01",
+        "2026-07-23 8-K 3.03,5.03,9.01",
+        "2026-07-23 8-K 1.01,3.03,5.03,8.01,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2025-04-17",
+          "Form": "8-K",
+          "Accession": "0001641172-25-005261",
+          "EvidenceSha256": "1f8624a49da820b31d850734281fe56381995ec3d99af22d3d90b1ed37231c1e",
+          "AcceptedAtUtc": "2025-04-17T21:00:25.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:28.3617565Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Class A common stock, $0.0001 par value per share",
+          "ClassMember": "-",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        },
+        {
+          "FilingDate": "2026-11-12",
+          "Form": "8-K",
+          "Accession": "0001493152-26-051469",
+          "EvidenceSha256": "8416da018888e6ebadddffe5ce0e99d41c953b4838c450e873b26b299ab28b9b",
+          "AcceptedAtUtc": "2026-11-12T22:00:41.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:24.4303455Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Class A common stock, $0.0001 par value per share",
+          "ClassMember": "MSGM:ClassCommonStock0.0001ParValuePerShareMember",
+          "Disposition": "ClassMemberDiffers"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2025-04-17 | 8-K | ComplianceRegained | Class A common stock | Equity requirement met"
+      ],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "LGMK",
+      "SecurityId": "2283bea7-8c79-42e6-9b98-48b82e353672",
+      "IdentityBound": true,
+      "PersistedInterval": "2022-03-02..2022-03-02",
+      "LatestIdentityDateBefore": "2022-03-02",
+      "LatestIdentityDateAfter": "2022-03-02",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2022-06-27 8-K 5.03,9.01",
+        "2023-04-27 8-K 3.03,5.03,8.01,9.01",
+        "2023-06-02 8-K12G3 1.01,2.03,3.03,5.02,5.03,9.01",
+        "2024-11-01 8-K 1.01,3.03,5.03,8.01,9.01",
+        "2024-11-14 8-K 5.03,9.01",
+        "2024-11-18 8-K 3.03,5.03,8.01,9.01",
+        "2025-03-27 8-K 5.03,5.07,9.01",
+        "2025-07-11 8-K 5.03,9.01",
+        "2025-10-27 8-K 3.03,5.03,9.01",
+        "2026-07-30 8-K 1.01,3.02,3.03,5.02,5.03,9.01",
+        "2026-10-13 8-K 2.01,3.03,5.01,5.02,5.03,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2023-04-06",
+          "Form": "8-K",
+          "Accession": "0001213900-23-028004",
+          "EvidenceSha256": "90955a9759d1013abd6a4146aa74fb3013ae8fe7a397d271f03a47286526ef95",
+          "AcceptedAtUtc": "2023-04-06T20:34:03.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:35:49.6836255Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Common Stock, par value $0.0001 per share",
+          "ClassMember": "-",
+          "Disposition": "NoAnchorForCurrentTicker"
+        },
+        {
+          "FilingDate": "2025-05-30",
+          "Form": "8-K",
+          "Accession": "0001213900-25-049480",
+          "EvidenceSha256": "e5252e562c436f0967173edd00651d07de1939da08f19433b01246b9288dd1ef",
+          "AcceptedAtUtc": "2025-05-30T20:20:18.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:35:54.5840114Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Common Stock, par value $0.0001 per share",
+          "ClassMember": "-",
+          "Disposition": "NoAnchorForCurrentTicker"
+        },
+        {
+          "FilingDate": "2026-10-13",
+          "Form": "8-K",
+          "Accession": "0001213900-26-109112",
+          "EvidenceSha256": "7f2721776be32cd66075fee3023b8ce885357990d955baf485b2de210fea515c",
+          "AcceptedAtUtc": "2026-10-13T21:25:16.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:35:47.4160550Z",
+          "VenueAsPrinted": "-",
+          "ClassTitle": "-",
+          "ClassMember": "-",
+          "Disposition": "TickerNotStated"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2025-05-30 | 8-K | AnnouncedSuspension | Common stock | Nasdaq panel decided to delist; issuer states suspension at the open of 2025-06-02",
+        "2025-08-06 | 25-NSE | PendingRemoval | Common stock | Nasdaq strikes the class under Rule 12d2-2(b)",
+        "2026-10-13 | 8-K | ClassCancelled | Common stock | Merger effective 2026-10-13: each outstanding share was cancelled and converted into the right to receive $1.31 in cash",
+        "2026-10-15 | 15-12G | RegistrationTermination | Common stock | Form 15 after the merger; one holder"
+      ],
+      "ListingStatementDispositions": {
+        "IdentityIntervalMismatch": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "IdentityIntervalMismatch",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "VCNX",
+      "SecurityId": "2f3c16f9-180b-44b0-8753-02366bf3d388",
+      "IdentityBound": true,
+      "PersistedInterval": "2023-09-26..2024-02-21",
+      "LatestIdentityDateBefore": "2025-04-15",
+      "LatestIdentityDateAfter": "2025-04-15",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2024-04-01 8-K 1.01,3.02,5.03,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2025-03-07",
+          "Form": "8-K",
+          "Accession": "0001193125-25-049988",
+          "EvidenceSha256": "716c4930c845d68090ea41895f8a58cef6a16bc77498fd4c4ceabb762f68438f",
+          "AcceptedAtUtc": "2025-03-07T22:21:03.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:51.9685117Z",
+          "VenueAsPrinted": "NONE",
+          "ClassTitle": "Common Stock, par value $0.0001 per share",
+          "ClassMember": "-",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2025-03-07 | 8-K | StatedSuspension | Common stock | Issuer states Nasdaq trading has been suspended since 2024-12-18 and that it intends to delist",
+        "2025-03-17 | 25 | PendingRemoval | Common stock | Issuer withdraws the class from The Nasdaq Stock Market LLC under Rule 12d2-2(c)",
+        "2025-03-27 | 15-12G | RegistrationTermination | Common stock | Form 15"
+      ],
+      "ListingStatementDispositions": {
+        "IdentityIntervalMismatch": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "IdentityIntervalMismatch",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "MSTR",
+      "SecurityId": "33d2dec1-8df1-40a3-9be2-ee720de2ceca",
+      "IdentityBound": true,
+      "PersistedInterval": "2024-08-06..2024-09-13",
+      "LatestIdentityDateBefore": "2025-02-18",
+      "LatestIdentityDateAfter": "2025-02-18",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2025-01-23 8-K 5.02,5.03,5.07,9.01",
+        "2025-02-05 8-K 3.03,5.03,9.01",
+        "2025-03-25 8-K 3.03,5.03,9.01",
+        "2025-06-10 8-K 3.03,5.03,9.01",
+        "2025-07-07 8-K 5.03,8.01,9.01",
+        "2025-07-29 8-K 3.03,5.03,8.01,9.01",
+        "2025-07-31 8-K 5.03,8.01,9.01",
+        "2025-08-11 8-K 5.03,8.01,9.01",
+        "2025-11-13 8-K 3.03,5.03,9.01",
+        "2026-03-23 8-K 1.01,1.02,5.03,8.01,9.01",
+        "2026-06-15 8-K 3.03,5.03,7.01,8.01,9.01",
+        "2026-10-29 8-K 3.03,5.03,5.07,7.01,8.01,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-12-07",
+          "Form": "8-K",
+          "Accession": "0001193125-26-488929",
+          "EvidenceSha256": "4c73dc8ac39bac86c249dc87e2133df97f0ef7ca924cf6f0605f2f8a1281b2dd",
+          "AcceptedAtUtc": "2026-12-07T13:00:16.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:45.9013100Z",
+          "VenueAsPrinted": "The Nasdaq Global Select Market",
+          "ClassTitle": "Class A Common Stock, $0.001 par value per share",
+          "ClassMember": "us-gaap:CommonStockMember",
+          "Disposition": "ClassMemberDiffers"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "SENS",
+      "SecurityId": "346c331c-c0b1-40ec-96ce-b1c25c9bd101",
+      "IdentityBound": true,
+      "PersistedInterval": "2025-10-16..2025-11-05",
+      "LatestIdentityDateBefore": "2025-11-05",
+      "LatestIdentityDateAfter": "2025-11-05",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2026-05-20 8-K 5.03,5.07,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-05-07",
+          "Form": "10-Q",
+          "Accession": "0001104659-26-057233",
+          "EvidenceSha256": "26828f758dd46341b290f737f15262e856d03b06cdca3bd242709eae0e28094b",
+          "AcceptedAtUtc": "2026-05-07T20:45:50.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:46:38.4111430Z",
+          "VenueAsPrinted": "Nasdaq Stock Market LLC",
+          "ClassTitle": "Common Stock, $0.001 par value",
+          "ClassMember": "-",
+          "Disposition": "ParValueMissingOnOneSide"
+        },
+        {
+          "FilingDate": "2026-11-09",
+          "Form": "8-K",
+          "Accession": "0001104659-26-124500",
+          "EvidenceSha256": "a88931506a4bc89faa2bf9eea94fa4429c90e90f1cd74ee7d794d0584c2d63eb",
+          "AcceptedAtUtc": "2026-11-09T21:15:00.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:35:42.4774553Z",
+          "VenueAsPrinted": "Nasdaq Stock Market LLC",
+          "ClassTitle": "Common Stock",
+          "ClassMember": "-",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2025-11-14 | 8-A12B | TransferRegistration | Common stock | Registers the class for Nasdaq in connection with the transfer from NYSE American",
+        "2025-11-14 | 25 | PendingRemoval | Common stock | Issuer withdraws the class from NYSE American under Rule 12d2-2(c)"
+      ],
+      "ListingStatementDispositions": {
+        "IdentityIntervalMismatch": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "IdentityIntervalMismatch",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "EAF",
+      "SecurityId": "34ae1922-f254-4400-85cd-447446dcec5f",
+      "IdentityBound": true,
+      "PersistedInterval": "2025-08-28..2025-10-24",
+      "LatestIdentityDateBefore": "2026-02-13",
+      "LatestIdentityDateAfter": "2026-10-26",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [
+        {
+          "FilingDate": "2026-10-26",
+          "Form": "8-K/A",
+          "Accession": "0000931148-26-000090",
+          "EvidenceSha256": "dd6021bae78d9d99b3fce59a701ae6e1e6ce8c533ab708952d33d40ef2774014",
+          "AcceptedAtUtc": "2026-10-26T20:42:23.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:10.8227966Z",
+          "VenueAsPrinted": "New York Stock Exchange",
+          "ClassTitle": "Common stock, $0.01 par value per share",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "ISPC",
+      "SecurityId": "3851fa97-bd11-42ef-9d30-79332ddc0e79",
+      "IdentityBound": true,
+      "PersistedInterval": "2024-09-11..2026-05-01",
+      "LatestIdentityDateBefore": "2026-05-01",
+      "LatestIdentityDateAfter": "2026-10-09",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2026-11-05 8-K 1.01,2.01,3.02,5.01,7.01,9.01",
+        "2026-11-09 8-K 1.01,3.02,5.03,9.01",
+        "2026-11-24 8-K 5.03,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-09-10",
+          "Form": "8-K",
+          "Accession": "0001213900-26-098847",
+          "EvidenceSha256": "f379968efdf67d2add946e72260b805ba7b9072bbace7f333ffd0465b76404b9",
+          "AcceptedAtUtc": "2026-09-10T21:00:17.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:21.3199781Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Common Stock, par value $0.0001 per share",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        },
+        {
+          "FilingDate": "2026-10-09",
+          "Form": "8-K",
+          "Accession": "0001213900-26-108501",
+          "EvidenceSha256": "fddfbb55ee219792107ac32834cf996420f6d852b780926f9ea47b5341ce93b9",
+          "AcceptedAtUtc": "2026-10-09T20:30:24.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:19.8744907Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Common Stock, par value $0.0001 per share",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        },
+        {
+          "FilingDate": "2026-12-01",
+          "Form": "8-K",
+          "Accession": "0001213900-26-125504",
+          "EvidenceSha256": "88750d390fceccbcbd64a5b87c3e128d7bbc6b1a5d6c3c7f4dd90c15ad682e7e",
+          "AcceptedAtUtc": "2026-12-01T21:30:13.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:18.4425815Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Common Stock, $0.0001 par value",
+          "ClassMember": "-",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2026-09-10 | 8-K | DeficiencyNotice | Common stock | Extension granted"
+      ],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 2
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "HYMC",
+      "SecurityId": "3c53c5bd-204c-4d5a-a01d-5a9afe820ae1",
+      "IdentityBound": true,
+      "PersistedInterval": "2023-11-09..2023-11-16",
+      "LatestIdentityDateBefore": "2026-03-02",
+      "LatestIdentityDateAfter": "2026-03-02",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2026-02-04 8-K 5.03,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-10-27",
+          "Form": "8-K",
+          "Accession": "0001493152-26-048626",
+          "EvidenceSha256": "c4cda1fa5bc7e889399704173e9c6a939d6f451af1b6c688fe8a14b0faca69d0",
+          "AcceptedAtUtc": "2026-10-27T10:05:36.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:13.8983785Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Class A common stock, par value $0.0001 per share",
+          "ClassMember": "-",
+          "Disposition": "ClassMemberDiffers"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2025-05-28 | 25-NSE | OtherClass | Warrant | Nasdaq; not the common stock",
+        "2025-06-10 | 25-NSE/A | OtherClass | Warrant | Amendment; not the common stock",
+        "2025-10-06 | 25-NSE | OtherClass | Warrants | Nasdaq; not the common stock"
+      ],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "BOLT",
+      "SecurityId": "3e970d2a-cdff-4bd6-b038-8bbababecd84",
+      "IdentityBound": true,
+      "PersistedInterval": "2025-06-06..2025-08-14",
+      "LatestIdentityDateBefore": "2026-03-12",
+      "LatestIdentityDateAfter": "2026-10-06",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2026-10-23 8-K 1.01,1.02,2.01,3.02,5.02,5.03,7.01,8.01,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-10-06",
+          "Form": "8-K",
+          "Accession": "0001193125-26-415560",
+          "EvidenceSha256": "a49b56f9999a36e2542af11f4a0a8613729be65c3e008ef8549f67bba408771e",
+          "AcceptedAtUtc": "2026-10-06T20:07:53.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:34.6578414Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Common Stock, par value $0.00001 per share",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        },
+        {
+          "FilingDate": "2026-11-12",
+          "Form": "8-K",
+          "Accession": "0001193125-26-458403",
+          "EvidenceSha256": "c7dbe49e44d42e07dd81ebd5292f059e69778447af28d48850f3ef28391056a9",
+          "AcceptedAtUtc": "2026-11-12T21:11:47.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:33.1871564Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Common Stock, par value $0.00001 per share",
+          "ClassMember": "-",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "CYRN.US",
+      "SecurityId": "40111ed3-04c8-47c6-bf86-e3e3c5876804",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    },
+    {
+      "Label": "SLG",
+      "SecurityId": "4e7ee173-8205-4936-8f15-251e5a114b25",
+      "IdentityBound": true,
+      "PersistedInterval": "2022-01-21..2022-01-27",
+      "LatestIdentityDateBefore": "2026-02-17",
+      "LatestIdentityDateAfter": "2026-11-05",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [
+        {
+          "FilingDate": "2026-11-05",
+          "Form": "10-Q",
+          "Accession": "0001628280-26-071014",
+          "EvidenceSha256": "3a70cd9e5992b7262ef7a7039d387fa071345562fa588e82a6c484735f8c17d1",
+          "AcceptedAtUtc": "2026-11-05T21:07:02.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:12.3248879Z",
+          "VenueAsPrinted": "New York Stock Exchange",
+          "ClassTitle": "Common Stock, $0.01 par value",
+          "ClassMember": "us-gaap:CommonStockMember",
+          "Disposition": "PointFactAccepted"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "Unknown (IssuerStatusUnresolved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [
+        "Reit: The Company has qualified, and expects to qualify in the current fiscal year, as a real estate investment trust"
+      ],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "SOND.US",
+      "SecurityId": "523cd782-bbdd-43b2-9355-a2289e57e6c0",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    },
+    {
+      "Label": "CVNA",
+      "SecurityId": "59942cd1-2a1a-4afd-8f79-f9a91ad6f643",
+      "IdentityBound": true,
+      "PersistedInterval": "2026-05-06..2026-07-29",
+      "LatestIdentityDateBefore": "2026-07-29",
+      "LatestIdentityDateAfter": "2026-10-28",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [
+        {
+          "FilingDate": "2026-10-28",
+          "Form": "8-K",
+          "Accession": "0001690820-26-000066",
+          "EvidenceSha256": "3a44e0fac5cb527e55acf56abee5423ab74723ed68bb57ae557add9ecd09cb40",
+          "AcceptedAtUtc": "2026-10-28T20:05:55.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:24.2313475Z",
+          "VenueAsPrinted": "New York Stock Exchange",
+          "ClassTitle": "Class A Common Stock, Par Value $0.001 Per Share",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "SUIC",
+      "SecurityId": "5b397634-68f5-423c-ae60-6719f8db7c15",
+      "IdentityBound": true,
+      "PersistedInterval": "2023-07-03..2023-08-21",
+      "LatestIdentityDateBefore": "2023-08-21",
+      "LatestIdentityDateAfter": "2023-08-21",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2026-08-31 8-K/A 1.01,2.01,5.01,5.02,9.01",
+        "2026-07-10 8-K 1.01,2.01,5.01,5.02,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-05-14",
+          "Form": "10-Q",
+          "Accession": "0001477932-26-003110",
+          "EvidenceSha256": "eb9173987e7e526185c093dbd49cbb549836166c9508e0dae194a3e770b428fc",
+          "AcceptedAtUtc": "2026-05-14T17:26:42.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:35:59.2995693Z",
+          "VenueAsPrinted": "-",
+          "ClassTitle": "-",
+          "ClassMember": "-",
+          "Disposition": "TickerNotStated"
+        },
+        {
+          "FilingDate": "2026-12-02",
+          "Form": "10-Q",
+          "Accession": "0001477932-26-007378",
+          "EvidenceSha256": "163c71a53bc3f5a34d93d0e4b6694959640e9c43b21cc811d15568343b9490e0",
+          "AcceptedAtUtc": "2026-12-02T22:13:59.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:35:57.7976147Z",
+          "VenueAsPrinted": "-",
+          "ClassTitle": "-",
+          "ClassMember": "-",
+          "Disposition": "TickerNotStated"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "DM.US",
+      "SecurityId": "5e0bf740-3f91-4539-a6c9-7be3b1c8a1cd",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    },
+    {
+      "Label": "AIM",
+      "SecurityId": "6474e095-43fc-4e1e-aa63-ab8632a1d8ef",
+      "IdentityBound": true,
+      "PersistedInterval": "2025-06-12..2026-03-06",
+      "LatestIdentityDateBefore": "2026-03-27",
+      "LatestIdentityDateAfter": "2026-06-04",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2026-06-10 8-K 5.03,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-06-04",
+          "Form": "8-K",
+          "Accession": "0001493152-26-027210",
+          "EvidenceSha256": "63aed53d5ecdf305b19d4ee21a659d85016815d41ba3d598d6dee52030cd526c",
+          "AcceptedAtUtc": "2026-06-04T13:00:38.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:46:40.0637088Z",
+          "VenueAsPrinted": "NYSE American",
+          "ClassTitle": "Common Stock, par value $0.001 per share",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        },
+        {
+          "FilingDate": "2026-11-24",
+          "Form": "8-K",
+          "Accession": "0001493152-26-054047",
+          "EvidenceSha256": "5c14300bc28a9df1f0abb5d70b1763b9d1b2d149326931d84fef01a1817b81c1",
+          "AcceptedAtUtc": "2026-11-24T22:10:59.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:44.7836236Z",
+          "VenueAsPrinted": "NYSE American",
+          "ClassTitle": "Common Stock, par value $0.001 per share",
+          "ClassMember": "-",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "STAF.US",
+      "SecurityId": "65f7d2f3-4c5b-4391-bdc3-b416dd7c0e81",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    },
+    {
+      "Label": "SSKN",
+      "SecurityId": "66ee293e-b7e1-47bf-91c2-a74f626acd22",
+      "IdentityBound": true,
+      "PersistedInterval": "2024-06-04..2024-06-25",
+      "LatestIdentityDateBefore": "2025-04-30",
+      "LatestIdentityDateAfter": "2026-02-11",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [
+        {
+          "FilingDate": "2026-02-11",
+          "Form": "8-K",
+          "Accession": "0001140361-26-004822",
+          "EvidenceSha256": "9c2baccc82a5da7c25b92d8ba6c32c12ff95b03c459d73f837cec816833c38c3",
+          "AcceptedAtUtc": "2026-02-11T22:00:57.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:57.8296818Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Common Stock, $0.001 par value per share",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2026-02-11 | 8-K | AnnouncedSuspension | Common stock | Nasdaq determination, not appealed; suspension stated for the open of 2026-02-19",
+        "2026-02-19 | 25 | PendingRemoval | Common stock | Form 25 filed by the issuer",
+        "2026-03-02 | 15-12G | RegistrationTermination | Common stock | Form 15"
+      ],
+      "ListingStatementDispositions": {
+        "IdentityIntervalMismatch": 1,
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "IdentityIntervalMismatch",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "AIMD",
+      "SecurityId": "67d2945e-bc14-4e04-86af-82f5b06bbf64",
+      "IdentityBound": true,
+      "PersistedInterval": "2023-12-14..2025-07-01",
+      "LatestIdentityDateBefore": "2025-07-01",
+      "LatestIdentityDateAfter": "2025-07-01",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2026-10-16 8-K 5.03,8.01,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-11-20",
+          "Form": "8-K",
+          "Accession": "0001493152-26-053553",
+          "EvidenceSha256": "94fe10b00cad901aa5c08d408c5a9b1ef532ff9b8cf4dcf6b1927a92c434df01",
+          "AcceptedAtUtc": "2026-11-20T22:15:17.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:11.1805707Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Common Stock, par value $0.01 per share",
+          "ClassMember": "AIMD:CommonStockParValue0.01PerShareMember",
+          "Disposition": "AnchorClassAmbiguous"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2026-11-20 | 8-K | DeficiencyNotice | Common stock | Stockholders equity; no immediate effect"
+      ],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "NTRB",
+      "SecurityId": "6d124d8b-0b2b-46e7-84b5-4670f8a655a6",
+      "IdentityBound": true,
+      "PersistedInterval": "2022-08-10..2022-08-19",
+      "LatestIdentityDateBefore": "2026-05-18",
+      "LatestIdentityDateAfter": "2026-05-18",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2025-07-16 8-K 5.03,9.01",
+        "2025-08-07 8-K 3.02,5.03,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-09-23",
+          "Form": "8-K",
+          "Accession": "0001213900-26-102721",
+          "EvidenceSha256": "1ac1d6b3c230c148950063f9b534d7cc9f24b66f96cdbe46b6fb7e985e3e78d8",
+          "AcceptedAtUtc": "2026-09-23T21:27:19.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:47.6597080Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Common Stock",
+          "ClassMember": "us-gaap:CommonStockMember",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2026-09-30 | 25-NSE | OtherClass | Warrants | Nasdaq; not the common stock"
+      ],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "CFMS.US",
+      "SecurityId": "7d0c2d90-ea9b-4486-9fd8-c3f1e6e18e6f",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    },
+    {
+      "Label": "BIOR.US",
+      "SecurityId": "823e281a-7de4-4579-822d-eda7220a97d7",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    },
+    {
+      "Label": "POST",
+      "SecurityId": "82962360-6c43-46f6-a83f-50f367c2f23a",
+      "IdentityBound": true,
+      "PersistedInterval": "2022-03-10..2022-03-17",
+      "LatestIdentityDateBefore": "2025-11-21",
+      "LatestIdentityDateAfter": "2025-11-21",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2022-11-17 8-K 2.02,5.03,9.01",
+        "2023-01-17 8-K 5.03,5.08,9.01",
+        "2023-04-28 8-K 1.01,2.01,3.02,9.01",
+        "2024-01-30 8-K 3.03,5.03,5.07,9.01",
+        "2025-10-20 8-K 5.03,9.01",
+        "2026-02-04 8-K 3.03,5.03,5.07,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-11-20",
+          "Form": "8-K",
+          "Accession": "0001530950-26-000104",
+          "EvidenceSha256": "fc320867d01986dbae0168bf173eac4bc1fb9d2ddd84edd3e154a6d720caae9d",
+          "AcceptedAtUtc": "2026-11-20T21:37:44.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:07.9316031Z",
+          "VenueAsPrinted": "New York Stock Exchange",
+          "ClassTitle": "Common Stock, $0.01 par value per share",
+          "ClassMember": "-",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "FTK",
+      "SecurityId": "84e53803-f955-4e51-993b-97c69f0b81c1",
+      "IdentityBound": true,
+      "PersistedInterval": "2023-09-25..2023-10-06",
+      "LatestIdentityDateBefore": "2026-03-16",
+      "LatestIdentityDateAfter": "2026-03-16",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2025-05-01 8-K/A 2.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-11-03",
+          "Form": "8-K",
+          "Accession": "0000928054-26-000099",
+          "EvidenceSha256": "3f981180f5f0eedb441defaf046e209476aed8d5cbb05213fa6027d9ce81c816",
+          "AcceptedAtUtc": "2026-11-03T22:22:28.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:36.0998181Z",
+          "VenueAsPrinted": "NYSE",
+          "ClassTitle": "Common Stock, $0.0001 par value",
+          "ClassMember": "-",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "HOFV.US",
+      "SecurityId": "944b17d2-eb36-4f4b-aed2-92898b1ab5d4",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    },
+    {
+      "Label": "BYFC",
+      "SecurityId": "9769d173-8f62-421d-8f8c-8c70ca0bc08e",
+      "IdentityBound": true,
+      "PersistedInterval": "2023-11-01..2023-11-01",
+      "LatestIdentityDateBefore": "2023-11-01",
+      "LatestIdentityDateAfter": "2023-11-01",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [
+        {
+          "FilingDate": "2025-11-25",
+          "Form": "8-K",
+          "Accession": "0001140361-25-043355",
+          "EvidenceSha256": "8007d13c681d08c1912015fcfbbd2601762105733a4210d415570bc05253dc5b",
+          "AcceptedAtUtc": "2025-11-25T21:31:03.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:02.4501588Z",
+          "VenueAsPrinted": "NASDAQ",
+          "ClassTitle": "Class A Common Stock, par value $0.01 per share (including attached preferred stock purchase rights)",
+          "ClassMember": "-",
+          "Disposition": "AttachedRights"
+        },
+        {
+          "FilingDate": "2026-11-13",
+          "Form": "10-Q",
+          "Accession": "0001140361-26-043773",
+          "EvidenceSha256": "531130873e5b87d49aeae5975b3e76bf23786bfcea1af6beefccabf76fc7a60c",
+          "AcceptedAtUtc": "2026-11-13T21:31:39.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:00.9653958Z",
+          "VenueAsPrinted": "-",
+          "ClassTitle": "-",
+          "ClassMember": "-",
+          "Disposition": "FilingConflicted"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2025-11-25 | 8-K | DeficiencyNotice | Common stock | Late 10-Q; no immediate effect"
+      ],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (CoverPageEvidenceConflicted)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [
+        "BankParent: Broadway Financial Corporation and its wholly owned subsidiary, City First Bank, National Association. The 10-Q does not use the words bank holding company"
+      ],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "ZWS",
+      "SecurityId": "9c83de00-2389-4faf-80ad-3ee7a1fca66b",
+      "IdentityBound": true,
+      "PersistedInterval": "2021-10-05..2021-10-05",
+      "LatestIdentityDateBefore": "2026-02-09",
+      "LatestIdentityDateAfter": "2026-02-09",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2022-07-01 8-K 1.01,2.01,5.02,5.03,8.01,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-10-27",
+          "Form": "8-K",
+          "Accession": "0001628280-26-067574",
+          "EvidenceSha256": "cc1ea33610feecc16908e28d64233f81654a8eab8adf2ea045983a020cea89a9",
+          "AcceptedAtUtc": "2026-10-27T20:07:08.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:09.3740396Z",
+          "VenueAsPrinted": "The New York Stock Exchange",
+          "ClassTitle": "Common Stock $.01 par value",
+          "ClassMember": "-",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "CHPT",
+      "SecurityId": "9e52100e-9734-4f96-a88c-6a2356afc5cd",
+      "IdentityBound": true,
+      "PersistedInterval": "2025-07-28..2025-07-28",
+      "LatestIdentityDateBefore": "2026-04-02",
+      "LatestIdentityDateAfter": "2026-12-03",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [
+        {
+          "FilingDate": "2026-12-03",
+          "Form": "8-K",
+          "Accession": "0001628280-26-077081",
+          "EvidenceSha256": "c274154035143f9434c519a30430d8fb7019c968f5c756593fcbbc9ea7130556",
+          "AcceptedAtUtc": "2026-12-03T21:07:30.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:46.2210274Z",
+          "VenueAsPrinted": "New York Stock Exchange",
+          "ClassTitle": "Common Stock, par value $0.0001",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "WMT",
+      "SecurityId": "9e59bd53-6818-45d0-ba24-f0e24a0ce8a8",
+      "IdentityBound": true,
+      "PersistedInterval": "2024-02-23..2024-02-28",
+      "LatestIdentityDateBefore": "2026-03-13",
+      "LatestIdentityDateAfter": "2026-05-29",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2026-06-05 8-K 5.03,5.07,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2025-11-20",
+          "Form": "8-K",
+          "Accession": "0000104169-25-000177",
+          "EvidenceSha256": "86d9145b80d2dcfcb5ae8260b3d9e631bc1d16350c42019549f91955564ff75e",
+          "AcceptedAtUtc": "2025-11-20T11:58:46.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:44.6264178Z",
+          "VenueAsPrinted": "New York Stock Exchange",
+          "ClassTitle": "Common Stock, par value $0.10 per share",
+          "ClassMember": "wmt:CommonStockparvalue0.10pershareMember",
+          "Disposition": "PointFactAccepted"
+        },
+        {
+          "FilingDate": "2026-05-29",
+          "Form": "10-Q",
+          "Accession": "0000104169-26-000102",
+          "EvidenceSha256": "a8a5681ed8e2ed525bc0d7714e3fce9909f0618ec0690ecdd492f1a124fb6416",
+          "AcceptedAtUtc": "2026-05-29T20:17:26.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:46:41.5800901Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Common Stock, par value $0.10 per share",
+          "ClassMember": "wmt:CommonStockparvalue0.10pershareMember",
+          "Disposition": "PointFactAccepted"
+        },
+        {
+          "FilingDate": "2026-11-19",
+          "Form": "8-K",
+          "Accession": "0000104169-26-000168",
+          "EvidenceSha256": "1669c2ea58f548de5e13b135d7874723dc346d000908cc876ad75801e20c2d36",
+          "AcceptedAtUtc": "2026-11-19T11:58:52.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:37.1673812Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Common Stock, par value $0.10 per share",
+          "ClassMember": "wmt:CommonStockparvalue0.10pershareMember",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2025-11-20 | 8-K | AnnouncedTransfer | Common stock | Issuer expects NYSE trading to end at the close of 2025-12-08 and Nasdaq trading to begin at the open of 2025-12-09",
+        "2025-12-08 | 8-A12B | TransferRegistration | Common stock | Registers the class for Nasdaq in connection with the transfer from NYSE",
+        "2025-12-08 | 25 | PendingRemoval | Common stock | Issuer withdraws the class from New York Stock Exchange under Rule 12d2-2(c)",
+        "2026-04-07 | 25-NSE | OtherClass | 2.550% Notes due 2026 | Nasdaq; not the common stock",
+        "2026-09-16 | 25-NSE | OtherClass | 1.050% Notes due 2026 | Nasdaq; not the common stock"
+      ],
+      "ListingStatementDispositions": {
+        "IdentityIntervalMismatch": 1,
+        "ObservationOnly": 2
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "IdentityIntervalMismatch",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "AMST",
+      "SecurityId": "a3c73fb0-241e-45fc-87e8-72f3b6151ea2",
+      "IdentityBound": true,
+      "PersistedInterval": "2023-02-21..2023-03-06",
+      "LatestIdentityDateBefore": "2025-10-28",
+      "LatestIdentityDateAfter": "2025-10-28",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2024-05-14 8-K 5.03,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-11-13",
+          "Form": "8-K",
+          "Accession": "0001213900-26-119657",
+          "EvidenceSha256": "1a4865e25bb019e7b4a08b538a5507b5abc4e7b017b482d5ee06d2c66941a304",
+          "AcceptedAtUtc": "2026-11-13T21:00:17.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:06.4631751Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Common Stock, par value $0.0001 per share",
+          "ClassMember": "-",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        },
+        {
+          "FilingDate": "2026-11-17",
+          "Form": "8-K",
+          "Accession": "0001213900-26-121063",
+          "EvidenceSha256": "3a7a651ca1bae8db7d1539fb9e54c36ba2417c05072c5c7f7c4925c4046e86dc",
+          "AcceptedAtUtc": "2026-11-17T11:16:25.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:05.0032944Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Common Stock, par value $0.0001 per share",
+          "ClassMember": "-",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2026-11-13 | 8-K | DeficiencyNotice | Common stock | Minimum bid; no immediate effect"
+      ],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "AXDX.US",
+      "SecurityId": "a4b95a44-7f17-4ad5-8166-72deed44564d",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    },
+    {
+      "Label": "PLUR",
+      "SecurityId": "a794b66c-4325-4d2f-97c4-33fbe5c97f3d",
+      "IdentityBound": true,
+      "PersistedInterval": "2024-04-01..2024-04-01",
+      "LatestIdentityDateBefore": "2025-09-17",
+      "LatestIdentityDateAfter": "2026-10-30",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [
+        {
+          "FilingDate": "2026-07-13",
+          "Form": "8-K",
+          "Accession": "0001213900-26-077548",
+          "EvidenceSha256": "b12967fd8e2b67712797950fbab2ed3bb6086d4ebc1a35f93a6fe3f6cc6def98",
+          "AcceptedAtUtc": "2026-07-13T20:05:19.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:03.5764523Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Common Shares, par value $0.00001 per share",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        },
+        {
+          "FilingDate": "2026-10-30",
+          "Form": "8-K",
+          "Accession": "0001213900-26-114079",
+          "EvidenceSha256": "bd57d12d07e9351f48653d7c7002ef9486c8122fd34701b069500f5f6bc4c772",
+          "AcceptedAtUtc": "2026-10-30T12:30:28.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:02.1214512Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Common Shares, par value $0.00001 per share",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2026-07-13 | 8-K | DeficiencyNotice | Common shares | Market value; no immediate effect"
+      ],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 2
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "CDLX",
+      "SecurityId": "ac998643-3149-49c1-9e06-c019b8e89a11",
+      "IdentityBound": true,
+      "PersistedInterval": "2026-06-03..2026-08-05",
+      "LatestIdentityDateBefore": "2026-08-05",
+      "LatestIdentityDateAfter": "2026-08-05",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [
+        {
+          "FilingDate": "2026-11-16",
+          "Form": "8-K",
+          "Accession": "0001628280-26-074161",
+          "EvidenceSha256": "68aacc2f06fe257712c2e025f89a85d448c79a92c1ef0993ae445e7cec2fb3e9",
+          "AcceptedAtUtc": "2026-11-16T21:04:41.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:25.6894989Z",
+          "VenueAsPrinted": "-",
+          "ClassTitle": "-",
+          "ClassMember": "-",
+          "Disposition": "TickerNotStated"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "SIRI",
+      "SecurityId": "b096b2d6-d829-4c1a-9a2f-c29838770d79",
+      "IdentityBound": true,
+      "PersistedInterval": "2024-09-10..2024-09-10",
+      "LatestIdentityDateBefore": "2024-09-10",
+      "LatestIdentityDateAfter": "2026-11-13",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [
+        {
+          "FilingDate": "2026-11-13",
+          "Form": "8-K",
+          "Accession": "0000908937-26-000030",
+          "EvidenceSha256": "5f87b5e615d4cc502ae4dddb498ec50eb8038160abd96caf53c1584fef19f357",
+          "AcceptedAtUtc": "2026-11-13T12:51:45.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:09.7154290Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Common stock, $0.001 par value",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "COOK",
+      "SecurityId": "b154bf0a-e997-4c3d-8508-f8d549131583",
+      "IdentityBound": true,
+      "PersistedInterval": "2026-03-17..2026-03-27",
+      "LatestIdentityDateBefore": "2026-03-27",
+      "LatestIdentityDateAfter": "2026-11-25",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [
+        {
+          "FilingDate": "2026-11-25",
+          "Form": "8-K",
+          "Accession": "0001628280-26-075861",
+          "EvidenceSha256": "18f013c6769236ce71cefcc7ca3301e6dc52d0a9659d7b7e5da69866270f816b",
+          "AcceptedAtUtc": "2026-11-25T11:28:38.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:12.6263818Z",
+          "VenueAsPrinted": "The New York Stock Exchange",
+          "ClassTitle": "Common Stock, par value $0.0001 per share",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "FUBO",
+      "SecurityId": "b84cff98-1de8-4a4f-911b-40e56ae591f2",
+      "IdentityBound": true,
+      "PersistedInterval": "2026-03-23..2026-04-06",
+      "LatestIdentityDateBefore": "2026-04-06",
+      "LatestIdentityDateAfter": "2026-07-09",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2026-07-29 8-K 5.02,5.03,5.07,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-07-09",
+          "Form": "8-K",
+          "Accession": "0001493152-26-032696",
+          "EvidenceSha256": "ef7af966fc4bee3cbb60cb17f2b5b5ee19a0a59a9b1da7096170f312698379a9",
+          "AcceptedAtUtc": "2026-07-09T20:33:34.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:46:43.0652760Z",
+          "VenueAsPrinted": "New York Stock Exchange",
+          "ClassTitle": "Class A Common Stock, par value $0.0001 per share",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        },
+        {
+          "FilingDate": "2026-11-17",
+          "Form": "8-K",
+          "Accession": "0001493152-26-052703",
+          "EvidenceSha256": "25e73cdb06dd6fc5be47fd85c153f58290538d7975ffb6df5cd727233e4ab2f2",
+          "AcceptedAtUtc": "2026-11-17T12:05:31.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:14.0782772Z",
+          "VenueAsPrinted": "New York Stock Exchange",
+          "ClassTitle": "Class A Common Stock, par value $0.0001 per share",
+          "ClassMember": "-",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "Unknown (ClassDesignationConflict)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "NCPL",
+      "SecurityId": "bc17dafe-befe-43ce-87d9-6d412e50162d",
+      "IdentityBound": true,
+      "PersistedInterval": "2024-08-02..2024-08-02",
+      "LatestIdentityDateBefore": "2025-08-12",
+      "LatestIdentityDateAfter": "2025-08-12",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2025-01-15 8-K 1.01,3.02,3.03,9.01",
+        "2025-03-10 8-K 1.01,3.02,3.03,9.01",
+        "2025-03-28 8-K 5.03,9.01",
+        "2026-05-28 8-K 1.01,3.02,3.03,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-11-09",
+          "Form": "8-K",
+          "Accession": "0001493152-26-050625",
+          "EvidenceSha256": "b2cee05a2beeb971ec335e462b82eea8cdc94de608360ed2641da9b0b11a9247",
+          "AcceptedAtUtc": "2026-11-09T12:30:34.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:00.6850920Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Common Stock, $0.001 par value per share",
+          "ClassMember": "NCPL:CommonStock0.001ParValuePerShareMember",
+          "Disposition": "ClassMemberDiffers"
+        },
+        {
+          "FilingDate": "2026-12-03",
+          "Form": "8-K",
+          "Accession": "0001493152-26-055151",
+          "EvidenceSha256": "88931bef7386fdc8a89197ddcb52f3c4a86d6e44d6c28570ad7d32684505fd4a",
+          "AcceptedAtUtc": "2026-12-03T12:30:31.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:59.2605739Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Common Stock, $0.001 par value per share",
+          "ClassMember": "NCPL:CommonStock0.001ParValuePerShareMember",
+          "Disposition": "ClassMemberDiffers"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2026-11-09 | 8-K | DeficiencyNotice | Common stock | Late reports; exception granted"
+      ],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "CELU",
+      "SecurityId": "cf0c7253-5caf-4879-8f04-cfd0da28fe1a",
+      "IdentityBound": true,
+      "PersistedInterval": "2024-02-26..2024-03-15",
+      "LatestIdentityDateBefore": "2024-03-15",
+      "LatestIdentityDateAfter": "2025-09-03",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2025-10-28 8-K 1.01,3.02,5.03,9.01",
+        "2026-04-21 8-K 1.01,2.03,3.03,5.02,8.01,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2025-09-03",
+          "Form": "8-K",
+          "Accession": "0001641172-25-026245",
+          "EvidenceSha256": "967b0702c62589cc82dca4b8f96d411ab7d2b8738360076e9daa05b4e960d9a9",
+          "AcceptedAtUtc": "2025-09-02T21:40:11.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:46:44.6227990Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Class A Common Stock, $0.0001 par value per share",
+          "ClassMember": "CELU:ClassCommonStock0.0001ParValuePerShareMember",
+          "Disposition": "PointFactAccepted"
+        },
+        {
+          "FilingDate": "2026-03-10",
+          "Form": "8-K",
+          "Accession": "0001493152-26-009471",
+          "EvidenceSha256": "d3a93492261be8ab201a82ba94dae664a4180454ef8b36831ef457f3f92ebd4e",
+          "AcceptedAtUtc": "2026-03-10T13:00:41.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:05.3589917Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Class A Common Stock, $0.0001 par value per share",
+          "ClassMember": "CELU:ClassCommonStock0.0001ParValuePerShareMember",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        },
+        {
+          "FilingDate": "2026-07-29",
+          "Form": "8-K",
+          "Accession": "0001493152-26-035193",
+          "EvidenceSha256": "f3a8989c21d9375fa0f6a0cd3c431ec73df1cf69379172e5e914588bb07f1078",
+          "AcceptedAtUtc": "2026-07-29T20:15:14.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:08.2574706Z",
+          "VenueAsPrinted": "Nasdaq",
+          "ClassTitle": "Class A Common Stock, $0.0001 par value per share",
+          "ClassMember": "-",
+          "Disposition": "ClassMemberDiffers"
+        },
+        {
+          "FilingDate": "2026-10-29",
+          "Form": "8-K",
+          "Accession": "0001493152-26-049203",
+          "EvidenceSha256": "67021f8982641000bb857e14dc0f19474166b081e394ef8a3673e302afc0fb4a",
+          "AcceptedAtUtc": "2026-10-29T13:24:54.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:03.9096933Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Class A Common Stock, $0.0001 par value per share",
+          "ClassMember": "-",
+          "Disposition": "ClassMemberDiffers"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2026-07-22 | 25-NSE | OtherClass | Warrant | Nasdaq; not the common stock",
+        "2026-07-29 | 8-K | DeficiencyNotice | Class A common stock | Minimum bid; no immediate effect"
+      ],
+      "ListingStatementDispositions": {
+        "IdentityIntervalMismatch": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "IdentityIntervalMismatch",
+      "InstrumentStructure": "Unknown (CoverPageEvidenceConflicted)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "HYFM",
+      "SecurityId": "cf4b99cf-329e-47dd-afef-31d011912ad5",
+      "IdentityBound": true,
+      "PersistedInterval": "2024-11-07..2025-02-18",
+      "LatestIdentityDateBefore": "2026-03-27",
+      "LatestIdentityDateAfter": "2026-03-27",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2025-06-13 8-K 3.03,5.02,5.03,5.07,9.01",
+        "2026-08-06 8-K 1.01,2.01,7.01,9.01",
+        "2026-10-27 8-K 1.01,1.02,3.02,3.03,5.03,8.01,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-07-09",
+          "Form": "8-K",
+          "Accession": "0001437749-26-023198",
+          "EvidenceSha256": "4e7fc1a7297fd171ecb1750cb062c0b5c2217cd45aeec9e53f28a0fa5bc058ec",
+          "AcceptedAtUtc": "2026-07-09T20:07:47.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:43.3447587Z",
+          "VenueAsPrinted": "-",
+          "ClassTitle": "-",
+          "ClassMember": "-",
+          "Disposition": "FilingConflicted"
+        },
+        {
+          "FilingDate": "2026-11-19",
+          "Form": "8-K",
+          "Accession": "0001437749-26-037624",
+          "EvidenceSha256": "f1b68c75122af3420119a6be7b8b0594510fb958173f76590544e94942648dfa",
+          "AcceptedAtUtc": "2026-11-19T12:34:49.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:41.9042871Z",
+          "VenueAsPrinted": "-",
+          "ClassTitle": "-",
+          "ClassMember": "-",
+          "Disposition": "FilingConflicted"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2026-07-09 | 8-K | PendingDelistingStayed | Common stock | Nasdaq determination; the hearing request stayed further action. The outcome is not in the acquired filings"
+      ],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "NVEE.US",
+      "SecurityId": "d8ebca09-4321-414f-ac98-8aedea1a0e09",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    },
+    {
+      "Label": "VATE",
+      "SecurityId": "de932be2-8458-4e10-97aa-010e7c814a3e",
+      "IdentityBound": true,
+      "PersistedInterval": "2024-03-04..2024-09-03",
+      "LatestIdentityDateBefore": "2026-03-26",
+      "LatestIdentityDateAfter": "2026-08-18",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [
+        "2026-09-02 8-K 1.01,1.02,2.01,7.01,9.01",
+        "2026-10-05 8-K 1.01,1.02,2.01,5.02,7.01,9.01"
+      ],
+      "Filings": [
+        {
+          "FilingDate": "2026-08-18",
+          "Form": "8-K",
+          "Accession": "0001006837-26-000090",
+          "EvidenceSha256": "62e744dd709a23ae16ef71ca9d9339da9178d02871c1e5231a756748288c7f6e",
+          "AcceptedAtUtc": "2026-08-18T12:12:19.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:40.4347799Z",
+          "VenueAsPrinted": "New York Stock Exchange",
+          "ClassTitle": "Common Stock, par value $0.001 per share",
+          "ClassMember": "hchc:CommonStockParValue0001PerShareMember",
+          "Disposition": "PointFactAccepted"
+        },
+        {
+          "FilingDate": "2026-12-01",
+          "Form": "8-K",
+          "Accession": "0001006837-26-000144",
+          "EvidenceSha256": "cbf68a8cafa8641327fa2bbff44cce837adc3719d780b16dfaa4e7937b858418",
+          "AcceptedAtUtc": "2026-12-01T13:31:14.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:38.9923868Z",
+          "VenueAsPrinted": "New York Stock Exchange",
+          "ClassTitle": "Common Stock, par value $0.001 per share",
+          "ClassMember": "hchc:CommonStockParValue0001PerShareMember",
+          "Disposition": "PossibleInstrumentChangeUnreviewed"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "CLRD.US",
+      "SecurityId": "e0777da1-a74a-4757-abaa-006e6fdeb7fa",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    },
+    {
+      "Label": "SHPW",
+      "SecurityId": "eb44a7b4-01c0-4f99-ab61-6ae8e742d000",
+      "IdentityBound": true,
+      "PersistedInterval": "2023-06-22..2023-06-30",
+      "LatestIdentityDateBefore": "2024-04-16",
+      "LatestIdentityDateAfter": "2024-07-03",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [
+        {
+          "FilingDate": "2023-07-20",
+          "Form": "8-K",
+          "Accession": "0001628280-23-025232",
+          "EvidenceSha256": "3c49d13590a7589bb3a25948124706f1051123fbd25a7cfc4dc6b9bc25de0577",
+          "AcceptedAtUtc": "2023-07-20T20:02:45.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:35.7102499Z",
+          "VenueAsPrinted": "New York Stock Exchange",
+          "ClassTitle": "Common stock, par value $0.0001",
+          "ClassMember": "us-gaap:CommonStockMember",
+          "Disposition": "PointFactAccepted"
+        },
+        {
+          "FilingDate": "2024-05-24",
+          "Form": "8-K",
+          "Accession": "0001628280-24-025193",
+          "EvidenceSha256": "a9e58319e10e1f9fdddd5401516be50adb2158157c0b69ceb0b15df424d43902",
+          "AcceptedAtUtc": "2024-05-24T20:09:20.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:32.3146054Z",
+          "VenueAsPrinted": "The NASDAQ Stock Market LLC",
+          "ClassTitle": "Common stock, par value $0.0001",
+          "ClassMember": "us-gaap:CommonStockMember",
+          "Disposition": "PointFactAccepted"
+        },
+        {
+          "FilingDate": "2024-07-03",
+          "Form": "8-K",
+          "Accession": "0001628280-24-030980",
+          "EvidenceSha256": "4ba6815cf26989d53a57c3f5d88a059968c523343f964293a31e043cfbf13239",
+          "AcceptedAtUtc": "2024-07-03T01:45:28.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:27.4774802Z",
+          "VenueAsPrinted": "The NASDAQ Stock Market LLC",
+          "ClassTitle": "Common stock, par value $0.0001",
+          "ClassMember": "us-gaap:CommonStockMember",
+          "Disposition": "PointFactAccepted"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [
+        "2023-07-20 | 8-K | AnnouncedTransfer | Common stock and warrants | Issuer expects NYSE listing to end and Nasdaq listing to begin at the open of 2023-08-01",
+        "2023-07-31 | 8-A12B | TransferRegistration | Common stock and warrants | Registers the classes for Nasdaq in connection with the transfer from NYSE",
+        "2023-07-31 | 25 | PendingRemoval | Common stock and warrants | Issuer withdraws the classes from New York Stock Exchange under Rule 12d2-2(c)",
+        "2024-05-24 | 8-K | DeficiencyNotice | Common stock and warrants | Late 10-Q; states no immediate effect on listing",
+        "2024-09-06 | 25-NSE | PendingRemoval | Common stock and warrants | Nasdaq strikes the classes under Rule 12d2-2(b)"
+      ],
+      "ListingStatementDispositions": {
+        "IdentityIntervalMismatch": 2,
+        "ObservationOnly": 3
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "IdentityIntervalMismatch",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "EFOI",
+      "SecurityId": "eb8b9bbb-be21-4319-b697-3a967193d4d0",
+      "IdentityBound": true,
+      "PersistedInterval": "2023-05-11..2023-06-22",
+      "LatestIdentityDateBefore": "2026-03-24",
+      "LatestIdentityDateAfter": "2026-11-10",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [
+        {
+          "FilingDate": "2026-11-10",
+          "Form": "8-K",
+          "Accession": "0001628280-26-072504",
+          "EvidenceSha256": "eebd43538cf1b19c579b04ff8c039f1280164fbe55dab83554a72b2f9181858c",
+          "AcceptedAtUtc": "2026-11-10T12:28:20.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:37:37.5455436Z",
+          "VenueAsPrinted": "The Nasdaq Stock Market LLC",
+          "ClassTitle": "Common Stock, par value $0.0001 per share",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "NXTP.US",
+      "SecurityId": "ef431598-dac6-476f-b4c0-3a7f25f19673",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    },
+    {
+      "Label": "POWL",
+      "SecurityId": "f4d9a441-67cb-4e73-882c-76bf1a3c929e",
+      "IdentityBound": true,
+      "PersistedInterval": "2026-03-31..2026-05-04",
+      "LatestIdentityDateBefore": "2026-05-04",
+      "LatestIdentityDateAfter": "2026-11-16",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [
+        {
+          "FilingDate": "2026-11-16",
+          "Form": "8-K",
+          "Accession": "0000080420-26-000139",
+          "EvidenceSha256": "093abe99857f58b74142e845244bf5703ac4cff6ae6f274af81e32d6f9cf8d03",
+          "AcceptedAtUtc": "2026-11-16T21:24:24.0000000Z",
+          "RetrievedAtUtc": "2026-12-07T15:36:22.7945899Z",
+          "VenueAsPrinted": "Nasdaq Global Market",
+          "ClassTitle": "Common Stock, par value $0.01 per share",
+          "ClassMember": "-",
+          "Disposition": "PointFactAccepted"
+        }
+      ],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {
+        "ObservationOnly": 1
+      },
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ObservationOnly",
+      "InstrumentStructure": "CommonEquity (StructureCommonEquityIssuerStatusNotEvidenced)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+    },
+    {
+      "Label": "BRDS.US",
+      "SecurityId": "fb98b555-74e8-40da-9f57-b59e6e614f0b",
+      "IdentityBound": false,
+      "PersistedInterval": "None approved",
+      "LatestIdentityDateBefore": "None",
+      "LatestIdentityDateAfter": "None",
+      "FactOnAssessmentDate": false,
+      "IdentityContinuousToToday": false,
+      "PossibleInstrumentChanges": [],
+      "Filings": [],
+      "VenueMapping": "None verified",
+      "ListingEvents": [],
+      "ListingStatementDispositions": {},
+      "AuthoritativeListingStatus": "Unknown",
+      "ListingRefusal": "ListingNotEvidenced",
+      "InstrumentStructure": "Unknown (BindingRouteNotApproved)",
+      "IssuerStatus": "Unknown",
+      "IssuerStatusCandidates": [],
+      "StillNeeded": "An approved identity binding first; then everything the bound securities need"
+    }
+  ]
+}

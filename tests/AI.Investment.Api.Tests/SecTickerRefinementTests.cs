@@ -101,7 +101,7 @@ public sealed class SecTickerRefinementTests : IClassFixture<UniverseApiFactory>
 
         using var budget = new BoundedCalls(CallBudget)
         {
-            InnerHandler = new HttpClientHandler(),
+            InnerHandler = AI.Investment.Infrastructure.Ingestion.AcquisitionSourceGuard.Guarded(new HttpClientHandler()),
         };
 
         using var client = new HttpClient(budget)

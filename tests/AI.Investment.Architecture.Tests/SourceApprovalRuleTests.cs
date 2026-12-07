@@ -4,6 +4,8 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text.Json;
 using AI.Investment.Domain.Securities;
+using AI.Investment.Infrastructure.Ingestion;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace AI.Investment.Architecture.Tests;
@@ -82,7 +84,7 @@ public sealed class SourceApprovalRuleTests : IDisposable
     [Theory]
     [InlineData("nasdaq-trader", "https://www.nasdaqtrader.com/Trader.aspx", "source-approval.not-permitted")]
     [InlineData("nyse-group", "https://www.nyse.com/regulation/delistings", "source-approval.not-permitted")]
-    [InlineData("sec-edgar", "https://data.sec.gov/submissions/CIK0000320193.json", "source-approval.not-permitted")]
+    [InlineData("eodhd", "https://eodhd.com/api/eod/X.US", "source-approval.not-permitted")]
     [InlineData("never-assessed", "https://www.iso20022.org/market-identifier-codes", "source-approval.no-record")]
     public async Task An_unapproved_source_sends_no_request_under_the_real_records(string sourceId, string url, string reason)
     {
@@ -123,7 +125,7 @@ public sealed class SourceApprovalRuleTests : IDisposable
     [InlineData("probe-sec-companyfacts.ps1")]
     public async Task The_sec_scripts_send_nothing_without_an_approved_source_and_a_project_contact(string script)
     {
-        var unapproved = await RunAsync(script, Declaration("acquisition-source-approvals-1.json"));
+        var unapproved = await RunAsync(script, Approval("sec-edgar", "data.sec.gov", status: "BLOCKED"));
         Assert.Contains("source-approval.not-permitted", unapproved.Output, StringComparison.Ordinal);
         Assert.Equal((3, 0), (unapproved.Exit, unapproved.Connections));
 
@@ -139,13 +141,103 @@ public sealed class SourceApprovalRuleTests : IDisposable
         Assert.Equal((2, 0), (personal.Exit, personal.Connections));
     }
 
+    private sealed class Counting : HttpMessageHandler
+    {
+        public int Sent { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Sent++;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+        }
+    }
+
+    /// <summary>SEC-TARGETED-ACQUISITION-1 §4: the .NET guard, refusing for the same reasons as the script.</summary>
     [Fact]
-    public void The_records_keep_the_exchanges_and_the_sec_closed_and_the_quarantine_is_the_nine_documents()
+    public async Task The_dotnet_guard_sends_only_what_a_permitted_record_covers()
+    {
+        var file = Path.Combine(_dir, "approvals.json");
+        async Task<(string? Reason, int Sent)> Send(string approvals, string url)
+        {
+            await File.WriteAllTextAsync(file, approvals);
+            using var counting = new Counting();
+            using var client = new HttpClient(AcquisitionSourceGuard.Guarded(counting, file, _dir));
+            try { using var r = await client.GetAsync(new Uri(url)); return (null, counting.Sent); }
+            catch (AcquisitionRefusedException e) { Assert.DoesNotContain("secret", e.Message, StringComparison.Ordinal); return (e.Reason, counting.Sent); }
+        }
+
+        Assert.Equal((null, 1), await Send(Approval("control", Control), $"https://{Control}/ok/x"));
+        Assert.Equal(("source-approval.not-permitted", 0), await Send(Approval("control", Control, status: "BLOCKED"), $"https://{Control}/ok/x?token=secret"));
+        Assert.Equal(("source-approval.not-permitted", 0), await Send(Approval("control", Control), "https://other.invalid/ok/x"));
+        Assert.Equal(("source-approval.path-not-covered", 0), await Send(Approval("control", Control), $"https://{Control}/other/x"));
+        Assert.Equal(("source-approval.host-not-covered", 0), await Send(Approval("control", Control), $"http://{Control}/ok/x"));
+        Assert.Equal(("source-approval.no-permitted-use-basis", 0), await Send(Approval("control", Control, use: " "), $"https://{Control}/ok/x"));
+        Assert.Equal(("source-approval.terms-not-held", 0), await Send(Approval("control", Control, termsHeld: false), $"https://{Control}/ok/x"));
+        Assert.Equal(("source-approval.unreadable", 0), await Send("{ not json", $"https://{Control}/ok/x"));
+
+        // Terms under review open their exact URLs and nothing else.
+        const string Review = """{"Sources":[{"SourceId":"control","Status":"TERMS_REVIEW","TermsUrls":["https://approval-control.invalid/terms"]}]}""";
+        Assert.Equal((null, 1), await Send(Review, $"https://{Control}/terms"));
+        Assert.Equal(("source-approval.not-permitted", 0), await Send(Review, $"https://{Control}/terms/x"));
+
+        // The real records.
+        foreach (var url in new[] { "https://eodhd.com/api/eod/X.US?api_token=secret", "https://www.nasdaqtrader.com/Trader.aspx", "https://www.nyse.com/regulation/delistings" })
+        {
+            Assert.Equal(("source-approval.not-permitted", 0), await Send(Declaration("acquisition-source-approvals-1.json"), url));
+        }
+    }
+
+    [Fact]
+    public async Task The_guard_fronts_every_client_of_a_composition_whatever_the_registration_order()
+    {
+        using var counting = new Counting();
+        var services = new ServiceCollection();
+        services.AddAcquisitionSourceGuard();
+        services.AddHttpClient("vendor").ConfigurePrimaryHttpMessageHandler(() => counting);
+        await using var provider = services.BuildServiceProvider();
+        using var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient("vendor");
+        await Assert.ThrowsAsync<AcquisitionRefusedException>(() => client.GetAsync(new Uri("https://eodhd.com/api/eod/X.US")));
+        Assert.Equal(0, counting.Sent);
+    }
+
+    /// <summary>The bypass inventory, kept closed: a tool that can enable a provider, a live host or a probe's own client has the guard.</summary>
+    [Fact]
+    public void No_tool_probe_or_script_reaches_a_provider_around_the_guard()
+    {
+        var root = Root();
+        static bool Source(string f) => !f.Contains(@"\obj\", StringComparison.Ordinal) && !f.Contains(@"\bin\", StringComparison.Ordinal);
+
+        foreach (var f in Directory.EnumerateFiles(Path.Combine(root, "tools"), "*.cs", SearchOption.AllDirectories).Where(Source))
+        {
+            var text = File.ReadAllText(f);
+            if (!text.Contains("services.AddInfrastructure(", StringComparison.Ordinal)) { continue; }
+            var bothOff = text.Contains("[\"Providers:Eodhd:Enabled\"] = \"false\"", StringComparison.Ordinal) && text.Contains("[\"Providers:SecEdgar:Enabled\"] = \"false\"", StringComparison.Ordinal);
+            Assert.True(bothOff || text.Contains("AddAcquisitionSourceGuard(", StringComparison.Ordinal), f);
+        }
+
+        foreach (var f in Directory.EnumerateFiles(Path.Combine(root, "tests", "AI.Investment.Api.Tests"), "*.cs", SearchOption.AllDirectories).Where(Source))
+        {
+            var text = File.ReadAllText(f);
+            Assert.False(text.Contains("InnerHandler = new HttpClientHandler", StringComparison.Ordinal) || text.Contains("InnerHandler = new SocketsHttpHandler", StringComparison.Ordinal), f);
+            Assert.True(!text.Contains("builder.UseEnvironment(\"Development\")", StringComparison.Ordinal) || text.Contains("AddAcquisitionSourceGuard(", StringComparison.Ordinal), f);
+        }
+
+        foreach (var f in Directory.EnumerateFiles(Path.Combine(root, "scripts"), "*.ps1").Where(f => !f.EndsWith("verify.local.ps1", StringComparison.Ordinal)))
+        {
+            var text = File.ReadAllText(f);
+            var request = text.IndexOf("-Uri 'https://", StringComparison.Ordinal);
+            var check = text.IndexOf("Get-SourceRefusal '", StringComparison.Ordinal);
+            Assert.True(request < 0 || (check >= 0 && check < request), f);
+        }
+    }
+
+    [Fact]
+    public void The_records_permit_only_iso_and_the_sec_and_the_quarantine_is_the_nine_documents()
     {
         using var approvals = JsonDocument.Parse(Declaration("acquisition-source-approvals-1.json"));
         var permitted = approvals.RootElement.GetProperty("Sources").EnumerateArray().Where(s => s.GetProperty("Status").GetString() == "PERMITTED").ToList();
-        Assert.Equal("iso-10383", Assert.Single(permitted).GetProperty("SourceId").GetString());
-        Assert.False(EvidenceQuarantine.Contains(permitted[0].GetProperty("TermsSha256").GetString()));
+        Assert.Equal(["iso-10383", "sec-edgar"], permitted.Select(s => s.GetProperty("SourceId").GetString()));
+        Assert.All(permitted, s => Assert.False(EvidenceQuarantine.Contains(s.GetProperty("TermsSha256").GetString())));
 
         using var held = JsonDocument.Parse(Declaration("official-evidence-1.json"));
         var exchange = held.RootElement.GetProperty("Documents").EnumerateArray().Select(d => d.GetString()!.Split('|')).Where(f => f[3] is "nyse-group" or "nasdaq-trader").Select(f => f[0]);

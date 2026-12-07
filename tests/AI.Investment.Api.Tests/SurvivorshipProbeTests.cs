@@ -121,13 +121,13 @@ public sealed class SurvivorshipProbeTests : IClassFixture<UniverseApiFactory>
 
         using var budget = new BoundedCalls(CallBudget)
         {
-            InnerHandler = new SocketsHttpHandler
+            InnerHandler = AI.Investment.Infrastructure.Ingestion.AcquisitionSourceGuard.Guarded(new SocketsHttpHandler
             {
                 // One pooled connection for the whole run: the host is resolved once above, and
                 // re-resolving per request is what made the earlier probes fail intermittently.
                 PooledConnectionLifetime = TimeSpan.FromMinutes(10),
                 ConnectTimeout = TimeSpan.FromSeconds(30),
-            },
+            }),
         };
 
         using var client = new HttpClient(budget) { Timeout = TimeSpan.FromMinutes(2) };

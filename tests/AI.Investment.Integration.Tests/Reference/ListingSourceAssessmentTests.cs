@@ -41,6 +41,7 @@ public sealed class ListingSourceAssessmentTests(PostgresFixture fixture, ITestO
     private static readonly bool Build = Environment.GetEnvironmentVariable("AIINV_AVAILABILITY_BUILD") == "1";
     private static readonly bool Assess = Environment.GetEnvironmentVariable("AIINV_SOURCE_ASSESS") == "1";
     private static readonly bool TitleRefresh = Environment.GetEnvironmentVariable("AIINV_TITLE_REFRESH") == "1";
+    private static readonly bool SecRefresh = Environment.GetEnvironmentVariable("AIINV_SEC_REFRESH") == "1";
     private static readonly bool Refresh = Environment.GetEnvironmentVariable("AIINV_IDENTITY_REFRESH") == "1";
 
     /// <summary>The five SHPW 8-Ks in the tracked archive: the only filings of the 55 that carry an archive receipt.</summary>
@@ -398,6 +399,206 @@ public sealed class ListingSourceAssessmentTests(PostgresFixture fixture, ITestO
         output.WriteLine(JsonSerializer.Serialize(totals, JsonOptions));
     }
 
+    /// <summary>An 8-K that can report a change to the share itself: an acquisition, changed holder rights, changed control, a charter amendment (some reverse splits state only that), a successor.</summary>
+    private static bool MayChangeInstrument(string form, string items) =>
+        form.StartsWith("8-K12", StringComparison.Ordinal)
+        || (form.StartsWith("8-K", StringComparison.Ordinal) && items.Split(',').Any(i => i is "2.01" or "3.03" or "5.01" or "5.03"));
+
+    /// <summary>
+    /// SEC-TARGETED-ACQUISITION-1 §6-10, over the documents in sec-acquisition-1.json. A new filing is a fact for its own date
+    /// only if the owner-approved title rule accepts it and the issuer filed no 8-K since the persisted interval that may have
+    /// changed the share. Nobody has an approved rule for reading those, so they refuse. States all 55. No network.
+    /// </summary>
+    [SkippableFact]
+    public async Task Assess_the_acquired_sec_filings_and_state_all_55()
+    {
+        Skip.IfNot(SecRefresh, "Gated: AIINV_SEC_REFRESH=1 under scripts/run-isolated-suite.ps1.");
+        var reference = Path.Combine(HeldRegistrationCorpus.Repo(), "declarations", "reference");
+        var (v1, ciks, corpus) = await LoadAsync();
+        async Task<JsonElement> Json(params string[] path) { using var d = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine([reference, .. path]))); return d.RootElement.Clone(); }
+        static DateOnly Date(string d) => DateOnly.ParseExact(d, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        static string Day(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+        var acquisition = await Json("sec-acquisition-1.json");
+        var documents = acquisition.GetProperty("Documents").EnumerateArray().Select(x => x.GetString()!.Split('|')).ToList();
+        var listingEvents = acquisition.GetProperty("ListingEvents").EnumerateArray().Select(x => x.GetString()!.Split('|')).ToList();
+        var issuerCandidates = acquisition.GetProperty("IssuerStatusCandidates").EnumerateArray().Select(x => x.GetString()!.Split('|')).ToLookup(f => f[0], StringComparer.Ordinal);
+        var before = (await Json("identity-refresh-2.json")).GetProperty("Coverage").EnumerateArray().ToDictionary(x => Guid.Parse(x.GetProperty("SecurityId").GetString()!));
+        var structures = (await Json("instrument-classification-1.json")).GetProperty("Records").EnumerateArray().ToDictionary(x => Guid.Parse(x.GetProperty("SecurityId").GetString()!));
+        var actions = (await Json("..", "split-candidate-corpus-2021-2026.json")).GetProperty("Candidates").EnumerateArray()
+            .ToLookup(x => x.GetProperty("VendorSymbol").GetString()!, x => Date(x.GetProperty("EventDate").GetString()!), StringComparer.Ordinal);
+        var landed = (await Json("..", "corporate-action-landing-dom4d.json")).GetProperty("Entries").EnumerateArray()
+            .Where(x => x.GetProperty("IdentityResolutionPath").GetString() == "sec-edgar Ticker (issuer-stated interval)" && x.GetProperty("LandingOutcome").GetString() == "Accepted")
+            .Select(x => (x.GetProperty("VendorSymbol").GetString()!, Date(x.GetProperty("EffectiveDate").GetString()!))).ToHashSet();
+
+        // Every acquired object re-hashes, is not quarantined and carries its own receipt.
+        var bytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        foreach (var d in documents)
+        {
+            var path = HeldRegistrationCorpus.ObjectPath(Root, d[0]);
+            bytes[d[0]] = await File.ReadAllBytesAsync(path);
+            Assert.Equal(d[0], HeldRegistrationCorpus.Hex(bytes[d[0]]));
+            Assert.False(EvidenceQuarantine.Contains(d[0]));
+            var receipt = Assert.Single(await ReceiptAsync(path, d[0]));
+            Assert.Equal((Utc(d[2]), long.Parse(d[1], CultureInfo.InvariantCulture)), (receipt.AtUtc, receipt.ByteLength));
+        }
+
+        Assert.Equal(documents.Count, bytes.Count);
+        var cutoff = documents.Max(d => Utc(d[2]));
+        var today = DateOnly.FromDateTime(cutoff);
+
+        var anchorsByCik = new List<(HeldDocument Doc, InstrumentEvidenceClaim Claim)>();
+        foreach (var doc in corpus.Docs.Values.OrderBy(d => d.Sha256, StringComparer.Ordinal))
+        {
+            var b = await File.ReadAllBytesAsync(HeldRegistrationCorpus.ObjectPath(Root, doc.Sha256));
+            anchorsByCik.AddRange(SecCoverPageInstrumentReader.Read(b, ContentHash.Compute(b), doc.Cik, doc.FilingDate, doc.Accession, "primary", cutoff).Claims.Select(c => (doc, c)));
+        }
+
+        var results = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var rows = new List<object>();
+        int bound = 0, withNewFact = 0, newFacts = 0, withLaterFact = 0, newlyCovered = 0, validToday = 0, pendingRemovals = 0;
+        foreach (var s in v1.Securities.OrderBy(x => x.SecurityId))
+        {
+            var was = before[s.SecurityId];
+            var label = was.GetProperty("Label").GetString()!;
+            var isBound = was.GetProperty("IdentityBound").GetBoolean();
+            var earlier = was.GetProperty("LaterFactDates").GetString()!.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(Date).ToList();
+            var cik = ciks.GetValueOrDefault(s.CompanyId);
+            var mine = documents.Where(d => d[4] == cik && d[6] != "index").OrderBy(d => d[7], StringComparer.Ordinal).ThenBy(d => d[5], StringComparer.Ordinal).ToList();
+            var filings = new List<object>();
+            var dates = new List<DateOnly>();
+            var statements = new List<ListingSourceStatement>();
+            var changes = new List<string>();
+            bound += isBound ? 1 : 0;
+
+            if (isBound)
+            {
+                var tickers = s.Identifiers.Where(i => i.Kind == (int)SecurityIdentifierKind.Ticker && i.SourceId == "sec-edgar").OrderBy(t => t.ValidFrom).ToList();
+                var current = tickers[^1];
+                var through = current.ValidTo!.Value;
+                var anchors = anchorsByCik.Where(c => c.Doc.Cik == cik && c.Claim.TradingSymbol == current.Value && current.ValidFrom <= c.Doc.FilingDate && c.Doc.FilingDate <= through)
+                    .OrderByDescending(c => c.Doc.FilingDate).ThenBy(c => c.Doc.Accession, StringComparer.Ordinal).Select(c => c.Claim).ToList();
+                var splits = s.Identifiers.Where(i => i.Kind == (int)SecurityIdentifierKind.VendorSymbol).Select(i => i.Value)
+                    .Concat(tickers.Where(t => actions[t.Value + ".US"].Any(d => landed.Contains((t.Value + ".US", d)) && t.ValidFrom <= d && d <= t.ValidTo)).Select(t => t.Value + ".US"))
+                    .Distinct(StringComparer.Ordinal).SelectMany(v => actions[v]).Distinct().ToList();
+
+                // The issuer's own filing index. It must reach back to the interval, or it cannot show that nothing was filed.
+                using var index = JsonDocument.Parse(bytes[Assert.Single(documents, d => d[4] == cik && d[6] == "index")[0]]);
+                var recent = index.RootElement.GetProperty("filings").GetProperty("recent");
+                string[] Column(string name) => recent.GetProperty(name).EnumerateArray().Select(x => x.GetString() ?? "").ToArray();
+                var (forms, items, filed, reported) = (Column("form"), Column("items"), Column("filingDate"), Column("reportDate"));
+                var reaches = Date(filed[^1]) <= through;
+                var events = Enumerable.Range(0, forms.Length).Where(i => MayChangeInstrument(forms[i], items[i]) && Date(filed[i]) > through)
+                    .Select(i => (From: new[] { filed[i], reported[i] }.Where(x => x.Length > 0).Select(Date).Min(), Text: filed[i] + " " + forms[i] + " " + items[i])).ToList();
+                changes.AddRange(events.OrderBy(e => e.From).Select(e => e.Text));
+
+                foreach (var d in mine.Where(d => d[6].TrimEnd('/', 'A') is "8-K" or "10-Q" or "10-K"))
+                {
+                    var on = Date(d[7]);
+                    var reading = SecCoverPageInstrumentReader.Read(bytes[d[0]], ContentHash.Compute(bytes[d[0]]), cik!, on, d[5], "primary", cutoff);
+                    var claims = reading.Claims.Where(c => c.TradingSymbol == current.Value).ToList();
+                    var tried = claims.Count == 0 ? [] : anchors.Select(a => InstrumentTitleIdentityRule.Assess(a, claims[0], through, splits.Count == 0 ? null : splits)).ToList();
+                    var best = tried.FirstOrDefault(t => t.Accepted) ?? tried.FirstOrDefault();
+                    var blocking = events.Where(e => e.From <= on).Select(e => e.Text).ToList();
+                    var disposition =
+                        reading.Conflicted ? "FilingConflicted"
+                        : claims.Count == 0 ? "TickerNotStated"
+                        : claims.Any(c => !InstrumentEvidenceClaim.SameInstrument(c, claims[0])) ? "FilingClassAmbiguous"
+                        : anchors.Count == 0 ? "NoAnchorForCurrentTicker"
+                        : anchors.Any(a => !InstrumentEvidenceClaim.SameInstrument(a, anchors[0])) ? "AnchorClassAmbiguous"
+                        : !best!.Accepted ? best.Reason
+                        : !reaches ? "FilingIndexDoesNotReachInterval"
+                        : blocking.Count > 0 ? "PossibleInstrumentChangeUnreviewed"
+                        : "PointFactAccepted";
+                    results[disposition] = results.GetValueOrDefault(disposition) + 1;
+                    if (disposition == "PointFactAccepted")
+                    {
+                        dates.Add(on);
+                        statements.Add(Statement(d, claims[0].Exchange, ListingEvidenceKind.RegistrationObservation, ListingStatus.Unknown, ListingStatementNature.PointInTimeObservation, on, on));
+                    }
+
+                    filings.Add(new
+                    {
+                        FilingDate = d[7], Form = d[6], Accession = d[5], EvidenceSha256 = d[0], AcceptedAtUtc = Iso(Utc(d[8])), RetrievedAtUtc = d[2], VenueAsPrinted = claims.Count == 0 ? "-" : claims[0].Exchange ?? "-",
+                        ClassTitle = claims.Count == 0 ? "-" : claims[0].SecurityTitle, ClassMember = claims.Count == 0 ? "-" : claims[0].ClassMember ?? "-", Disposition = disposition,
+                    });
+                }
+
+                // A Form 25 for this class enters as pending. The sealed catalog has no verified capability, so it cannot decide.
+                foreach (var e in listingEvents.Where(e => e[0] == label && e[3] == "PendingRemoval"))
+                {
+                    pendingRemovals++;
+                    statements.Add(Statement(documents.Single(d => d[0] == e[6]), null, ListingEvidenceKind.VenueStatusStatement, ListingStatus.Removed, ListingStatementNature.PendingEvent, current.ValidFrom, current.ValidTo));
+                }
+            }
+
+            ListingSourceStatement Statement(string[] d, string? venue, ListingEvidenceKind kind, ListingStatus status, ListingStatementNature nature, DateOnly from, DateOnly? to) =>
+                new(new ListingEvidence(new SecurityId(s.SecurityId), null, venue, kind, status, d[5], d[0], true, SourceId.Create("sec-edgar"), SourceAuthority.Primary, Utc(d[8]), Utc(d[2]), null,
+                    ListingStatusProjector.EvidenceContractV2, ListingIdentityBasis.PersistedIdentifierInterval, from, to, "SEC filing", Utc(d[2])), nature);
+            ListingSourceEvaluation At(DateTime at) => ListingSourceEvaluator.Evaluate(new SecurityId(s.SecurityId), DateOnly.FromDateTime(at), at, statements, ListingSourceCatalog.Candidates, VenueAliasCatalog.Sealed, []);
+
+            // Nothing acquired today is visible to an earlier cut-off, and nothing decides a listing at this one.
+            Assert.All(At(v1.AsOfUtc).Statements, a => Assert.Equal(ListingStatusProjector.NotYetIngested, a.Disposition));
+            var now = At(cutoff);
+            Assert.Equal(ListingProjectionOutcome.NotEvaluable, now.Projection.Outcome);
+            Assert.DoesNotContain(now.Statements, a => a.Disposition == ListingStatusProjector.Admitted);
+
+            newFacts += dates.Count;
+            withNewFact += dates.Count > 0 ? 1 : 0;
+            withLaterFact += dates.Count + earlier.Count > 0 ? 1 : 0;
+            newlyCovered += dates.Count > 0 && earlier.Count == 0 ? 1 : 0;
+            var latestBefore = was.GetProperty("LatestIdentityDate").GetString()!;
+            var valid = dates.Contains(today);
+            validToday += valid ? 1 : 0;
+            var mineEvents = listingEvents.Where(e => e[0] == label).OrderBy(e => e[2], StringComparer.Ordinal).ToList();
+            var structure = structures[s.SecurityId];
+            rows.Add(new
+            {
+                Label = label,
+                SecurityId = s.SecurityId.ToString("D"),
+                IdentityBound = isBound,
+                PersistedInterval = was.GetProperty("PersistedInterval").GetString(),
+                LatestIdentityDateBefore = latestBefore,
+                LatestIdentityDateAfter = dates.Count == 0 ? latestBefore : Day(dates.Append(Date(latestBefore)).Max()),
+                FactOnAssessmentDate = valid,
+                IdentityContinuousToToday = false,
+                PossibleInstrumentChanges = changes,
+                Filings = filings,
+                VenueMapping = "None verified",
+                ListingEvents = mineEvents.Select(e => string.Join(" | ", e[2], e[1], e[3], e[4], e[7])),
+                ListingStatementDispositions = now.Statements.GroupBy(a => a.Disposition).OrderBy(g => g.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count()),
+                AuthoritativeListingStatus = now.Projection.Status.ToString(),
+                ListingRefusal = now.Projection.Reason,
+                InstrumentStructure = $"{structure.GetProperty("PersistedClass").GetString() ?? "None"} ({structure.GetProperty("Reason").GetString()})",
+                IssuerStatus = "Unknown",
+                IssuerStatusCandidates = issuerCandidates[label].Select(f => f[1] + ": " + f[4]),
+                StillNeeded = isBound
+                    ? "Identity continuity to today; a verified venue mapping; an approved effective listing source; an approved issuer-status source"
+                    : "An approved identity binding first; then everything the bound securities need",
+            });
+        }
+
+        Assert.Equal((55, 40), (rows.Count, bound));
+        var totals = new
+        {
+            Securities = rows.Count, IdentityBound = bound, CoverPagesAssessed = results.Values.Sum(), Results = results, NewPointFacts = newFacts, SecuritiesWithNewFact = withNewFact,
+            SecuritiesWithLaterFact = withLaterFact, SecuritiesNewlyCovered = newlyCovered, FactOnAssessmentDate = validToday, IdentityContinuousToToday = 0,
+            SecuritiesWithListingEvidence = listingEvents.Select(e => e[0]).Distinct(StringComparer.Ordinal).Count(), PendingRemovalsOfTheBoundClass = pendingRemovals, EffectiveListingEvents = 0,
+            AuthoritativeListingStatus = 0, VerifiedVenueMappings = VenueAliasCatalog.Sealed.Count, IssuerStatusKnown = 0,
+        };
+        await WriteNewAsync("identity-refresh-3.json", new
+        {
+            Schema = "identity-refresh@3",
+            Stage = "SEC-TARGETED-ACQUISITION-1",
+            Meaning = "SEC filings acquired in this stage, assessed for the 40 bound securities, with a statement for all 55. An accepted fact proves its own filing date only. No interval is extended or joined, and no Security Master record is changed.",
+            Rules = InstrumentTitleIdentityRule.RuleId + " over " + IdentityTitleEquivalence.RuleId + "; and no 8-K12, or 8-K with item 2.01, 3.03, 5.01 or 5.03, filed after the persisted interval and reported or filed by the fact date",
+            SnapshotDigest = v1.ContentDigest,
+            CutoffUtc = Iso(cutoff),
+            Totals = totals,
+            Records = rows,
+        });
+        output.WriteLine(JsonSerializer.Serialize(totals, JsonOptions));
+    }
     [SkippableFact]
     public async Task Assess_all_55_under_the_source_policy_and_keep_the_wall()
     {

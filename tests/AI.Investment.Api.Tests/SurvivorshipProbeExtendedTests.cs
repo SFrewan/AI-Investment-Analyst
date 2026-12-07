@@ -148,11 +148,11 @@ public sealed class SurvivorshipProbeExtendedTests : IClassFixture<UniverseApiFa
 
         using var budget = new BoundedCalls(CallBudget)
         {
-            InnerHandler = new SocketsHttpHandler
+            InnerHandler = AI.Investment.Infrastructure.Ingestion.AcquisitionSourceGuard.Guarded(new SocketsHttpHandler
             {
                 PooledConnectionLifetime = TimeSpan.FromMinutes(10),
                 ConnectTimeout = TimeSpan.FromSeconds(30),
-            },
+            }),
         };
 
         using var client = new HttpClient(budget) { Timeout = TimeSpan.FromMinutes(2) };

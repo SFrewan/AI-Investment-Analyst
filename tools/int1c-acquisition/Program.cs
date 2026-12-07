@@ -165,6 +165,7 @@ internal static class Program
         services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Warning));
         services.AddApplication();
         services.AddInfrastructure(configuration);
+        AI.Investment.Infrastructure.Ingestion.AcquisitionSourceGuard.AddAcquisitionSourceGuard(services);
         services.AddScoped<IOperatorContext, ToolOperator>();
 
         var dispatches = new DispatchCounter();

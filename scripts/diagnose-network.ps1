@@ -133,6 +133,7 @@ Say '--- https HEAD to eodhd.com (no token, no query string)'
 
 try {
     [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
+    . (Join-Path $PSScriptRoot 'source-approval.ps1'); $refusal = Get-SourceRefusal 'eodhd' 'https://eodhd.com/'; if ($refusal) { throw ($refusal + ' (no request sent)') }
     $probe = Invoke-WebRequest -Uri 'https://eodhd.com' -Method Head -TimeoutSec 20 -UseBasicParsing
     Say ('  OK, status ' + [string]$probe.StatusCode)
 }

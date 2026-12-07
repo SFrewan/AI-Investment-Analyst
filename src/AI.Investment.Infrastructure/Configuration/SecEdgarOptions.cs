@@ -58,10 +58,17 @@ public sealed class SecEdgarOptions : IValidatableObject
     public string ProjectWebsite { get; init; } = string.Empty;
 
     /// <summary>
+    /// SEC-TARGETED-ACQUISITION-1: approves the one owner-approved project mailbox on a public mailbox domain
+    /// (<see cref="ProjectContactPolicy.MailboxDigest"/>). Deployment configuration only. Empty approves nothing.
+    /// </summary>
+    [MaxLength(64)]
+    public string OwnerApprovedContactSha256 { get; init; } = string.Empty;
+
+    /// <summary>
     /// PAPER-REAL-READINESS-1: whether <see cref="ApplicationName"/> and <see cref="ContactEmail"/> form a non-personal project
     /// contact (<see cref="ProjectContactPolicy"/>). It never carries the value.
     /// </summary>
-    public ProjectContactEvaluation Contact => ProjectContactPolicy.Evaluate(ApplicationName, ContactEmail, ProjectWebsite);
+    public ProjectContactEvaluation Contact => ProjectContactPolicy.Evaluate(ApplicationName, ContactEmail, ProjectWebsite, OwnerApprovedContactSha256);
 
     /// <summary>The EDGAR data host.</summary>
     /// <remarks>

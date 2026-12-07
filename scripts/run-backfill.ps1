@@ -55,6 +55,7 @@ $pause = 15
 
 for ($attempt = 1; $attempt -le $attempts; $attempt++) {
     try {
+        . (Join-Path $PSScriptRoot 'source-approval.ps1'); $refusal = Get-SourceRefusal 'eodhd' 'https://eodhd.com/'; if ($refusal) { throw ($refusal + ' (no request sent)') }
         $probe = Invoke-WebRequest -Uri 'https://eodhd.com' -Method Head -TimeoutSec 20 -UseBasicParsing
         Say ('  attempt ' + [string]$attempt + ': reachable, status ' + [string]$probe.StatusCode)
         $reachable = $true

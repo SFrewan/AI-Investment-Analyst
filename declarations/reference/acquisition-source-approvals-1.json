@@ -24,8 +24,23 @@
     },
     {
       "SourceId": "sec-edgar",
-      "Status": "OWNER_INPUT_REQUIRED",
-      "Reason": "No non-personal project contact is configured (Providers:SecEdgar:ContactEmail), and the SEC fair-access terms are not held yet."
+      "Status": "PERMITTED",
+      "PermittedUse": "All Government-created content on sec.gov and EDGAR public filing content are free to access and reuse. Automated clients declare a User-Agent with a contact, stay under 10 requests per second, download only what they need and do not crawl. This project sends at most one request per second.",
+      "TermsSha256": "e820af034bbc8180754b618b271656cd51f30885b90a2a3ee078efbccd3aef1c",
+      "OtherTermsSha256": [
+        "19fdf1f508b450ddeda9d7ea7c1a7dd1ab0fd340c796d2cfe0e93d83f1f29d5a",
+        "22bb0180b39132d9f4b966b213439effd9460e493b47b4723f29fc92878c66de",
+        "f83678ce2bb4a1f7603e0f7f0eac1bc7f1063f45997516a8cd6f4029f234c623"
+      ],
+      "TermsReviewedOn": "2026-12-07",
+      "Contact": "Owner decision of 2026-12-07: one dedicated project mailbox, approved for SEC EDGAR only and bound in configuration (Providers:SecEdgar:OwnerApprovedContactSha256). The address is not recorded here.",
+      "Hosts": ["data.sec.gov", "www.sec.gov"],
+      "PathPrefixes": ["/submissions/CIK", "/api/xbrl/", "/Archives/edgar/data/"]
+    },
+    {
+      "SourceId": "eodhd",
+      "Status": "CONTRACT_UNVERIFIED",
+      "Reason": "The vendor contract has not been reviewed under this record, so the one-off tools, gated probes and scripts send nothing to it. The deployed application's own EODHD source licence, checked by the ingestion gateway, is neither changed nor withdrawn here."
     }
   ]
 }

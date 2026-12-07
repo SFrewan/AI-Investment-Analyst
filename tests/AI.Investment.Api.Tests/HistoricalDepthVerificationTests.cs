@@ -125,7 +125,7 @@ public sealed class HistoricalDepthVerificationTests : IClassFixture<BackfillApi
             "No credential is configured, so there is nothing to verify. Run " +
             "scripts/check-eodhd-credential.cmd first.");
 
-        using var budget = new OneCallOnly { InnerHandler = new HttpClientHandler() };
+        using var budget = new OneCallOnly { InnerHandler = AI.Investment.Infrastructure.Ingestion.AcquisitionSourceGuard.Guarded(new HttpClientHandler()) };
         using var client = new HttpClient(budget)
         {
             BaseAddress = new Uri(options.BaseAddress, UriKind.Absolute),

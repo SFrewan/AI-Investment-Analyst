@@ -1,4 +1,6 @@
 using System.Net.Mail;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace AI.Investment.Infrastructure.Configuration;
 
@@ -47,7 +49,22 @@ public static class ProjectContactPolicy
         "yandex.com", "yandex.ru", "zoho.com", "qq.com", "163.com", "126.com", "hey.com", "fastmail.com", "tutanota.com",
     };
 
-    public static ProjectContactEvaluation Evaluate(string? projectName, string? contactEmail, string? projectWebsite = null)
+    /// <summary>The only project name the owner-approved mailbox exception accepts.</summary>
+    public const string OwnerApprovedProjectName = "AI Investment Analyst";
+
+    /// <summary>The digest that approves one exact mailbox: SHA-256, lower-case hex, of the trimmed lower-case address.</summary>
+    public static string MailboxDigest(string contactEmail)
+    {
+        ArgumentNullException.ThrowIfNull(contactEmail);
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(contactEmail.Trim().ToLowerInvariant()))).ToLowerInvariant();
+    }
+
+    /// <param name="ownerApprovedMailboxSha256">
+    /// SEC-TARGETED-ACQUISITION-1, owner decision of 2026-12-07: the digest of one dedicated project mailbox on a public mailbox
+    /// domain. From configuration only, never source. It approves that exact address under
+    /// <see cref="OwnerApprovedProjectName"/> and nothing else; every other rule still applies.
+    /// </param>
+    public static ProjectContactEvaluation Evaluate(string? projectName, string? contactEmail, string? projectWebsite = null, string? ownerApprovedMailboxSha256 = null)
     {
         if (string.IsNullOrWhiteSpace(projectName))
         {
@@ -72,8 +89,11 @@ public static class ProjectContactPolicy
 
         var domain = address.Host.ToLowerInvariant();
 
-        if (PersonalMailboxDomains.Any(d => domain == d || domain.EndsWith("." + d, StringComparison.Ordinal)) || domain.StartsWith("gmx.", StringComparison.Ordinal)
-            || domain.StartsWith("yahoo.", StringComparison.Ordinal) || domain.StartsWith("hotmail.", StringComparison.Ordinal))
+        var ownerApproved = string.Equals(projectName, OwnerApprovedProjectName, StringComparison.Ordinal)
+            && string.Equals(ownerApprovedMailboxSha256, MailboxDigest(contactEmail), StringComparison.Ordinal);
+
+        if (!ownerApproved && (PersonalMailboxDomains.Any(d => domain == d || domain.EndsWith("." + d, StringComparison.Ordinal)) || domain.StartsWith("gmx.", StringComparison.Ordinal)
+            || domain.StartsWith("yahoo.", StringComparison.Ordinal) || domain.StartsWith("hotmail.", StringComparison.Ordinal)))
         {
             return new(ProjectContactStatus.PersonalMailboxDomain, "project-contact.personal-mailbox-domain");
         }

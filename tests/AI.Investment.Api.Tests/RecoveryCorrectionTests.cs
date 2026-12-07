@@ -121,10 +121,10 @@ public sealed class RecoveryCorrectionTests : IClassFixture<UniverseApiFactory>
                 {
                     using var budget = new BoundedCalls(CallBudget)
                     {
-                        InnerHandler = new SocketsHttpHandler
+                        InnerHandler = AI.Investment.Infrastructure.Ingestion.AcquisitionSourceGuard.Guarded(new SocketsHttpHandler
                         {
                             ConnectTimeout = TimeSpan.FromSeconds(30),
-                        },
+                        }),
                     };
 
                     using var client = new HttpClient(budget) { Timeout = TimeSpan.FromMinutes(2) };

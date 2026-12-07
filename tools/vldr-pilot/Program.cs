@@ -208,6 +208,7 @@ internal static class Program
         services.AddLogging(b => b.SetMinimumLevel(LogLevel.Warning));
         services.AddApplication();
         services.AddInfrastructure(configuration);
+        AI.Investment.Infrastructure.Ingestion.AcquisitionSourceGuard.AddAcquisitionSourceGuard(services);
 
         await using var provider = services.BuildServiceProvider();
         using var scope = provider.CreateScope();

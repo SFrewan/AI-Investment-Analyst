@@ -44,6 +44,7 @@ public sealed class LiveCycleFactory : WebApplicationFactory<Program>
         ArgumentNullException.ThrowIfNull(builder);
 
         builder.UseEnvironment("Development");
+        builder.ConfigureServices(services => AI.Investment.Infrastructure.Ingestion.AcquisitionSourceGuard.AddAcquisitionSourceGuard(services));
 
         builder.ConfigureAppConfiguration((_, configuration) =>
         {

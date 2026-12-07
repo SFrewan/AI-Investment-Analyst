@@ -82,6 +82,42 @@ public sealed partial class PaperRealReadinessRuleTests
         Assert.True(sec.IndexOf("ProjectContactPolicy.Evaluate(", StringComparison.Ordinal) < sec.IndexOf("AddHttpClient<SecEdgarProvider>", StringComparison.Ordinal));
     }
 
+    /// <summary>SEC-TARGETED-ACQUISITION-1: configuration can approve one exact mailbox under the project's name, and nothing wider.</summary>
+    [Fact]
+    public void The_owner_approved_mailbox_exception_covers_one_exact_address_and_name()
+    {
+        const string Name = ProjectContactPolicy.OwnerApprovedProjectName;
+        var approved = Personal("gmail.com");
+        var digest = ProjectContactPolicy.MailboxDigest(approved);
+        ProjectContactStatus Status(string? name, string email, string? sha, string? website = null) => ProjectContactPolicy.Evaluate(name, email, website, sha).Status;
+
+        Assert.Equal("AI Investment Analyst", Name);
+        Assert.Equal(ProjectContactStatus.Configured, Status(Name, approved, digest));
+
+        // Another mailbox, another free-mail domain, no approval, or a malformed one.
+        Assert.Equal(ProjectContactStatus.PersonalMailboxDomain, Status(Name, "x" + approved, digest));
+        Assert.Equal(ProjectContactStatus.PersonalMailboxDomain, Status(Name, Personal("outlook.com"), digest));
+        foreach (var sha in new[] { null, "", " ", "*", "gmail.com", approved, digest[..63], digest.ToUpperInvariant() })
+        {
+            Assert.Equal(ProjectContactStatus.PersonalMailboxDomain, Status(Name, approved, sha));
+        }
+
+        // Another application name, and every other rule.
+        Assert.Equal(ProjectContactStatus.PersonalMailboxDomain, Status("AI-Investment-Analyst", approved, digest));
+        Assert.Equal(ProjectContactStatus.Missing, Status(null, approved, digest));
+        Assert.Equal(ProjectContactStatus.Missing, Status(Name, " ", digest));
+        Assert.Equal(ProjectContactStatus.WebsiteDomainMismatch, Status(Name, approved, digest, "https://project.example"));
+
+        var options = new SecEdgarOptions { Enabled = true, ApplicationName = Name, ContactEmail = approved, OwnerApprovedContactSha256 = digest };
+        Assert.Empty(options.Validate(new ValidationContext(options)));
+
+        // The approval is configuration: the tracked settings carry none.
+        foreach (var settings in Directory.EnumerateFiles(Path.Combine(Root(), "src", "AI.Investment.Api"), "appsettings*.json"))
+        {
+            Assert.DoesNotContain("OwnerApprovedContactSha256", File.ReadAllText(settings), StringComparison.Ordinal);
+        }
+    }
+
     [Fact]
     public void No_outbound_identity_falls_back_to_a_person_a_machine_or_a_git_identity()
     {
