@@ -1,0 +1,71 @@
+{
+  "Schema": "official-evidence@1",
+  "Stage": "OFFICIAL-EVIDENCE-AND-IDENTITY-REFRESH-1",
+  "Meaning": "Public official documents fetched by scripts/acquire-official-source.ps1. Raw bytes stay in the evidence store, outside Git.",
+  "Accounting": {
+    "LedgerEntries": 21,
+    "FailedBeforeSending": 2,
+    "NetworkDispatches": 19,
+    "DispatchesByLane": "ISO 8, Nasdaq 6, NYSE/ICE 5, SEC 0",
+    "Stored": 16,
+    "Redirects": 2,
+    "Refused403": 1,
+    "RepeatedDispatches": 1,
+    "SatisfiedLocally": 1,
+    "ObjectsAdded": 16,
+    "ObjectBytesAdded": 2725348,
+    "PersonalIdentifiersSent": 0
+  },
+  "Lanes": [
+    {
+      "Lane": "ISO 10383",
+      "Status": "ACQUIRED",
+      "Terms": "Free access and use; no reproduction of all or a substantial part for third parties (Terms of use, October 2016)."
+    },
+    {
+      "Lane": "NYSE / ICE",
+      "Status": "STOPPED_BY_TERMS",
+      "Terms": "Automated tools are prohibited without ICE permission; personal, non-commercial use only. Pages fetched before the terms were read are held but NOT relied on."
+    },
+    {
+      "Lane": "Nasdaq",
+      "Status": "OWNER_INPUT_REQUIRED",
+      "Terms": "One permanent copy, personal and non-commercial use only; otherwise written consent. Pages fetched before the terms were read are held but NOT relied on."
+    },
+    {
+      "Lane": "SEC EDGAR",
+      "Status": "OWNER_INPUT_REQUIRED",
+      "Terms": "Needs a non-personal project contact; none is configured. No request was made."
+    }
+  ],
+  "MicRegister": {
+    "Sha256": "74cc23bb951c6cc0c2f2f8af60e97e63e36093d5f599975ad1b90311d9daea2b",
+    "Published": "2026-11-09",
+    "Effective": "2026-11-23",
+    "Limitation": "Names, levels and other fields can be overwritten; only the code is permanent. No history is kept, so the register dates no past venue name.",
+    "Records": [
+      "XNYS|OPRT|XNYS|NEW YORK STOCK EXCHANGE, INC.|ACTIVE|created 2005-05-23|updated 2025-04-28",
+      "XNAS|OPRT|XNAS|NASDAQ - ALL MARKETS|ACTIVE|created 2005-06-27|updated 2026-04-27",
+      "XASE|SGMT|XNYS|NYSE AMERICAN LLC|ACTIVE|created 2009-05-25|updated 2025-04-28"
+    ]
+  },
+  "DocumentFormat": "sha256|bytes|retrievedAtUtc|sourceId|url|use",
+  "Documents": [
+    "65814eed8bbb5d2e111fa91915fcf67d84e6526f25fbccbebb49561a94f5ea56|95|2026-12-07T11:36:56.6540347Z|nyse-group|https://www.nyse.com/robots.txt|terms or robots",
+    "9eef23c1db94f291d0fd746d2ac404966183f9ff46db4b223dd45054f3251f02|27057|2026-12-07T11:37:33.3315745Z|iso-10383|https://www.iso20022.org/market-identifier-codes|relied on",
+    "0567a58ed2a5ae68cb38195140137b8c9b171db68733c7b7819c2b08224a9833|115075|2026-12-07T11:37:37.4843097Z|nasdaq-trader|https://www.nasdaqtrader.com/Trader.aspx?id=SymbolDirDefs|held, not relied on",
+    "f30521bb53abd61d1c30f035fcbc020e678693ca19ff620bc0ae7fcfe73a0695|59173|2026-12-07T11:37:41.1595403Z|nasdaq-trader|https://www.nasdaqtrader.com/Trader.aspx?id=DailyListPD|held, not relied on",
+    "6209525d0edfc97c3cf7ae5f0b1ca3e86e1c77817c5cc20066e8ebf629783bc6|68149|2026-12-07T11:37:44.9982571Z|nyse-group|https://www.nyse.com/regulation/delistings|held, not relied on",
+    "a61cf0f26a8d3ad69b98e10c731dde74c9628a00c4690807078b1d890cdb78c5|72817|2026-12-07T11:37:48.8009771Z|nyse-group|https://www.nyse.com/market-data/corporate-actions/listing-notices|held, not relied on",
+    "baedb89ee60402360fd76ad6c04b2707752a19f5dc8e3f7a3d66cb46d8337427|14237|2026-12-07T11:38:32.5022291Z|iso-10383|https://www.iso20022.org/sites/default/files/2020-02/ISO10383_Terms_of_use.pdf|relied on",
+    "80cb147bf327b6d3c3ca42adbec2024002a8c6104f73c29c98d551db65257d8e|43074|2026-12-07T11:38:39.5754626Z|nasdaq-trader|https://www.nasdaqtrader.com/Trader.aspx?id=http404|held, not relied on",
+    "045046be0aa9b4a1851fdedfe5e82d18531e726a3c318bf1e6e8407fe2211ee1|89828|2026-12-07T11:38:43.1853042Z|nasdaq-trader|https://www.nasdaqtrader.com/Trader.aspx?id=CopyDisclaimMain|terms or robots",
+    "f0eeea2d957bf01835713ed443da5d043364c214c8b991034e3452fd0ec5876f|308|2026-12-07T11:38:46.6462165Z|nyse-group|https://www.ice.com/robots.txt|terms or robots",
+    "bc5cf0de684fb0c4263f34bc891a4dda9392cb29a1e5bd5f9645f2a099774b29|566586|2026-12-07T11:38:49.9192562Z|nyse-group|https://www.ice.com/privacy-security-center/terms-of-use|terms or robots",
+    "74cc23bb951c6cc0c2f2f8af60e97e63e36093d5f599975ad1b90311d9daea2b|591598|2026-12-07T11:39:25.5052003Z|iso-10383|https://www.iso20022.org/sites/default/files/ISO10383_MIC/ISO10383_MIC.csv|relied on",
+    "f3fd73ad30cfc780dabb929125441a6e554887e998444aa12737ae8478d3d0ee|258069|2026-12-07T11:39:28.8108570Z|iso-10383|https://www.iso20022.org/sites/default/files/ISO10383_MIC/ISO10383_MIC_Annexes_November2026.pdf|held, not read",
+    "bde1621ff7252b5290f7fed3f375f1932e10a6e4c25b716e978b3679a03e62b8|171032|2026-12-07T11:39:32.1521033Z|iso-10383|https://www.iso20022.org/sites/default/files/media/file/ISO10383_MIC_Release_2_0_Factsheet_v2.pdf|relied on",
+    "36ee3282e81be06299bdebaff7af0afd8754f03787d1ac5bc4750ad42cc4d449|176968|2026-12-07T11:39:35.3258742Z|iso-10383|https://www.iso20022.org/sites/default/files/2023-01/FAQ_ISO_10383_January2023.pdf|relied on",
+    "102a0bd0f49e52cac1837282cedee81dedd3d637b80db36a2d50dcbab5ed8cec|471282|2026-12-07T11:39:38.5658896Z|iso-10383|https://www.iso20022.org/sites/default/files/documents/D7/MIC_Registration_Procedures.pdf|held, not read"
+  ]
+}

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using AI.Investment.Application.Evidence;
 using AI.Investment.Application.Execution;
 using AI.Investment.Domain.Enums;
 using AI.Investment.Domain.Execution;
@@ -37,6 +38,7 @@ public sealed class ListingSourceAssessmentTests(PostgresFixture fixture, ITestO
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private static readonly bool Build = Environment.GetEnvironmentVariable("AIINV_AVAILABILITY_BUILD") == "1";
     private static readonly bool Assess = Environment.GetEnvironmentVariable("AIINV_SOURCE_ASSESS") == "1";
+    private static readonly bool Refresh = Environment.GetEnvironmentVariable("AIINV_IDENTITY_REFRESH") == "1";
 
     /// <summary>The five SHPW 8-Ks in the tracked archive: the only filings of the 55 that carry an archive receipt.</summary>
     private static readonly (string Accession, string Sha256, DateOnly FilingDate)[] ShpwFilings =
@@ -114,6 +116,105 @@ public sealed class ListingSourceAssessmentTests(PostgresFixture fixture, ITestO
             Records = lines,
         });
         output.WriteLine($"re-verified {lines.Count} documents");
+    }
+
+    /// <summary>
+    /// OFFICIAL-EVIDENCE-AND-IDENTITY-REFRESH-1 §6-7, from held filings only. A filing after the persisted interval that names
+    /// the same instrument (DOM-4F SameInstrument: CIK, symbol, class title) is a POINT fact for its own filing date. Nothing is
+    /// joined between points, no persisted interval is changed and nothing reaches today by assumption. Also checks the venue
+    /// candidates against the held ISO 10383 register.
+    /// </summary>
+    [SkippableFact]
+    public async Task Refresh_identity_from_held_filings_as_point_facts_and_check_the_venue_register()
+    {
+        Skip.IfNot(Refresh, "Gated: AIINV_IDENTITY_REFRESH=1 under scripts/run-isolated-suite.ps1.");
+        var register = await File.ReadAllBytesAsync(HeldRegistrationCorpus.ObjectPath(Root, VenueAliasCatalog.IsoRegisterSha256));
+        Assert.Equal(VenueAliasCatalog.IsoRegisterSha256, HeldRegistrationCorpus.Hex(register));
+        var registerLines = Encoding.UTF8.GetString(register).Split('\n');
+        Assert.All(VenueAliasCatalog.Candidates, c => Assert.Single(registerLines, l => l.StartsWith(
+            $"\"{c.Mic.Value}\",\"{c.OperatingMic.Value}\",\"{(c.Level == MicLevel.Segment ? "SGMT" : "OPRT")}\",\"{c.RegisterName}\",", StringComparison.Ordinal)));
+
+        var repo = HeldRegistrationCorpus.Repo();
+        var (v1, ciks, corpus) = await LoadAsync();
+        using var sealedRecord = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(repo, "declarations", "reference", "evidence-availability-1.json")));
+        var available = sealedRecord.RootElement.GetProperty("Records").EnumerateArray().Select(x => x.GetString()!.Split('|')).ToDictionary(f => f[0], f => Utc(f[2]), StringComparer.Ordinal);
+        var cutoff = available.Values.Max();
+        using var declaration = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(repo, "declarations", "reference", "instrument-classification-1.json")));
+        var labels = declaration.RootElement.GetProperty("Records").EnumerateArray().ToDictionary(x => Guid.Parse(x.GetProperty("SecurityId").GetString()!), x => x.GetProperty("Label").GetString()!);
+
+        var claims = new List<(HeldDocument Doc, InstrumentEvidenceClaim Claim)>();
+        foreach (var doc in corpus.Docs.Values)
+        {
+            var bytes = await File.ReadAllBytesAsync(HeldRegistrationCorpus.ObjectPath(Root, doc.Sha256));
+            claims.AddRange(SecCoverPageInstrumentReader.Read(bytes, ContentHash.Compute(bytes), doc.Cik, doc.FilingDate, doc.Accession, "primary", cutoff).Claims.Select(c => (doc, c)));
+        }
+
+        var records = new List<object>();
+        int refreshed = 0, points = 0, pointsBound = 0;
+        var refusals = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        DateOnly latest = default;
+        foreach (var s in v1.Securities.OrderBy(x => x.SecurityId))
+        {
+            var mine = claims.Where(c => c.Doc.Cik == ciks.GetValueOrDefault(s.CompanyId)).ToList();
+            var tickers = s.Identifiers.Where(i => i.Kind == (int)SecurityIdentifierKind.Ticker && i.SourceId == "sec-edgar").ToList();
+            if (!mine.Any(c => tickers.Any(t => t.Value == c.Claim.TradingSymbol && t.ValidFrom <= c.Doc.FilingDate && c.Doc.FilingDate <= t.ValidTo))) { continue; }
+
+            // Only the security's latest ticker can be refreshed: an earlier one was superseded by a sealed rename.
+            var current = tickers.OrderBy(t => t.ValidFrom).Last();
+            var anchors = mine.Where(c => c.Claim.TradingSymbol == current.Value && current.ValidFrom <= c.Doc.FilingDate && c.Doc.FilingDate <= current.ValidTo).ToList();
+            var facts = mine.Where(c => c.Claim.TradingSymbol == current.Value && c.Doc.FilingDate > current.ValidTo)
+                .OrderBy(c => c.Doc.FilingDate).ThenBy(c => c.Doc.Accession, StringComparer.Ordinal).ThenBy(c => c.Claim.SecurityTitle, StringComparer.Ordinal)
+                .Select(c => (c.Doc, c.Claim, Disposition:
+                    anchors.Count == 0 ? "NoAnchorForCurrentTicker"
+                    : anchors.Any(a => !InstrumentEvidenceClaim.SameInstrument(a.Claim, anchors[0].Claim)) ? "AnchorClassAmbiguous"
+                    : mine.Any(o => o.Doc.Sha256 == c.Doc.Sha256 && o.Claim.TradingSymbol == current.Value && !InstrumentEvidenceClaim.SameInstrument(o.Claim, c.Claim)) ? "FilingClassAmbiguous"
+                    : !InstrumentEvidenceClaim.SameInstrument(anchors[0].Claim, c.Claim) ? "ClassTitleDiffers"
+                    : c.Doc.AcceptedAtUtc is null ? "AcceptanceInstantUnresolved"
+                    : "PointFactAccepted")).ToList();
+            var accepted = facts.Where(f => f.Disposition == "PointFactAccepted").ToList();
+            foreach (var f in facts.Where(f => f.Disposition != "PointFactAccepted")) { refusals[f.Disposition] = refusals.GetValueOrDefault(f.Disposition) + 1; }
+
+            // The listing foundation, with each accepted point as its own one-day identity interval.
+            var statements = accepted.Select(f => new ListingSourceStatement(new ListingEvidence(new SecurityId(s.SecurityId), null, f.Claim.Exchange, ListingEvidenceKind.RegistrationObservation, ListingStatus.Unknown,
+                f.Doc.Accession, f.Doc.Sha256, true, SourceId.Create("sec-edgar"), SourceAuthority.Primary, f.Doc.AcceptedAtUtc, null, null, ListingStatusProjector.EvidenceContractV2,
+                ListingIdentityBasis.PersistedIdentifierInterval, f.Doc.FilingDate, f.Doc.FilingDate, "Section 12(b) registration row", available[f.Doc.Sha256]), ListingStatementNature.PointInTimeObservation)).ToList();
+            var evaluation = ListingSourceEvaluator.Evaluate(new SecurityId(s.SecurityId), DateOnly.FromDateTime(cutoff), cutoff, statements, ListingSourceCatalog.Candidates, VenueAliasCatalog.Sealed, []);
+            Assert.Equal(ListingProjectionOutcome.NotEvaluable, evaluation.Projection.Outcome);
+            Assert.All(evaluation.Statements, a => Assert.Contains(a.Disposition, new[] { ListingStatusProjector.ObservationOnly, ListingStatusProjector.IdentityIntervalMismatch }));
+
+            refreshed += accepted.Count > 0 ? 1 : 0;
+            points += accepted.Count;
+            pointsBound += evaluation.Statements.Count(a => a.Disposition == ListingStatusProjector.ObservationOnly);
+            latest = accepted.Select(f => f.Doc.FilingDate).Append(latest).Max();
+            records.Add(new
+            {
+                SecurityId = s.SecurityId.ToString("D"),
+                Label = labels[s.SecurityId],
+                Ticker = current.Value,
+                PersistedInterval = $"{current.ValidFrom:yyyy-MM-dd}..{current.ValidTo:yyyy-MM-dd}",
+                AnchorClassTitle = anchors.Count == 0 ? null : anchors[0].Claim.SecurityTitle,
+                LatestVerifiedFact = accepted.Count == 0 ? null : accepted[^1].Doc.FilingDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                LatestVerifiedAvailableAtUtc = accepted.Count == 0 ? null : Iso(available[accepted[^1].Doc.Sha256]),
+                RemainingGap = "No fact for today; nothing is stated between the dates listed",
+                LaterFilings = facts.Select(f => string.Join('|', f.Doc.FilingDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), f.Doc.Accession, f.Doc.Sha256, f.Claim.Exchange ?? "-", f.Claim.SecurityTitle, Iso(f.Doc.AcceptedAtUtc), f.Disposition)),
+            });
+        }
+
+        Assert.Equal(40, records.Count);
+        var totals = new { IdentityBound = records.Count, SecuritiesWithLaterFact = refreshed, PointFacts = points, PointFactsBoundByTheListingFoundation = pointsBound, LatestFact = latest.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), Refusals = refusals };
+        await WriteNewAsync("identity-refresh-1.json", new
+        {
+            Schema = "identity-refresh@1",
+            Stage = "OFFICIAL-EVIDENCE-AND-IDENTITY-REFRESH-1",
+            Meaning = "Held filings after the persisted interval that name the same instrument. Each proves its own filing date only. No interval is extended or joined, and no Security Master record is changed.",
+            Rule = "InstrumentEvidenceClaim.SameInstrument (DOM-4F): CIK, trading symbol and canonical class title. One anchor is a point observation.",
+            SnapshotDigest = v1.ContentDigest,
+            AvailabilityDigest = sealedRecord.RootElement.GetProperty("Digest").GetString(),
+            LaterFilingFormat = "filingDate|accession|sha256|exchangeAsPrinted|classTitle|acceptedAtUtc|disposition",
+            Totals = totals,
+            Records = records,
+        });
+        output.WriteLine(JsonSerializer.Serialize(totals, JsonOptions));
     }
 
     [SkippableFact]

@@ -138,7 +138,12 @@ public sealed class ListingSourceEvaluatorTests
         Assert.All(ListingSourceCatalog.Candidates, c => Assert.Equal(ListingFeedCompleteness.Unknown, c.Completeness));
         Assert.Empty(VenueAliasCatalog.Sealed);
         Assert.Equal(["XASE", "XNAS", "XNYS"], VenueAliasCatalog.Candidates.Select(c => c.Mic.Value).Order(StringComparer.Ordinal));
-        Assert.All(VenueAliasCatalog.Candidates, c => Assert.Equal(MicLevel.Unknown, c.Level));
+
+        // Levels come from the held ISO 10383 register: NYSE American is a segment of XNYS, not a separate operating venue.
+        Assert.Equal(
+            [("XASE", MicLevel.Segment, "XNYS"), ("XNAS", MicLevel.Operating, "XNAS"), ("XNYS", MicLevel.Operating, "XNYS")],
+            VenueAliasCatalog.Candidates.OrderBy(c => c.Mic.Value, StringComparer.Ordinal).Select(c => (c.Mic.Value, c.Level, c.OperatingMic.Value)));
+        Assert.All(VenueAliasCatalog.Candidates, c => Assert.Equal(VenueAliasCatalog.IsoRegisterSha256, c.RegisterSha256));
 
         foreach (var contract in ListingSourceCatalog.Candidates)
         {

@@ -1,0 +1,579 @@
+{
+  "Schema": "identity-refresh@1",
+  "Stage": "OFFICIAL-EVIDENCE-AND-IDENTITY-REFRESH-1",
+  "Meaning": "Held filings after the persisted interval that name the same instrument. Each proves its own filing date only. No interval is extended or joined, and no Security Master record is changed.",
+  "Rule": "InstrumentEvidenceClaim.SameInstrument (DOM-4F): CIK, trading symbol and canonical class title. One anchor is a point observation.",
+  "SnapshotDigest": "a4363de16c6c0177ff63fdacc3f50f80d6ab4bf89826ab253719576d5d690c02",
+  "AvailabilityDigest": "bb174f8faf6cbcae7ed2d14e0ab4b9eac53e6b9f7834056cecda394bfb5979c0",
+  "LaterFilingFormat": "filingDate|accession|sha256|exchangeAsPrinted|classTitle|acceptedAtUtc|disposition",
+  "Totals": {
+    "IdentityBound": 40,
+    "SecuritiesWithLaterFact": 18,
+    "PointFacts": 51,
+    "PointFactsBoundByTheListingFoundation": 45,
+    "LatestFact": "2026-05-18",
+    "Refusals": {
+      "AnchorClassAmbiguous": 1,
+      "ClassTitleDiffers": 29,
+      "NoAnchorForCurrentTicker": 4
+    }
+  },
+  "Records": [
+    {
+      "SecurityId": "01c26337-2e83-4ad3-bde6-b977c96b4948",
+      "Label": "BGDE",
+      "Ticker": "BGDE",
+      "PersistedInterval": "2026-04-30..2026-04-30",
+      "AnchorClassTitle": null,
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": []
+    },
+    {
+      "SecurityId": "02072a33-6d15-49f9-93a6-0b887501a025",
+      "Label": "COCP",
+      "Ticker": "COCP",
+      "PersistedInterval": "2022-10-03..2022-10-26",
+      "AnchorClassTitle": "Common Stock",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2025-03-31|0001641172-25-001496|0387d900bb710038119ec29a4ed3cb8d19d4a11d04a17e8d6f49f18b22371c74|Nasdaq|Common Stock, par value $0.001 per share|2025-03-31T12:30:35.0000000Z|ClassTitleDiffers",
+        "2026-03-31|0001493152-26-013838|cbae6bfc3fef6987e78d7e3e51a40e7ffb69a95518acee24ea22dbedf83fc7d5|Nasdaq|Common Stock, par value $0.001 per share|2026-03-31T12:30:38.0000000Z|ClassTitleDiffers"
+      ]
+    },
+    {
+      "SecurityId": "0ab1320d-9b87-4baf-8e37-c2644265f935",
+      "Label": "HIPO",
+      "Ticker": "HIPO",
+      "PersistedInterval": "2022-09-29..2022-11-10",
+      "AnchorClassTitle": "Common stock, $0.0001 par value per share",
+      "LatestVerifiedFact": "2026-03-04",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:31.1778409Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2023-03-02|0001828105-23-000011|afb3799634fd5e80f0b4fb83a3515e73ee2f1c32fe4f081237bb0d1f5bc5206e|New York Stock Exchange|Common stock, $0.0001 par value per share|2023-03-02T21:41:20.0000000Z|PointFactAccepted",
+        "2024-03-05|0001828105-24-000008|83dbabf28c632f95c1c5fe11fbcad8b68b80fad3a4f5736f38f3aef6f33c5f1f|New York Stock Exchange|Common stock, $0.0001 par value per share|2024-03-06T01:11:43.0000000Z|PointFactAccepted",
+        "2025-03-05|0001828105-25-000013|77e65db2e28e50b7b97d52fe756c6f254e06b2789b92eb413c76037517df4169|New York Stock Exchange|Common stock, $0.0001 par value per share|2025-03-06T02:53:59.0000000Z|PointFactAccepted",
+        "2026-03-04|0001828105-26-000008|fc08894e7bcc62899872ed20de6f63627effaa6bbeeac659aa4eee57cf9396c8|New York Stock Exchange|Common stock, $0.0001 par value per share|2026-03-04T23:22:48.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "10e5c863-a59f-4d7b-94ea-18fe8498f687",
+      "Label": "UPXI",
+      "Ticker": "UPXI",
+      "PersistedInterval": "2024-10-02..2024-10-23",
+      "AnchorClassTitle": "Common Stock, par value $0.001",
+      "LatestVerifiedFact": "2025-04-22",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:30.4983311Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2024-12-16|0001477932-24-008123|c64701279704a15b715a03f15a96097dc9e0810cedde10dc26f3cf844372d3f3|NASDAQ|Common Stock, par value $0.001|2024-12-16T22:24:41.0000000Z|PointFactAccepted",
+        "2025-04-22|0001477932-25-002895|2a8cfe4707c27f0751e87edcd5bc3378dbe983d74824957ada6e8fe492efc3ad|NASDAQ|Common Stock, par value $0.001|2025-04-22T21:12:25.0000000Z|PointFactAccepted",
+        "2025-09-24|0001477932-25-006996|a8ed25b3915dc77d98b1515e7bb0f3196cccd1b915194dc202771ace6e5a9a08|NASDAQ|Common Stock, par value $0.00001|2025-09-24T20:58:38.0000000Z|ClassTitleDiffers"
+      ]
+    },
+    {
+      "SecurityId": "12997f0e-5ff6-4708-a87c-4b4e8caa1a34",
+      "Label": "VTVT",
+      "Ticker": "VTVT",
+      "PersistedInterval": "2023-11-20..2023-12-12",
+      "AnchorClassTitle": "Class A common stock, par value $0.01 per share",
+      "LatestVerifiedFact": "2026-03-10",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:31.0641034Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2024-03-13|0001641489-24-000012|52c70caf8028efd4aa9dcb1ee06fc410ac3b5d2a49d605672ce520d62cd5f701|NASDAQ|Class A Common Stock (Par Value $0.01)|2024-03-13T11:58:44.0000000Z|ClassTitleDiffers",
+        "2025-03-20|0001641489-25-000014|2cfee03d5390783956faa50545c103c88af31a965d7443d589006edbd39e028b|Nasdaq|Class A Common Stock, par value $0.01 per share|2025-03-20T20:28:20.0000000Z|PointFactAccepted",
+        "2026-03-10|0001641489-26-000010|d97fd84e7f5d5f429b2415bcfd9c365e88b647d949af7d3aa59bce53708d34b1|Nasdaq|Class A Common Stock, par value $0.01 per share|2026-03-10T20:32:49.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "20ad3718-283c-492a-9e7f-f6b5c32c3e94",
+      "Label": "MSGM",
+      "Ticker": "MSGM",
+      "PersistedInterval": "2022-11-10..2022-11-10",
+      "AnchorClassTitle": "Class A common stock, $0.0001 par value per share",
+      "LatestVerifiedFact": "2026-03-10",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:30.8144971Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2023-03-24|0001493152-23-008878|fef1fa89cf19dcd20eaa07d9d037ed5fe234a76233dd799b744ac89a2b147a1f|Nasdaq|Class A common stock, $0.0001 par value per share|2023-03-24T20:18:17.0000000Z|PointFactAccepted",
+        "2024-04-01|0001493152-24-012233|2d4ad8057dce7e068566b1d6aaee0c5d8d6476ccd925b10464b8c6e98fb98c74|Nasdaq|Class A common stock, $0.0001 par value per share|2024-04-01T17:18:53.0000000Z|PointFactAccepted",
+        "2025-03-20|0001493152-25-011033|9df417a7ef0cdc3e4c7ace0925deb281664d0af049f24171d4a02bdf395e8704|Nasdaq|Class A common stock, $0.0001 par value per share|2025-03-20T20:11:06.0000000Z|PointFactAccepted",
+        "2026-03-10|0001493152-26-009532|8c1e87259c37ac2de1f6b626679512a2e805c1d57aa3c933a965b2d0cf0b6b9e|Nasdaq|Class A common stock, $0.0001 par value per share|2026-03-10T20:11:19.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "2283bea7-8c79-42e6-9b98-48b82e353672",
+      "Label": "LGMK",
+      "Ticker": "LGMK",
+      "PersistedInterval": "2022-03-02..2022-03-02",
+      "AnchorClassTitle": null,
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2022-04-15|0001213900-22-020174|d01fa199d75e9aece4f9abfa7c295b2180c948d894b0a28270f371506b924365|The Nasdaq Stock Market LLC|Common Stock, par value $0.0001 per share|2022-04-15T20:45:45.0000000Z|NoAnchorForCurrentTicker",
+        "2023-03-30|0001213900-23-024727|c1545550a3604181ccc6ebf1b3bb7400a272e85a7bbc2a9176fc7f9731feb2b6|Nasdaq|Common Stock, par value $0.0001 per share|2023-03-30T21:06:27.0000000Z|NoAnchorForCurrentTicker",
+        "2024-04-16|0001213900-24-033400|aa70e9f25656d56300a4b49b971b8710e8696ab2f13e6adab9a332b1a37e9893|Nasdaq|Common Stock, par value $0.0001 per share|2024-04-16T19:42:39.0000000Z|NoAnchorForCurrentTicker",
+        "2025-03-28|0001013762-25-004370|cfe82d4d65f6504274e68c343836f89911fdd86f2b6d928eafca8eafa89a2e75|Nasdaq|Common Stock, par value $0.0001 per share|2025-03-29T01:10:10.0000000Z|NoAnchorForCurrentTicker"
+      ]
+    },
+    {
+      "SecurityId": "2f3c16f9-180b-44b0-8753-02366bf3d388",
+      "Label": "VCNX",
+      "Ticker": "VCNX",
+      "PersistedInterval": "2023-09-26..2024-02-21",
+      "AnchorClassTitle": "Common Stock, par value $0.0001 per share",
+      "LatestVerifiedFact": "2025-04-15",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:30.6591550Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2024-04-25|0000950170-24-048163|fed5d8f855daa92453222699f3caa89b29b1686731a9bfe0e5ecfa16216973b3|Nasdaq|Common Stock, par value $0.0001 per share|2024-04-25T15:00:29.0000000Z|PointFactAccepted",
+        "2025-04-15|0000950170-25-054318|651c14cc9cd018d6f46661a1b9decc1a34dec5174565c069a9bd6723d49723ab|NONE|Common Stock, par value $0.0001 per share|2025-04-15T17:12:41.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "33d2dec1-8df1-40a3-9be2-ee720de2ceca",
+      "Label": "MSTR",
+      "Ticker": "MSTR",
+      "PersistedInterval": "2024-08-06..2024-09-13",
+      "AnchorClassTitle": "Class A common stock, par value $0.001 per share",
+      "LatestVerifiedFact": "2025-02-18",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:30.3601371Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2025-02-18|0000950170-25-021814|07ced46c054826daf6f0a9f640768f285f8a9a26e075a51cb9b342d709c3f15f|The Nasdaq Global Select Market|Class A common stock, par value $0.001 per share|2025-02-18T13:00:38.0000000Z|PointFactAccepted",
+        "2026-02-19|0001050446-26-000020|98c65a3bf1cb73ecae95100b0221941c64476b84363bcf1bdb73f6c3beacca34|The Nasdaq Global Select Market|Class A common stock, $0.001 par value per share|2026-02-19T22:18:45.0000000Z|ClassTitleDiffers"
+      ]
+    },
+    {
+      "SecurityId": "346c331c-c0b1-40ec-96ce-b1c25c9bd101",
+      "Label": "SENS",
+      "Ticker": "SENS",
+      "PersistedInterval": "2025-10-16..2025-11-05",
+      "AnchorClassTitle": "Common Stock",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2026-03-02|0001104659-26-022298|1491d70d8d7a9d6c4c6d053547d24ae17d469c0c2287e106777453299fc02e24|Nasdaq Stock Market LLC|Common Stock, par value $0.001 per share|2026-03-02T21:37:33.0000000Z|ClassTitleDiffers"
+      ]
+    },
+    {
+      "SecurityId": "34ae1922-f254-4400-85cd-447446dcec5f",
+      "Label": "EAF",
+      "Ticker": "EAF",
+      "PersistedInterval": "2025-08-28..2025-10-24",
+      "AnchorClassTitle": "Common stock, $0.01 par value per share",
+      "LatestVerifiedFact": "2026-02-13",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:31.1609970Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2026-02-13|0000931148-26-000017|f592eda81f0b26c0ebb69bb9446b46193601756b05c89c0a1c9b73deaccb4afd|New York Stock Exchange|Common Stock, $0.01 par value per share|2026-02-13T17:42:16.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "3851fa97-bd11-42ef-9d30-79332ddc0e79",
+      "Label": "ISPC",
+      "Ticker": "ISPC",
+      "PersistedInterval": "2024-09-11..2026-05-01",
+      "AnchorClassTitle": "Common Stock, par value $0.0001 per share",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": []
+    },
+    {
+      "SecurityId": "3c53c5bd-204c-4d5a-a01d-5a9afe820ae1",
+      "Label": "HYMC",
+      "Ticker": "HYMC",
+      "PersistedInterval": "2023-11-09..2023-11-16",
+      "AnchorClassTitle": "Class A common stock, par value $0.0001 per share",
+      "LatestVerifiedFact": "2026-03-02",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:31.0656702Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2024-03-13|0001718405-24-000012|5ad7fcb2e37ed955523f56c3249cc1b422c095f0038941a2147b0d7482da9c4b|Nasdaq|Class A common stock, par value $0.0001 per share|2024-03-14T00:14:02.0000000Z|PointFactAccepted",
+        "2025-03-04|0001718405-25-000006|18cbb5a09f2779c7d48c5d071c410ea47b84889e31919b3e3218b63341b1bbf9|Nasdaq|Class A common stock, par value $0.0001 per share|2025-03-05T02:20:59.0000000Z|PointFactAccepted",
+        "2026-03-02|0001718405-26-000009|db235bd006568d5fd8120cca2c15c65578e0e29cc713e05018ab44ee7eeb10fe|Nasdaq|Class A common stock, par value $0.0001 per share|2026-03-03T01:27:25.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "3e970d2a-cdff-4bd6-b038-8bbababecd84",
+      "Label": "BOLT",
+      "Ticker": "BOLT",
+      "PersistedInterval": "2025-06-06..2025-08-14",
+      "AnchorClassTitle": "Common Stock, par value $0.00001 per share",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2026-03-12|0001193125-26-104121|6c0c50d54e309797635ccbdf79ea59b846945cc81b9ceb33163f950c278f1d04|Nasdaq|Common Stock, $0.00001 par value|2026-03-12T20:07:20.0000000Z|ClassTitleDiffers"
+      ]
+    },
+    {
+      "SecurityId": "4e7ee173-8205-4936-8f15-251e5a114b25",
+      "Label": "SLG",
+      "Ticker": "SLG",
+      "PersistedInterval": "2022-01-21..2022-01-27",
+      "AnchorClassTitle": "Common Stock, $0.01 par value",
+      "LatestVerifiedFact": "2026-02-17",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:31.0992098Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2022-02-18|0001040971-22-000014|003122d748e87f791279b112282d3f9b991580a29fc978a0824c5c7afb2aa9d0|New York Stock Exchange|Common Stock, $0.01 par value|2022-02-18T21:07:30.0000000Z|PointFactAccepted",
+        "2023-02-16|0001040971-23-000009|26a2ae4ac68db7f3d3dbbd3d9b4ffa49cfb8528476c30f3c21fe015fd62ad891|New York Stock Exchange|Common Stock, $0.01 par value|2023-02-16T23:05:34.0000000Z|PointFactAccepted",
+        "2024-02-23|0001040971-24-000010|9ee5c4cb6f8bf663a38f260920f27f1e614c85d7bbe61e25a1ecb2080659e2e3|New York Stock Exchange|Common Stock, $0.01 par value|2024-02-23T21:06:40.0000000Z|PointFactAccepted",
+        "2025-02-14|0001040971-25-000010|0249f45ffd907c0f25ef9b7c4434c4dbf04622b09cd069094b6c4d4151757579|New York Stock Exchange|Common Stock, $0.01 par value|2025-02-15T02:09:22.0000000Z|PointFactAccepted",
+        "2025-04-17|0001040971-25-000019|07e46c648725698329551a0b77eabc190e36b6359162e7288dc3c6b4ee5645f0|New York Stock Exchange|Common Stock, $0.01 par value|2025-04-17T20:58:05.0000000Z|PointFactAccepted",
+        "2026-02-17|0001628280-26-008669|e3625241f35d193d6cf0af19059aacd58ba8e5ba8169f48648d3afa565f432e4|New York Stock Exchange|Common Stock, $0.01 par value|2026-02-17T22:27:28.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "59942cd1-2a1a-4afd-8f79-f9a91ad6f643",
+      "Label": "CVNA",
+      "Ticker": "CVNA",
+      "PersistedInterval": "2026-05-06..2026-07-29",
+      "AnchorClassTitle": "Class A Common Stock, Par Value $0.001 Per Share",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": []
+    },
+    {
+      "SecurityId": "5b397634-68f5-423c-ae60-6719f8db7c15",
+      "Label": "SUIC",
+      "Ticker": "SUIC",
+      "PersistedInterval": "2023-07-03..2023-08-21",
+      "AnchorClassTitle": "Common Stock",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": []
+    },
+    {
+      "SecurityId": "6474e095-43fc-4e1e-aa63-ab8632a1d8ef",
+      "Label": "AIM",
+      "Ticker": "AIM",
+      "PersistedInterval": "2025-06-12..2026-03-06",
+      "AnchorClassTitle": "Common Stock, par value $0.001 per share",
+      "LatestVerifiedFact": "2026-03-27",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:30.5693715Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2026-03-27|0001493152-26-013301|451fb332fee00ce80c4063083a5d35b1f37b35d1f29aa3817e07dd5468a93b14|NYSE American|Common Stock, par value $0.001 per share|2026-03-27T21:30:45.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "66ee293e-b7e1-47bf-91c2-a74f626acd22",
+      "Label": "SSKN",
+      "Ticker": "SSKN",
+      "PersistedInterval": "2024-06-04..2024-06-25",
+      "AnchorClassTitle": "Common Stock, $0.001 par value per share",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2025-03-27|0001140361-25-010772|fec9c87cf31200cff4015ea356c88df053cbc64ef4b7c7fd9c73fbb33bad3b2b|Nasdaq|Common Stock, $0.001 Par Value|2025-03-27T23:37:42.0000000Z|ClassTitleDiffers",
+        "2025-04-30|0001140361-25-016685|dd0bafdc8c170cd7de6e89ffd926e45cfbad6dd8666a9c0c5dc9bb06f470a523|Nasdaq|Common Stock, $0.001 Par Value|2025-04-30T20:33:20.0000000Z|ClassTitleDiffers"
+      ]
+    },
+    {
+      "SecurityId": "67d2945e-bc14-4e04-86af-82f5b06bbf64",
+      "Label": "AIMD",
+      "Ticker": "AIMD",
+      "PersistedInterval": "2023-12-14..2025-07-01",
+      "AnchorClassTitle": "Common Stock",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2026-03-30|0001493152-26-013579|875ad982f3090cbc19eda3e8f9081be4d29608cf43486dd96aeb485439c7e113|The Nasdaq Stock Market LLC|Common Stock|2026-03-30T21:30:36.0000000Z|AnchorClassAmbiguous"
+      ]
+    },
+    {
+      "SecurityId": "6d124d8b-0b2b-46e7-84b5-4670f8a655a6",
+      "Label": "NTRB",
+      "Ticker": "NTRB",
+      "PersistedInterval": "2022-08-10..2022-08-19",
+      "AnchorClassTitle": "Common Stock",
+      "LatestVerifiedFact": "2026-05-18",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:30.8877956Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2023-04-26|0001213900-23-032682|7fb43b385de637ef30fba42f0fbbffae9b494f77ccfd1ded4377e8c752bbd248|The Nasdaq Stock Market LLC|Common Stock|2023-04-26T14:30:35.0000000Z|PointFactAccepted",
+        "2024-04-30|0001213900-24-037996|19c4981dd8dcdeeedb618d8a7e6a787bf61f9d43e43fb05ed13b80c4990b1ea1|Nasdaq|Common Stock|2024-04-30T22:51:21.0000000Z|PointFactAccepted",
+        "2025-04-28|0001213900-25-036201|7e86bb166d2515236174156065b000e6c3f421d5719262b753398d92ae6d8b84|Nasdaq|Common Stock|2025-04-28T21:21:20.0000000Z|PointFactAccepted",
+        "2025-05-13|0001213900-25-042792|4ac1319e2c4a86bf82c1236fe6e7f196434f3746743466eb1b1146b9d257b677|Nasdaq|Common Stock|2025-05-13T21:29:18.0000000Z|PointFactAccepted",
+        "2026-04-29|0001213900-26-049399|09abb8883a6b63162aa3f4d95a2a85ffa596f53c9058b9ae36ffee60cc03cba5|Nasdaq|Common Stock|2026-04-29T21:13:46.0000000Z|PointFactAccepted",
+        "2026-05-18|0001213900-26-058507|a3877bed0be5171a1679b9cebafffd8f605c6cecf3f3fabfdea3f4ead419e515|Nasdaq|Common Stock|2026-05-18T20:44:28.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "82962360-6c43-46f6-a83f-50f367c2f23a",
+      "Label": "POST",
+      "Ticker": "POST",
+      "PersistedInterval": "2022-03-10..2022-03-17",
+      "AnchorClassTitle": "Common Stock, $0.01 par value per share",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2022-11-17|0001530950-22-000375|fc910a9f205bee093d78a4c61d5a6fa1c2e6518e20e289da0ff9f23ef3439507|New York Stock Exchange|Common Stock, $0.01 par value|2022-11-17T22:09:30.0000000Z|ClassTitleDiffers",
+        "2023-11-17|0001530950-23-000350|3f16802b490a56a8ef1ba1d1db50351bb44b72bdeaed08e79826036af4bf7642|New York Stock Exchange|Common Stock, $0.01 par value|2023-11-17T17:17:06.0000000Z|ClassTitleDiffers",
+        "2024-11-15|0001530950-24-000365|a3575c28b378058386a4a27c6dc28a5706fb3cdda24de87c6858fc809b3855fd|New York Stock Exchange|Common Stock, $0.01 par value|2024-11-15T15:59:02.0000000Z|ClassTitleDiffers",
+        "2025-11-21|0001530950-25-000260|e4eb955ad76e9a79bab6715f055ca23515f13b460062d15f1cf92d2eae382257|New York Stock Exchange|Common Stock, $0.01 par value|2025-11-21T16:41:03.0000000Z|ClassTitleDiffers"
+      ]
+    },
+    {
+      "SecurityId": "84e53803-f955-4e51-993b-97c69f0b81c1",
+      "Label": "FTK",
+      "Ticker": "FTK",
+      "PersistedInterval": "2023-09-25..2023-10-06",
+      "AnchorClassTitle": "Common Stock, $0.0001 par value",
+      "LatestVerifiedFact": "2026-03-16",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:30.9517095Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2024-03-15|0000928054-24-000023|74d267d317479e2209022894f6b973ee2ba9bdf5697a0d0670e6f6fa1c1f1053|New York Stock Exchange|Common Stock, $0.0001 par value|2024-03-15T10:17:02.0000000Z|PointFactAccepted",
+        "2025-03-12|0000928054-25-000017|6b9571e50ef43295ffe29e0ef3d17f1e8c465ceb48c5c973997679f512c31e76|New York Stock Exchange|Common Stock, $0.0001 par value|2025-03-12T20:02:04.0000000Z|PointFactAccepted",
+        "2026-03-16|0000928054-26-000020|b98618fc91125e41be6764851558d20270a01e487885b0b4cb1a78f90fbf8188|New York Stock Exchange|Common Stock, $0.0001 par value|2026-03-16T20:31:55.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "9769d173-8f62-421d-8f8c-8c70ca0bc08e",
+      "Label": "BYFC",
+      "Ticker": "BYFC",
+      "PersistedInterval": "2023-11-01..2023-11-01",
+      "AnchorClassTitle": "Class A Common Stock, par value $0.01 per share (including attached preferred stock purchase rights)",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": []
+    },
+    {
+      "SecurityId": "9c83de00-2389-4faf-80ad-3ee7a1fca66b",
+      "Label": "ZWS",
+      "Ticker": "ZWS",
+      "PersistedInterval": "2021-10-05..2021-10-05",
+      "AnchorClassTitle": "Common Stock $.01 par value",
+      "LatestVerifiedFact": "2026-02-09",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:30.6355932Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2022-02-09|0001439288-22-000032|b85f17a04fbb99ef2ef72f466e8d743e88bd68f944df38e37208207063864d97|The New York Stock Exchange|Common Stock $.01 par value|2022-02-09T21:24:35.0000000Z|PointFactAccepted",
+        "2023-02-14|0001439288-23-000017|435a30321146c47aa86f2e3f033530cef475f39b088977872883ad431c5948b6|The New York Stock Exchange|Common Stock $.01 par value|2023-02-14T13:43:22.0000000Z|PointFactAccepted",
+        "2024-02-06|0001439288-24-000016|a017ac8c9534eae867be577510cf300bbcc6b55fe1df807d81c7813815765f18|The New York Stock Exchange|Common Stock $.01 par value|2024-02-06T21:15:47.0000000Z|PointFactAccepted",
+        "2025-02-10|0001439288-25-000019|1e12dcc0945a18b9a8204c8a6cc42060d9d62e89616eac87e4596f24ea18b81b|The New York Stock Exchange|Common Stock $.01 par value|2025-02-10T21:13:20.0000000Z|PointFactAccepted",
+        "2026-02-09|0001628280-26-006372|59a2bedbe5fe773373e462754b174556b163765b3824b81f3ea1220e6015ffb3|The New York Stock Exchange|Common Stock $.01 par value|2026-02-09T21:09:28.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "9e52100e-9734-4f96-a88c-6a2356afc5cd",
+      "Label": "CHPT",
+      "Ticker": "CHPT",
+      "PersistedInterval": "2025-07-28..2025-07-28",
+      "AnchorClassTitle": "Common Stock, par value $0.0001",
+      "LatestVerifiedFact": "2026-04-02",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:31.1157964Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2026-04-02|0001777393-26-000013|e5f513107df2943a2ff16165e034846fa4246a8d6ba7552fefe2487ff0c207c1|New York Stock Exchange|Common Stock, par value $0.0001|2026-04-02T21:03:08.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "9e59bd53-6818-45d0-ba24-f0e24a0ce8a8",
+      "Label": "WMT",
+      "Ticker": "WMT",
+      "PersistedInterval": "2024-02-23..2024-02-28",
+      "AnchorClassTitle": "Common Stock, par value $0.10 per share",
+      "LatestVerifiedFact": "2026-03-13",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:30.9378169Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2024-03-15|0000104169-24-000056|1009b1c8f410403e1707f7ea6d5e51599705d3ea2c636f9b68f321cbb4dcfcda|New York Stock Exchange|Common Stock, par value $0.10 per share|2024-03-15T20:54:48.0000000Z|PointFactAccepted",
+        "2025-03-14|0000104169-25-000021|b469e6e28c9c24861a20c3e68e4fc3e61860a57bc442e047519a4e49e1a7251b|New York Stock Exchange|Common Stock, par value $0.10 per share|2025-03-14T20:40:52.0000000Z|PointFactAccepted",
+        "2026-03-13|0000104169-26-000055|b8239a80c384e6cd9343956381701d5864e5157bfe911e55d5edfefdcced5895|The Nasdaq Stock Market LLC|Common Stock, par value $0.10 per share|2026-03-13T20:06:24.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "a3c73fb0-241e-45fc-87e8-72f3b6151ea2",
+      "Label": "AMST",
+      "Ticker": "AMST",
+      "PersistedInterval": "2023-02-21..2023-03-06",
+      "AnchorClassTitle": "Common Stock, par value $0.0001 per share",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2023-10-06|0001213900-23-081208|49de9e13fa8db8b515c5a99462d0bc061fbfd66a507d5084df97983c8ccb086f|Nasdaq|Common Stock, par value $0.0001|2023-10-06T21:26:01.0000000Z|ClassTitleDiffers",
+        "2024-09-30|0001213900-24-083458|21588a5b90d77eb6c22bfa33af9951fdacb9f138c44a9c9273b733f0b8a1f4a8|Nasdaq|Common Stock, par value $0.0001|2024-09-30T21:23:47.0000000Z|ClassTitleDiffers",
+        "2025-01-02|0001213900-25-000438|14aa4a42c052d7b895af927164d82c0973edfaece5923951594d387a586ea8c7|Nasdaq|Common Stock, par value $0.0001|2025-01-02T22:15:34.0000000Z|ClassTitleDiffers",
+        "2025-09-29|0001213900-25-093213|1b5b7505c5400a9a17811d8e2b5c970e7ef6436f5ac262e8714757442ea6998b|Nasdaq|Common Stock, par value $0.0001|2025-09-29T21:21:50.0000000Z|ClassTitleDiffers",
+        "2025-10-28|0001213900-25-103104|e7496574096610a03f28f1f32cc9eb1caf98b8737f0b14912f261ce3698270f7|Nasdaq|Common Stock, par value $0.0001|2025-10-28T20:20:53.0000000Z|ClassTitleDiffers"
+      ]
+    },
+    {
+      "SecurityId": "a794b66c-4325-4d2f-97c4-33fbe5c97f3d",
+      "Label": "PLUR",
+      "Ticker": "PLUR",
+      "PersistedInterval": "2024-04-01..2024-04-01",
+      "AnchorClassTitle": "Common Shares, par value $0.00001 per share",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2024-09-18|0001213900-24-079861|ab926e3f91986cce72b2491241f79a16f043c18de663bb3a0b76da54cf569332|Nasdaq|Common Shares, par value $0.00001|2024-09-18T20:00:35.0000000Z|ClassTitleDiffers",
+        "2025-09-17|0001213900-25-088578|d7437694f493c69dfa24e6d029a5693273cceaa2f7c265050c1dfd74d8b913d9|Nasdaq|Common Shares, par value $0.00001|2025-09-17T20:22:40.0000000Z|ClassTitleDiffers"
+      ]
+    },
+    {
+      "SecurityId": "ac998643-3149-49c1-9e06-c019b8e89a11",
+      "Label": "CDLX",
+      "Ticker": "CDLX",
+      "PersistedInterval": "2026-06-03..2026-08-05",
+      "AnchorClassTitle": "Common Stock",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": []
+    },
+    {
+      "SecurityId": "b096b2d6-d829-4c1a-9a2f-c29838770d79",
+      "Label": "SIRI",
+      "Ticker": "SIRI",
+      "PersistedInterval": "2024-09-10..2024-09-10",
+      "AnchorClassTitle": "Common Stock, par value $0.001 per share",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2025-01-30|0000908937-25-000005|70d7d9aff777c14f348d041d93b7d4ae9c9fd5a677aa9f7dc4f0a231fccce2e3|The NASDAQ Stock Market LLC|Common stock, $0.001 par value|Unknown|ClassTitleDiffers",
+        "2026-02-05|0000908937-26-000006|23e891a193cc5fedab2a744844c3e7eb24ee1b92b32d3b4cf9216143774bf4eb|The NASDAQ Stock Market LLC|Common stock, $0.001 par value|Unknown|ClassTitleDiffers"
+      ]
+    },
+    {
+      "SecurityId": "b154bf0a-e997-4c3d-8508-f8d549131583",
+      "Label": "COOK",
+      "Ticker": "COOK",
+      "PersistedInterval": "2026-03-17..2026-03-27",
+      "AnchorClassTitle": "Common Stock, par value $0.0001 per share",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": []
+    },
+    {
+      "SecurityId": "b84cff98-1de8-4a4f-911b-40e56ae591f2",
+      "Label": "FUBO",
+      "Ticker": "FUBO",
+      "PersistedInterval": "2026-03-23..2026-04-06",
+      "AnchorClassTitle": "Class A Common Stock, par value $0.0001 per share",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": []
+    },
+    {
+      "SecurityId": "bc17dafe-befe-43ce-87d9-6d412e50162d",
+      "Label": "NCPL",
+      "Ticker": "NCPL",
+      "PersistedInterval": "2024-08-02..2024-08-02",
+      "AnchorClassTitle": "Common Stock, $0.001 par value per share",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2025-08-12|0001641172-25-023248|5c20aabfd7ebae8e96d468e239249c882e1fc60d949511d56348f8d51ae0e41c|Nasdaq|Common Stock, par value $0.001 per share|2025-08-12T21:20:39.0000000Z|ClassTitleDiffers"
+      ]
+    },
+    {
+      "SecurityId": "cf0c7253-5caf-4879-8f04-cfd0da28fe1a",
+      "Label": "CELU",
+      "Ticker": "CELU",
+      "PersistedInterval": "2024-02-26..2024-03-15",
+      "AnchorClassTitle": "Class A Common Stock, $0.0001 par value per share",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2024-07-30|0000950170-24-087886|ab9650e3273a6d068934c83fa932ba67516ed1e9a2aab2c39cecb113b0ec52f9|The Nasdaq Stock Market LLC|Class A common stock, par value $0.0001 per share|2024-07-30T20:26:55.0000000Z|ClassTitleDiffers",
+        "2025-05-21|0001641172-25-011942|446cfe8f41ded636121a1e7ce89eb9d70f949f19912d669c156eddeddf0f46ec|The Nasdaq Stock Market LLC|Class A common stock, par value $0.0001 per share|2025-05-21T21:29:45.0000000Z|ClassTitleDiffers",
+        "2026-04-30|0001493152-26-020424|c35dfdda175f707b01a9b3aec1e9e7ce5f20f2de3690aa0464bb40442fe8a8b1|The Nasdaq Stock Market LLC|Class A common stock, par value $0.0001 per share|2026-04-30T20:06:20.0000000Z|ClassTitleDiffers"
+      ]
+    },
+    {
+      "SecurityId": "cf4b99cf-329e-47dd-afef-31d011912ad5",
+      "Label": "HYFM",
+      "Ticker": "HYFM",
+      "PersistedInterval": "2024-11-07..2025-02-18",
+      "AnchorClassTitle": "Common Stock, $0.0001 par value per share",
+      "LatestVerifiedFact": "2026-03-27",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:30.7107546Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2025-03-05|0001628280-25-010266|c8f3d937963c1f95d5c78c7bc3d88462b8e28f0c726959b32200d75f9c970e87|Nasdaq Stock Market LLC|Common Stock, $0.0001 par value per share|2025-03-05T13:33:45.0000000Z|PointFactAccepted",
+        "2026-03-27|0001695295-26-000010|6eecb43233afcea97715e04bc95150cad9191f0f3f05225e426b0becc257c185|Nasdaq Stock Market LLC|Common Stock, $0.0001 par value per share|2026-03-27T12:12:21.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "de932be2-8458-4e10-97aa-010e7c814a3e",
+      "Label": "VATE",
+      "Ticker": "VATE",
+      "PersistedInterval": "2024-03-04..2024-09-03",
+      "AnchorClassTitle": "Common Stock, par value $0.001 per share",
+      "LatestVerifiedFact": "2026-03-26",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:31.1898507Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2025-03-31|0001006837-25-000021|cc447ca0a187a8373bac94b0d7d5bbf8afa142353153b7f035a5cf2f2fd6318a|New York Stock Exchange|Common Stock, par value $0.001 per share|2025-03-31T20:08:20.0000000Z|PointFactAccepted",
+        "2026-03-26|0001006837-26-000014|fea7e6e0aaa29e20a7e3f0d600a19811a905bad5975f4ebfc07f8174ffe12e03|New York Stock Exchange|Common Stock, par value $0.001 per share|2026-03-26T20:27:43.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "eb44a7b4-01c0-4f99-ab61-6ae8e742d000",
+      "Label": "SHPW",
+      "Ticker": "SHPW",
+      "PersistedInterval": "2023-06-22..2023-06-30",
+      "AnchorClassTitle": "Common stock, par value $0.0001",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2023-08-04|0001628280-23-027541|f2e2253bb7a286fb09b988889324b60ce8cd37debf69d06f661ab660dff78568|The Nasdaq Stock Market LLC|Common Stock, par value $0.0001 per share|2023-08-04T16:12:35.0000000Z|ClassTitleDiffers",
+        "2024-03-28|0001628280-24-013659|2126736b4b57769a195ef18daf354e5a246a073c6f48f617cb72bcc1da3369bb|The Nasdaq Stock Market LLC|Common Stock, par value $0.0001 per share|2024-03-28T17:23:50.0000000Z|ClassTitleDiffers",
+        "2024-04-16|0001628280-24-016393|d13ad0e34c1a87349b1ceee3539fae8abe20b589f540cc6ec81b8715e4a21b1b|The Nasdaq Stock Market LLC|Common Stock, par value $0.0001 per share|2024-04-16T16:12:52.0000000Z|ClassTitleDiffers"
+      ]
+    },
+    {
+      "SecurityId": "eb8b9bbb-be21-4319-b697-3a967193d4d0",
+      "Label": "EFOI",
+      "Ticker": "EFOI",
+      "PersistedInterval": "2023-05-11..2023-06-22",
+      "AnchorClassTitle": "Common Stock, par value $0.0001 per share",
+      "LatestVerifiedFact": "2026-03-24",
+      "LatestVerifiedAvailableAtUtc": "2026-12-07T10:58:30.3854594Z",
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": [
+        "2024-03-22|0001628280-24-012713|abcee7b1fbfff14de2288676d37e928a3dfb63d7b961f05bacf2aa4dfd7cab23|The Nasdaq Stock Market LLC|Common stock, par value $0.0001 per share|2024-03-22T19:24:31.0000000Z|PointFactAccepted",
+        "2025-03-25|0001628280-25-014614|282b9209d291885a5b2e4d44ec9c7eb74d694308c06266c80a5648a19b0db0fd|The Nasdaq Stock Market LLC|Common stock, par value $0.0001 per share|2025-03-25T12:37:08.0000000Z|PointFactAccepted",
+        "2026-03-24|0001628280-26-020697|0e9077a41b01284a773f057a2423c9c73da247f0dec73cd085baee60118082bc|The Nasdaq Stock Market LLC|Common stock, par value $0.0001 per share|2026-03-24T12:49:16.0000000Z|PointFactAccepted"
+      ]
+    },
+    {
+      "SecurityId": "f4d9a441-67cb-4e73-882c-76bf1a3c929e",
+      "Label": "POWL",
+      "Ticker": "POWL",
+      "PersistedInterval": "2026-03-31..2026-05-04",
+      "AnchorClassTitle": "Common Stock, par value $0.01 per share",
+      "LatestVerifiedFact": null,
+      "LatestVerifiedAvailableAtUtc": null,
+      "RemainingGap": "No fact for today; nothing is stated between the dates listed",
+      "LaterFilings": []
+    }
+  ]
+}

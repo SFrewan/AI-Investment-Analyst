@@ -11,8 +11,16 @@ public enum MicLevel
     Segment = 2,
 }
 
-/// <summary>A market identifier code proposed for a venue. A candidate only: it maps no name and states no interval.</summary>
-public sealed record VenueMicCandidate(VenueId Mic, string VenueName, MicLevel Level, string RequiredDocument);
+/// <summary>
+/// A market identifier code and what the held ISO 10383 register says it is. A candidate only: it maps no printed name and
+/// states no interval, because the register overwrites names in place and keeps no history.
+/// </summary>
+/// <param name="Mic">The code.</param>
+/// <param name="RegisterName">The market name exactly as the register prints it.</param>
+/// <param name="Level">Operating or segment, from the register.</param>
+/// <param name="OperatingMic">The parent operating code, from the register.</param>
+/// <param name="RegisterSha256">The held register file.</param>
+public sealed record VenueMicCandidate(VenueId Mic, string RegisterName, MicLevel Level, VenueId OperatingMic, string RegisterSha256);
 
 /// <summary>
 /// One sealed mapping from a venue name, exactly as one source prints it, to a canonical venue. Both ends of the interval
@@ -37,8 +45,9 @@ public sealed record VenueAliasMapping(
 public sealed record VenueAliasResolution(VenueId? VenueId, string Disposition);
 
 /// <summary>
-/// LISTING-SOURCE-AND-VENUE-FOUNDATION-1 §5: venue identity. <see cref="Sealed"/> is empty because no ISO 10383 record or
-/// exchange document that maps a name is held; the candidates are owner-ratified identities, not mappings.
+/// LISTING-SOURCE-AND-VENUE-FOUNDATION-1 §5: venue identity. The candidates' levels are verified against the ISO 10383
+/// register (OFFICIAL-EVIDENCE-AND-IDENTITY-REFRESH-1). <see cref="Sealed"/> is empty because no held document ties a
+/// name as filings print it to a code over stated dates.
 /// </summary>
 public static class VenueAliasCatalog
 {
@@ -53,14 +62,15 @@ public static class VenueAliasCatalog
     public const string Untrusted = "VenueAliasUntrusted";
     public const string MicLevelNotEstablished = "MicLevelNotEstablished";
 
-    private const string IsoRegister = "ISO 10383 register record for this code: level, operating MIC, creation and last-update dates";
+    /// <summary>ISO 10383 register, published 2026-11-09, effective 2026-11-23, retrieved 2026-12-07.</summary>
+    public const string IsoRegisterSha256 = "74cc23bb951c6cc0c2f2f8af60e97e63e36093d5f599975ad1b90311d9daea2b";
 
     /// <summary>The candidate venue identities.</summary>
     public static IReadOnlyList<VenueMicCandidate> Candidates { get; } = new VenueMicCandidate[]
     {
-        new(VenueId.Create("XNYS"), "New York Stock Exchange", MicLevel.Unknown, IsoRegister),
-        new(VenueId.Create("XNAS"), "Nasdaq", MicLevel.Unknown, IsoRegister),
-        new(VenueId.Create("XASE"), "NYSE American", MicLevel.Unknown, IsoRegister),
+        new(VenueId.Create("XNYS"), "NEW YORK STOCK EXCHANGE, INC.", MicLevel.Operating, VenueId.Create("XNYS"), IsoRegisterSha256),
+        new(VenueId.Create("XNAS"), "NASDAQ - ALL MARKETS", MicLevel.Operating, VenueId.Create("XNAS"), IsoRegisterSha256),
+        new(VenueId.Create("XASE"), "NYSE AMERICAN LLC", MicLevel.Segment, VenueId.Create("XNYS"), IsoRegisterSha256),
     }.AsReadOnly();
 
     /// <summary>The sealed mappings. None.</summary>
